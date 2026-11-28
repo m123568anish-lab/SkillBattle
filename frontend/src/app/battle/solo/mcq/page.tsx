@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Loader2, XCircle } from "lucide-react";
 import {
@@ -28,6 +28,15 @@ function normalizeBattleSkillCategory(value: string | null) {
 }
 
 export default function SoloBattleMCQPage() {
+  return (
+    <Suspense fallback={<BattleCreationLoading />}>
+      <SoloBattleMCQContent />
+    </Suspense>
+  );
+}
+
+function SoloBattleMCQContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedCount = Number(searchParams.get("count") || "10");
   const difficulty = normalizeDifficulty(searchParams.get("difficulty"));
@@ -70,7 +79,7 @@ export default function SoloBattleMCQPage() {
         const data = await currentCreation.promise;
 
         if (!data.id) throw new Error("The server did not return a battle ID.");
-        if (active) window.location.assign(`/battle/${encodeURIComponent(data.id)}`);
+        if (active) router.push(`/battle/${encodeURIComponent(data.id)}`);
       } catch (createError: unknown) {
         if (!active) return;
         const responseError = createError as {
@@ -85,7 +94,7 @@ export default function SoloBattleMCQPage() {
     return () => {
       active = false;
     };
-  }, [difficulty, requestedCount, skillCategory]);
+  }, [difficulty, requestedCount, router, skillCategory]);
 
   if (error) {
     return (
@@ -102,6 +111,12 @@ export default function SoloBattleMCQPage() {
     );
   }
 
+  return (
+    <BattleCreationLoading />
+  );
+}
+
+function BattleCreationLoading() {
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-4xl items-center justify-center px-4 py-8">
       <div className="w-full max-w-md rounded-[24px] border border-[#252525] bg-[#101010] p-6 text-center text-[#F5F5F5]">

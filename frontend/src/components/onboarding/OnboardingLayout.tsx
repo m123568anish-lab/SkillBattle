@@ -1,100 +1,218 @@
 "use client";
 
-import GridBackground from "@/components/background/GridBackground";
-import { QubiraLogo } from "@/components/brand/QubiraLogo";
 import Link from "next/link";
-import { Check, Compass, Target, Trophy } from "lucide-react";
+import { Check, Compass, Sparkles, Target, Trophy, Clock, ShieldCheck, ChevronRight } from "lucide-react";
+import QubiraLogo from "@/components/brand/QubiraLogo";
 
 interface Props {
   children: React.ReactNode;
   step: number;
+  totalSteps?: number;
+  onJumpToStep?: (step: number) => void;
+  summary?: {
+    languagesCount?: number;
+    companiesCount?: number;
+    level?: string;
+    target?: string;
+    goalsCount?: number;
+    dailyHours?: number;
+  };
 }
 
 const setupStages = [
-  { label: "Your starting point", detail: "Skills, languages and interests", icon: Compass, start: 0, end: 3 },
-  { label: "Learning goals", detail: "A schedule that fits your time", icon: Target, start: 4, end: 4 },
-  { label: "Your roadmap", detail: "A focused path to your next step", icon: Trophy, start: 5, end: 6 },
+  {
+    stepIndex: 0,
+    label: "Welcome",
+    detail: "Setup overview & goals",
+    icon: Sparkles,
+  },
+  {
+    stepIndex: 1,
+    label: "Core Stack",
+    detail: "Programming languages",
+    icon: Compass,
+  },
+  {
+    stepIndex: 2,
+    label: "Target Companies",
+    detail: "Dream hiring tiers",
+    icon: Target,
+  },
+  {
+    stepIndex: 3,
+    label: "Skill & Readiness",
+    detail: "Current proficiency level",
+    icon: ShieldCheck,
+  },
+  {
+    stepIndex: 4,
+    label: "Goals & Schedule",
+    detail: "Daily practice commitment",
+    icon: Clock,
+  },
+  {
+    stepIndex: 5,
+    label: "AI Curriculum",
+    detail: "Milestone roadmap",
+    icon: Trophy,
+  },
 ];
 
-export default function OnboardingLayout({ children, step }: Props) {
-  return (
-    <main className="relative min-h-dvh overflow-x-hidden bg-[var(--surface-canvas)] px-4 py-4 text-[var(--text-primary)] sm:px-6 sm:py-6 lg:px-10">
-      <GridBackground />
+export default function OnboardingLayout({
+  children,
+  step,
+  totalSteps = 6,
+  onJumpToStep,
+  summary,
+}: Props) {
+  // Estimate time left based on current step
+  const remainingMinutes = Math.max(1, Math.ceil((totalSteps - step) * 0.5));
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px]">
-        <header className="mb-5 flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4 sm:mb-7 sm:pb-5">
+  return (
+    <main className="relative min-h-screen overflow-x-hidden bg-[#070A11] text-[#F3F4F6] selection:bg-emerald-500/30 selection:text-white">
+      {/* Background ambient lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[500px] w-full max-w-7xl overflow-hidden opacity-30 blur-3xl"
+      >
+        <div className="absolute -left-20 -top-20 h-96 w-96 rounded-full bg-emerald-500/15" />
+        <div className="absolute right-0 top-10 h-96 w-96 rounded-full bg-cyan-500/15" />
+        <div className="absolute left-1/3 top-32 h-64 w-64 rounded-full bg-violet-600/10" />
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        {/* Top Navbar */}
+        <header className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-[#0C101A]/80 px-4 py-3 backdrop-blur-xl sm:px-6">
           <Link
             href="/"
             aria-label="Qubira home"
-            className="inline-flex rounded-lg transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+            className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
             <QubiraLogo variant="full" size="sm" />
           </Link>
-          <div className="text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              Student setup
-            </p>
-            <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
-              Build a plan around your goals
-            </p>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
+              <Clock className="h-3.5 w-3.5" />
+              <span>Est. {remainingMinutes} min to finish</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-xs text-slate-400">
+                Step <strong className="text-white font-bold">{Math.min(step + 1, totalSteps)}</strong> of {totalSteps}
+              </span>
+              <div className="h-2 w-20 sm:w-28 overflow-hidden rounded-full bg-slate-800">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.round(((step + 1) / totalSteps) * 100))}%` }}
+                />
+              </div>
+            </div>
           </div>
         </header>
 
-        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(17rem,0.7fr)_minmax(0,1.3fr)] lg:gap-5 xl:gap-6">
-          <aside className="q-panel relative hidden min-h-[38rem] flex-col justify-between overflow-hidden bg-[var(--surface-sidebar)] p-7 lg:flex xl:p-9">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full border border-[var(--accent)]/10" />
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-[var(--accent)]/[0.06]" />
-            <div className="relative">
-              <span className="grid h-12 w-12 place-items-center rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/[0.08] text-[var(--accent)]">
-                <Compass size={20} aria-hidden="true" />
+        {/* Main 2-column layout */}
+        <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr]">
+          {/* Left Sidebar Steps Navigator (Desktop) */}
+          <aside className="hidden lg:flex flex-col gap-5 rounded-3xl border border-white/[0.08] bg-[#0C101D]/90 p-6 backdrop-blur-xl shadow-2xl shadow-black/50">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                <Sparkles className="h-3 w-3" />
+                Adaptive Journey
               </span>
-              <p className="q-kicker mt-8">Your Qubira setup</p>
-              <h1 className="mt-3 max-w-[12ch] text-3xl font-semibold leading-[1.08] tracking-tight text-[var(--text-primary)] xl:text-[2.6rem]">
-                Make your next move count.
-              </h1>
-              <p className="mt-4 max-w-md text-sm leading-6 text-[var(--text-secondary)]">
-                A few thoughtful choices help shape a learning experience around what you know, what you want, and the time you have.
+              <h2 className="mt-3 text-xl font-bold tracking-tight text-white">
+                Personalized Setup
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                We use your exact targets to tailor the coding arena, mock interviews, and curriculum roadmap.
               </p>
             </div>
 
-            <div className="relative">
-              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                The journey
-              </p>
-              <ol className="space-y-2">
-                {setupStages.map(({ label, detail, icon: Icon, start, end }, index) => {
-                  const complete = step > end;
-                  const current = step >= start && step <= end;
-                  return (
-                    <li
-                      key={label}
-                      aria-current={current ? "step" : undefined}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-3 transition-colors ${
-                        current
-                          ? "border-[var(--accent)]/30 bg-[var(--accent)]/[0.06]"
-                          : "border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
+            {/* Stepper list */}
+            <nav aria-label="Onboarding Steps" className="space-y-1.5">
+              {setupStages.map((stageItem) => {
+                const isComplete = step > stageItem.stepIndex;
+                const isCurrent = step === stageItem.stepIndex;
+                const isClickable = isComplete && onJumpToStep;
+                const IconComponent = stageItem.icon;
+
+                return (
+                  <button
+                    key={stageItem.label}
+                    onClick={() => isClickable && onJumpToStep(stageItem.stepIndex)}
+                    disabled={!isClickable}
+                    type="button"
+                    className={`group w-full flex items-center gap-3.5 rounded-xl border p-3 text-left transition-all duration-150 ${
+                      isCurrent
+                        ? "border-emerald-500/40 bg-emerald-500/10 shadow-lg shadow-emerald-950/20"
+                        : isComplete
+                        ? "border-white/[0.06] bg-[#0E1424]/60 hover:border-emerald-500/30 hover:bg-[#0E1424]"
+                        : "border-transparent bg-transparent opacity-60"
+                    }`}
+                  >
+                    <span
+                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold transition-colors ${
+                        isCurrent
+                          ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30"
+                          : isComplete
+                          ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
+                          : "border border-white/10 bg-slate-900 text-slate-400"
                       }`}
                     >
-                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${
-                        current
-                          ? "border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)]"
-                          : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-muted)]"
-                      }`}>
-                        {complete ? <Check size={15} aria-hidden="true" /> : <Icon size={15} aria-hidden="true" />}
+                      {isComplete ? <Check className="h-4 w-4 stroke-[2.5]" /> : <IconComponent className="h-4 w-4" />}
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className={`block text-xs font-bold leading-none ${isCurrent ? "text-white" : isComplete ? "text-slate-200" : "text-slate-400"}`}>
+                        {stageItem.label}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-[var(--text-primary)]">{label}</span>
-                        <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{detail}</span>
+                      <span className="mt-1 block text-[11px] text-slate-500 truncate">
+                        {stageItem.detail}
                       </span>
-                      <span className="text-[10px] font-mono text-[var(--text-muted)]">0{index + 1}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+                    </span>
+
+                    {isComplete && (
+                      <ChevronRight className="h-4 w-4 text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Live Preference Summary Card */}
+            {summary && (
+              <div className="mt-2 rounded-2xl border border-white/[0.06] bg-[#080C16] p-4 text-xs">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Your Configuration Preview
+                </p>
+                <div className="mt-2.5 space-y-1.5 text-slate-300">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Tech Stack:</span>
+                    <span className="font-semibold text-emerald-400">
+                      {summary.languagesCount ? `${summary.languagesCount} selected` : "Pending"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Target Companies:</span>
+                    <span className="font-semibold text-cyan-400">
+                      {summary.companiesCount ? `${summary.companiesCount} chosen` : "Pending"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Experience Tier:</span>
+                    <span className="font-semibold text-violet-400">{summary.level || "Pending"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Package Target:</span>
+                    <span className="font-semibold text-amber-400">{summary.target || "Pending"}</span>
+                  </div>
+                </div>
+              </div>
+            )}
           </aside>
 
-          <section className="q-panel min-w-0 p-5 sm:p-7 lg:p-8 xl:p-10">
+          {/* Right Main Step Canvas */}
+          <section className="relative min-w-0 rounded-3xl border border-white/[0.08] bg-[#0C101D]/90 p-6 sm:p-8 lg:p-10 backdrop-blur-xl shadow-2xl shadow-black/50">
             {children}
           </section>
         </div>

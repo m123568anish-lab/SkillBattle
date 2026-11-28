@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 import json
 import logging
+import math
+from datetime import datetime
 
 from app.database.session import get_db
 from app.models.user import User
@@ -569,10 +571,30 @@ async def leave_queue(
 # ==========================================================
 
 @router.get("/{battle_id}/timer")
-def timer(battle_id: str):
+async def timer(
+    battle_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    battle = await battle_service.get_battle(db, battle_id)
+    if battle is None:
+        raise HTTPException(status_code=404, detail="Battle not found.")
+    if await battle_repository.get_participant(db, battle_id, current_user.id) is None:
+        raise HTTPException(status_code=403, detail="Only battle participants can view this timer.")
+
+    if battle.status != "running":
+        remaining_seconds = 0
+    elif battle.expires_at is not None:
+        remaining_seconds = max(
+            0,
+            math.ceil((battle.expires_at - datetime.utcnow()).total_seconds()),
+        )
+    else:
+        remaining_seconds = battle_timer.remaining(battle_id)
+
     return {
-        "remaining_seconds": battle_timer.remaining(battle_id),
-        "running": battle_timer.is_running(battle_id),
+        "remaining_seconds": remaining_seconds,
+        "running": battle.status == "running" and remaining_seconds > 0,
     }
 
 

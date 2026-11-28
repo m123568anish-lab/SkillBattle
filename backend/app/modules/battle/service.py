@@ -976,7 +976,7 @@ class BattleService:
             battle = BattleRoom(
                 title=f"{current_user.username} vs Friend Duel",
                 battle_type=battle_type_val,
-                battle_mode=self.normalize_mode(getattr(request, "mode", None) or "duo"),
+                battle_mode="duo",
                 creator_id=current_user.id,
                 difficulty=request.difficulty or tmpl["difficulty"],
                 problem_id=1,
@@ -1013,7 +1013,7 @@ class BattleService:
         battle = BattleRoom(
             title=f"{request.difficulty.capitalize()} {battle_type_val.capitalize()} Battle",
             battle_type=battle_type_val,
-            battle_mode=self.normalize_mode(getattr(request, "mode", None) or "duo"),
+            battle_mode="duo",
             creator_id=None,
             difficulty=request.difficulty,
             problem_id=1,

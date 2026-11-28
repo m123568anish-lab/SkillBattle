@@ -872,3 +872,35 @@ test("battle room polling updates persisted participants when WebSocket events a
   await host.close();
   await peer.close();
 });
+
+test("anonymous visitors are redirected from protected battle routes", async ({ page }) => {
+  await page.goto("/battle/solo");
+
+  await expect(page).toHaveURL(/\/login(?:\?|$)/, { timeout: 30_000 });
+});
+
+test("mobile users can navigate the arena and complete a solo MCQ battle", async ({ browser, request }, testInfo) => {
+  const account = await createAccount(request, "mobile_solo_mcq");
+  const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/battle");
+  await page.getByRole("link", { name: "Solo Challenges" }).click();
+  await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible();
+  await page.locator("select").nth(1).selectOption("5");
+
+  const createResponsePromise = captureBattleCreate(page, account);
+  await page.getByRole("button", { name: /Start MCQ Practice/ }).click();
+  const createResponse = await createResponsePromise;
+  expect(createResponse.status).toBe(200);
+  const battleId = String(createResponse.battle.id);
+  expect(battleId).not.toBe("");
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 })
+    .toBe(`/battle/${encodeURIComponent(battleId)}`);
+
+  await startRoom(page);
+  await submitAllMcq(page, 5, diagnostics, request, account, battleId);
+  await finalize(page);
+  await expect(page.getByText("Battle results are saved.")).toBeVisible();
+  await attachDiagnostics(testInfo, "mobile-solo-mcq-browser-diagnostics", diagnostics);
+  await close();
+});

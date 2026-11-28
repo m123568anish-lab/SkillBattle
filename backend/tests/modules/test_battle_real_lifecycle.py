@@ -579,3 +579,77 @@ async def test_all_four_battle_lifecycles_persist_submissions_results_and_xp(
         assert result_count == 1
         assert host_awards == 1
         assert peer_awards == 1
+
+
+@pytest.mark.asyncio
+async def test_matchmaking_creates_a_duo_room_for_a_global_match(
+    client, battle_question_bank
+):
+    from app.modules.battle.matchmaking.queue import battle_queue
+
+    battle_queue.players.clear()
+    host_headers = await _authenticated_user(client)
+    peer_headers = await _authenticated_user(client)
+    try:
+        waiting = await client.post(
+            "/battle/queue/join",
+            headers=host_headers,
+            json={"difficulty": "medium", "mode": "global"},
+        )
+        matched = await client.post(
+            "/battle/queue/join",
+            headers=peer_headers,
+            json={"difficulty": "medium", "mode": "global"},
+        )
+
+        assert waiting.status_code == 200, waiting.text
+        assert waiting.json()["status"] == "waiting"
+        assert matched.status_code == 200, matched.text
+        assert matched.json()["status"] == "matched"
+
+        battle = await client.get(
+            f"/battle/{matched.json()['battle_id']}",
+            headers=peer_headers,
+        )
+        assert battle.status_code == 200, battle.text
+        assert battle.json()["mode"] == "duo"
+        assert battle.json()["max_players"] == 2
+        assert battle.json()["status"] == "running"
+    finally:
+        battle_queue.players.clear()
+
+
+@pytest.mark.asyncio
+async def test_battle_timer_uses_persisted_expiry_after_process_timer_is_lost(
+    client, battle_question_bank, monkeypatch
+):
+    from app.modules.battle.timer import battle_timer
+
+    headers = await _authenticated_user(client)
+    created = await client.post(
+        "/battle/create",
+        headers=headers,
+        json={
+            "title": "Persisted timer check",
+            "difficulty": "medium",
+            "battle_mode": "solo",
+            "max_players": 1,
+            "question_type": "mcq",
+            "question_count": 1,
+        },
+    )
+    assert created.status_code == 200, created.text
+    battle_id = created.json()["id"]
+    started = await client.post(f"/battle/{battle_id}/start", headers=headers)
+    assert started.status_code == 200, started.text
+
+    monkeypatch.setattr(battle_timer, "remaining", lambda _: 0)
+    monkeypatch.setattr(battle_timer, "is_running", lambda _: False)
+    timer_response = await client.get(
+        f"/battle/{battle_id}/timer",
+        headers=headers,
+    )
+
+    assert timer_response.status_code == 200, timer_response.text
+    assert timer_response.json()["running"] is True
+    assert timer_response.json()["remaining_seconds"] > 0

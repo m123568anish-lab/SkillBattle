@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import {
@@ -21,6 +21,18 @@ import {
 } from "@/services/battle.service";
 
 export default function SoloBattleSelectionPage() {
+  return (
+    <Suspense fallback={
+      <main className="mx-auto flex min-h-[100svh] max-w-3xl items-center justify-center px-4 py-8">
+        <p role="status">Loading solo challenges…</p>
+      </main>
+    }>
+      <SoloBattleSelectionContent />
+    </Suspense>
+  );
+}
+
+function SoloBattleSelectionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 

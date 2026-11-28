@@ -1,9 +1,12 @@
+import asyncio
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from sqlalchemy import create_engine, inspect, text
 
 from app.database import init_db
+import app.main as main_module
 
 
 def test_legacy_users_table_repair_adds_neon_user_id(tmp_path, monkeypatch):
@@ -157,6 +160,52 @@ def test_postgresql_preflight_failure_includes_safe_revision_and_difference_cont
     assert "password" not in message.lower()
 
 
+def test_postgresql_preflight_failure_does_not_truncate_difference_ids(monkeypatch):
+    from app.database import migration_preflight
+
+    postgres_engine = SimpleNamespace(
+        dialect=SimpleNamespace(name="postgresql"),
+    )
+    monkeypatch.setattr(init_db, "engine", postgres_engine)
+    monkeypatch.setattr(
+        "app.core.config.get_settings",
+        lambda: SimpleNamespace(
+            ENVIRONMENT="production",
+            DATABASE_READINESS_MODE="legacy",
+        ),
+    )
+    differences = [
+        {
+            "operation": "add_index",
+            "schema": "public",
+            "table": "questions",
+            "name": f"ix_synthetic_{index}",
+        }
+        for index in range(44)
+    ]
+    monkeypatch.setattr(
+        migration_preflight,
+        "build_preflight_report",
+        lambda engine: {
+            "eligible_for_migration": False,
+            "current_revision": "d1f5a8e7c2b4",
+            "repository_head": "f9a1b2c3d4e5",
+            "schema_difference_count": len(differences),
+            "schema_differences": differences,
+            "state_errors": [],
+            "missing_applied_tables": [],
+            "pending_table_conflicts": [],
+        },
+    )
+
+    with pytest.raises(RuntimeError) as error:
+        init_db.ensure_database_compatibility()
+
+    message = str(error.value)
+    assert "...and" not in message
+    assert "ix_synthetic_43" in message
+
+
 def test_compatible_postgresql_startup_is_preflight_only(monkeypatch):
     from app.database import migration_preflight
 
@@ -199,3 +248,31 @@ def test_compatible_postgresql_startup_is_preflight_only(monkeypatch):
         monkeypatch.setattr(init_db, repair, fail_if_mutating)
 
     init_db.ensure_database_compatibility()
+
+
+def test_router_lifespan_composition_runs_database_preflight_once(monkeypatch):
+    preflight_calls = []
+    monkeypatch.setattr(
+        init_db,
+        "ensure_database_compatibility",
+        lambda: preflight_calls.append("called"),
+    )
+    monkeypatch.setattr(main_module.settings, "SENTRY_DSN", "")
+    monkeypatch.setattr(
+        main_module,
+        "engine",
+        SimpleNamespace(dispose=Mock()),
+    )
+    monkeypatch.setattr(
+        main_module,
+        "async_engine",
+        SimpleNamespace(dispose=AsyncMock()),
+    )
+
+    async def run_lifespan():
+        async with main_module.app.router.lifespan_context(main_module.app):
+            pass
+
+    asyncio.run(run_lifespan())
+
+    assert preflight_calls == ["called"]

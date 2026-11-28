@@ -40,7 +40,17 @@
     ".next-playwright/dev/types/**/*.ts",
     ".next-playwright/dev/dev/types/**/*.ts",
     ".next-playwright-13002/dev/types/**/*.ts",
-    ".next-playwright-13002/dev/dev/types/**/*.ts"
+    ".next-playwright-13002/dev/dev/types/**/*.ts",
+    ".next-playwright-56756/dev/types/**/*.ts",
+    ".next-playwright-56756/dev/dev/types/**/*.ts",
+    ".next-playwright-13001/dev/types/**/*.ts",
+    ".next-playwright-13001/dev/dev/types/**/*.ts",
+    ".next-playwright-24683/dev/types/**/*.ts",
+    ".next-playwright-24683/dev/dev/types/**/*.ts",
+    ".next-playwright-13200/dev/types/**/*.ts",
+    ".next-playwright-13200/dev/dev/types/**/*.ts",
+    ".next-playwright-13300/dev/types/**/*.ts",
+    ".next-playwright-13300/dev/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

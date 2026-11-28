@@ -1,5 +1,6 @@
 param(
-    [switch]$PrepareEpochBaselineOnly
+    [switch]$PrepareEpochBaselineOnly,
+    [switch]$PlacementMigrationReplayOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -211,6 +212,49 @@ try {
 
     Write-Output "PostgreSQL 18.6 isolated cluster: verified (loopback only)"
     Write-Output "Disposable database identity: verified before test DDL"
+    if ($PlacementMigrationReplayOnly) {
+        Set-Location $backendRoot
+        Write-Output "Running the Alembic placement migration replay and schema comparison."
+        & python -m pytest --confcutdir=tests/migration_infrastructure -q -s `
+            tests/migration_infrastructure/test_phase32n_reconciliation_postgresql.py
+        if ($LASTEXITCODE -ne 0) {
+            throw "PostgreSQL placement migration replay or schema comparison failed."
+        }
+
+        $downgradeDatabase = "qubira_test_downgrade_" +
+            [Guid]::NewGuid().ToString("N")
+        & $createdb -h 127.0.0.1 -p $port -U $owner $downgradeDatabase
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not create the isolated placement downgrade-test database."
+        }
+        $downgradeIdentity = Invoke-PsqlIdentity `
+            -Database $downgradeDatabase -User $owner -Port $port
+        if (
+            $downgradeIdentity.Count -ne 7 -or
+            $downgradeIdentity[0] -ne "18.6" -or
+            $downgradeIdentity[1] -ne $downgradeDatabase -or
+            $downgradeIdentity[2] -ne $owner -or
+            -not (Test-LoopbackAddress $downgradeIdentity[3]) -or
+            [System.IO.Path]::GetFullPath($downgradeIdentity[4]) -ne
+                [System.IO.Path]::GetFullPath($dataDirectory) -or
+            $downgradeIdentity[5] -ne "127.0.0.1" -or
+            [int]$downgradeIdentity[6] -ne $port
+        ) {
+            throw "The isolated downgrade database identity could not be verified."
+        }
+        $env:DATABASE_URL = "postgresql+psycopg://${owner}:${encodedPassword}@127.0.0.1:${port}/${downgradeDatabase}"
+        $env:ASYNC_DATABASE_URL = "postgresql+asyncpg://${owner}:${encodedPassword}@127.0.0.1:${port}/${downgradeDatabase}"
+        $env:QUBIRA_TEST_POSTGRESQL_URL = $env:DATABASE_URL
+        Write-Output "Running upgrade/downgrade regression tests in a separate disposable database."
+        & python -m pytest --confcutdir=tests/migration_infrastructure -q `
+            tests/migration_infrastructure/test_placement_migration_postgresql.py
+        if ($LASTEXITCODE -ne 0) {
+            throw "PostgreSQL placement upgrade/downgrade regression tests failed."
+        }
+        Write-Output "PostgreSQL placement migration replay verification passed."
+        return
+    }
+
     if ($PrepareEpochBaselineOnly) {
         @'
 import os

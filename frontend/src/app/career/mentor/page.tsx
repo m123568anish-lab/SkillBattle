@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import MentorLayout from "@/components/mentor/MentorLayout";
 import Link from "next/link";
 import { careerService } from "@/services/career.service";
@@ -31,23 +32,31 @@ export default function MentorPage() {
 
     if (loading) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-[#050816] px-6 text-center text-white">
-                <div className="h-12 w-12 animate-spin rounded-full border-4 border-cyan-400 border-t-transparent" />
-            </main>
+            <DashboardLayout>
+                <div className="flex min-h-[60vh] items-center justify-center text-center">
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--accent)] border-t-transparent" />
+                </div>
+            </DashboardLayout>
         );
     }
 
     if (!resumeId) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-[#050816] px-6 text-center text-white">
-                <div className="max-w-md rounded-3xl border border-white/10 bg-white/5 p-10">
-                    <h1 className="text-2xl font-black">Upload a resume to meet your mentor</h1>
-                    <p className="mt-3 text-slate-400">Your AI mentor uses your resume to tailor interview guidance.</p>
-                    <Link href="/career/resume" className="mt-6 inline-flex rounded-xl bg-cyan-500 px-5 py-3 font-bold text-slate-950">Upload a resume</Link>
+            <DashboardLayout>
+                <div className="flex min-h-[60vh] items-center justify-center text-center">
+                    <div className="max-w-md rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-10 shadow-2xl">
+                        <h1 className="text-2xl font-black text-[var(--text-primary)]">Upload a resume to meet your mentor</h1>
+                        <p className="mt-3 text-sm text-[var(--text-secondary)]">Your AI mentor uses your resume to tailor interview guidance.</p>
+                        <Link href="/career/resume" className="mt-6 inline-flex rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[var(--text-on-accent)] shadow-lg hover:opacity-90 transition">Upload a resume</Link>
+                    </div>
                 </div>
-            </main>
+            </DashboardLayout>
         );
     }
 
-    return <MentorLayout resumeId={resumeId} />;
+    return (
+        <DashboardLayout>
+            <MentorLayout resumeId={resumeId} />
+        </DashboardLayout>
+    );
 }

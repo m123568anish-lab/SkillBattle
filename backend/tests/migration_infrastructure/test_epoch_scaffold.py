@@ -14,6 +14,9 @@ def test_epoch_baseline_is_separate_and_has_one_root_revision() -> None:
 
     assert legacy_script.dir != epoch_script.dir
     assert legacy_script.get_heads() == ["f9a1b2c3d4e5"]
+    placement_revision = legacy_script.get_revision("f9a1b2c3d4e5")
+    assert placement_revision is not None
+    assert placement_revision.down_revision == "d1f5a8e7c2b4"
     assert len(epoch_script.get_heads()) == 1
     baseline = epoch_script.get_revision(epoch_script.get_heads()[0])
     assert baseline is not None

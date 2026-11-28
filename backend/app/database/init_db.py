@@ -244,7 +244,7 @@ def ensure_database_compatibility() -> None:
                 differences = report.get("schema_differences", [])
                 difference_summary = []
                 if isinstance(differences, list):
-                    for difference in differences[:20]:
+                    for difference in differences:
                         if not isinstance(difference, dict):
                             continue
                         operation = difference.get("operation", "unknown")
@@ -261,10 +261,6 @@ def ensure_database_compatibility() -> None:
                         difference_summary.append(
                             f"{operation}:{location or table or 'unknown'}:{target}"
                         )
-                if len(differences) > 20:
-                    difference_summary.append(
-                        f"...and {len(differences) - 20} more"
-                    )
                 raise RuntimeError(
                     "PostgreSQL schema preflight failed "
                     f"(revision={report.get('current_revision')!r}, "

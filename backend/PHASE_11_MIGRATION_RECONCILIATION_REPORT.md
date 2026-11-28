@@ -20,12 +20,11 @@ Proven facts from this checkout:
 - That placement revision adds 17 `questions` columns. It backfills only
   `question_kind`, `verification_status`, `approval_status`, and
   `lifecycle_state`; the other fields receive DDL defaults or remain nullable.
-- The repository does not contain the alleged 44-item comparison output,
-  sanitized catalog snapshot, or baseline database. The 44 differences cannot
-  be reproduced safely and completely from the checked-in evidence without
-  either executing a migration or obtaining a disposable database/snapshot.
-  This report therefore does not fabricate a 44-item list or claim that all
-  differences are explained.
+- The exact historical raw 44-item comparator output is not checked in. Its
+  object-level delta is nevertheless reproducible from repository metadata:
+  3 model-only tables, 17 model-only question columns, 23 model indexes absent
+  from the baseline, and 1 model foreign key absent from the baseline. This
+  accounts for 44 static objects. It does not establish live database state.
 - `MIGRATION_DATABASE_URL` is declared on the production worker in
   `render.yaml`, but the worker's import/startup path does not read it for
   normal queries and does not import a migration runner. It is required by the
@@ -128,8 +127,8 @@ or historical 44-item output is checked in. Executing the epoch migration to
 manufacture a reference database was prohibited, and no persistent or external
 database was contacted.
 
-Consequently, an exact 44-row table with historical and current definitions
-would be fabricated unless the following evidence is supplied:
+Consequently, the exact raw tuples, default rendering, and live index state
+cannot be reproduced unless the following evidence is supplied:
 
 1. A disposable PostgreSQL database or schema-only catalog dump representing
    the frozen baseline, including columns, types, nullability, defaults,
@@ -146,9 +145,58 @@ would be fabricated unless the following evidence is supplied:
 | D. Unexplained model/history drift | `failure_reasons` is nullable in the placement migration but non-nullable in the current model; current model client defaults and migration server defaults also differ for several fields. | Potential drift; obtain disposable PostgreSQL comparison before correction. |
 | E. Potential destructive/incompatible changes | Placement downgrade drops three tables and 17 columns; historical root performs unconditional drops; some legacy revisions contain raw backfills and PostgreSQL-specific casts. | Treat as blocked/high risk; no downgrade or migration was run. |
 
-The known placement/provenance objects account for the requested themes, but not
-for an unverified total of 44 Alembic autogenerate entries. The report leaves
-the remaining count explicitly unresolved.
+### Static 44-object inventory
+
+The static inventory below is the complete repository-derived object count.
+It is not asserted to be byte-for-byte identical to the original raw
+`compare_metadata()` output.
+
+| Object type | Table / name | Historical baseline | Current SQLAlchemy | Later migration accounting | Category |
+|---|---|---|---|---|---|
+| Table | `placement_jobs` | absent | 13 placement/job lifecycle columns | `f9a1b2c3d4e5` creates | A |
+| Table | `placement_source_records` | absent | 14 source/processing columns | `f9a1b2c3d4e5` creates | A |
+| Table | `placement_inventory_targets` | absent | 9 target/count columns | `f9a1b2c3d4e5` creates | A |
+| Column (17) | `questions.source_url` | absent | `VARCHAR(500)`, not null | migration adds with `""` default | B |
+| Column | `questions.source_classification` | absent | `VARCHAR(60)`, not null | migration adds/backfill default | B |
+| Column | `questions.company` | absent | `VARCHAR(120)`, not null | migration adds/backfill default | B |
+| Column | `questions.role` | absent | `VARCHAR(120)`, not null | migration adds/backfill default | B |
+| Column | `questions.assessment_round` | absent | `VARCHAR(80)`, not null | migration adds/backfill default | B |
+| Column | `questions.question_kind` | absent | `VARCHAR(40)`, not null | migration adds and backfills from legacy `question_type` | B |
+| Column | `questions.topic` | absent | `VARCHAR(120)`, not null | migration adds/backfill default | B |
+| Column | `questions.subtopic` | absent | `VARCHAR(120)`, not null | migration adds/backfill default | B |
+| Column | `questions.original_publish_date` | absent | `VARCHAR(30)`, nullable | migration adds nullable | B |
+| Column | `questions.license` | absent | `VARCHAR(300)`, not null | migration adds/backfill default | B |
+| Column | `questions.verification_status` | absent | `VARCHAR(40)`, not null | migration adds and backfills active/validated state | B |
+| Column | `questions.approval_status` | absent | `VARCHAR(40)`, not null | migration adds and backfills active/validated state | B |
+| Column | `questions.lifecycle_state` | absent | `VARCHAR(40)`, not null | migration adds and backfills PUBLISHED/NEEDS_REVIEW | B |
+| Column | `questions.duplicate_of_id` | absent | `INTEGER`, nullable | migration adds; no FK | B/D |
+| Column | `questions.failure_reasons` | absent | JSON, model not null | migration adds JSON nullable | D/E |
+| Column | `questions.canonical_hash` | absent | `VARCHAR(128)`, not null | migration adds/backfill default | B |
+| Column | `questions.reuse_permission` | absent | `VARCHAR(220)`, not null | migration adds/backfill default | B |
+| Index (23) | `ix_placement_jobs_job_type` | absent | `placement_jobs(job_type)` | migration creates | A |
+| Index | `ix_placement_jobs_status` | absent | `placement_jobs(status)` | migration creates | A |
+| Index | `ix_placement_jobs_idempotency_key` | absent | unique `placement_jobs(idempotency_key)` | migration creates; semantics need PostgreSQL replay | A |
+| Index | `ix_placement_source_records_company` | absent | `placement_source_records(company)` | migration creates | A |
+| Index | `ix_placement_source_records_role` | absent | `placement_source_records(role)` | migration creates | A |
+| Index | `ix_placement_source_records_source_url` | absent | unique `source_url` | migration unique constraint; verify physical index | A |
+| Index | `ix_placement_inventory_targets_company` | absent | `company` | migration creates | A |
+| Index | `ix_placement_inventory_targets_difficulty` | absent | `difficulty` | migration creates | A |
+| Index | `ix_placement_inventory_targets_role` | absent | `role` | model only; no explicit migration index | D |
+| Index | `ix_placement_inventory_targets_topic` | absent | `topic` | model only; no explicit migration index | D |
+| Index | `ix_placement_inventory_targets_question_type` | absent | `question_type` | model only; no explicit migration index | D |
+| Index | `ix_questions_source_classification` | absent | `source_classification` | migration creates | B |
+| Index | `ix_questions_company` | absent | `company` | migration creates | B |
+| Index | `ix_questions_role` | absent | `role` | migration creates | B |
+| Index | `ix_questions_assessment_round` | absent | `assessment_round` | migration creates | B |
+| Index | `ix_questions_question_kind` | absent | `question_kind` | migration creates | B |
+| Index | `ix_questions_topic` | absent | `topic` | migration creates | B |
+| Index | `ix_questions_verification_status` | absent | `verification_status` | migration creates | B |
+| Index | `ix_questions_lifecycle_state` | absent | `lifecycle_state` | migration creates | B |
+| Index | `ix_questions_duplicate_of_id` | absent | `duplicate_of_id` | migration creates; no FK | B/D |
+| Index | `ix_questions_canonical_hash` | absent | `canonical_hash` | migration creates | B |
+| Index | `ix_questions_subtopic` | absent | `subtopic` | model only; no explicit migration index | D |
+| Index | `ix_questions_approval_status` | absent | `approval_status` | model only; no explicit migration index | D |
+| Foreign key | `fk_questions_duplicate_of_id_questions` | absent | `questions.duplicate_of_id -> questions.id`, `SET NULL` | migration adds column only | D/E |
 
 ## 4. 77-versus-80 table reconciliation
 
@@ -211,18 +259,17 @@ PostgreSQL test and explicit approval.
 
 The root [README.md](../README.md) contains setup/deployment guidance but does
 not provide an authoritative Alembic baseline statement. The specialized
-[alembic_epoch/README.md](./alembic_epoch/README.md) already states the intended
-meaning: `094cdd2eab54` is a frozen historical epoch snapshot, the legacy head
-is separate, placement is a legacy revision, and no staging/production
-migration is certified.
+[alembic_epoch/README.md](./alembic_epoch/README.md) was corrected to state:
+`094cdd2eab54` is a frozen historical epoch snapshot, the legacy head is
+separate, placement is a legacy revision, downgrade is not automatic, and no
+staging/production migration is certified.
 
-No README edit was made in this phase because the available documentation
-already makes the required distinction. One stale statement remains in
-[ALEMBIC_MIGRATION_ARCHITECTURE.md](../docs/ALEMBIC_MIGRATION_ARCHITECTURE.md):
-it says there are 29 legacy revisions and names `d1f5a8e7c2b4` as head. The
-current checkout has 30 and head `f9a1b2c3d4e5`. This report records the fact;
-the architecture document was not edited because it is already an existing
-user change/context file and the task prohibited broad documentation edits.
+[ALEMBIC_MIGRATION_ARCHITECTURE.md](../docs/ALEMBIC_MIGRATION_ARCHITECTURE.md)
+still contains older graph prose that says there are 29 legacy revisions and
+names `d1f5a8e7c2b4` as head. The current checkout has 30 revisions and head
+`f9a1b2c3d4e5`. It was not edited because that existing architecture
+documentation is a broader, unrelated migration artifact and this phase required
+only the demonstrably stale epoch README correction.
 
 There is no repository evidence that any migration has run in staging or
 production. The placement README's statement that its revision is recorded as
@@ -275,7 +322,8 @@ All commands were local and used the repository's disposable test harness.
 |---|---|
 | Alembic legacy graph load | Passed: 30 revisions, head `f9a1b2c3d4e5`. |
 | Epoch graph load | Passed: 1 revision, head `094cdd2eab54`. |
-| Focused migration/preflight/state/database-url/provenance tests | Passed: 48; skipped: 2 PostgreSQL fixture tests; failed: 0. |
+| Focused migration/preflight/state/database-url/provenance tests | Passed: 50; skipped: 2 PostgreSQL fixture tests; failed: 0 after stale head expectations were corrected. |
+| Placement worker and startup migration-isolation tests | Passed: 15. |
 | Python syntax compilation (`app`, `alembic`, `alembic_epoch`, `run_migrations.py`) | Passed, exit code 0. |
 | `git diff --check` | Passed, exit code 0. |
 | Persistent PostgreSQL, staging, or production migration | Not run. |
@@ -309,4 +357,36 @@ epoch-runner path, staging execution flag, DDL, deployment, Render-service
 change, credential removal, rotation, reset, stash, discard, or broad Git
 operation was performed. Existing frontend changes and untracked placement
 assets were preserved.
+
+## Follow-up — Render startup schema mismatch
+
+The current startup incident reports `d1f5a8e7c2b4`, which is the verified
+direct parent of placement revision `f9a1b2c3d4e5`. The fail-closed startup
+preflight is behaving as designed: the API models are ahead of the recorded
+database schema, so startup must remain blocked until an authorized migration
+is applied and verified.
+
+The placement revision was corrected to align its final schema with current
+SQLAlchemy metadata: temporary backfill defaults are removed, JSON fields have
+the model's non-null contract, model indexes and the self-referential
+`duplicate_of_id` foreign key are created, and unique index/constraint
+definitions now match the model. The disposable PostgreSQL regression test
+now expects zero metadata differences immediately after the placement
+revision, and verifies legacy question preservation. It was skipped here
+because there is no configured loopback PostgreSQL fixture.
+
+There are no router-defined startup lifespans in this checkout; the sole
+application lifespan in `app/main.py` calls compatibility preflight once.
+FastAPI's `merged_lifespan` frames are router-lifespan composition, not
+repeated invocations of the compatibility check. A regression test exercises
+the composed application lifespan and verifies one call.
+
+This follow-up was validated by the complete backend suite: 358 passed, 19
+skipped. PostgreSQL-specific migration replay remains unverified locally.
+Environment inspection found no database credentials or runtime identity
+markers, and no PostgreSQL server/client tooling. Therefore no environment
+(production or staging) was connected to, no database identity was confirmed,
+and no migration or deployment was performed. Render startup is not claimed
+as fixed until an authorized database identity, migration, deployment, and
+health check are verified.
 

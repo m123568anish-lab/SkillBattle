@@ -92,3 +92,6 @@ coverage/
 
 backups/
 .neon
+
+.next-playwright*/
+test-results/

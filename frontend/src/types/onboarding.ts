@@ -1,17 +1,21 @@
 export interface OnboardingData {
-  // Step 2
+  // Step 1: Languages
   languages: string[];
 
-  // Step 3
+  // Step 2: Companies
   companies: string[];
 
-  // Step 4
+  // Step 3: Skill & Academic
   level: string;
   confidence: number;
   target: string;
   graduationYear: string;
 
-  // Step 5
+  // Step 4: Goals
   goals: string[];
+
+  // Step 5: Study Schedule
   dailyHours: number;
+  weeklyDays?: number;
+  studyPace?: "Steady" | "Accelerated" | "Bootcamp";
 }

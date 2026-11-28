@@ -1,11 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
-import AchievementWidget from "@/components/dashboard/AchievementWidget";
-import CalendarHeatmap from "@/components/dashboard/CalendarHeatmap";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
 import ProgressStepper from "@/components/onboarding/ProgressStepper";
-import BattleArenaCard from "@/components/dashboard/BattleArenaCard";
-import LeaderboardWidget from "@/components/dashboard/LeaderboardWidget";
 import WelcomeStep from "@/components/onboarding/WelcomeStep";
 import LanguageStep from "@/components/onboarding/LanguageStep";
 import CompanyStep from "@/components/onboarding/CompanyStep";
@@ -25,20 +21,24 @@ export default function OnboardingPage() {
     data,
     nextStep,
     previousStep,
+    goToStep,
     updateData,
   } = useOnboarding();
   const updateUserPartial = useAuthStore((state) => state.updateUserPartial);
   const [roadmapResult, setRoadmapResult] = useState<OnboardingRoadmapResult | null>(null);
+
   const generateRoadmap = useCallback(async () => {
     const result = await saveOnboarding(data);
     updateUserPartial({ onboarding_completed: true });
     return result;
   }, [data, updateUserPartial]);
+
   const finishRoadmapStep = useCallback((result: OnboardingRoadmapResult | null) => {
     updateUserPartial({ onboarding_completed: true });
     setRoadmapResult(result);
     nextStep();
   }, [nextStep, updateUserPartial]);
+
   const retryRoadmap = useCallback(async () => {
     const result = await generateRoadmap();
     setRoadmapResult(result);
@@ -46,22 +46,38 @@ export default function OnboardingPage() {
   }, [generateRoadmap]);
 
   return (
-    <OnboardingLayout step={step}>
-      <ProgressStepper
-        step={step}
-        total={7}
-      />
+    <OnboardingLayout
+      step={step}
+      totalSteps={6}
+      onJumpToStep={(targetStep) => {
+        if (targetStep <= step) {
+          goToStep(targetStep);
+        }
+      }}
+      summary={{
+        languagesCount: data.languages.length,
+        companiesCount: data.companies.length,
+        level: data.level,
+        target: data.target,
+        goalsCount: data.goals.length,
+        dailyHours: data.dailyHours,
+      }}
+    >
+      <div className="mb-6 lg:hidden">
+        <ProgressStepper
+          step={step}
+          total={7}
+        />
+      </div>
 
-      {/* STEP 1 */}
-
+      {/* STEP 1: Welcome */}
       {step === 0 && (
         <WelcomeStep
           onNext={nextStep}
         />
       )}
 
-      {/* STEP 2 */}
-
+      {/* STEP 2: Programming Languages */}
       {step === 1 && (
         <LanguageStep
           selected={data.languages}
@@ -74,8 +90,7 @@ export default function OnboardingPage() {
         />
       )}
 
-      {/* STEP 3 */}
-
+      {/* STEP 3: Company Preferences */}
       {step === 2 && (
         <>
           <button
@@ -97,8 +112,7 @@ export default function OnboardingPage() {
         </>
       )}
 
-      {/* STEP 4 */}
-
+      {/* STEP 4: Skill Assessment */}
       {step === 3 && (
         <SkillStep
           level={data.level}
@@ -113,8 +127,7 @@ export default function OnboardingPage() {
         />
       )}
 
-      {/* STEP 5 */}
-
+      {/* STEP 5: Learning Goals & Pace */}
       {step === 4 && (
         <GoalStep
           selected={data.goals}
@@ -130,8 +143,7 @@ export default function OnboardingPage() {
         />
       )}
 
-      {/* STEP 6 */}
-
+      {/* STEP 6: AI Roadmap Generation */}
       {step === 5 && (
         <RoadmapStep
           onGenerate={generateRoadmap}
@@ -139,8 +151,7 @@ export default function OnboardingPage() {
         />
       )}
 
-      {/* STEP 7 */}
-
+      {/* STEP 7: Blueprint Preview & Launch */}
       {step === 6 && (
         <RoadmapPreview
           roadmap={roadmapResult?.roadmap ?? null}
