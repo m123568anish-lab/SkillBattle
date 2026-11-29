@@ -1,7 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: none -> 1.0.0
-- Modified principles: none (initial constitution)
+- Version change: 1.0.0 -> 1.0.1
+- Modified principles:
+  - I. Preservation and Contract Compatibility — clarified that evidence must precede boundary changes
+  - III. Safety and Least-Privilege Data Handling — clarified the read-only brief and manifest evidence sources
+  - VII. Traceability and Quality Gates — aligned exact test evidence and binary fail rules
 - Added sections: migration mode, evidence and preservation, architecture boundaries,
   delivery and testing, data and deployment safety, development workflow, governance
 - Removed sections: none
@@ -111,6 +114,11 @@ Missing evidence, absent required upstream artifacts, or unverified claims MUST 
   `node_modules/next/dist/docs/` guidance. Frontend work MUST preserve existing routing,
   i18n, component, and state conventions unless a verified upstream design requires a
   compatible change.
+- The authoritative frontend implementation manifest is `frontend/package.json`.
+  It declares Next.js 16.4.5 and Node.js >=20.19.0. The root `package.json` currently
+  declares Next.js 16.2.9 and Node.js >=20.9.0; downstream agents MUST flag and resolve
+  this configuration inconsistency before frontend build or runtime validation rather than
+  silently propagating conflicting versions.
 - No source change may masquerade as a whole-product rebuild. Scope and implemented
   findings MUST be stated exactly.
 
@@ -131,6 +139,8 @@ Missing evidence, absent required upstream artifacts, or unverified claims MUST 
 - `.github/modernize/rearchitecture/board.md` — current phase and task dependencies.
 - `.github/modernize/rearchitecture/clarification.md` — confirmed scope and safety boundaries.
 - `.github/modernize/rearchitecture/artifacts/project-topology.md` — G1/G2 module grouping.
+- `C:\Users\manish gupta\AppData\Roaming\Code\agentSessionData\07c483a1-6452-4709-8967-5e9c97f358ca\attachments\8e26f2fc-57f1-4487-b7e5-3dfdf0296529\Pasted text #1.txt`
+  — read-only implementation mission and Phase 1 through partial Phase 7 requirements.
 - `AGENTS.md` — repository-level Next.js documentation requirement.
 - `package.json` and `frontend/package.json` — exact local Next.js/Node/frontend versions.
 - `backend/requirements.txt` — exact FastAPI, SQLAlchemy, PostgreSQL, and migration dependencies.
@@ -143,15 +153,21 @@ Missing evidence, absent required upstream artifacts, or unverified claims MUST 
 - `project-topology.md#Module Groups` → G1 backend/data and G2 frontend/Battle Arena task boundaries.
 - `project-topology.md#Test modules absent` → Requirement for explicit downstream test strategy.
 - `board.md#Phase: Foundation` → Initial constitution scope and downstream dependency gate.
-- `package.json#dependencies.next=16.4.5` and `frontend/package.json#engines.node>=20.19.0`
-  → Target technology stack.
+- `Pasted text #1.txt#1-7` → Brownfield implementation scope, no-production boundary,
+  backend/arena requirements, and partial testing requirements.
+- `frontend/package.json#dependencies.next=16.4.5` and
+  `frontend/package.json#engines.node>=20.19.0` → Authoritative frontend target stack.
+- `package.json#dependencies.next=16.2.9` and `package.json#engines.node>=20.9.0`
+  → Documented duplicate configuration inconsistency requiring downstream resolution.
 - `backend/requirements.txt#fastapi/alembic/sqlalchemy/asyncpg/psycopg`
   → Target backend and database stack.
 
 ## Test Results
 
-- Command: No builds or tests run; this task produced governance documentation only.
-- Passed: 0
+- Command: PowerShell structural validation of version, ratification/amendment dates,
+  brief/manifest references, no-production-change boundary, PostgreSQL evidence, and
+  unexplained placeholder tokens.
+- Passed: 9
 - Failed: 0
 - Skipped: 0
 
@@ -168,4 +184,4 @@ Any Constitution violation is CRITICAL and MUST fail its owning quality gate. Am
 that may enable a destructive database or deployment operation MUST be escalated to the
 coordinator before work proceeds.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.0.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
