@@ -37,6 +37,7 @@ from app.core.security import (
     verify_neon_token,
 )
 from app.core.security.jwt import JWT_DECODE_ERRORS, jwt_manager
+from app.core.security.roles import AccountRole, RoleResolutionError, resolve_account_role
 
 from app.database.session import get_db
 
@@ -422,9 +423,11 @@ async def get_current_admin(
     ),
 
 ) -> User:
-
-    role = (getattr(current_user, "role", "") or "").strip().lower()
-    if current_user.is_superuser or role in {"admin", "platform_admin", "platform_support", "platform_analyst"}:
+    try:
+        account_role = resolve_account_role(current_user)
+    except RoleResolutionError:
+        account_role = None
+    if account_role is AccountRole.ADMIN:
         return current_user
 
     raise HTTPException(

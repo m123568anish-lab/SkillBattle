@@ -10,6 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.session import get_db
 from app.core.dependencies import get_current_admin, get_current_user
+from app.core.security.roles import (
+    AccountRole,
+    RoleResolutionError,
+    resolve_account_role,
+)
 from app.models.user import User
 from app.modules.college.schemas import (
     CollegeRegisterRequest,
@@ -406,9 +411,24 @@ async def get_college_dashboard(
     current_user: User = Depends(get_current_user),
 ):
     """Fetch complete College Placement Cell Dashboard & Analytics. Restricted to college staff."""
-    role = getattr(current_user, "role", "user").lower()
-    if role not in ["college_admin", "placement_officer", "faculty", "admin"] and not current_user.is_superuser:
+    try:
+        account_role = resolve_account_role(current_user)
+    except RoleResolutionError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account role is missing or invalid.",
+        ) from exc
+    if account_role not in {AccountRole.COLLEGE, AccountRole.ADMIN}:
         raise HTTPException(status_code=403, detail="College staff permissions required. Students cannot access college dashboard analytics.")
+    if (
+        account_role is AccountRole.COLLEGE
+        and (getattr(current_user, "status", "") or "").strip().upper()
+        not in {"ACTIVE", "APPROVED"}
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="College verification is required to access this dashboard.",
+        )
 
     return await college_service.get_college_dashboard(db, current_user)
 

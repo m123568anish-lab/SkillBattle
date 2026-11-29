@@ -7,6 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_admin, get_current_user
+from app.core.security.roles import (
+    AccountRole,
+    RoleResolutionError,
+    resolve_account_role,
+)
 from app.database.session import get_db
 from app.models.company import JobPosting
 from app.models.user import User
@@ -67,6 +72,18 @@ async def dashboard(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    try:
+        account_role = resolve_account_role(current_user)
+    except RoleResolutionError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail="Your account role is missing or invalid.",
+        ) from exc
+    if account_role is not AccountRole.COMPANY:
+        raise HTTPException(
+            status_code=403,
+            detail="The company dashboard is only available to company accounts.",
+        )
     data = await company_service.get_dashboard(db, current_user)
     return CompanyDashboardResponse(**data)
 

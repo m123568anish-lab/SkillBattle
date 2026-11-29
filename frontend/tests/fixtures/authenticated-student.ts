@@ -7,6 +7,8 @@ export const testStudent = {
   username: "e2e_student",
   full_name: "E2E Student",
   role: "student",
+  account_type: "STUDENT" as const,
+  resolved_role: "student" as const,
   is_verified: true,
   onboarding_completed: true,
 };
@@ -41,13 +43,26 @@ export async function authenticateStudent(
   page: Page,
   options: {
     role?: string;
+    accountType?: "STUDENT" | "COLLEGE" | "COMPANY";
+    requestedRole?: string | null;
+    resolvedRole?: "student" | "college" | "company" | "admin" | null;
+    status?: string;
+    isSuperuser?: boolean;
     dashboard?: Partial<DashboardResponse>;
     onboardingCompleted?: boolean;
+    onStudentDashboardRequest?: () => void;
   } = {},
 ) {
   const user = {
     ...testStudent,
     role: options.role ?? testStudent.role,
+    account_type: options.accountType ?? testStudent.account_type,
+    requested_role: options.requestedRole ?? null,
+    resolved_role: options.resolvedRole !== undefined
+      ? options.resolvedRole
+      : testStudent.resolved_role,
+    status: options.status ?? "ACTIVE",
+    is_superuser: options.isSuperuser ?? false,
     onboarding_completed: options.onboardingCompleted ?? testStudent.onboarding_completed,
   };
   const dashboard = {
@@ -94,6 +109,10 @@ export async function authenticateStudent(
     const path = requestUrl.pathname;
     if (path.endsWith("/auth/me")) {
       return route.fulfill({ json: user });
+    }
+    if (path === "/api/v1/dashboard") {
+      options.onStudentDashboardRequest?.();
+      return route.fulfill({ json: dashboard });
     }
     if (path.endsWith("/dashboard")) {
       return route.fulfill({ json: dashboard });

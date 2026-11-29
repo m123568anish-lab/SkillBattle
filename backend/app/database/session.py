@@ -22,7 +22,9 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy import event
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import ORMExecuteState, Session as SyncSession
+from fastapi import HTTPException
 
 from app.core.config import normalize_async_database_url, settings
 
@@ -159,7 +161,17 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
                 and session.sync_session.info.get(_REQUEST_HAS_WRITES)
             ):
                 await session.commit()
-        except Exception:
+        except HTTPException:
+            try:
+                if not session.is_active or session.in_transaction():
+                    await session.rollback()
+            except Exception as rollback_error:
+                logger.error(
+                    "Database rollback failed (%s)",
+                    type(rollback_error).__name__,
+                )
+            raise
+        except SQLAlchemyError as exc:
             try:
                 await session.rollback()
             except Exception as rollback_error:
@@ -168,7 +180,21 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
                     type(rollback_error).__name__,
                 )
             logger.exception(
-                "Database transaction failed during request handling or commit; rollback attempted."
+                "Database transaction failed; rollback attempted (error_type=%s).",
+                type(exc).__name__,
+            )
+            raise
+        except Exception as exc:
+            try:
+                await session.rollback()
+            except Exception as rollback_error:
+                logger.error(
+                    "Database rollback failed (%s)",
+                    type(rollback_error).__name__,
+                )
+            logger.exception(
+                "Request handling failed; database rollback attempted (error_type=%s).",
+                type(exc).__name__,
             )
             raise
         finally:

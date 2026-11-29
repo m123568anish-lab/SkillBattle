@@ -230,7 +230,7 @@ export const sidebarCategories: SidebarCategory[] = [
     ],
   },
   {
-    id: "account",
+    id: "account-profile",
     label: "Account",
     items: [
       { title: "Profile", href: "/profile", icon: User, category: "account" },

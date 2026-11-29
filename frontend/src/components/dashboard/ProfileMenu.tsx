@@ -39,16 +39,17 @@ export default function ProfileMenu() {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
-  const dashboard = useDashboardStore((s) => s.dashboard);
+  const storedDashboard = useDashboardStore((s) => s.dashboard);
+  const dashboard = user?.resolved_role === "student" ? storedDashboard : null;
   const dashboardLoading = useDashboardStore((s) => s.loading);
   const loadDashboard = useDashboardStore((s) => s.loadDashboard);
 
   // Reconcile dashboard telemetry if not yet loaded in store
   useEffect(() => {
-    if (user?.id && !dashboard && !dashboardLoading) {
+    if (user?.resolved_role === "student" && user.id && !dashboard && !dashboardLoading) {
       void loadDashboard(user.id);
     }
-  }, [user?.id, dashboard, dashboardLoading, loadDashboard]);
+  }, [user?.id, user?.resolved_role, dashboard, dashboardLoading, loadDashboard]);
 
   const dashboardStats = dashboard?.stats;
   const statsAvailable = Boolean(dashboardStats);
@@ -101,10 +102,9 @@ export default function ProfileMenu() {
   }, [isMenuOpen]);
 
   const menuSections = useMemo(() => {
-    const role = (user?.role || user?.account_type || "student").toLowerCase();
-    const isAdmin = Boolean(user?.is_superuser || role.includes("admin"));
-    const isCollege = role.includes("college");
-    const isCompany = role.includes("company");
+    const isAdmin = user?.resolved_role === "admin";
+    const isCollege = user?.resolved_role === "college";
+    const isCompany = user?.resolved_role === "company";
 
     const primaryLinks = [
       {

@@ -9,15 +9,15 @@ function captureConsoleErrors(page: import("@playwright/test").Page) {
   return errors;
 }
 
-for (const { role, href } of [
-  { role: "student", href: "/dashboard" },
-  { role: "college_admin", href: "/college/dashboard" },
-  { role: "recruiter", href: "/company/dashboard" },
-  { role: "platform_admin", href: "/admin" },
+for (const { role, resolvedRole, accountType, href } of [
+  { role: "student", resolvedRole: "student" as const, accountType: "STUDENT" as const, href: "/dashboard" },
+  { role: "college_admin", resolvedRole: "college" as const, accountType: "COLLEGE" as const, href: "/college/dashboard" },
+  { role: "recruiter", resolvedRole: "company" as const, accountType: "COMPANY" as const, href: "/company/dashboard" },
+  { role: "platform_admin", resolvedRole: "admin" as const, accountType: "STUDENT" as const, href: "/admin" },
 ]) {
   test(`mobile brand controls stay independent for ${role}`, async ({ page }) => {
     const consoleErrors = captureConsoleErrors(page);
-    await authenticateStudent(page, { role });
+    await authenticateStudent(page, { role, resolvedRole, accountType });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/profile");
 
@@ -84,7 +84,7 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
 
 test("admin mobile drawer keeps its role route and closes on successful navigation", async ({ page }) => {
   const consoleErrors = captureConsoleErrors(page);
-  await authenticateStudent(page, { role: "platform_admin" });
+  await authenticateStudent(page, { role: "platform_admin", resolvedRole: "admin" });
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/admin");
 

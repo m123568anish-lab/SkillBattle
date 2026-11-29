@@ -14,6 +14,7 @@ export interface User {
     role: string;
     account_type?: "STUDENT" | "COLLEGE" | "COMPANY";
     requested_role?: string | null;
+    resolved_role?: "student" | "college" | "company" | "admin" | null;
     onboarding_completed?: boolean;
     status?: string;
     is_verified: boolean;

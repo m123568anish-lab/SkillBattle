@@ -21,6 +21,10 @@ function isProtectedRoute(pathname: string): boolean {
   return PROTECTED_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function isDashboardRoute(pathname: string): boolean {
+  return ["/dashboard", "/college/dashboard", "/company/dashboard", "/admin"].includes(pathname);
+}
+
 export function AuthGuard({ children }: AuthGuardProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -58,12 +62,24 @@ export function AuthGuard({ children }: AuthGuardProps) {
     }
 
     if (isAuthenticated && user && user.onboarding_completed === true && pathname === "/onboarding") {
-      router.replace(getDashboardPath(user));
+      const destination = getDashboardPath(user);
+      if (destination !== "/") router.replace(destination);
       return;
     }
 
     if (isAuthenticated && pathname === "/login") {
-      if (user) router.replace(getPostLoginPath(user));
+      if (user) {
+        const destination = getPostLoginPath(user);
+        if (destination !== "/login") router.replace(destination);
+      }
+      return;
+    }
+
+    if (isAuthenticated && user && isDashboardRoute(pathname)) {
+      const destination = getDashboardPath(user);
+      if (destination !== "/" && pathname !== destination) {
+        router.replace(destination);
+      }
       return;
     }
   }, [loading, status, isAuthenticated, pathname, router, user]);
@@ -107,6 +123,29 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const organizationSetupRequired = Boolean(user && getPostLoginPath(user) === "/organization-setup");
   if (!isAuthenticated || !user || user.is_verified === false || (organizationSetupRequired && pathname !== "/organization-setup")) {
     return null;
+  }
+
+  if (
+    isProtected &&
+    !["student", "college", "company", "admin"].includes(user.resolved_role ?? "")
+  ) {
+    return (
+      <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] text-center text-[var(--text-secondary)]">
+        Your account role is missing or invalid. Contact support for assistance.
+      </div>
+    );
+  }
+
+  if (isDashboardRoute(pathname)) {
+    const destination = getDashboardPath(user);
+    if (destination === "/") {
+      return (
+        <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] text-center text-[var(--text-secondary)]">
+          Your account role is missing or invalid. Contact support for assistance.
+        </div>
+      );
+    }
+    if (pathname !== destination) return null;
   }
 
   return <>{children}</>;

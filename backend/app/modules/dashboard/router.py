@@ -20,6 +20,11 @@ from app.database.session import get_db
 from app.models.user import User
 
 from app.core.dependencies import get_current_user
+from app.core.security.roles import (
+    AccountRole,
+    RoleResolutionError,
+    resolve_account_role,
+)
 
 from app.modules.dashboard.schemas import DashboardResponse
 from app.modules.dashboard.service import dashboard_service
@@ -46,9 +51,14 @@ async def get_dashboard(
 
 ):
     user_id = str(current_user.id)
-    account_type = (getattr(current_user, "account_type", "STUDENT") or "STUDENT").upper()
-    role = (getattr(current_user, "role", "user") or "user").lower()
-    if account_type != "STUDENT" or role not in {"student", "user"}:
+    try:
+        account_role = resolve_account_role(current_user)
+    except RoleResolutionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account role is missing or invalid.",
+        ) from exc
+    if account_role is not AccountRole.STUDENT:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="The student dashboard is only available to student accounts.",

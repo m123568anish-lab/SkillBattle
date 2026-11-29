@@ -44,9 +44,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const profileRef = useRef<HTMLDivElement>(null);
   const activeTab = params.get("tab") || "overview";
   const activeItem = navGroups.flatMap((group) => group.items).find((item) => item.tab === activeTab);
-  const role = (user?.role || "").toLowerCase();
-  const accountType = (user?.account_type || user?.requested_role || "").toLowerCase();
-  const isAdmin = Boolean(user?.is_superuser || role.includes("admin") || role.includes("platform") || accountType.includes("admin") || accountType.includes("platform"));
+  const isAdmin = user?.resolved_role === "admin";
   const filteredGroups = useMemo(() => {
     const query = navSearch.trim().toLowerCase();
     if (!query) return navGroups;
