@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { getWebSocketAuthToken } from "@/lib/api";
 import { API_ORIGIN } from "@/lib/api-origin.mjs";
 
 export type BattleSocketEvent =
@@ -35,11 +36,9 @@ export interface UseBattleSocketReturn {
   lastMessage: BattleSocketMessage | null;
 }
 
-function buildWsUrl(battleId: string, userId?: string): string {
+function buildWsUrl(battleId: string): string {
   const wsBase = API_ORIGIN.replace(/^http/, "ws");
-  const url = new URL(`${wsBase}/api/v1/battle/ws/${battleId}`);
-  if (userId) url.searchParams.set("user_id", userId);
-  return url.toString();
+  return new URL(`${wsBase}/api/v1/battle/ws/${battleId}`).toString();
 }
 
 export function useBattleSocket({
@@ -48,7 +47,9 @@ export function useBattleSocket({
   maxRetries = 5,
 }: UseBattleSocketOptions): UseBattleSocketReturn {
   const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const wsRef = useRef<WebSocket | null>(null);
+  const connectGeneration = useRef(0);
   const retryCount = useRef(0);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [connected, setConnected] = useState(false);
@@ -60,8 +61,13 @@ export function useBattleSocket({
     onMessageRef.current = onMessage;
   }, [onMessage]);
 
-  const connect = useCallback(() => {
-    if (!battleId) return;
+  const connect = useCallback(async () => {
+    if (!battleId || !isAuthenticated) {
+      setConnected(false);
+      return;
+    }
+    const generation = ++connectGeneration.current;
+    setConnected(false);
 
     // Close existing socket if any
     if (wsRef.current) {
@@ -69,30 +75,37 @@ export function useBattleSocket({
       wsRef.current.close();
     }
 
-    let url: string;
+    let token: string | null;
     try {
-      url = buildWsUrl(battleId, user?.id);
+      token = await getWebSocketAuthToken();
     } catch {
+      setConnected(false);
       return;
     }
+    if (generation !== connectGeneration.current || !token) return;
 
     let ws: WebSocket;
     try {
-      ws = new WebSocket(url);
+      ws = new WebSocket(buildWsUrl(battleId));
     } catch {
+      setConnected(false);
       return;
     }
 
     wsRef.current = ws;
 
     ws.onopen = () => {
-      retryCount.current = 0;
-      setConnected(true);
+      if (generation !== connectGeneration.current) return;
+      ws.send(JSON.stringify({ event: "authenticate", data: { token } }));
     };
 
     ws.onmessage = (ev) => {
       try {
         const msg: BattleSocketMessage = JSON.parse(ev.data);
+        if (msg.event === "state_sync") {
+          retryCount.current = 0;
+          setConnected(true);
+        }
         setLastMessage(msg);
         onMessageRef.current?.(msg);
       } catch {
@@ -114,11 +127,13 @@ export function useBattleSocket({
     ws.onerror = () => {
       // onerror is followed by onclose, so reconnection is handled there
     };
-  }, [battleId, user?.id, maxRetries]);
+  }, [battleId, isAuthenticated, user?.id, maxRetries]);
 
   useEffect(() => {
-    connect();
+    void connect();
     return () => {
+      connectGeneration.current += 1;
+      setConnected(false);
       if (retryTimer.current) clearTimeout(retryTimer.current);
       if (wsRef.current) {
         wsRef.current.onclose = null;

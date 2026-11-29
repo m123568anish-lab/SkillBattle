@@ -24,9 +24,10 @@ import { api } from "@/lib/api";
 
 interface BattleDetailsProps {
   battleId: string;
+  initialLanguage: string | undefined;
 }
 
-export default function BattleDetails({ battleId }: BattleDetailsProps) {
+export default function BattleDetails({ battleId, initialLanguage }: BattleDetailsProps) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const [battle, setBattle] = useState<BattleRecord | null>(null);
@@ -323,7 +324,13 @@ export default function BattleDetails({ battleId }: BattleDetailsProps) {
             <p className="mt-1 text-xs text-[var(--text-secondary)] mb-4">
               Real-time telemetry and execution output.
             </p>
-            <BattleDetailClient id={battleId} battle={battle} onRefresh={loadBattle} />
+            <BattleDetailClient
+              key={`${battleId}:${initialLanguage ?? ""}`}
+              id={battleId}
+              battle={battle}
+              initialLanguage={initialLanguage}
+              onRefresh={loadBattle}
+            />
           </div>
 
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">

@@ -16,8 +16,12 @@ from typing import Any
 
 try:
     import jwt as jwt_lib
+    JWT_DECODE_ERRORS = (jwt_lib.PyJWTError, ValueError, TypeError)
 except ModuleNotFoundError:  # pragma: no cover - fallback for environments with python-jose
     from jose import jwt as jwt_lib
+    from jose.exceptions import JWTError
+
+    JWT_DECODE_ERRORS = (JWTError, ValueError, TypeError)
 
 from app.core.config import settings
 
@@ -60,6 +64,8 @@ class JWTManager:
     def create_refresh_token(
         self,
         user_id: str,
+        *,
+        session_id: str | None = None,
     ) -> str:
 
         import secrets
@@ -67,7 +73,7 @@ class JWTManager:
         payload = {
             "sub": str(user_id),
             "type": "refresh",
-            "jti": secrets.token_hex(16),
+            "jti": session_id or secrets.token_hex(16),
             "exp": datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
             "iat": datetime.now(timezone.utc),
         }

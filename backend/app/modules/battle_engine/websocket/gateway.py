@@ -72,6 +72,7 @@ class BattleGateway:
 
             connection_manager.disconnect(
                 user_id,
+                expected_websocket=websocket,
             )
 
             await connection_manager.broadcast(
@@ -89,6 +90,7 @@ class BattleGateway:
 
             connection_manager.disconnect(
                 user_id,
+                expected_websocket=websocket,
             )
 
 

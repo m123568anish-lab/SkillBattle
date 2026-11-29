@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -40,6 +41,10 @@ async def test_disconnect_during_broadcast_does_not_interrupt_other_sockets(monk
     healthy = FakeWebSocket()
     churned = FakeWebSocket(fail_event="player_joined")
     await manager.connect("battle-1", healthy)
+    monkeypatch.setattr(
+        "app.modules.battle.router._authenticate_battle_websocket",
+        AsyncMock(return_value=SimpleNamespace(id="user-1")),
+    )
     monkeypatch.setattr("app.modules.battle.router.battle_ws", manager)
 
     await battle_socket(churned, "battle-1")

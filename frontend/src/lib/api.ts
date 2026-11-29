@@ -55,6 +55,13 @@ function getNeonToken(): Promise<string | null> {
     return neonTokenPromise;
 }
 
+export async function getWebSocketAuthToken(): Promise<string | null> {
+    const neonToken = await getNeonToken();
+    if (neonToken) return neonToken;
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("access_token");
+}
+
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
     if (typeof window !== "undefined") {
         const token = await getNeonToken();

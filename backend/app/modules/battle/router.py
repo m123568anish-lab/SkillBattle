@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect, Query
+from fastapi import status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -8,8 +9,10 @@ import math
 from datetime import datetime
 
 from app.database.session import get_db
+from app.database.session import AsyncSessionLocal
 from app.models.user import User
 from app.core.dependencies import get_current_user
+from app.core.security.websocket import authenticate_websocket_user
 from app.models.battle import BattleParticipant, BattleResult, BattleRoom, BattleSubmission
 
 from app.modules.battle.schemas import (
@@ -474,12 +477,43 @@ async def get_battle_result(
 # WebSocket Endpoint with Reconnect & Sync Support
 # ==========================================================
 
+async def _authenticate_battle_websocket(
+    websocket: WebSocket,
+    battle_id: str,
+) -> User | None:
+    current_user = await authenticate_websocket_user(
+        websocket,
+        claimed_user_id=websocket.query_params.get("user_id"),
+    )
+    if current_user is None:
+        return None
+
+    async with AsyncSessionLocal() as db:
+        battle = await battle_repository.get_battle(db, battle_id)
+        participant = await battle_repository.get_participant(
+            db, battle_id, str(current_user.id)
+        )
+    if battle is None or participant is None:
+        await websocket.close(code=4403)
+        return None
+    if battle.status not in {"waiting", "running"}:
+        await websocket.close(code=4403)
+        return None
+
+    return current_user
+
+
 @router.websocket("/ws/{battle_id}")
 async def battle_socket(
     websocket: WebSocket,
     battle_id: str,
 ):
-    if not await battle_ws.connect(battle_id, websocket):
+    current_user = await _authenticate_battle_websocket(websocket, battle_id)
+    if current_user is None:
+        return
+
+    user_id = str(current_user.id)
+    if not await battle_ws.connect(battle_id, websocket, user_id=user_id):
         return
 
     try:
@@ -499,7 +533,8 @@ async def battle_socket(
                 continue
 
             event = message.get("event")
-            data = message.get("data") or {}
+            data = message.get("data")
+            data = data if isinstance(data, dict) else {}
 
             # Handle heartbeats or sync
             if event == "ping":
@@ -509,7 +544,11 @@ async def battle_socket(
             # Defensive validation: Only permit approved client event types
             allowed_events = {"ping", "chat", "telemetry", "typing", "ready"}
             if event in allowed_events:
-                await battle_ws.broadcast(battle_id, event, data)
+                await battle_ws.broadcast(
+                    battle_id,
+                    event,
+                    {**data, "user_id": user_id},
+                )
 
     except WebSocketDisconnect:
         logger.debug("Battle WebSocket disconnected normally: battle_id=%s", battle_id)
@@ -522,12 +561,13 @@ async def battle_socket(
         )
     finally:
         if battle_ws.is_registered(battle_id, websocket):
-            battle_ws.disconnect(battle_id, websocket)
-            await battle_ws.broadcast(
-                battle_id,
-                BattleEvent.PLAYER_LEFT.value,
-                {"players": battle_ws.room_size(battle_id)},
-            )
+            disconnected_user_id = battle_ws.disconnect(battle_id, websocket)
+            if disconnected_user_id is not None:
+                await battle_ws.broadcast(
+                    battle_id,
+                    BattleEvent.PLAYER_LEFT.value,
+                    {"players": battle_ws.room_size(battle_id)},
+                )
 
 
 # ==========================================================

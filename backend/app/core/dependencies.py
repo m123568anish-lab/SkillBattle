@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import secrets
+from datetime import datetime
 
 from fastapi import Depends
 from fastapi import HTTPException
@@ -23,6 +24,7 @@ from fastapi import status
 from fastapi.security import OAuth2PasswordBearer
 
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.core.security import (
     ClerkAuthenticationError,
@@ -34,6 +36,7 @@ from app.core.security import (
     verify_clerk_token,
     verify_neon_token,
 )
+from app.core.security.jwt import JWT_DECODE_ERRORS, jwt_manager
 
 from app.database.session import get_db
 
@@ -42,6 +45,7 @@ from app.modules.auth.repositories.user_repository import (
 )
 
 from app.models.user import User
+from app.models.refresh_token import RefreshToken
 
 
 oauth2_scheme = OAuth2PasswordBearer(
@@ -272,6 +276,7 @@ async def get_current_user(
 ) -> User:
 
     user: User | None = None
+    legacy_payload: dict | None = None
 
     try:
 
@@ -283,6 +288,7 @@ async def get_current_user(
 
         if payload.get("type") != "access" or not payload.get("sub"):
             raise ValueError("Token is not an access token")
+        legacy_payload = payload
         user_id = payload["sub"]
         user = await user_repository.get_by_id(db, user_id)
     except Exception:
@@ -325,6 +331,34 @@ async def get_current_user(
             detail="User not found.",
 
         )
+
+    session_id = legacy_payload.get("sid") if legacy_payload else None
+    if session_id:
+        active_tokens = await db.execute(
+            select(RefreshToken.token).where(
+                RefreshToken.user_id == user.id,
+                RefreshToken.revoked.is_(False),
+                RefreshToken.expires_at > datetime.utcnow(),
+            )
+        )
+        has_active_session = False
+        for refresh_token in active_tokens.scalars():
+            try:
+                claims = jwt_manager.verify_refresh_token(refresh_token)
+            except JWT_DECODE_ERRORS:
+                continue
+            if (
+                claims.get("sub") == str(user.id)
+                and claims.get("jti") == session_id
+            ):
+                has_active_session = True
+                break
+        if not has_active_session:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication session is no longer active.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     status_value = (getattr(user, "status", "ACTIVE") or "ACTIVE").upper()
     if status_value in {"REJECTED", "SUSPENDED"}:

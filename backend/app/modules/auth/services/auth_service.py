@@ -303,17 +303,9 @@ class AuthService:
                     f"Your account is registered as a {target_portal} account. Please select {target_portal} to continue."
                 )
 
-        access_token = create_access_token(
-
-            user.id,
-
-        )
-
-        refresh_token = create_refresh_token(
-
-            user.id,
-
-        )
+        session_id = secrets.token_hex(16)
+        access_token = create_access_token(user.id, {"sid": session_id})
+        refresh_token = create_refresh_token(user.id, session_id=session_id)
 
         token = RefreshToken(
 
@@ -427,7 +419,11 @@ class AuthService:
         stored.revoked_at = datetime.utcnow()
         stored.revoke_reason = "rotated"
         stored.last_used_at = datetime.utcnow()
-        replacement_value = create_refresh_token(stored.user_id)
+        session_id = secrets.token_hex(16)
+        replacement_value = create_refresh_token(
+            stored.user_id,
+            session_id=session_id,
+        )
         replacement = RefreshToken(
             user_id=stored.user_id,
             token=replacement_value,
@@ -442,7 +438,7 @@ class AuthService:
         await db.commit()
         await db.refresh(replacement)
 
-        access = create_access_token(stored.user_id)
+        access = create_access_token(stored.user_id, {"sid": session_id})
 
         return {
 

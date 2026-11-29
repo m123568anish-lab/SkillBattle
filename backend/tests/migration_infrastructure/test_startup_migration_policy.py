@@ -39,6 +39,16 @@ def test_staging_services_do_not_receive_migration_credentials() -> None:
     assert "STAGING_MIGRATION_APPROVED" not in staging_blueprint
 
 
+def test_production_services_do_not_receive_migration_credentials() -> None:
+    production_blueprint = (
+        REPOSITORY_ROOT / "render.yaml"
+    ).read_text(encoding="utf-8")
+
+    assert "MIGRATION_DATABASE_URL" not in production_blueprint
+    assert "NEON_API_KEY" not in production_blueprint
+    assert "STAGING_MIGRATION_APPROVED" not in production_blueprint
+
+
 def test_container_entrypoints_do_not_run_migrations() -> None:
     for entrypoint in (
         BACKEND_ROOT / "entrypoint.sh",

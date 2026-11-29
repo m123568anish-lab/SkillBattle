@@ -1,5 +1,6 @@
 from collections import defaultdict
-from fastapi import WebSocket
+from fastapi import WebSocket, WebSocketDisconnect
+from starlette.websockets import WebSocketState
 
 
 class ConnectionManager:
@@ -19,8 +20,19 @@ class ConnectionManager:
         websocket: WebSocket,
 
     ):
+        existing = self.connections.get(user_id)
+        if existing is not None and existing is not websocket:
+            self.disconnect(user_id, expected_websocket=existing)
+            try:
+                await existing.close(code=1012)
+            except (RuntimeError, WebSocketDisconnect, OSError):
+                pass
 
-        await websocket.accept()
+        if (
+            getattr(websocket, "application_state", None) != WebSocketState.CONNECTED
+            or getattr(websocket, "client_state", None) != WebSocketState.CONNECTED
+        ):
+            await websocket.accept()
 
         self.connections[user_id] = websocket
 
@@ -30,8 +42,15 @@ class ConnectionManager:
 
         user_id: str,
 
+        expected_websocket: WebSocket | None = None,
+
     ):
 
+        if (
+            expected_websocket is not None
+            and self.connections.get(user_id) is not expected_websocket
+        ):
+            return
         self.connections.pop(user_id, None)
 
         for room in self.rooms.values():

@@ -101,6 +101,12 @@ async function openAuthenticatedPage(
 ): Promise<AuthenticatedBattlePage> {
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   if (configureContext) await configureContext(context);
+  await context.route("**/get-session*", async (route) => {
+    const response = await route.fetch();
+    const headers = response.headers();
+    headers["set-auth-jwt"] = account.token;
+    await route.fulfill({ response, headers });
+  });
   await context.addCookies([{
     name: "__Secure-neon-auth.session_token",
     value: "e2e-cookie-session",
@@ -343,7 +349,7 @@ async function submitAllMcq(
       await expect(nextQuestion).not.toHaveText(title);
       if (index === 0) {
         const submittedQuestionId = response.request().postDataJSON().question_id as number;
-        await page.reload();
+        await page.reload({ waitUntil: "domcontentloaded" });
         const refreshedBattleResponse = await request.get(
           `${API_ORIGIN}/api/v1/battle/${encodeURIComponent(battleId)}`,
           { headers: { authorization: `Bearer ${account.token}` } },
@@ -370,7 +376,7 @@ async function finalize(page: Page) {
   await page.getByRole("button", { name: "Finalize Results" }).click();
   const finishResponse = await finishResponsePromise;
   expect(finishResponse.status(), await finishResponse.text()).toBe(200);
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText("Battle results are saved.")).toBeVisible({ timeout: 15_000 });
 }
 
@@ -444,6 +450,7 @@ async function joinInviteRoom(page: Page, battleId: string, diagnostics?: string
 }
 
 test("solo MCQ completes from assigned database questions through persisted results", async ({ browser, request }, testInfo) => {
+  test.setTimeout(240_000);
   const account = await createAccount(request, "solo_mcq");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   let createRequestCount = 0;
@@ -480,7 +487,7 @@ test("solo MCQ completes from assigned database questions through persisted resu
   await expect(page.getByText("Select one answer")).toBeVisible();
   await submitAllMcq(page, 5, diagnostics, request, account, battleId);
   await finalize(page);
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByText("Battle results are saved.")).toBeVisible({ timeout: 15_000 });
   const persistedBattle = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}`, {
     headers: { authorization: `Bearer ${account.token}` },
@@ -525,6 +532,7 @@ test("solo MCQ completes from assigned database questions through persisted resu
 });
 
 test("accepted submission recovers after its response is lost and retried", async ({ browser, request }, testInfo) => {
+  test.setTimeout(240_000);
   const account = await createAccount(request, "retry_mcq");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   let loseFirstResponse = true;
@@ -610,9 +618,11 @@ test("accepted submission recovers after its response is lost and retried", asyn
 });
 
 test("solo coding runs a public sample and records the real hidden-test verdict", async ({ browser, request }, testInfo) => {
+  test.setTimeout(240_000);
   const account = await createAccount(request, "solo_coding");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   await page.goto("/battle/solo?mode=coding");
+  await page.getByRole("button", { name: "Java 17" }).click();
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
   const createResponse = await createResponsePromise;
@@ -624,6 +634,7 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   const expectedRoomPath = `/battle/${encodeURIComponent(battleId)}`;
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(expectedRoomPath);
   expect(new URL(page.url()).pathname).toBe(expectedRoomPath);
+  expect(new URL(page.url()).searchParams.get("lang")).toBe("java");
   const canonicalBattle = await request.get(`${API_ORIGIN}/api/v1/battle/${encodeURIComponent(battleId)}`, {
     headers: { authorization: `Bearer ${account.token}` },
   });
@@ -632,14 +643,49 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   expect(createdBattle.id).toBe(battleId);
   await expect(page.getByRole("heading", { level: 1, name: createdBattle.title })).toBeVisible();
   diagnostics.push(`Battle create HTTP ${createResponse.status}: ${battleId}`);
+  const progressBefore = await loadBattleProgress(request, account, battleId);
   await startRoom(page);
   const editor = page.locator(".monaco-editor").first();
   await expect(editor).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "javascript", exact: true }).click();
+  await expect(page.getByRole("button", { name: "java", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("Scanner", { timeout: 30_000 });
   await page.getByRole("button", { name: "python", exact: true }).click();
   await expect(page.getByRole("button", { name: "python", exact: true })).toHaveAttribute("aria-pressed", "true");
+
+  const setEditorSource = async (source: string) => {
+    await editor.click();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.insertText(source);
+  };
+  await setEditorSource("print(0)");
+  const wrongRunResponsePromise = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith("/compiler/run"),
+  );
   await page.getByRole("button", { name: "Run public samples" }).click();
+  const wrongRunResponse = await wrongRunResponsePromise;
+  expect(wrongRunResponse.status(), await wrongRunResponse.text()).toBe(200);
+  const wrongRun = await wrongRunResponse.json() as { stdout: string; stderr: string };
+  expect(wrongRun.stdout.trim()).toBe("0");
+  expect(wrongRun.stderr).toBe("");
+  expect(wrongRunResponse.request().postDataJSON().source_code).toBe("print(0)");
+  await expect(page.getByRole("button", { name: "Test Results 0/1" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Tests Failed", { exact: true })).toBeVisible();
+  diagnostics.push(`Incorrect public sample run HTTP ${wrongRunResponse.status()}: stdout=${JSON.stringify(wrongRun.stdout)}`);
+
+  await setEditorSource("print(input())");
+  const correctRunResponsePromise = page.waitForResponse((response) =>
+    response.request().method() === "POST" && response.url().endsWith("/compiler/run"),
+  );
+  await page.getByRole("button", { name: "Run public samples" }).click();
+  const correctRunResponse = await correctRunResponsePromise;
+  expect(correctRunResponse.status(), await correctRunResponse.text()).toBe(200);
+  const correctRun = await correctRunResponse.json() as { stdout: string; stderr: string };
+  expect(correctRun.stdout.trim()).toBe("1");
+  expect(correctRun.stderr).toBe("");
+  expect(correctRunResponse.request().postDataJSON().source_code).toBe("print(input())");
   await expect(page.getByRole("button", { name: "Test Results 1/1" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("All Tests Passed", { exact: true })).toBeVisible();
+  diagnostics.push(`Correct public sample run HTTP ${correctRunResponse.status()}: stdout=${JSON.stringify(correctRun.stdout)}`);
   const submissionResponse = page.waitForResponse((response) =>
     response.request().method() === "POST" && response.url().endsWith("/battle/submit-answer"),
   );
@@ -658,9 +704,26 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   expect(result.status(), await result.text()).toBe(200);
   const resultData = await result.json();
   expect(resultData.battle_id).toBe(battleId);
+  expect(resultData.winner_id).toBe(account.id);
+  expect(resultData.winner_score).toBe(submission.score_earned);
   diagnostics.push(`Result GET HTTP ${result.status()}: ${JSON.stringify({ battle_id: resultData.battle_id, winner_id: resultData.winner_id, winner_score: resultData.winner_score, is_draw: resultData.is_draw, total_players: resultData.total_players })}`);
   const historyRecord = await assertBattleHistory(request, account, battleId);
+  expect(historyRecord.score).toBe(resultData.winner_score);
+  expect(historyRecord.xp_earned).toBe(150);
+  const progressAfterFinish = await loadBattleProgress(request, account, battleId);
+  expect(progressAfterFinish.totalXp - progressBefore.totalXp).toBe(150);
+  expect(progressAfterFinish.battleAwards).toBe(1);
   diagnostics.push(`History GET HTTP 200: ${JSON.stringify(historyRecord)}`);
+  const repeatedFinish = await request.post(`${API_ORIGIN}/api/v1/battle/${encodeURIComponent(battleId)}/finish`, {
+    headers: { authorization: `Bearer ${account.token}` },
+  });
+  expect(repeatedFinish.status(), await repeatedFinish.text()).toBe(200);
+  expect(await loadBattleProgress(request, account, battleId)).toEqual(progressAfterFinish);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByText("Battle results are saved.")).toBeVisible({ timeout: 15_000 });
+  expect(await assertBattleHistory(request, account, battleId)).toEqual(historyRecord);
+  expect(await loadBattleProgress(request, account, battleId)).toEqual(progressAfterFinish);
+  diagnostics.push(`Repeated finish and refreshed history preserved one ${progressAfterFinish.totalXp - progressBefore.totalXp} XP award.`);
   await attachScreenshot(testInfo, "solo-coding-completed", page, diagnostics);
   await attachDiagnostics(testInfo, "solo-coding-browser-diagnostics", diagnostics);
   await close();
@@ -682,6 +745,55 @@ test("two users complete a multiplayer MCQ room and see persisted results", asyn
   await expect(peer.page.getByRole("radio").first()).toBeVisible();
   await expect.poll(() => host.socketEvents).toContain("state_sync");
   await expect.poll(() => peer.socketEvents).toContain("state_sync");
+  expect(await host.page.locator("article h3").innerText()).toBe(await peer.page.locator("article h3").innerText());
+  const [hostTimerResponse, peerTimerResponse] = await Promise.all([
+    request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/timer`, {
+      headers: { authorization: `Bearer ${hostAccount.token}` },
+    }),
+    request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/timer`, {
+      headers: { authorization: `Bearer ${peerAccount.token}` },
+    }),
+  ]);
+  expect(hostTimerResponse.status(), await hostTimerResponse.text()).toBe(200);
+  expect(peerTimerResponse.status(), await peerTimerResponse.text()).toBe(200);
+  const [hostTimer, peerTimer] = await Promise.all([
+    hostTimerResponse.json() as Promise<{ remaining_seconds: number; running: boolean }>,
+    peerTimerResponse.json() as Promise<{ remaining_seconds: number; running: boolean }>,
+  ]);
+  expect(hostTimer.running).toBe(true);
+  expect(peerTimer.running).toBe(true);
+  expect(Math.abs(hostTimer.remaining_seconds - peerTimer.remaining_seconds)).toBeLessThanOrEqual(2);
+  const forgedSocketCloseCode = await peer.page.evaluate(
+    ({ apiOrigin, battleId, claimedUserId, token }) => new Promise<number>((resolve, reject) => {
+      const wsOrigin = apiOrigin.replace(/^http/, "ws");
+      const socket = new WebSocket(
+        `${wsOrigin}/api/v1/battle/ws/${encodeURIComponent(battleId)}?user_id=${encodeURIComponent(claimedUserId)}`,
+      );
+      const timeout = window.setTimeout(() => {
+        socket.close();
+        reject(new Error("Forged battle socket was not rejected."));
+      }, 10_000);
+      socket.addEventListener("open", () => {
+        socket.send(JSON.stringify({ event: "authenticate", data: { token } }));
+      }, { once: true });
+      socket.addEventListener("close", (event) => {
+        window.clearTimeout(timeout);
+        resolve(event.code);
+      }, { once: true });
+      socket.addEventListener("error", () => {
+        window.clearTimeout(timeout);
+        reject(new Error("Forged battle socket failed before authorization completed."));
+      }, { once: true });
+    }),
+    {
+      apiOrigin: API_ORIGIN,
+      battleId,
+      claimedUserId: hostAccount.id,
+      token: peerAccount.token,
+    },
+  );
+  expect(forgedSocketCloseCode).toBe(4403);
+  peer.diagnostics.push(`Forged host identity using peer token was rejected with WebSocket close code ${forgedSocketCloseCode}.`);
   const hostSubmissionResponse = host.page.waitForResponse((response) =>
     response.request().method() === "POST" && response.url().endsWith("/battle/submit-answer"),
   );
@@ -702,12 +814,14 @@ test("two users complete a multiplayer MCQ room and see persisted results", asyn
     hostSubmissionResult.json(),
     peerSubmissionResult.json(),
   ]);
+  expect(hostSubmission.user_id).toBe(hostAccount.id);
+  expect(peerSubmission.user_id).toBe(peerAccount.id);
   host.diagnostics.push(`Host MCQ submit HTTP 200: ${hostSubmission.verdict}; question ${hostSubmission.question_id}`);
   peer.diagnostics.push(`Peer MCQ submit HTTP 200: ${peerSubmission.verdict}; question ${peerSubmission.question_id}`);
   await expect.poll(() => host.socketEvents).toContain("score_updated");
   await expect.poll(() => peer.socketEvents).toContain("score_updated");
   await finalize(peer.page);
-  await host.page.reload();
+  await host.page.reload({ waitUntil: "domcontentloaded" });
   await expect(host.page.getByText("Battle results are saved.")).toBeVisible({ timeout: 45_000 });
   const [hostResult, peerResult] = await Promise.all([
     request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/result`, { headers: { authorization: `Bearer ${hostAccount.token}` } }),
@@ -786,7 +900,7 @@ test("two users complete a multiplayer coding room with independent judged submi
   host.diagnostics.push(`Host coding submit HTTP 200: ${hostSubmission.verdict}; question ${hostSubmission.question_id}`);
   peer.diagnostics.push(`Peer coding submit HTTP 200: ${peerSubmission.verdict}; question ${peerSubmission.question_id}`);
   await finalize(peer.page);
-  await host.page.reload();
+  await host.page.reload({ waitUntil: "domcontentloaded" });
   await expect(host.page.getByText("Battle results are saved.")).toBeVisible({ timeout: 15_000 });
   const [hostResult, peerResult] = await Promise.all([
     request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/result`, { headers: { authorization: `Bearer ${hostAccount.token}` } }),
@@ -843,7 +957,8 @@ test("reconnecting multiplayer client receives state sync and restores persisted
   expect(participants.status(), await participants.text()).toBe(200);
   const participantRows = await participants.json();
   expect(participantRows).toHaveLength(2);
-  expect(new Set(participantRows.map((participant: { user_id: string }) => participant.user_id)).size).toBe(2);
+  expect(new Set(participantRows.map((participant: { user_id: string }) => participant.user_id)))
+    .toEqual(new Set([hostAccount.id, peerAccount.id]));
 
   await host.close();
   await peer.close();

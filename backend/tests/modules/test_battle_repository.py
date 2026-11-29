@@ -29,12 +29,38 @@ async def test_active_battle_lookup_excludes_finished_rooms_and_limits_to_latest
 
 @pytest.mark.asyncio
 async def test_battle_socket_does_not_broadcast_client_submission(monkeypatch):
+    class SessionContext:
+        async def __aenter__(self):
+            return object()
+
+        async def __aexit__(self, exc_type, exc_value, traceback):
+            return False
+
     broadcasts = AsyncMock()
+    monkeypatch.setattr(
+        "app.modules.battle.router._authenticate_battle_websocket",
+        AsyncMock(return_value=SimpleNamespace(id="user-1")),
+    )
+    monkeypatch.setattr(
+        "app.modules.battle.router.AsyncSessionLocal",
+        SessionContext,
+    )
+    monkeypatch.setattr(
+        "app.modules.battle.router.battle_repository.get_battle",
+        AsyncMock(return_value=SimpleNamespace(status="running")),
+    )
+    monkeypatch.setattr(
+        "app.modules.battle.router.battle_repository.get_participant",
+        AsyncMock(return_value=SimpleNamespace(user_id="user-1")),
+    )
     monkeypatch.setattr(
         "app.modules.battle.router.battle_ws.connect",
         AsyncMock(return_value=True),
     )
-    monkeypatch.setattr("app.modules.battle.router.battle_ws.disconnect", lambda *_: None)
+    monkeypatch.setattr(
+        "app.modules.battle.router.battle_ws.disconnect",
+        lambda *_: "user-1",
+    )
     monkeypatch.setattr("app.modules.battle.router.battle_ws.room_size", lambda *_: 1)
     monkeypatch.setattr("app.modules.battle.router.battle_ws.broadcast", broadcasts)
     monkeypatch.setattr("app.modules.battle.router.battle_ws.is_connected", lambda *_: True)

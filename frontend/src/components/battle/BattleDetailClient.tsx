@@ -12,14 +12,27 @@ import { Play, Send, Wifi, WifiOff } from "lucide-react";
 interface BattleDetailClientProps {
   id: string;
   battle: BattleRecord;
+  initialLanguage: string | undefined;
   onRefresh: () => Promise<void>;
 }
 
-const STARTER_CODE: Record<string, string> = {
+const SUPPORTED_LANGUAGES = ["python", "javascript", "cpp", "java"] as const;
+type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+const STARTER_CODE: Record<SupportedLanguage, string> = {
   python: "import sys\n\ndef solve():\n    data = sys.stdin.read().strip()\n    print(data)\n\nif __name__ == '__main__':\n    solve()\n",
   javascript: "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8').trim();\nconsole.log(input);\n",
   cpp: "#include <iostream>\n#include <string>\nusing namespace std;\nint main() { string input; getline(cin, input); cout << input << endl; return 0; }\n",
+  java: "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        if (scanner.hasNextLine()) {\n            System.out.println(scanner.nextLine().trim());\n        }\n    }\n}\n",
 };
+
+function normalizeLanguage(language: string | undefined): SupportedLanguage {
+  return SUPPORTED_LANGUAGES.find((supportedLanguage) => supportedLanguage === language) ?? "python";
+}
+
+function isSupportedLanguage(language: string): language is SupportedLanguage {
+  return SUPPORTED_LANGUAGES.some((supportedLanguage) => supportedLanguage === language);
+}
 
 function optionData(option: string | { key?: string; text?: string }, index: number) {
   if (typeof option === "string") {
@@ -31,9 +44,9 @@ function optionData(option: string | { key?: string; text?: string }, index: num
   };
 }
 
-export default function BattleDetailClient({ id, battle, onRefresh }: BattleDetailClientProps) {
-  const [language, setLanguage] = useState("python");
-  const [sourceCode, setSourceCode] = useState(STARTER_CODE.python);
+export default function BattleDetailClient({ id, battle, initialLanguage, onRefresh }: BattleDetailClientProps) {
+  const [language, setLanguage] = useState<SupportedLanguage>(() => normalizeLanguage(initialLanguage));
+  const [sourceCode, setSourceCode] = useState(() => STARTER_CODE[normalizeLanguage(initialLanguage)]);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [localSubmittedIds, setLocalSubmittedIds] = useState<number[]>([]);
   const [running, setRunning] = useState(false);
@@ -264,6 +277,12 @@ export default function BattleDetailClient({ id, battle, onRefresh }: BattleDeta
     }
   };
 
+  const consoleStatus = running
+    ? "running"
+    : testCases.length > 0
+      ? testCases.every((testCase) => testCase.passed) ? "accepted" : "wrong_answer"
+      : verdict ?? "idle";
+
   if (battle.status === "completed" || battle.status === "finished" || battle.status === "finalized") {
     return (
       <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
@@ -336,7 +355,7 @@ export default function BattleDetailClient({ id, battle, onRefresh }: BattleDeta
                 </div>
               )}
               <div className="flex flex-wrap gap-2">
-                {["python", "javascript", "cpp"].map((item) => (
+                {SUPPORTED_LANGUAGES.map((item) => (
                   <button
                     key={item}
                     type="button"
@@ -357,12 +376,12 @@ export default function BattleDetailClient({ id, battle, onRefresh }: BattleDeta
                   onChange={setSourceCode}
                   language={language}
                   onLanguageChange={(value) => {
-                    if (STARTER_CODE[value]) {
+                    if (isSupportedLanguage(value)) {
                       setLanguage(value);
                       setSourceCode(STARTER_CODE[value]);
                     }
                   }}
-                  availableLanguages={Object.keys(STARTER_CODE)}
+                  availableLanguages={[...SUPPORTED_LANGUAGES]}
                   draftKey={`battle_${id}_${currentQuestion.id}`}
                   onReset={() => setSourceCode(STARTER_CODE[language])}
                 />
@@ -373,7 +392,7 @@ export default function BattleDetailClient({ id, battle, onRefresh }: BattleDeta
                 onCustomInputChange={() => undefined}
                 stdout={stdout}
                 stderr={stderr}
-                status={running ? "running" : verdict ?? "idle"}
+                status={consoleStatus}
                 runtimeMs={runtime}
                 memoryMb={memory}
               />

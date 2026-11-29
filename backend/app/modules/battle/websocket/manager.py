@@ -59,7 +59,20 @@ class BattleWebSocketManager:
         if self.is_registered(battle_id, websocket):
             return self.is_connected(websocket)
 
-        await websocket.accept()
+        if user_id:
+            existing = self.user_sockets.get(battle_id, {}).get(user_id)
+            if existing is not None and existing is not websocket:
+                self.disconnect(battle_id, existing)
+                try:
+                    await existing.close(code=1012)
+                except (RuntimeError, WebSocketDisconnect, OSError):
+                    logger.debug(
+                        "Previous battle socket already closed: battle_id=%s",
+                        battle_id,
+                    )
+
+        if not self.is_connected(websocket):
+            await websocket.accept()
         self.rooms[battle_id].append(websocket)
 
         if user_id:

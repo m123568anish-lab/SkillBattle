@@ -21,8 +21,9 @@ The Render blueprint is [render.staging.yaml](../render.staging.yaml). The produ
 - `DATABASE_URL` feeds the synchronous SQLAlchemy engine and startup/readiness code. It accepts a normal SQLAlchemy PostgreSQL URL and is converted to the psycopg dialect by the application.
 - `ASYNC_DATABASE_URL` feeds the FastAPI and worker async engine. Use `postgresql+asyncpg://...`; the application normalizes plain `postgresql://` values, but supplying the async dialect directly avoids ambiguity.
 - `MIGRATION_DATABASE_URL` is used only by [alembic/env.py](../backend/alembic/env.py) and the one-off migration runner. It must be a direct, unpooled Neon URL. The migration guard rejects a `-pooler` host and requires a dedicated `NullPool` migration connection.
+- Do not configure `MIGRATION_DATABASE_URL`, `NEON_API_KEY`, or `STAGING_MIGRATION_APPROVED` on API or worker services. Supply migration credentials only to an isolated, explicitly authorized one-off runner.
 - `sslmode=require` is converted to the asyncpg `ssl=require` parameter by `normalize_async_database_url` in [config.py](../backend/app/core/config.py).
-- The API and worker must receive the same staging `DATABASE_URL` and `ASYNC_DATABASE_URL` values. Do not give the long-running services `MIGRATION_DATABASE_URL`, the Neon management API key, or the migration approval flag. Supply the direct migration URL only to an isolated one-off migration shell/job.
+- The API and worker must receive the same environment-specific `DATABASE_URL` and `ASYNC_DATABASE_URL` values. Supply the direct migration URL only to an isolated one-off migration shell/job.
 
 Use [backend/.env.staging.example](../backend/.env.staging.example) as the placeholder checklist. It contains no credentials or hostnames.
 

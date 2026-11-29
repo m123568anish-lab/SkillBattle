@@ -99,7 +99,7 @@ async def test_user_can_list_and_revoke_only_own_sessions(client):
         assert own_result.scalar_one().revoked is True
 
     still_works = await client.get("/auth/me", headers=first_headers)
-    assert still_works.status_code == 200, still_works.text
+    assert still_works.status_code == 401, still_works.text
 
 
 @pytest.mark.asyncio

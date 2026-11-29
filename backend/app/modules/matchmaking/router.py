@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_current_user
+from app.core.security.websocket import authenticate_websocket_user
 from app.database.session import get_db
 from app.models.matchmaking import MatchmakingMatch, PlacementPrepSession
 from app.models.user import User
@@ -179,9 +180,14 @@ async def update_placement_prep(
     return {"success": True, "session_id": session.id, "status": session.status}
 
 
-@router.websocket("/ws/{user_id}")
-async def matchmaking_socket(websocket: WebSocket, user_id: str):
+@router.websocket("/ws")
+async def matchmaking_socket(websocket: WebSocket):
     """Realtime lobby stream; queue mutations remain handled by HTTP and use this stream for fan-out."""
+    current_user = await authenticate_websocket_user(websocket)
+    if current_user is None:
+        return
+    user_id = str(current_user.id)
+
     await connection_manager.connect(user_id, websocket)
     connection_manager.join_room(_lobby_room, user_id)
     await connection_manager.send(user_id, {"event": "lobby_snapshot", **_queue_snapshot()})
@@ -193,4 +199,4 @@ async def matchmaking_socket(websocket: WebSocket, user_id: str):
             elif message.get("event") == "snapshot":
                 await connection_manager.send(user_id, {"event": "lobby_snapshot", **_queue_snapshot()})
     except WebSocketDisconnect:
-        connection_manager.disconnect(user_id)
+        connection_manager.disconnect(user_id, expected_websocket=websocket)

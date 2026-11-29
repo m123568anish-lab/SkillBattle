@@ -1,4 +1,6 @@
+import asyncio
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import func, select
@@ -583,11 +585,25 @@ async def test_all_four_battle_lifecycles_persist_submissions_results_and_xp(
 
 @pytest.mark.asyncio
 async def test_matchmaking_creates_a_duo_room_for_a_global_match(
-    client, battle_question_bank
+    client, battle_question_bank, monkeypatch
 ):
+    from app.modules.battle import service as battle_service_module
     from app.modules.battle.matchmaking.queue import battle_queue
 
     battle_queue.players.clear()
+    background_tasks = []
+    original_create_task = asyncio.create_task
+
+    def track_background_task(coro):
+        task = original_create_task(coro)
+        background_tasks.append(task)
+        return task
+
+    monkeypatch.setattr(
+        battle_service_module,
+        "asyncio",
+        SimpleNamespace(create_task=track_background_task),
+    )
     host_headers = await _authenticated_user(client)
     peer_headers = await _authenticated_user(client)
     try:
@@ -617,6 +633,10 @@ async def test_matchmaking_creates_a_duo_room_for_a_global_match(
         assert battle.json()["status"] == "running"
     finally:
         battle_queue.players.clear()
+        for task in background_tasks:
+            task.cancel()
+        if background_tasks:
+            await asyncio.gather(*background_tasks, return_exceptions=True)
 
 
 @pytest.mark.asyncio
