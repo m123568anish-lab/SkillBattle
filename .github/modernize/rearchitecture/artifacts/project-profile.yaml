@@ -1,48 +1,50 @@
 project:
   scope_path: "."
-  loc: 139359
+  loc: 8007498
   languages: [Python, JavaScript/TypeScript]
   git: true
   structure:
-    frontend: "Active Next.js frontend; requested design transformation scope"
-    backend: "Python backend; explicitly protected from changes"
-    docs: "Project documentation"
+    backend: "Python backend; backend reliability, auth/RBAC, sessions, battle and websocket scope"
+    frontend: "JavaScript/TypeScript frontend; Battle Arena and related user-facing flows"
     api-generator: "API generation utilities"
-    sdk: "SDK"
+    docs: "Project documentation"
+    scripts: "Project scripts and verification utilities"
+    sdk: "Application SDK"
     src: "Application source"
-    scripts: "Project scripts"
-  notes: "SkillBattle product with a narrowly scoped Qubira visual brand/design transformation in the active frontend."
+  notes: "BattleAI/SkillBattle codebase; full visible-scope backend and frontend rearchitecture with strict preservation of user data, auth protections, and deployment boundaries."
 
 assessment:
-  change_type: upgrade
+  change_type: rewrite
   rationale: |
-    The user requests a frontend brand, design-system, and theme transformation
-    in the existing application while preserving routes, APIs/data contracts,
-    and unrelated working-tree edits. No framework/runtime migration is requested.
+    The user authorized a broad backend and frontend rearchitecture, including
+    sessions/Alembic/auth/RBAC/Battle Arena/WebSockets/XP and frontend behavior,
+    while preserving users, data, existing features, and security protections.
+    No replacement stack or schema change is authorized; implementation must
+    remain evidence-driven and locally validated.
   transformations:
-    - fromStack: "Existing frontend design and theme infrastructure"
-      fromStackVersion: "Existing version to be confirmed by implementation worker"
-      toStack: "Qubira full-product design system"
-      toStackVersion: "Not specified"
-  grouping_needed: false
-  deep_planning: undecided
+    - fromStack: "Existing Python backend and JavaScript/TypeScript frontend"
+      fromStackVersion: "Existing versions to be verified by workers"
+      toStack: "Hardened, reliable architecture on the existing stack"
+      toStackVersion: "No stack version change requested"
+  grouping_needed: true
+  deep_planning: true
 
 progress_sync:
-  run_id: ba58419c-90cb-4a1d-8f59-75974aa966db
-  grouping_mode: none
+  run_id: 01fa9c93-b597-467e-86ef-9070956f9ed6
+  grouping_mode: group-by-group
   execution_mode: saved
-  plan_start_time: 2026-11-05T13:13:12Z
+  plan_start_time: 2026-11-29T17:07:12Z
   plan_completed_time:
   execution_start_time:
   execution_completed_time:
   validation_start_time:
   validation_completed_time:
-  total_phases:
-  completed_phases: 0
-  total_modules: 10
+  total_phases: 6
+  completed_phases: 1
+  total_modules: 27
   completed_modules: 0
-  total_tasks:
-  completed_tasks: 0
+  total_tasks: 13
+  completed_tasks: 1
   total_commits: 0
   build_verified: false
   test_verified: false
