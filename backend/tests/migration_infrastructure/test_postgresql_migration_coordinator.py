@@ -189,50 +189,65 @@ def downgrade():
     config = Config()
     config.set_main_option("script_location", str(script_dir).replace("%", "%%"))
     with acquire_postgresql_migration_ownership(_POSTGRESQL_TEST_URL_OBJ) as owner:
-        monkeypatch.setattr(database_module, "engine", owner.connection.engine)
-        monkeypatch.setattr(settings, "DATABASE_URL", str(_POSTGRESQL_TEST_URL_OBJ))
-        monkeypatch.setattr(
-            settings,
-            "MIGRATION_DATABASE_URL",
-            str(_POSTGRESQL_TEST_URL_OBJ),
-        )
-        config.attributes["connection"] = owner.connection
-        config.attributes["migration_ownership"] = owner
-        migration_connections = []
-
-        def capture_migration_connection(
-            connection,
-            _cursor,
-            statement,
-            _parameters,
-            _context,
-            _executemany,
-        ):
-            if "create table phase32e_connection_probe" in statement.lower():
-                migration_connections.append(connection)
-
-        event.listen(
-            owner.connection.engine,
-            "before_cursor_execute",
-            capture_migration_connection,
-        )
+        connection = owner.connection
+        schema_name = f"qubira_test_alembic_{uuid.uuid4().hex}"
         try:
-            command.upgrade(config, "phase32e_probe")
-        finally:
-            event.remove(
-                owner.connection.engine,
+            connection.execute(text(f'CREATE SCHEMA "{schema_name}"'))
+            connection.commit()
+            connection.execute(text(f'SET search_path TO "{schema_name}"'))
+            connection.commit()
+            monkeypatch.setattr(database_module, "engine", connection.engine)
+            monkeypatch.setattr(settings, "DATABASE_URL", str(_POSTGRESQL_TEST_URL_OBJ))
+            monkeypatch.setattr(
+                settings,
+                "MIGRATION_DATABASE_URL",
+                str(_POSTGRESQL_TEST_URL_OBJ),
+            )
+            config.attributes["connection"] = connection
+            config.attributes["migration_ownership"] = owner
+            migration_connections = []
+
+            def capture_migration_connection(
+                migration_connection,
+                _cursor,
+                statement,
+                _parameters,
+                _context,
+                _executemany,
+            ):
+                if "create table phase32e_connection_probe" in statement.lower():
+                    migration_connections.append(migration_connection)
+
+            event.listen(
+                connection.engine,
                 "before_cursor_execute",
                 capture_migration_connection,
             )
+            try:
+                command.upgrade(config, "phase32e_probe")
+            finally:
+                event.remove(
+                    connection.engine,
+                    "before_cursor_execute",
+                    capture_migration_connection,
+                )
 
-        assert migration_connections == [owner.connection]
-        stored_backend_pid = owner.connection.execute(
-            text("SELECT backend_pid FROM phase32e_connection_probe")
-        ).scalar_one()
-        assert stored_backend_pid == owner.backend_pid
-        owner.connection.commit()
-        owner.assert_connection(owner.connection)
-        owner.connection.commit()
+            assert migration_connections == [connection]
+            stored_backend_pid = connection.execute(
+                text("SELECT backend_pid FROM phase32e_connection_probe")
+            ).scalar_one()
+            assert stored_backend_pid == owner.backend_pid
+            connection.commit()
+            owner.assert_connection(connection)
+            connection.commit()
+        finally:
+            if connection.in_transaction():
+                connection.rollback()
+            connection.execute(text("SET search_path TO public"))
+            connection.execute(
+                text(f'DROP SCHEMA IF EXISTS "{schema_name}" CASCADE')
+            )
+            connection.commit()
 
 
 def test_schema_preflight_uses_the_owned_postgresql_connection() -> None:
@@ -319,10 +334,28 @@ def test_empty_postgresql_legacy_database_refuses_without_bootstrap() -> None:
         )
 
 
-def test_json_comparison_and_index_adoption_are_non_destructive() -> None:
+def _drop_postgresql_test_schema(schema_name: str) -> None:
     assert _POSTGRESQL_TEST_URL_OBJ is not None
+    engine = create_engine(_POSTGRESQL_TEST_URL_OBJ, poolclass=NullPool)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(f'DROP SCHEMA IF EXISTS "{schema_name}" CASCADE')
+            )
+    finally:
+        engine.dispose()
+
+
+def test_json_comparison_and_index_adoption_are_non_destructive(request) -> None:
+    assert _POSTGRESQL_TEST_URL_OBJ is not None
+    schema_name = f"qubira_test_json_{uuid.uuid4().hex}"
+    request.addfinalizer(lambda: _drop_postgresql_test_schema(schema_name))
     with acquire_postgresql_migration_ownership(_POSTGRESQL_TEST_URL_OBJ) as owner:
         connection = owner.connection
+        connection.execute(text(f'CREATE SCHEMA "{schema_name}"'))
+        connection.commit()
+        connection.execute(text(f'SET search_path TO "{schema_name}"'))
+        connection.commit()
         connection.exec_driver_sql(
             "CREATE TABLE assessment_question_submissions ("
             "id varchar(36) PRIMARY KEY, user_id varchar(36), "

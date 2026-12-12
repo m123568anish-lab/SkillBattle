@@ -64,6 +64,32 @@ Runs on workflow dispatch or when docker-compose.yml changes.
 
 ---
 
+### 5. **Staging Database Migration (staging-database-migration.yml)**
+Manual-only workflow for the reviewed `d1f5a8e7c2b4` to `f9a1b2c3d4e5`
+staging migration. It runs focused regressions against disposable SQLite and
+PostgreSQL first, performs a read-only staging preflight, and requires a
+protected GitHub Environment before migration execution.
+
+The workflow has no push trigger and does not deploy Render services. Before
+use, configure the `qubira-staging-preflight` and
+`qubira-staging-migration` GitHub Environments, their variables/secrets, and
+required migration reviewers with prevent-self-review and administrator
+bypass disabled, as documented in
+[NEON_STAGING_RENDER_CONFIGURATION.md](../../docs/NEON_STAGING_RENDER_CONFIGURATION.md).
+The workflow verifies those migration Environment rules through GitHub's
+read-only API before staging access and again before injecting migration
+credentials. The approval rule itself is configured in GitHub settings, not
+by workflow YAML alone.
+
+### 6. **PostgreSQL Compatibility Validation (postgresql-compatibility.yml)**
+Manual-only validation of the legacy migration, Coding Practice, and
+PostgreSQL-backed submission/XP tests against disposable PostgreSQL 16 and
+18.6 service containers. It has read-only repository permissions and does not
+use staging/production credentials, contact external databases, deploy, or
+approve a staging migration.
+
+---
+
 ## Why Tests Continue on Error
 
 The workflows are configured with `continue-on-error: true` to:
