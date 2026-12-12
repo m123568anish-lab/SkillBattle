@@ -2,6 +2,9 @@ name: PostgreSQL compatibility validation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release/qubira-coding-staging
 
 permissions:
   contents: read
