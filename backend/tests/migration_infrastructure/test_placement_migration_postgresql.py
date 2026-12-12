@@ -15,9 +15,12 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 
 from app.database.staging_migration import (
+    PLACEMENT_MIGRATION_DOWN_REVISION,
     PLACEMENT_MIGRATION_REVISION,
     StagingMigrationAuthorization,
+    StagingMigrationError,
     build_staging_preflight,
+    verify_staging_postflight,
 )
 
 
@@ -61,6 +64,20 @@ def test_placement_migration_upgrade_and_downgrade_preserve_legacy_questions() -
     schema_name = f"placement_migration_test_{uuid.uuid4().hex}"
     engine = create_engine(_POSTGRESQL_TEST_URL_OBJ, poolclass=NullPool)
     migration = _load_placement_migration()
+    authorization = StagingMigrationAuthorization(
+        project_id="qubira-project-test",
+        branch_id="br-qubira-staging-test",
+        database_name=_POSTGRESQL_TEST_URL_OBJ.database or "",
+        database_role=_POSTGRESQL_TEST_URL_OBJ.username or "",
+        expected_current_revision=PLACEMENT_MIGRATION_DOWN_REVISION,
+        target_revision=PLACEMENT_MIGRATION_REVISION,
+        neon_api_key="not-used-by-postgresql-test",
+        database_url=_POSTGRESQL_TEST_URL_OBJ,
+        approved=False,
+    )
+    script = ScriptDirectory.from_config(
+        Config(str(BACKEND_ROOT / "alembic.ini"))
+    )
     try:
         with engine.begin() as connection:
             database_name = connection.execute(
@@ -97,9 +114,45 @@ def test_placement_migration_upgrade_and_downgrade_preserve_legacy_questions() -
                 "(5, 'mcq', FALSE, FALSE, 'inactive unvalidated', 'original content')"
             )
 
+        with engine.connect() as connection:
+            connection.exec_driver_sql(f'SET search_path TO "{schema_name}"')
+            connection.commit()
+            preflight = build_staging_preflight(
+                connection,
+                authorization,
+                script,
+                expected_schema=schema_name,
+            )
+            assert preflight.report["legacy_question_data_fingerprint_captured"] is True
+            assert connection.exec_driver_sql(
+                "SHOW transaction_read_only"
+            ).scalar_one() == "on"
+            connection.commit()
+
             context = MigrationContext.configure(connection)
             with Operations.context(context):
                 migration.upgrade()
+            connection.execute(
+                text("UPDATE alembic_version SET version_num = :revision"),
+                {"revision": PLACEMENT_MIGRATION_REVISION},
+            )
+            connection.commit()
+
+            postflight = verify_staging_postflight(
+                connection,
+                authorization,
+                script,
+                preflight,
+                expected_schema=schema_name,
+                verify_model_schema=False,
+            )
+            assert postflight["legacy_question_data_preserved"] is True
+            assert postflight["schema_difference_count"] is None
+            assert sum(
+                len(indexes)
+                for indexes in postflight["placement_indexes_present"].values()
+            ) == 23
+            connection.commit()
 
             rows = connection.execute(
                 text(
@@ -122,6 +175,31 @@ def test_placement_migration_upgrade_and_downgrade_preserve_legacy_questions() -
                 ("coding", "needs_review", "needs_review", "NEEDS_REVIEW"),
                 ("mcq", "needs_review", "needs_review", "NEEDS_REVIEW"),
             ]
+
+            connection.execute(
+                text(
+                    "UPDATE questions SET title = 'changed after migration' "
+                    "WHERE id = 1"
+                )
+            )
+            connection.commit()
+            with pytest.raises(
+                StagingMigrationError,
+                match="Legacy question data changed",
+            ):
+                verify_staging_postflight(
+                    connection,
+                    authorization,
+                    script,
+                    preflight,
+                    expected_schema=schema_name,
+                    verify_model_schema=False,
+                )
+            connection.rollback()
+            connection.execute(
+                text("UPDATE questions SET title = 'coding approved' WHERE id = 1")
+            )
+            connection.commit()
 
             tables = set(inspect(connection).get_table_names(schema=schema_name))
             assert {
