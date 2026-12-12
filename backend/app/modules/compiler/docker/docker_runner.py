@@ -82,6 +82,41 @@ def _capture(command: list[str], data: bytes, seconds: int, max_bytes: int):
 
 class DockerRunner:
     @staticmethod
+    def probe_images(images: dict[str, str]) -> dict[str, dict[str, bool | str | None]]:
+        try:
+            subprocess.run(
+                ["docker", "info", "--format", "{{.ServerVersion}}"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=3,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return {
+                language: {"available": False, "reason": "docker_unavailable"}
+                for language in images
+            }
+
+        results: dict[str, dict[str, bool | str | None]] = {}
+        for language, image in images.items():
+            try:
+                inspected = subprocess.run(
+                    ["docker", "image", "inspect", "--format", "{{.Id}}", image],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=3,
+                )
+                available = bool(inspected.stdout.strip())
+            except (OSError, subprocess.SubprocessError):
+                available = False
+            results[language] = {
+                "available": available,
+                "reason": None if available else "image_missing",
+            }
+        return results
+
+    @staticmethod
     def _phase(workspace, image, command, stdin, limits, stage):
         compiling = stage == "compile"
         wall = limits.compile_timeout_seconds if compiling else limits.timeout_seconds

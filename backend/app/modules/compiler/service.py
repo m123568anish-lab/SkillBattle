@@ -610,12 +610,10 @@ class CompilerService:
     # ==========================================================
 
     async def health(self):
-
+        provider_health = await asyncio.to_thread(execution_manager.health)
         return {
-
             "module": "compiler",
-
-            "status": "healthy",
+            **provider_health,
         }
 
 

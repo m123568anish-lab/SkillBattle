@@ -122,6 +122,9 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     ENVIRONMENT: str = Field(default="development")
+    EXECUTION_PROVIDER: str = ""
+    EXECUTION_WORKER_URL: str = ""
+    EXECUTION_WORKER_TOKEN: str = ""
 
     # --------------------------------------------------
     # Database

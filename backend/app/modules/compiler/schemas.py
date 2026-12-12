@@ -3,6 +3,11 @@ from typing import List
 
 from pydantic import BaseModel, Field
 
+from app.modules.compiler.executor.worker_protocol import (
+    MAX_SOURCE_CODE_LENGTH,
+    MAX_STANDARD_INPUT_LENGTH,
+)
+
 
 # ==========================================================
 # Run Code
@@ -30,9 +35,9 @@ class RunCodeRequest(BaseModel):
 
     language_version: str | None = None
 
-    source_code: str
+    source_code: str = Field(max_length=MAX_SOURCE_CODE_LENGTH)
 
-    stdin: str = ""
+    stdin: str = Field(default="", max_length=MAX_STANDARD_INPUT_LENGTH)
 
     custom_input: bool = True
     # Preview only. These client-supplied examples can never award XP.
@@ -63,7 +68,7 @@ class SubmitCodeRequest(BaseModel):
 
     language: str
 
-    source_code: str
+    source_code: str = Field(max_length=MAX_SOURCE_CODE_LENGTH)
 
     battle_id: str | None = None
 
