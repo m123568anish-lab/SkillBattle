@@ -28,7 +28,7 @@ concurrency:
 jobs:
   validate:
     name: Validate (PostgreSQL ${{ matrix.postgres_version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -111,7 +111,7 @@ jobs:
         inputs.backup_restorable_verified == true &&
         inputs.backup_snapshot_reference != ''
       }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
       name: qubira-staging-preflight
@@ -196,7 +196,7 @@ jobs:
         inputs.backup_restorable_verified == true &&
         inputs.backup_snapshot_reference != ''
       }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
       name: qubira-staging-migration
