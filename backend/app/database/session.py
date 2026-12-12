@@ -13,6 +13,7 @@ Production SQLAlchemy 2.x Async Session & Context Manager
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from collections.abc import AsyncGenerator, AsyncIterator
 
@@ -24,6 +25,7 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy import event
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import ORMExecuteState, Session as SyncSession
+from sqlalchemy.pool import NullPool
 from fastapi import HTTPException
 
 from app.core.config import normalize_async_database_url, settings
@@ -80,18 +82,26 @@ engine_kwargs = {
 
 # Optimize for PostgreSQL in production environment
 if "postgresql" in DATABASE_URL:
-    engine_kwargs.update({
-        "pool_size": 5,
-        "max_overflow": 10,
-        "pool_timeout": 15,
-        "pool_recycle": 300,
-        "pool_pre_ping": True,
-        "connect_args": {
-            "timeout": 15,
-            "command_timeout": 15,
-        }
-    })
-    logger.info("🐘 Enterprise Async engine configured for PostgreSQL (pool_size=5, max_overflow=10)")
+    engine_kwargs["connect_args"] = {
+        "timeout": 15,
+        "command_timeout": 15,
+    }
+    if (
+        os.environ.get("QUBIRA_TEST_MODE") == "1"
+        and settings.ENVIRONMENT.strip().casefold() == "test"
+    ):
+        # Asyncpg connections must not be reused across pytest's per-test event loops.
+        engine_kwargs["poolclass"] = NullPool
+        logger.info("PostgreSQL async engine configured for isolated test mode (NullPool)")
+    else:
+        engine_kwargs.update({
+            "pool_size": 5,
+            "max_overflow": 10,
+            "pool_timeout": 15,
+            "pool_recycle": 300,
+            "pool_pre_ping": True,
+        })
+        logger.info("🐘 Enterprise Async engine configured for PostgreSQL (pool_size=5, max_overflow=10)")
 else:
     logger.info("📁 Async engine configured for SQLite")
 

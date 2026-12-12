@@ -17,6 +17,21 @@ epoch baseline defines 77; it predates the placement-intelligence additions
 `placement_jobs`, `placement_source_records`, and
 `placement_inventory_targets`.
 
+The frozen epoch baseline also lacks the placement revision's 17 question
+columns, 23 indexes, and self-referencing foreign key. A disposable
+PostgreSQL 18.6 fresh-install check therefore reaches the epoch verification
+step and fails with 44 model-schema differences (3 tables, 17 columns, 23
+indexes, and 1 foreign key). The epoch runner commits its baseline before
+verification; this mismatch leaves the attempt in `RECOVERY_REQUIRED` and
+blocks automatic retry. This is schema drift in the independent epoch
+baseline, not a PostgreSQL 16/18 syntax incompatibility and not a failure of
+the legacy `d1f5a8e7c2b4 -> f9a1b2c3d4e5` migration path.
+
+Do not add the legacy placement revision to the epoch history to silence the
+difference. The epoch lineage needs its own reviewed forward revision and
+target fingerprint before fresh-install execution can be considered. The
+current staging workflow does not invoke epoch migrations.
+
 ## Placement revision status
 
 The placement revision
