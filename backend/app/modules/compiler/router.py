@@ -18,6 +18,7 @@ from fastapi import (
     HTTPException,
     status,
 )
+from fastapi.responses import JSONResponse
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,8 +59,15 @@ router = APIRouter(
     "/health",
 )
 async def health():
-
-    return await compiler_service.health()
+    result = await compiler_service.health()
+    return JSONResponse(
+        status_code=(
+            status.HTTP_200_OK
+            if result["available_languages"]
+            else status.HTTP_503_SERVICE_UNAVAILABLE
+        ),
+        content=result,
+    )
 
 
 # ==========================================================

@@ -16,6 +16,12 @@ services:
         value: 3.11.9
       - key: ENVIRONMENT
         value: staging
+      - key: EXECUTION_PROVIDER
+        value: remote_worker
+      - key: EXECUTION_WORKER_URL
+        sync: false
+      - key: EXECUTION_WORKER_TOKEN
+        sync: false
       - key: DEBUG
         value: "false"
       - key: DATABASE_READINESS_MODE
