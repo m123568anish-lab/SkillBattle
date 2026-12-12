@@ -36,6 +36,7 @@ from app.modules.compiler.schemas import (
     SubmitCodeResponse,
 )
 
+from app.modules.compiler.executor.execution_manager import RunnerUnavailable
 from app.modules.compiler.service import (
     compiler_service,
 )
@@ -85,15 +86,15 @@ async def run_code(
 
         )
 
-    except Exception as exc:
-
+    except RunnerUnavailable as exc:
         raise HTTPException(
-
-            status_code=status.HTTP_400_BAD_REQUEST,
-
-            detail=str(exc),
-
-        )
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The code runner is unavailable. Please try again later.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Invalid code or language.") from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Execution could not be completed.") from exc
 
 
 # ==========================================================
@@ -128,6 +129,11 @@ async def submit_solution(
 
         )
 
+    except RunnerUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The code runner is unavailable. Please try again later.",
+        ) from exc
     except ValueError as exc:
 
         detail = str(exc)

@@ -25,3 +25,6 @@ class ExecutionLimits:
     read_only_rootfs: bool = True
 
     output_limit_kb: int = 1024
+
+    compile_timeout_seconds: int = 15
+    cpu_quota: float = 1.0

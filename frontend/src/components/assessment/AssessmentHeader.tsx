@@ -16,6 +16,7 @@ export interface AssessmentHeaderProps {
   isCollapsiblePanelOpen?: boolean;
   onToggleCollapsiblePanel?: () => void;
   panelToggleLabel?: string;
+  syncFullscreenState?: boolean;
   className?: string;
 }
 
@@ -32,20 +33,54 @@ export function AssessmentHeader({
   isCollapsiblePanelOpen,
   onToggleCollapsiblePanel,
   panelToggleLabel = "Problem Details",
+  syncFullscreenState = false,
   className = "",
 }: AssessmentHeaderProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const [fullscreenError, setFullscreenError] = React.useState("");
   const exitHandler = onExit || onBack;
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+  React.useEffect(() => {
+    if (!syncFullscreenState) return;
+    const handleFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, [syncFullscreenState]);
+
+  React.useEffect(() => {
+    if (!syncFullscreenState || !isFullscreen) return;
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !document.fullscreenElement) return;
+      event.preventDefault();
+      void document.exitFullscreen().catch(() => {
+        setFullscreenError("Fullscreen could not be changed in this browser.");
+      });
+    };
+    document.addEventListener("keydown", exitOnEscape, true);
+    return () => document.removeEventListener("keydown", exitOnEscape, true);
+  }, [isFullscreen, syncFullscreenState]);
+
+  const toggleFullscreen = async () => {
+    if (!syncFullscreenState) {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        setIsFullscreen(true);
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        setIsFullscreen(false);
       }
-      setIsFullscreen(false);
+      return;
+    }
+
+    setFullscreenError("");
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      setFullscreenError("Fullscreen could not be changed in this browser.");
     }
   };
 
@@ -153,11 +188,13 @@ export function AssessmentHeader({
         <button
           type="button"
           onClick={toggleFullscreen}
+          aria-label={syncFullscreenState ? (isFullscreen ? "Exit fullscreen" : "Enter fullscreen") : undefined}
           title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
           className="hidden sm:flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"
         >
           {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
         </button>
+        {fullscreenError && <span role="status" className="sr-only">{fullscreenError}</span>}
       </div>
     </header>
   );
