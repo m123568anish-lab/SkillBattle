@@ -1,19 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import api from "@/lib/api";
-import { practiceService, type PracticeProblem, type PracticeProblemDetail } from "@/services/practice.service";
-import {
-  AssessmentHeader,
-  AssessmentCodeEditor,
-  AssessmentConsole,
-  AssessmentActionFooter,
-  type TestCaseResult,
-} from "@/components/assessment";
+import { practiceService, type PracticeProblem } from "@/services/practice.service";
 import { Breadcrumbs, PracticeNav } from "@/components/arena";
-import { useDashboardStore } from "@/store/dashboardStore";
 import {
   CheckCircle2,
   Play,
@@ -22,29 +15,130 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
-  Check,
-  Copy,
+  Swords,
+  ArrowUpRight,
 } from "lucide-react";
 
-const DEFAULT_STARTER_CODES: Record<string, string> = {
-  python: `def solution():\n    # Read input from stdin\n    # line = input()\n    pass\n\nif __name__ == "__main__":\n    solution()\n`,
-  javascript: `const fs = require("fs");\n\nfunction solution() {\n    const input = fs.readFileSync(0, "utf-8").trim();\n    // Parse input and print result\n}\nsolution();\n`,
-  cpp: `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Read input and print result\n    return 0;\n}\n`,
-  java: `import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Read input and print result\n    }\n}\n`,
+// Loading the catalogue should not load the editor and its dependencies.
+const CodingWorkspace = dynamic(() => import("./CodingWorkspace"), {
+  loading: () => <LoadingWorkspace />,
+});
+const PAGE_SIZE = 20;
+
+function LoadingWorkspace() {
+  return (
+    <div
+      role="status"
+      className="flex min-h-dvh items-center justify-center bg-[#070A0F] text-sm text-slate-300"
+    >
+      Loading coding workspace…
+    </div>
+  );
+}
+
+function positiveId(value: string | null) {
+  const n = Number(value);
+  return value && /^\d+$/.test(value) && Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+function catalogPath(values: URLSearchParams) {
+  const search = values.toString();
+  return "/practice/coding" + (search ? "?" + search : "");
+}
+
+type CatalogState = {
+  query: string;
+  difficulty: string;
+  category: string;
+  topic: string;
+  sortBy: "problem_id" | "difficulty";
+  status: "all" | "solved" | "unsolved";
+  page: number;
 };
 
-const LANGUAGES = ["python", "javascript", "cpp", "java"];
+function catalogStateFromParams(params: URLSearchParams): CatalogState {
+  const status = params.get("status");
+  return {
+    query: params.get("q") ?? "",
+    difficulty: params.get("difficulty") ?? "",
+    category: params.get("category") ?? "",
+    topic: params.get("topic") ?? "",
+    sortBy: params.get("sort_by") === "difficulty" ? "difficulty" : "problem_id",
+    status: status === "solved" || status === "unsolved" ? status : "all",
+    page: positiveId(params.get("page")) ?? 1,
+  };
+}
+
+function paramsForCatalogState(current: URLSearchParams, state: CatalogState) {
+  const next = new URLSearchParams(current);
+  next.delete("problem");
+  const values: Record<string, string> = {
+    q: state.query,
+    difficulty: state.difficulty,
+    category: state.category,
+    topic: state.topic,
+    sort_by: state.sortBy === "problem_id" ? "" : state.sortBy,
+    status: state.status === "all" ? "" : state.status,
+    page: state.page === 1 ? "" : String(state.page),
+  };
+  for (const [key, value] of Object.entries(values)) {
+    if (value) next.set(key, value);
+    else next.delete(key);
+  }
+  return next;
+}
+
+function replaceCatalogUrl(state: Partial<CatalogState>) {
+  const current = new URLSearchParams(window.location.search);
+  const next = paramsForCatalogState(current, { ...catalogStateFromParams(current), ...state });
+  window.history.replaceState(null, "", catalogPath(next));
+}
 
 function CodingPracticeInner() {
   const params = useSearchParams();
   const router = useRouter();
-  const requested = Number(params.get("problem"));
+  const openedFromCatalog = useRef(false);
+  const raw = params.get("problem");
+  const requested = positiveId(raw);
 
+  const closeProblem = () => {
+    const next = new URLSearchParams(params.toString());
+    next.delete("problem");
+    if (openedFromCatalog.current) {
+      openedFromCatalog.current = false;
+      router.back();
+      return;
+    }
+    router.replace(catalogPath(next));
+  };
+
+  if (requested !== null) {
+    return <CodingWorkspace key={requested} id={requested} onBack={closeProblem} />;
+  }
+  return (
+    <Catalog
+      invalidId={raw !== null}
+      onProblemOpened={() => {
+        openedFromCatalog.current = true;
+      }}
+    />
+  );
+}
+
+function Catalog({
+  invalidId,
+  onProblemOpened,
+}: {
+  invalidId: boolean;
+  onProblemOpened: () => void;
+}) {
+  const params = useSearchParams();
+  const router = useRouter();
   const [items, setItems] = useState<PracticeProblem[]>([]);
   const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<string[]>([]);
   const [topics, setTopics] = useState<string[]>([]);
-  const [availableTotal, setAvailableTotal] = useState(0);
+  const [availableTotal, setAvailableTotal] = useState<number | null>(null);
   const [needsRepairTotal, setNeedsRepairTotal] = useState(0);
   const [summary, setSummary] = useState<{
     solved: number;
@@ -56,43 +150,80 @@ function CodingPracticeInner() {
     accuracy: null,
   });
 
-  const [query, setQuery] = useState("");
-  const [difficulty, setDifficulty] = useState("");
-  const [category, setCategory] = useState(() => params.get("category") ?? "");
-  const [topic, setTopic] = useState("");
-  const [sortBy, setSortBy] = useState<"problem_id" | "difficulty">("problem_id");
-  const [status, setStatus] = useState<"all" | "solved" | "unsolved">("all");
-  const [page, setPage] = useState(1);
+  const [initialState] = useState(() => catalogStateFromParams(new URLSearchParams(params.toString())));
+  const [query, setQuery] = useState(initialState.query);
+  const [difficulty, setDifficulty] = useState(initialState.difficulty);
+  const [category, setCategory] = useState(initialState.category);
+  const [topic, setTopic] = useState(initialState.topic);
+  const [sortBy, setSortBy] = useState(initialState.sortBy);
+  const [status, setStatus] = useState(initialState.status);
+  const [page, setPage] = useState(initialState.page);
   const [loadingList, setLoadingList] = useState(true);
-  const [, setLoadingDetail] = useState(false);
-  const [catalogError, setCatalogError] = useState("");
-  const [selected, setSelected] = useState<PracticeProblemDetail | null>(null);
-  const [language, setLanguage] = useState("python");
-  const [code, setCode] = useState("");
-  const [customInput, setCustomInput] = useState("");
-  const [running, setRunning] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [bannerMessage, setBannerMessage] = useState("");
-  const [activeMobileView, setActiveMobileView] = useState<"problem" | "editor">("editor");
-  const [isMobilePanelOpen, setIsMobilePanelOpen] = useState(true);
+
   const [catalogRevision, setCatalogRevision] = useState(0);
-  const [copiedCaseIdx, setCopiedCaseIdx] = useState<number | null>(null);
+  const [summaryRevision, setSummaryRevision] = useState(0);
+  const [catalogError, setCatalogError] = useState("");
+  const [summaryError, setSummaryError] = useState(false);
+  const [summaryLoaded, setSummaryLoaded] = useState(false);
 
-  // Console execution telemetry
-  const [consoleStatus, setConsoleStatus] = useState<string>("idle");
-  const [consoleStdout, setConsoleStdout] = useState<string>("");
-  const [consoleStderr, setConsoleStderr] = useState<string>("");
-  const [consoleRuntime, setConsoleRuntime] = useState<number | null>(null);
-  const [consoleMemory, setConsoleMemory] = useState<number | null>(null);
-  const [testCaseResults, setTestCaseResults] = useState<TestCaseResult[]>([]);
+  const hasFilters = Boolean(
+    query || difficulty || category || topic || status !== "all" || sortBy !== "problem_id",
+  );
 
-  const detailRequestIdRef = useRef(0);
-  const selectedProblemIdRef = useRef<number | null>(null);
-  const previousRequestedProblemIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    const restoreFromHistory = () => {
+      const state = catalogStateFromParams(new URLSearchParams(window.location.search));
+      setQuery(state.query);
+      setDifficulty(state.difficulty);
+      setCategory(state.category);
+      setTopic(state.topic);
+      setSortBy(state.sortBy);
+      setStatus(state.status);
+      setPage(state.page);
+    };
+    window.addEventListener("popstate", restoreFromHistory);
+    return () => window.removeEventListener("popstate", restoreFromHistory);
+  }, []);
 
-  // Fetch catalogue list
+  const clearFilters = () => {
+    setQuery("");
+    setDifficulty("");
+    setCategory("");
+    setTopic("");
+    setStatus("all");
+    setSortBy("problem_id");
+    setPage(1);
+    replaceCatalogUrl({
+      query: "",
+      difficulty: "",
+      category: "",
+      topic: "",
+      sortBy: "problem_id",
+      status: "all",
+      page: 1,
+    });
+  };
+
+  const openProblem = (id: number) => {
+    const state = {
+      query,
+      difficulty,
+      category,
+      topic,
+      sortBy,
+      status,
+      page,
+    };
+    const listParams = paramsForCatalogState(new URLSearchParams(window.location.search), state);
+    window.history.replaceState(null, "", catalogPath(listParams));
+    listParams.set("problem", String(id));
+    onProblemOpened();
+    router.push(catalogPath(listParams));
+  };
+
   useEffect(() => {
     const controller = new AbortController();
+    let pageCorrectionPending = false;
     const timer = window.setTimeout(() => {
       setLoadingList(true);
       setCatalogError("");
@@ -106,17 +237,40 @@ function CodingPracticeInner() {
             sort_by: sortBy,
             status,
             page,
-            page_size: 20,
+            page_size: PAGE_SIZE,
           },
-          controller.signal
+          controller.signal,
         )
         .then((catalog) => {
-          setItems(catalog.items || []);
+          if (controller.signal.aborted) return;
+          if (
+            !Array.isArray(catalog?.items) ||
+            !Number.isFinite(catalog.total) ||
+            !Number.isFinite(catalog.available_total) ||
+            !Number.isFinite(catalog.needs_repair_total) ||
+            !Array.isArray(catalog.categories) ||
+            !Array.isArray(catalog.topics)
+          )
+            throw new Error("Invalid catalogue");
+          const last = Math.max(1, Math.ceil(catalog.total / PAGE_SIZE));
+          if (page > last) {
+            pageCorrectionPending = true;
+            setPage(last);
+            setItems([]);
+            setTotal(catalog.total);
+            setAvailableTotal(catalog.available_total);
+            setNeedsRepairTotal(catalog.needs_repair_total);
+            setCategories(catalog.categories);
+            setTopics(catalog.topics);
+            replaceCatalogUrl({ page: last });
+            return;
+          }
+          setItems(catalog.items);
           setTotal(catalog.total);
-          setCategories(catalog.categories || []);
-          setTopics(catalog.topics || []);
-          setAvailableTotal(catalog.available_total || 0);
-          setNeedsRepairTotal(catalog.needs_repair_total || 0);
+          setCategories(catalog.categories);
+          setTopics(catalog.topics);
+          setAvailableTotal(catalog.available_total);
+          setNeedsRepairTotal(catalog.needs_repair_total);
         })
         .catch(() => {
           if (!controller.signal.aborted) {
@@ -124,7 +278,7 @@ function CodingPracticeInner() {
           }
         })
         .finally(() => {
-          if (!controller.signal.aborted) setLoadingList(false);
+          if (!controller.signal.aborted && !pageCorrectionPending) setLoadingList(false);
         });
     }, 200);
 
@@ -134,435 +288,37 @@ function CodingPracticeInner() {
     };
   }, [query, difficulty, category, topic, sortBy, status, page, catalogRevision]);
 
-  // Fetch summary metrics
   useEffect(() => {
     let active = true;
+    setSummaryLoaded(false);
+    setSummaryError(false);
     void practiceService
       .summary()
       .then((stats) => {
-        if (active) setSummary(stats);
+        if (
+          !Number.isFinite(stats?.solved) ||
+          !Number.isFinite(stats?.attempted) ||
+          !(stats?.accuracy === null || Number.isFinite(stats?.accuracy))
+        )
+          throw new Error("Invalid practice summary");
+        if (active) {
+          setSummary(stats);
+          setSummaryLoaded(true);
+          setSummaryError(false);
+        }
       })
       .catch(() => {
-        if (active) setCatalogError("Practice progress could not be loaded.");
+        if (active) setSummaryError(true);
       });
     return () => {
       active = false;
     };
-  }, [catalogRevision]);
-
-  // Open problem detail
-  const openProblem = async (id: number, updateUrl = true) => {
-    const requestId = ++detailRequestIdRef.current;
-    try {
-      setLoadingDetail(true);
-      setBannerMessage("");
-      setConsoleStatus("idle");
-      setConsoleStdout("");
-      setConsoleStderr("");
-      setConsoleRuntime(null);
-      setConsoleMemory(null);
-
-      const detail = await practiceService.get(id);
-      if (requestId !== detailRequestIdRef.current) return;
-      setSelected(detail);
-      selectedProblemIdRef.current = id;
-
-      const draftKey = `task_${id}`;
-      const savedDraft = typeof window !== "undefined" ? localStorage.getItem(`skillbattle_draft_${draftKey}`) : null;
-
-      const availableLangs = Object.keys(detail.starter_codes || {});
-      const initialLang = availableLangs.includes(language) ? language : availableLangs[0] || "python";
-
-      setLanguage(initialLang);
-      setCode(savedDraft || detail.starter_codes?.[initialLang] || DEFAULT_STARTER_CODES[initialLang] || "");
-
-      if (detail.samples && detail.samples.length > 0) {
-        setTestCaseResults(
-          detail.samples.map((ex, idx) => ({
-            id: idx + 1,
-            input: ex.input,
-            expectedOutput: ex.output,
-          }))
-        );
-      } else {
-        setTestCaseResults([]);
-      }
-
-      if (updateUrl) {
-        router.replace(`/practice/coding?problem=${id}`);
-      }
-    } catch {
-      if (requestId === detailRequestIdRef.current) {
-        setCatalogError("Could not load problem details.");
-      }
-    } finally {
-      if (requestId === detailRequestIdRef.current) {
-        setLoadingDetail(false);
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (requested && requested !== previousRequestedProblemIdRef.current) {
-      previousRequestedProblemIdRef.current = requested;
-      void openProblem(requested, false);
-    }
-  }, [requested]);
-
-  const closeProblem = () => {
-    setSelected(null);
-    selectedProblemIdRef.current = null;
-    previousRequestedProblemIdRef.current = null;
-    setBannerMessage("");
-    router.replace("/practice/coding");
-  };
-
-  const changeLanguage = (nextLang: string) => {
-    setLanguage(nextLang);
-    if (!selected) return;
-    const starter = selected.starter_codes?.[nextLang] || DEFAULT_STARTER_CODES[nextLang] || "";
-    setCode(starter);
-  };
-
-  const resetCode = () => {
-    if (!selected) return;
-    const starter = selected.starter_codes?.[language] || DEFAULT_STARTER_CODES[language] || "";
-    setCode(starter);
-    if (typeof window !== "undefined") {
-      localStorage.removeItem(`skillbattle_draft_task_${selected.id}`);
-    }
-  };
-
-  const handleRunTests = async () => {
-    if (!selected || !selected.can_solve || running) return;
-    setRunning(true);
-    setConsoleStatus("running");
-    setBannerMessage("");
-    try {
-      const res = await practiceService.run({
-        problem_id: selected.id,
-        language,
-        code,
-        custom_input: customInput || undefined,
-      });
-
-      setConsoleStatus(res.status);
-      setConsoleStdout(res.stdout || "");
-      setConsoleStderr(res.stderr || "");
-      setConsoleRuntime(res.execution_time ?? null);
-      setConsoleMemory(res.memory_used ?? null);
-
-      if (res.test_cases && res.test_cases.length > 0) {
-        setTestCaseResults(
-          res.test_cases.map((tc, idx) => ({
-            id: idx + 1,
-            input: tc.input,
-            expectedOutput: tc.expected_output || "",
-            actualOutput: tc.actual_output,
-            passed: tc.passed,
-            status: tc.status,
-            runtimeMs: tc.execution_time,
-          }))
-        );
-      }
-    } catch {
-      setConsoleStatus("failed");
-      setConsoleStderr("Execution failed. Server error.");
-    } finally {
-      setRunning(false);
-    }
-  };
-
-  const handleSubmitSolution = async () => {
-    if (!selected || !selected.can_solve || submitting) return;
-    setSubmitting(true);
-    setBannerMessage("");
-    try {
-      const res = await practiceService.submit({
-        problem_id: selected.id,
-        language,
-        code,
-      });
-
-      setConsoleStatus(res.status);
-      setConsoleStdout(res.stdout || "");
-      setConsoleStderr(res.stderr || "");
-      setConsoleRuntime(res.execution_time ?? null);
-      setConsoleMemory(res.memory_used ?? null);
-
-      if (res.test_cases && res.test_cases.length > 0) {
-        setTestCaseResults(
-          res.test_cases.map((tc, idx) => ({
-            id: idx + 1,
-            input: tc.input,
-            expectedOutput: tc.expected_output || "",
-            actualOutput: tc.actual_output,
-            passed: tc.passed,
-            status: tc.status,
-            runtimeMs: tc.execution_time,
-          }))
-        );
-      }
-
-      if (res.status === "passed") {
-        setBannerMessage(
-          res.xp_awarded
-            ? `Challenge accepted. ${res.xp_awarded} XP was awarded and saved.`
-            : "Challenge accepted. No additional XP was awarded for this problem."
-        );
-        setCatalogRevision((r) => r + 1);
-        void useDashboardStore.getState().refresh();
-        if (typeof window !== "undefined") {
-          localStorage.removeItem(`skillbattle_draft_task_${selected.id}`);
-        }
-      } else {
-        setBannerMessage(`Solution did not pass all tests: ${res.status.replace("_", " ").toUpperCase()}`);
-      }
-    } catch {
-      setConsoleStatus("failed");
-      setBannerMessage("Submission failed. Please check network connection.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const copyTestCase = (text: string, idx: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedCaseIdx(idx);
-    setTimeout(() => setCopiedCaseIdx(null), 1500);
-  };
+  }, [summaryRevision]);
 
   const completionPercent =
-    availableTotal > 0
+    summaryLoaded && !summaryError && !loadingList && !catalogError && availableTotal !== null && availableTotal > 0
       ? Math.min(100, Math.round((summary.solved / availableTotal) * 100))
       : null;
-  const bannerIsSuccess = bannerMessage.startsWith("Challenge accepted.");
-
-  // FULL WORKSPACE MODE
-  if (selected) {
-    return (
-      <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#070A0F] text-slate-100">
-        <AssessmentHeader
-          title={selected.title ?? "Metadata repair required"}
-          category={selected.category}
-          difficulty={selected.difficulty}
-          onBack={closeProblem}
-        />
-
-        {bannerMessage && (
-          <div
-            className={`flex items-center justify-between border-y px-4 py-2.5 text-xs font-semibold ${
-              bannerIsSuccess
-                ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-                : "border-rose-500/40 bg-rose-500/15 text-rose-300"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              {bannerIsSuccess ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-              ) : (
-                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
-              )}
-              <span>{bannerMessage}</span>
-            </div>
-            <button
-              onClick={() => setBannerMessage("")}
-              className="text-xs opacity-70 hover:opacity-100 ml-4"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {/* Mobile View Toggle */}
-        <div className="flex border-b border-white/[0.08] bg-[#0E1524] p-1.5 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setActiveMobileView("problem")}
-            className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
-              activeMobileView === "problem"
-                ? "bg-white/10 text-cyan-300 shadow-sm"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Problem Description
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveMobileView("editor")}
-            className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
-              activeMobileView === "editor"
-                ? "bg-white/10 text-cyan-300 shadow-sm"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Code Editor & Console
-          </button>
-        </div>
-
-        {/* Main Split Body */}
-        <div className="flex flex-1 overflow-hidden">
-          {/* Left: Problem Details Panel */}
-          <aside
-            className={`w-full lg:w-[45%] lg:min-w-[380px] lg:max-w-xl flex-col border-r border-white/[0.08] bg-[#0A0E18] overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/10 ${
-              activeMobileView === "problem" ? "flex" : "hidden lg:flex"
-            }`}
-          >
-            <div className="space-y-3 pb-5 border-b border-white/[0.08]">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
-                  {selected.category}
-                </span>
-                <span className="text-slate-600">•</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {selected.title ?? "Metadata repair required"}
-              </h2>
-              <p className="text-xs text-slate-500">Problem ID #{selected.id}</p>
-              {selected.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {selected.tags.map((tag) => (
-                    <span key={tag} className="rounded-full border border-lime-400/20 bg-lime-400/5 px-2 py-0.5 text-[10px] text-lime-300">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {selected.metadata_status === "needs_repair" && (
-              <div role="alert" className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <div>
-                    <p className="font-semibold">This problem needs metadata repair.</p>
-                    <p className="mt-1 text-amber-100/80">{selected.metadata_warnings.join(" ")}</p>
-                    {!selected.can_solve && (
-                      <p className="mt-1 text-amber-100/80">Run and submit are disabled until a meaningful title and statement are restored.</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div className="space-y-6 pt-5">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Description</h3>
-                <div className="prose prose-invert prose-sm max-w-none text-slate-300 leading-relaxed whitespace-pre-wrap">
-                  {selected.description}
-                </div>
-              </div>
-
-              {(selected.input_format || selected.output_format) && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selected.input_format && (
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Input Format</div>
-                      <p className="text-xs text-slate-300">{selected.input_format}</p>
-                    </div>
-                  )}
-                  {selected.output_format && (
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Output Format</div>
-                      <p className="text-xs text-slate-300">{selected.output_format}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {selected.constraints && (
-                <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
-                  <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Constraints</div>
-                  <pre className="text-xs font-mono text-cyan-200 whitespace-pre-wrap">{selected.constraints}</pre>
-                </div>
-              )}
-
-              {selected.samples && selected.samples.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Examples</h3>
-                  {selected.samples.map((ex, idx) => (
-                    <div key={idx} className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-200">Example {idx + 1}</span>
-                        <button
-                          type="button"
-                          onClick={() => copyTestCase(ex.input, idx)}
-                          className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-cyan-300 transition"
-                        >
-                          {copiedCaseIdx === idx ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                          <span>{copiedCaseIdx === idx ? "Copied" : "Copy Input"}</span>
-                        </button>
-                      </div>
-
-                      <div className="space-y-1.5 font-mono text-xs">
-                        <div className="rounded-lg bg-[#070A0F] p-2 text-slate-300">
-                          <span className="text-slate-500 select-none">Input: </span>{ex.input}
-                        </div>
-                        <div className="rounded-lg bg-[#070A0F] p-2 text-emerald-300">
-                          <span className="text-slate-500 select-none">Output: </span>{ex.output}
-                        </div>
-                        {ex.explanation && (
-                          <div className="text-[11px] text-slate-400 font-sans pt-1">
-                            <span className="font-semibold text-slate-300">Explanation: </span>
-                            {ex.explanation}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </aside>
-
-          {/* Right: Code Editor & Console */}
-          <main
-            className={`flex flex-1 flex-col overflow-hidden bg-[#070A0F] p-2 sm:p-4 gap-3 ${
-              activeMobileView === "editor" ? "flex" : "hidden lg:flex"
-            }`}
-          >
-            <div className="flex-1 min-h-[300px]">
-              <AssessmentCodeEditor
-                value={code}
-                onChange={setCode}
-                language={language}
-                onLanguageChange={changeLanguage}
-                availableLanguages={LANGUAGES}
-                draftKey={`task_${selected.id}`}
-                onReset={resetCode}
-                readOnly={!selected.can_solve}
-              />
-            </div>
-
-            <div className="shrink-0">
-              <AssessmentConsole
-                testCases={testCaseResults}
-                customInput={customInput}
-                onCustomInputChange={setCustomInput}
-                stdout={consoleStdout}
-                stderr={consoleStderr}
-                status={consoleStatus}
-                runtimeMs={consoleRuntime}
-                memoryMb={consoleMemory}
-              />
-            </div>
-          </main>
-        </div>
-
-        <AssessmentActionFooter
-          onRunTests={handleRunTests}
-          onSubmit={handleSubmitSolution}
-          isRunningTests={running}
-          isSubmitting={submitting}
-          runLabel="Run Tests"
-          submitLabel="Submit Solution"
-          canRunTests={selected.can_solve}
-          canSubmit={selected.can_solve}
-        />
-      </div>
-    );
-  }
-
   // CATALOG BROWSER VIEW
   return (
     <DashboardLayout>
@@ -575,25 +331,76 @@ function CodingPracticeInner() {
         />
 
         <PracticeNav />
+        {invalidId && (
+          <div
+            role="alert"
+            className="flex items-center justify-between rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-200"
+          >
+            This problem link is invalid. Pick a problem below.
+            <button
+              type="button"
+              onClick={() => {
+                const url = new URLSearchParams(params.toString());
+                url.delete("problem");
+                router.replace(catalogPath(url));
+              }}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         <section className="rounded-2xl border border-white/10 bg-[#0B0D10] p-5 sm:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-400">Qubira · Practice</p>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Coding Practice</h1>
-              <p className="mt-2 text-sm text-slate-400">
-                Find a verified challenge by title, topic, difficulty, and your saved progress.
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-400">
+                Qubira · Practice
               </p>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                Coding Practice
+              </h1>
+              <p className="mt-2 text-sm text-slate-400">
+                Find a problem, run the examples, and submit your solution.
+              </p>
+              <nav
+                aria-label="Related pages"
+                className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold"
+              >
+                <Link
+                  className="inline-flex items-center gap-1.5 text-lime-300 hover:underline"
+                  href="/battle/solo/coding"
+                  prefetch={false}
+                >
+                  <Swords className="h-4 w-4" />
+                  Solo coding battle
+                </Link>
+                <Link
+                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                  href="/battle"
+                  prefetch={false}
+                >
+                  Battle arena <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                  href="/dashboard"
+                  prefetch={false}
+                >
+                  Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </nav>
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:min-w-[390px]">
               <div className="rounded-xl border border-white/10 bg-black/30 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Available</p>
-                <p className="mt-1 text-xl font-bold text-white">{availableTotal}</p>
+                <p className="mt-1 text-xl font-bold text-white">
+                  {loadingList || catalogError || availableTotal === null ? "—" : availableTotal}
+                </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/30 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Solved</p>
-                <p className="mt-1 text-xl font-bold text-lime-300">{summary.solved}</p>
+                <p className="mt-1 text-xl font-bold text-lime-300">                {summaryLoaded && !summaryError ? summary.solved : "—"}</p>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/30 p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Completion</p>
@@ -602,7 +409,10 @@ function CodingPracticeInner() {
                 </p>
                 {completionPercent !== null && (
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-lime-400" style={{ width: `${completionPercent}%` }} />
+                    <div
+                      className="h-full rounded-full bg-lime-400"
+                      style={{ width: `${completionPercent}%` }}
+                    />
                   </div>
                 )}
               </div>
@@ -614,84 +424,106 @@ function CodingPracticeInner() {
         <div className="space-y-3 rounded-xl border border-white/10 bg-[#0B0D10] p-3 sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative w-full lg:flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search problem titles, categories, or topics"
-              className="w-full rounded-lg border border-white/10 bg-[#070809] pl-9 pr-3 py-2.5 text-sm text-slate-200 outline-none focus:border-lime-400/60 placeholder:text-slate-500"
-            />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                aria-label="Search coding problems"
+                value={query}
+                onChange={(e) => {
+                const value = e.target.value;
+                setQuery(value);
+                  setPage(1);
+                replaceCatalogUrl({ query: value, page: 1 });
+                }}
+                placeholder="Search problem titles, categories, or topics"
+                className="w-full rounded-lg border border-white/10 bg-[#070809] pl-9 pr-3 py-2.5 text-sm text-slate-200 outline-none focus:border-lime-400/60 placeholder:text-slate-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-3/5">
+              <select
+                aria-label="Difficulty"
+                value={difficulty}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setDifficulty(value);
+                  setPage(1);
+                  replaceCatalogUrl({ difficulty: value, page: 1 });
+                }}
+                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+              >
+                <option value="">All Difficulties</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+
+              <select
+                aria-label="Category"
+                value={category}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCategory(value);
+                  setPage(1);
+                  replaceCatalogUrl({ category: value, page: 1 });
+                }}
+                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+              >
+                <option value="">All Categories</option>
+                {category && !categories.includes(category) && <option value={category}>{category}</option>}
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Topic"
+                value={topic}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setTopic(value);
+                  setPage(1);
+                  replaceCatalogUrl({ topic: value, page: 1 });
+                }}
+                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+              >
+                <option value="">All Verified Topics</option>
+                {topic && !topics.includes(topic) && <option value={topic}>{topic}</option>}
+                {topics.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Sort by"
+                value={sortBy}
+                onChange={(e) => {
+                  const value = e.target.value === "difficulty" ? "difficulty" : "problem_id";
+                  setSortBy(value);
+                  setPage(1);
+                  replaceCatalogUrl({ sortBy: value, page: 1 });
+                }}
+                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+              >
+                <option value="problem_id">Newest problem ID</option>
+                <option value="difficulty">Sort by difficulty</option>
+              </select>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-auto">
-            <select
-              value={difficulty}
-              onChange={(e) => {
-                setDifficulty(e.target.value);
-                setPage(1);
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
-            >
-              <option value="">All Difficulties</option>
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-
-            <select
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setPage(1);
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
-            >
-              <option value="">All Categories</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={topic}
-              onChange={(e) => {
-                setTopic(e.target.value);
-                setPage(1);
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
-            >
-              <option value="">All Verified Topics</option>
-              {topics.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value === "difficulty" ? "difficulty" : "problem_id");
-                setPage(1);
-              }}
-              className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
-            >
-              <option value="problem_id">Newest problem ID</option>
-              <option value="difficulty">Sort by difficulty</option>
-            </select>
-          </div>
-          </div>
-
-          <div className="flex w-fit items-center rounded-lg border border-white/10 bg-[#070809] p-0.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex w-fit items-center rounded-lg border border-white/10 bg-[#070809] p-0.5">
               <button
                 type="button"
-                onClick={() => setStatus("all")}
+                onClick={() => {
+                  setStatus("all");
+                  replaceCatalogUrl({ status: "all", page: 1 });
+                  setPage(1);
+                }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   status === "all" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-white"
                 }`}
@@ -700,7 +532,11 @@ function CodingPracticeInner() {
               </button>
               <button
                 type="button"
-                onClick={() => setStatus("unsolved")}
+                onClick={() => {
+                  setStatus("unsolved");
+                  replaceCatalogUrl({ status: "unsolved", page: 1 });
+                  setPage(1);
+                }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   status === "unsolved" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-white"
                 }`}
@@ -709,37 +545,85 @@ function CodingPracticeInner() {
               </button>
               <button
                 type="button"
-                onClick={() => setStatus("solved")}
+                onClick={() => {
+                  setStatus("solved");
+                  replaceCatalogUrl({ status: "solved", page: 1 });
+                  setPage(1);
+                }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                   status === "solved" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-lime-300"
                 }`}
               >
                 Solved
               </button>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-slate-400">
+              <span role="status">
+                {loadingList
+                  ? "Finding problems…"
+                  : catalogError
+                    ? ""
+                    : `${total} ${total === 1 ? "problem" : "problems"}`}
+              </span>
+              {hasFilters && (
+                <button
+                  type="button"
+                  className="font-semibold text-lime-300 hover:underline"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
         {needsRepairTotal > 0 && (
-          <div role="status" className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3 text-xs text-amber-200">
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3 text-xs text-amber-200"
+          >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              {needsRepairTotal} problem records need metadata repair. Their IDs and saved progress are preserved, but records without a meaningful title and statement cannot be solved or submitted.
+              {needsRepairTotal} {needsRepairTotal === 1 ? "problem needs" : "problems need"} updated details.
+              You can review these entries. Solving resumes when the missing information is restored.
             </p>
           </div>
         )}
 
+        {summaryError && (
+          <div role="alert" className="flex flex-wrap gap-3 text-sm text-amber-200">
+            Progress could not be loaded.
+            <button type="button" className="underline" onClick={() => setSummaryRevision((r) => r + 1)}>
+              Retry progress
+            </button>
+          </div>
+        )}
         {catalogError && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300"
+          >
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{catalogError}</span>
+            <button
+              type="button"
+              className="ml-auto underline"
+              onClick={() => setCatalogRevision((r) => r + 1)}
+            >
+              Retry
+            </button>
           </div>
         )}
 
         {/* Problem Catalog */}
-        {loadingList ? (
+        {catalogError ? null : loadingList ? (
           <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10]">
             {[1, 2, 3, 4, 5].map((n) => (
-              <div key={n} className="h-16 border-b border-white/[0.06] bg-[#0E1012] animate-pulse last:border-0" />
+              <div
+                key={n}
+                className="h-16 border-b border-white/[0.06] bg-[#0E1012] animate-pulse last:border-0"
+              />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -753,8 +637,8 @@ function CodingPracticeInner() {
         ) : (
           <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10]">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left">
-                <thead className="border-b border-white/10 bg-white/[0.025]">
+              <table className="w-full border-collapse text-left">
+                <thead className="hidden md:table-header-group border-b border-white/10 bg-white/[0.025]">
                   <tr className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     <th className="px-4 py-3">Problem</th>
                     <th className="px-4 py-3">Topics</th>
@@ -775,26 +659,38 @@ function CodingPracticeInner() {
                             ? "border-amber-400/20 bg-amber-400/[0.06] text-amber-300"
                             : "border-white/10 bg-white/[0.04] text-slate-300";
                     const statusLabel =
-                      prob.status === "solved" ? "Solved" : prob.status === "attempted" ? "Attempted" : "Unsolved";
+                      prob.status === "solved"
+                        ? "Solved"
+                        : prob.status === "attempted"
+                          ? "Attempted"
+                          : "Unsolved";
 
                     return (
-                      <tr key={prob.id} className="align-middle transition hover:bg-white/[0.025]">
-                        <td className="px-4 py-3.5">
+                      <tr
+                        key={prob.id}
+                        className="grid grid-cols-[1fr_auto] items-center gap-y-2 px-4 py-4 md:table-row align-middle transition hover:bg-white/[0.025]"
+                      >
+                        <td className="min-w-0 md:px-4 md:py-3.5">
                           <div className="space-y-1">
-                            <h3 className={`text-sm font-semibold ${prob.title ? "text-white" : "text-amber-200"}`}>
+                            <h3
+                              className={`text-sm break-words pr-2 font-semibold ${prob.title ? "text-white" : "text-amber-200"}`}
+                            >
                               {prob.title ?? "Metadata repair required"}
                             </h3>
                             <p className="font-mono text-[10px] text-slate-500">Problem ID #{prob.id}</p>
                             {prob.metadata_status === "needs_repair" && (
-                              <p className="text-[11px] text-amber-300">{prob.metadata_warnings[0]}</p>
+                              <p className="text-[11px] text-amber-300">{prob.metadata_warnings?.[0]}</p>
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="col-span-2 min-w-0 md:px-4 md:py-3.5">
                           <div className="flex max-w-sm flex-wrap gap-1.5">
-                            {prob.tags.length > 0 ? (
+                            {prob.tags?.length > 0 ? (
                               prob.tags.map((tag) => (
-                                <span key={tag} className="rounded-full border border-lime-400/15 bg-lime-400/[0.04] px-2 py-0.5 text-[10px] text-lime-200">
+                                <span
+                                  key={tag}
+                                  className="rounded-full border border-lime-400/15 bg-lime-400/[0.04] px-2 py-0.5 text-[10px] text-lime-200"
+                                >
                                   {tag}
                                 </span>
                               ))
@@ -808,27 +704,45 @@ function CodingPracticeInner() {
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5">
-                          <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold uppercase ${diffBadge}`}>
+                        <td className="min-w-0 md:px-4 md:py-3.5">
+                          <span
+                            className={`rounded-full border px-2 py-1 text-[10px] font-semibold uppercase ${diffBadge}`}
+                          >
                             {prob.difficulty || "Unknown"}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5">
-                          <span className={`inline-flex items-center gap-1.5 text-xs ${
-                            prob.status === "solved" ? "text-lime-300" : prob.status === "attempted" ? "text-slate-300" : "text-slate-500"
-                          }`}>
+                        <td className="min-w-0 md:px-4 md:py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-xs ${
+                              prob.status === "solved"
+                                ? "text-lime-300"
+                                : prob.status === "attempted"
+                                  ? "text-slate-300"
+                                  : "text-slate-500"
+                            }`}
+                          >
                             {prob.status === "solved" && <CheckCircle2 className="h-3.5 w-3.5" />}
                             {statusLabel}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="col-start-2 row-start-1 text-right md:px-4 md:py-3.5">
                           <button
                             type="button"
                             onClick={() => openProblem(prob.id)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-lime-400/25 bg-lime-400/[0.06] px-3 py-2 text-xs font-semibold text-lime-200 transition hover:bg-lime-400/15"
                           >
-                            {prob.can_solve ? <Play className="h-3 w-3 fill-current" /> : <AlertCircle className="h-3 w-3" />}
-                            <span>{prob.can_solve ? (prob.status === "solved" ? "Review" : "Solve") : "Review metadata"}</span>
+                            {prob.can_solve ? (
+                              <Play className="h-3 w-3 fill-current" />
+                            ) : (
+                              <AlertCircle className="h-3 w-3" />
+                            )}
+                            <span>
+                              {prob.can_solve
+                                ? prob.status === "solved"
+                                  ? "Review"
+                                  : "Solve"
+                                : "Review metadata"}
+                            </span>
                           </button>
                         </td>
                       </tr>
@@ -841,30 +755,38 @@ function CodingPracticeInner() {
         )}
 
         {/* Pagination */}
-        {total > 20 && (
-          <div className="flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-slate-400">
+        {!catalogError && !loadingList && total > PAGE_SIZE && (
+          <div className="flex flex-wrap gap-3 items-center justify-between border-t border-white/[0.08] pt-4 text-xs text-slate-400">
             <div>
-              Showing <span className="font-semibold text-slate-200">{(page - 1) * 20 + 1}</span> to{" "}
-              <span className="font-semibold text-slate-200">{Math.min(page * 20, total)}</span> of{" "}
+              Showing <span className="font-semibold text-slate-200">{(page - 1) * PAGE_SIZE + 1}</span> to{" "}
+              <span className="font-semibold text-slate-200">{Math.min(page * PAGE_SIZE, total)}</span> of{" "}
               <span className="font-semibold text-slate-200">{total}</span> problems
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  const value = Math.max(1, page - 1);
+                  setPage(value);
+                  replaceCatalogUrl({ page: value });
+                }}
                 disabled={page <= 1}
                 className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-slate-300 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none"
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Previous
               </button>
               <span className="px-2 font-mono font-bold text-slate-200">
-                {page} / {Math.ceil(total / 20)}
+                {page} / {Math.ceil(total / PAGE_SIZE)}
               </span>
               <button
                 type="button"
-                onClick={() => setPage((p) => p + 1)}
-                disabled={page * 20 >= total}
+                onClick={() => {
+                  const value = page + 1;
+                  setPage(value);
+                  replaceCatalogUrl({ page: value });
+                }}
+                disabled={page * PAGE_SIZE >= total}
                 className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-slate-300 hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none"
               >
                 Next <ChevronRight className="h-3.5 w-3.5" />
@@ -879,7 +801,7 @@ function CodingPracticeInner() {
 
 export default function CodingPracticePage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#070A0F] flex items-center justify-center text-slate-400 text-sm">Loading Coding Workspace...</div>}>
+    <Suspense fallback={<LoadingWorkspace />}>
       <CodingPracticeInner />
     </Suspense>
   );

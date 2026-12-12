@@ -44,6 +44,21 @@ class Verdict(str, Enum):
     OUTPUT_LIMIT_EXCEEDED = "Output Limit Exceeded"
 
 
+def execution_failure(result) -> Verdict | None:
+    """Use execution metadata. A warning on stderr is not an exit status."""
+    if getattr(result, "output_limited", False):
+        return Verdict.OUTPUT_LIMIT_EXCEEDED
+    if result.timed_out:
+        return Verdict.TIME_LIMIT_EXCEEDED
+    if getattr(result, "memory_limited", False):
+        return Verdict.MEMORY_LIMIT_EXCEEDED
+    if result.success and result.exit_code == 0:
+        return None
+    if getattr(result, "stage", "run") == "compile":
+        return Verdict.COMPILATION_ERROR
+    return Verdict.RUNTIME_ERROR
+
+
 class JudgeEngine:
 
     def judge(
@@ -53,6 +68,9 @@ class JudgeEngine:
         testcases: list[dict],
     ) -> JudgeResult:
 
+        if not testcases:
+            raise ValueError("No grading cases are configured.")
+        measured = True
         passed = 0
 
         runtime = 0.0
@@ -85,49 +103,12 @@ class JudgeEngine:
                 result.memory_mb,
             )
 
-            # ----------------------------
-            # Time Limit
-            # ----------------------------
-
-            if result.timed_out:
-
-                verdict = Verdict.TIME_LIMIT_EXCEEDED
-
+            measured = measured and getattr(result, "memory_measured", False)
+            failure = execution_failure(result)
+            if failure is not None:
+                verdict = failure
                 failed_test = index
-
                 break
-
-            # ----------------------------
-            # Compilation Error
-            # ----------------------------
-
-            if (
-                result.stderr
-                and "error" in result.stderr.lower()
-                and result.exit_code != 0
-            ):
-
-                verdict = Verdict.COMPILATION_ERROR
-
-                failed_test = index
-
-                break
-
-            # ----------------------------
-            # Runtime Error
-            # ----------------------------
-
-            if not result.success:
-
-                verdict = Verdict.RUNTIME_ERROR
-
-                failed_test = index
-
-                break
-
-            # ----------------------------
-            # Wrong Answer
-            # ----------------------------
 
             if not compare_output(
 
@@ -166,6 +147,7 @@ class JudgeEngine:
             runtime_ms=runtime,
 
             memory_mb=memory,
+            memory_measured=measured,
 
             score=score,
 

@@ -56,7 +56,7 @@ def problem_metadata(problem: Any) -> dict[str, Any]:
 
     can_solve = not title_is_internal and not statement_is_placeholder
     return {
-        "title": getattr(problem, "title", None) if can_solve else None,
+        "title": None if title_is_internal else getattr(problem, "title", None),
         "metadata_status": "needs_repair" if warnings else "ready",
         "metadata_warnings": warnings,
         "can_solve": can_solve,

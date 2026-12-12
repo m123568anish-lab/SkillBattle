@@ -13,7 +13,8 @@ Production Version
 from __future__ import annotations
 
 import logging
-from urllib import request
+import asyncio
+from math import ceil
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,16 +42,17 @@ from app.modules.compiler.executor.execution_manager import (
 )
 
 from app.modules.compiler.judge import (
-    judge_engine,
+    judge_engine, execution_failure,
 )
 
 from app.modules.compiler.schemas import (
-    RunCodeRequest,
+    RunCodeRequest, SampleResult,
     SubmitCodeRequest,
     RunCodeResponse,
     SubmitCodeResponse,
 )
 from app.modules.xp.service import xp_service
+from app.modules.compiler.utils.compare import compare_output
 
 logger = logging.getLogger(__name__)
 
@@ -71,42 +73,46 @@ class CompilerService:
             request.language,
         )
 
-        result = execution_manager.execute(
+        def preview(stdin: str):
+            return execution_manager.execute(
+                language=request.language, source_code=request.source_code, stdin=stdin,
+            )
 
-            language=request.language,
+        if request.samples:
+            # Use the same output comparator as Submit. A public preview never
+            # consults hidden tests and does not create a submission or award XP.
+            cases = []
+            for sample in request.samples:
+                result = await asyncio.to_thread(preview, sample.input)
+                failure = execution_failure(result)
+                passed = failure is None and compare_output(sample.output, result.stdout)
+                cases.append(SampleResult(
+                    input=sample.input, expected_output=sample.output,
+                    actual_output=result.stdout, passed=passed,
+                    status=failure.value if failure else ("Success" if passed else "Wrong Answer"),
+                    error=result.stderr, execution_time=int(result.runtime_ms),
+                    memory_used=int(result.memory_mb) if getattr(result, "memory_measured", False) else None,
+                ))
+                if failure:
+                    break
+            first_error = next((case for case in cases if case.status not in ("Success", "Wrong Answer")), None)
+            status = first_error.status if first_error else (
+                "Success" if all(case.passed for case in cases) else "Wrong Answer"
+            )
+            return RunCodeResponse(
+                stdout="", stderr="", status=status, test_cases=cases,
+                execution_time=max(case.execution_time for case in cases),
+                memory_used=max(case.memory_used or 0 for case in cases),
+                memory_measured=all(case.memory_used is not None for case in cases),
+            )
 
-            source_code=request.source_code,
-
-            stdin=request.stdin,
-
-        )
-
-        status = "Success"
-
-        if result.timed_out:
-
-            status = "Time Limit Exceeded"
-
-        elif not result.success:
-
-            status = "Runtime Error"
-
+        result = await asyncio.to_thread(preview, request.stdin)
+        failure = execution_failure(result)
         return RunCodeResponse(
-
-            stdout=result.stdout,
-
-            stderr=result.stderr,
-
-            execution_time=int(
-                result.runtime_ms
-            ),
-
-            memory_used=int(
-                result.memory_mb
-            ),
-
-            status=status,
-
+            stdout=result.stdout, stderr=result.stderr,
+            execution_time=int(result.runtime_ms), memory_used=int(result.memory_mb),
+            memory_measured=getattr(result, "memory_measured", False),
+            status=failure.value if failure else "Success",
         )
 
     # ==========================================================
@@ -159,15 +165,6 @@ class CompilerService:
                     }
                 )
 
-        if not tests and getattr(problem, "test_cases", None):
-            for testcase in problem.test_cases:
-                tests.append(
-                    {
-                        "input": testcase.input_data,
-                        "output": testcase.expected_output,
-                    }
-                )
-
         return tests
 
 
@@ -191,24 +188,6 @@ class CompilerService:
             request.problem_id,
 
         )
-
-        await db.execute(
-            select(User.id)
-            .where(User.id == current_user.id)
-            .with_for_update()
-        )
-
-        previous_accepted = (
-            await db.execute(
-                select(CodeSubmission.id)
-                .where(
-                    CodeSubmission.user_id == current_user.id,
-                    CodeSubmission.problem_id == request.problem_id,
-                    CodeSubmission.verdict == "Accepted",
-                )
-                .limit(1)
-            )
-        ).scalar_one_or_none() is not None
 
         # ------------------------------------------------------
         # Load Problem
@@ -238,8 +217,32 @@ class CompilerService:
         if not hidden_tests:
 
             raise ValueError(
-                "Problem has no configured test cases; submission was not judged or rewarded."
+                "No hidden grading tests are configured. Run the public examples instead."
             )
+
+        judge_result = await asyncio.to_thread(
+            judge_engine.judge, language=request.language,
+            source_code=request.source_code, testcases=hidden_tests,
+        )
+
+        # Serialize the award decision, never the compiler wait.
+        await db.execute(
+            select(User.id)
+            .where(User.id == current_user.id)
+            .with_for_update()
+        )
+
+        previous_accepted = (
+            await db.execute(
+                select(CodeSubmission.id)
+                .where(
+                    CodeSubmission.user_id == current_user.id,
+                    CodeSubmission.problem_id == request.problem_id,
+                    CodeSubmission.verdict == "Accepted",
+                )
+                .limit(1)
+            )
+        ).scalar_one_or_none() is not None
 
         # ------------------------------------------------------
         # Create Submission
@@ -276,26 +279,12 @@ class CompilerService:
         )
 
         # ------------------------------------------------------
-        # Judge
-        # ------------------------------------------------------
-
-        judge_result = judge_engine.judge(
-
-            language=request.language,
-
-            source_code=request.source_code,
-
-            testcases=hidden_tests,
-
-        )
-
-        # ------------------------------------------------------
         # Update Submission
         # ------------------------------------------------------
 
         submission.verdict = judge_result.verdict
 
-        submission.execution_time = int(
+        submission.execution_time = ceil(
             judge_result.runtime_ms
         )
 
@@ -388,6 +377,15 @@ class CompilerService:
             from app.modules.practice.service import mark_daily_complete
             await mark_daily_complete(db, current_user.id, problem.id, submission.id)
 
+        # Capture scalar values before commit. Some sessions expire ORM attributes.
+        response = SubmitCodeResponse(
+            submission_id=submission.id, verdict=submission.verdict,
+            passed_tests=submission.passed_tests, total_tests=submission.total_tests,
+            execution_time=submission.execution_time, memory_used=submission.memory_used,
+            failed_test_index=getattr(judge_result, "failed_test_index", None),
+            memory_measured=getattr(judge_result, "memory_measured", False),
+            xp_earned=xp_earned, evaluation_status="evaluated", xp_status=xp_status,
+        )
         await db.commit()
 
         try:
@@ -395,38 +393,18 @@ class CompilerService:
 
                 getattr(request, "battle_id", None),
 
-                submission.verdict,
+                response.verdict,
 
             )
         except Exception:
-            logger.exception("Battle notification failed for submission=%s", submission.id)
+            logger.exception("Battle notification failed for submission=%s", response.submission_id)
 
         # ------------------------------------------------------
         # Response
         # ------------------------------------------------------
 
-        return SubmitCodeResponse(
+        return response
 
-            submission_id=submission.id,
-
-            verdict=submission.verdict,
-
-            passed_tests=submission.passed_tests,
-
-            total_tests=submission.total_tests,
-
-            execution_time=submission.execution_time,
-
-            memory_used=submission.memory_used,
-
-            xp_earned=xp_earned,
-
-            evaluation_status="evaluated",
-
-            xp_status=xp_status,
-
-        )
-    
     async def finalize_submission_xp(
         self,
         db: AsyncSession,

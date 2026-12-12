@@ -1,98 +1,50 @@
-"""
-=========================================================
-
-SkillBattle
-
-Execution Manager
-
-=========================================================
-"""
+"""Single entry point used by the coding practice run and judge paths."""
 
 from __future__ import annotations
 
-from app.modules.compiler.languages import (
-    LANGUAGES,
-)
+from threading import BoundedSemaphore
 
+from app.modules.compiler.languages import LANGUAGES
 from app.modules.compiler.docker.docker_runner import docker_runner
 from app.modules.compiler.docker.limits import ExecutionLimits
 from app.modules.compiler.executor.result import ExecutionResult
-from app.modules.compiler.executors.manager import execution_manager as host_executor
+
+
+class RunnerUnavailable(RuntimeError):
+    """No trustworthy result was obtained. Never count this as a failed solution."""
 
 
 class ExecutionManager:
+    # Bound work per API worker. Deployment-wide quotas belong at the worker tier.
+    def __init__(self, max_active: int = 2):
+        self._slots = BoundedSemaphore(max_active)
 
-    def execute(
-
-        self,
-
-        language: str,
-
-        source_code: str,
-
-        stdin: str = "",
-
-    ):
-
+    def execute(self, language: str, source_code: str, stdin: str = "") -> ExecutionResult:
         if language not in LANGUAGES:
-
-            raise ValueError(
-
-                f"Unsupported language: {language}"
-
-            )
-
+            raise ValueError("Unsupported language.")
         config = LANGUAGES[language]
-
-        filename = (
-
-            "Main"
-
-            + config["extension"]
-
-        )
-
         limits = ExecutionLimits(
-
             timeout_seconds=config["timeout"],
-
             memory_mb=config["memory"],
-
         )
-
+        if not self._slots.acquire(blocking=False):
+            raise RunnerUnavailable("All execution slots are in use.")
         try:
             return docker_runner.run(
-
                 image=config["image"],
-
                 compile_cmd=config["compile"],
-
                 run_cmd=config["run"],
-
-                filename=filename,
-
+                filename="Main" + config["extension"],
                 source_code=source_code,
-
                 stdin=stdin,
-
                 limits=limits,
-
             )
-        except Exception:
-            host_res = host_executor.execute(
-                language=language,
-                source_code=source_code,
-                stdin=stdin,
-            )
-            return ExecutionResult(
-                success=host_res.return_code == 0,
-                stdout=host_res.stdout,
-                stderr=host_res.stderr,
-                exit_code=host_res.return_code,
-                runtime_ms=float(host_res.execution_time),
-                memory_mb=float(host_res.memory_used or limits.memory_mb),
-                timed_out=host_res.stderr == "Time Limit Exceeded" or host_res.return_code == -1,
-            )
+        except Exception as exc:
+            # Docker, image, workspace or cleanup failure is an infrastructure error.
+            # The API process must never compile or execute a user's source itself.
+            raise RunnerUnavailable("The isolated code runner is unavailable.") from exc
+        finally:
+            self._slots.release()
 
 
 execution_manager = ExecutionManager()
