@@ -12,7 +12,7 @@ permissions:
 jobs:
   validate:
     name: Validate PostgreSQL ${{ matrix.postgres_version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
