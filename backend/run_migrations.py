@@ -793,6 +793,7 @@ def run_staging_migration(*, execute: bool) -> int:
                 ownership.connection,
                 authorization,
                 script,
+                strict_schema_delta=True,
             )
             preflight_report = dict(preflight.report)
             preflight_report["branch_verified_by_neon_api"] = branch_identity

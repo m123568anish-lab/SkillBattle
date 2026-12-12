@@ -13,11 +13,15 @@ from app.core.config import load_environment_file_values
 from app.database.staging_migration import (
     PLACEMENT_MIGRATION_DOWN_REVISION,
     PLACEMENT_MIGRATION_REVISION,
+    PLACEMENT_QUESTION_COLUMNS,
+    PLACEMENT_SCHEMA_INDEXES,
+    PLACEMENT_TABLES,
     StagingMigrationError,
     assert_expected_current_revision,
     load_staging_migration_authorization,
     validate_staging_configuration,
     validate_staging_revision_contract,
+    validate_staging_schema_delta,
     verify_neon_staging_branch,
 )
 import run_migrations
@@ -196,6 +200,63 @@ def test_target_must_be_reachable_from_expected_current_revision() -> None:
             "historic",
             PLACEMENT_MIGRATION_REVISION,
         )
+
+
+def test_staging_schema_delta_requires_exact_reviewed_objects() -> None:
+    differences = [
+        {"operation": "add_table", "table": table, "name": table}
+        for table in sorted(PLACEMENT_TABLES)
+    ]
+    differences.extend(
+        {
+            "operation": "add_column",
+            "table": "questions",
+            "column": column,
+        }
+        for column in sorted(PLACEMENT_QUESTION_COLUMNS)
+    )
+    differences.extend(
+        {
+            "operation": "add_index",
+            "table": table,
+            "name": index_name,
+        }
+        for table, index_names in sorted(PLACEMENT_SCHEMA_INDEXES.items())
+        for index_name in sorted(index_names)
+    )
+    differences.append(
+        {
+            "operation": "add_fk",
+            "table": "questions",
+            "name": "fk_questions_duplicate_of_id_questions",
+        }
+    )
+
+    summary = validate_staging_schema_delta(differences)
+    assert summary == {
+        "difference_count": 44,
+        "operations": {
+            "add_column": 17,
+            "add_fk": 1,
+            "add_index": 23,
+            "add_table": 3,
+        },
+        "matches_reviewed_target": True,
+    }
+
+    differences.pop()
+    with pytest.raises(StagingMigrationError, match="does not match"):
+        validate_staging_schema_delta(differences)
+
+    differences.append(
+        {
+            "operation": "add_fk",
+            "table": "questions",
+            "name": "unexpected_questions_fk",
+        }
+    )
+    with pytest.raises(StagingMigrationError, match="unexpected"):
+        validate_staging_schema_delta(differences)
 
 
 def test_revision_contract_rejects_multiple_graph_heads() -> None:
@@ -483,7 +544,8 @@ def test_staging_preflight_commits_identity_read_before_starting_read_only_trans
     def ownership_context(_database_url):
         yield ownership
 
-    def build_preflight(connection, *_args, **_kwargs):
+    def build_preflight(connection, *_args, **kwargs):
+        assert kwargs["strict_schema_delta"] is True
         assert connection.transaction_active is False
         connection.transaction_active = True
         return SimpleNamespace(report={"read_only": True})
