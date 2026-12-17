@@ -227,13 +227,41 @@ def _assert_disposable_postgresql_server(
         "SHOW listen_addresses"
     ).scalar_one()
     schema = connection.exec_driver_sql("SELECT current_schema()").scalar_one()
+    url = connection.engine.url
+    github_service = (
+        os.environ.get("GITHUB_ACTIONS") == "true"
+        and os.environ.get("QUBIRA_TEST_POSTGRESQL_CI_SERVICE") == "1"
+    )
+    supported_version = version // 10_000 == 16 or version == 180006
+    identity_matches = (
+        url.get_backend_name() == "postgresql"
+        and url.host in {"127.0.0.1", "localhost", "::1"}
+        and (url.database or "").startswith("qubira_test_")
+    )
+    if github_service:
+        database, user, port = connection.execute(
+            text(
+                "SELECT current_database(), current_user, inet_server_port()"
+            )
+        ).one()
+        identity_matches = identity_matches and (
+            database == url.database
+            and user == url.username
+            and int(port) == int(url.port or 5432)
+        )
+    listener_matches = (
+        "127.0.0.1" in listen_addresses.split(",")
+        or (github_service and listen_addresses.strip() == "*")
+    )
     if (
-        version != 180006
-        or "127.0.0.1" not in listen_addresses.split(",")
+        not supported_version
+        or not listener_matches
+        or not identity_matches
         or schema != "public"
     ):
         raise MigrationCoordinationError(
-            "Epoch execution requires the verified loopback PostgreSQL 18.6 public-schema test server."
+            "Epoch execution requires the verified disposable PostgreSQL 16 or "
+            "18.6 public-schema test server."
         )
     connection.commit()
 
