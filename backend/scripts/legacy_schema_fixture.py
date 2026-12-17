@@ -364,6 +364,7 @@ def _read_fixture(
     fixture_dir: Path,
     *,
     expected_provenance_sha256: str,
+    expected_schema_sha256: str,
 ) -> tuple[dict[str, Any], Path]:
     _, manifest_fingerprint = _schema_manifest_functions()
     provenance_path = fixture_dir / "provenance.json"
@@ -374,6 +375,10 @@ def _read_fixture(
         raise FixtureError("An out-of-band provenance SHA-256 digest is required.")
     if _sha256_file(provenance_path) != expected_provenance_sha256.lower():
         raise FixtureError("Fixture provenance digest does not match the approved digest.")
+    if not _SHA256.fullmatch(expected_schema_sha256.lower()):
+        raise FixtureError("An independently approved schema SHA-256 digest is required.")
+    if _sha256_file(schema_path) != expected_schema_sha256.lower():
+        raise FixtureError("Fixture schema digest does not match the approved digest.")
 
     try:
         provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
@@ -482,6 +487,7 @@ def restore_fixture(arguments: argparse.Namespace) -> None:
     provenance, schema_path = _read_fixture(
         fixture_dir,
         expected_provenance_sha256=arguments.expected_provenance_sha256,
+        expected_schema_sha256=arguments.expected_schema_sha256,
     )
     url = _postgres_url(
         os.environ.get("QUBIRA_TEST_POSTGRESQL_URL", ""),
@@ -560,6 +566,7 @@ def _parser() -> argparse.ArgumentParser:
 
     restore = subparsers.add_parser("restore")
     restore.add_argument("--expected-provenance-sha256", required=True)
+    restore.add_argument("--expected-schema-sha256", required=True)
     restore.add_argument("--expected-target-host", required=True)
     restore.add_argument("--expected-target-port", type=int, required=True)
     restore.add_argument("--expected-target-database", required=True)

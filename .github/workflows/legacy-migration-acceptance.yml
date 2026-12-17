@@ -1,0 +1,169 @@
+name: Protected legacy migration acceptance
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  legacy-upgrade:
+    name: Legacy upgrade acceptance (fixture-matched PostgreSQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: qubira-legacy-fixture
+    services:
+      postgres16:
+        image: postgres:16.16
+        env:
+          POSTGRES_USER: qubira_test
+          POSTGRES_DB: qubira_test_legacy
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qubira_test -d qubira_test_legacy"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      postgres18:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: qubira_test
+          POSTGRES_DB: qubira_test_legacy
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U qubira_test -d qubira_test_legacy"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ENVIRONMENT: test
+      QUBIRA_TEST_MODE: "1"
+      PYTHONPATH: ${{ github.workspace }}/backend
+      EXPECTED_FIXTURE_SCHEMA_SHA256: cc335f8bcb2f9257830e0512459b0017f6a70417df077256847cf9bb2a565adb
+      EXPECTED_FIXTURE_EVIDENCE_SHA256: 64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+
+      - name: Install backend requirements
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+
+      - name: Require protected environment and trusted workflow branches
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          environment_json="$(curl --fail --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/environments/qubira-legacy-fixture")"
+          if ! jq -e '
+            .can_admins_bypass == false
+            and any(
+              .protection_rules[]?;
+              .type == "required_reviewers"
+              and ((.reviewers // []) | length > 0)
+              and .prevent_self_review == true
+            )
+          ' <<<"$environment_json" >/dev/null; then
+            echo "::error::Legacy fixture Environment must require reviewers, prevent self-review, and disallow administrator bypass."
+            exit 1
+          fi
+          branch_policy_json="$(curl --fail --silent --show-error \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/environments/qubira-legacy-fixture/deployment-branch-policies")"
+          if ! jq -e '
+            (.branch_policies // [] | map(.name) | sort)
+            == ["main", "release/qubira-coding-staging"]
+          ' <<<"$branch_policy_json" >/dev/null; then
+            echo "::error::Legacy fixture Environment must allow only main and release/qubira-coding-staging."
+            exit 1
+          fi
+
+      - name: Download approved private fixture without printing contents
+        env:
+          QUBIRA_LEGACY_FIXTURE_URL: ${{ secrets.QUBIRA_LEGACY_FIXTURE_URL }}
+          QUBIRA_LEGACY_FIXTURE_TOKEN: ${{ secrets.QUBIRA_LEGACY_FIXTURE_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$QUBIRA_LEGACY_FIXTURE_URL" || -z "$QUBIRA_LEGACY_FIXTURE_TOKEN" ]]; then
+            echo "::error::Protected legacy fixture storage is not configured."
+            exit 1
+          fi
+          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          umask 077
+          install -d -m 700 "$fixture_dir"
+          base_url="${QUBIRA_LEGACY_FIXTURE_URL%/}"
+          for fixture_file in schema.sql provenance.json; do
+            curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
+              --max-time 60 --max-filesize 50000000 \
+              --header "Authorization: Bearer $QUBIRA_LEGACY_FIXTURE_TOKEN" \
+              --output "$fixture_dir/$fixture_file" \
+              "$base_url/$fixture_file"
+          done
+          printf '%s  %s\n' "$EXPECTED_FIXTURE_SCHEMA_SHA256" "$fixture_dir/schema.sql" \
+            | sha256sum --check --status
+          printf '%s  %s\n' "$EXPECTED_FIXTURE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
+            | sha256sum --check --status
+          echo "Private fixture integrity checks passed."
+
+      - name: Select a disposable PostgreSQL matching the verified fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          source_version="$(python -c "import json, pathlib; print(json.loads((pathlib.Path(r'$fixture_dir') / 'provenance.json').read_text(encoding='utf-8'))['source_server_version'])")"
+          case "$source_version" in
+            16.*) port=5432 ;;
+            18.6) port=5433 ;;
+            *) echo "::error::Fixture PostgreSQL version is unsupported."; exit 1 ;;
+          esac
+          printf 'QUBIRA_TEST_POSTGRESQL_URL=postgresql+psycopg://qubira_test@127.0.0.1:%s/qubira_test_legacy\nQUBIRA_LEGACY_TEST_PORT=%s\n' \
+            "$port" "$port" >> "$GITHUB_ENV"
+
+      - name: Restore verified schema to disposable PostgreSQL
+        working-directory: backend
+        run: >-
+          python scripts/legacy_schema_fixture.py restore
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "$EXPECTED_FIXTURE_EVIDENCE_SHA256"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-target-host 127.0.0.1
+          --expected-target-port "$QUBIRA_LEGACY_TEST_PORT"
+          --expected-target-database qubira_test_legacy
+          --expected-target-user qubira_test
+
+      - name: Verify 44 reviewed changes, preservation, and idempotency
+        working-directory: backend
+        run: >-
+          python scripts/validate_legacy_schema_fixture.py
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "$EXPECTED_FIXTURE_EVIDENCE_SHA256"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-target-port "$QUBIRA_LEGACY_TEST_PORT"
+
+      - name: Remove private fixture material
+        if: always()
+        shell: bash
+        run: |
+          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ -d "$fixture_dir" ]]; then
+            rm -rf -- "$fixture_dir"
+          fi

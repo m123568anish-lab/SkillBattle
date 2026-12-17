@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 concurrency:
   group: qubira-staging-database-migration
@@ -49,8 +50,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: sqlite:///./qubira_ci.db
-      ASYNC_DATABASE_URL: sqlite+aiosqlite:///./qubira_ci.db
+      DATABASE_URL: sqlite:////tmp/qubira-ci-ambient.sqlite3
+      ASYNC_DATABASE_URL: sqlite+aiosqlite:////tmp/qubira-ci-ambient.sqlite3
+      DATABASE_TYPE: sqlite
       ENVIRONMENT: test
       QUBIRA_TEST_MODE: "1"
       QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_staging
@@ -69,6 +71,11 @@ jobs:
       - name: Install backend requirements
         working-directory: backend
         run: python -m pip install -r requirements.txt
+
+      - name: Create isolated application test database
+        working-directory: backend
+        run: >-
+          python -c "from sqlalchemy import create_engine, text; engine=create_engine('postgresql+psycopg://qubira_test@127.0.0.1:5432/postgres'); connection=engine.connect().execution_options(isolation_level='AUTOCOMMIT'); connection.execute(text('CREATE DATABASE qubira_test_application')); connection.close(); engine.dispose()"
 
       - name: Verify migration and Coding Practice regressions
         working-directory: backend
@@ -95,15 +102,23 @@ jobs:
       - name: Verify practice submissions and XP on PostgreSQL
         working-directory: backend
         env:
-          QUBIRA_TEST_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_staging
-          QUBIRA_TEST_ASYNC_DATABASE_URL: postgresql+asyncpg://qubira_test@127.0.0.1:5432/qubira_test_staging
+          DATABASE_TYPE: postgresql
+          QUBIRA_TEST_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_application
+          QUBIRA_TEST_ASYNC_DATABASE_URL: postgresql+asyncpg://qubira_test@127.0.0.1:5432/qubira_test_application
         run: >-
           python -m pytest -q
           tests/api/test_practice.py
           tests/api/test_xp.py
 
+  legacy-upgrade-acceptance:
+    name: Legacy upgrade acceptance
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/legacy-migration-acceptance.yml
+
   preflight:
-    needs: validate
+    needs:
+      - validate
+      - legacy-upgrade-acceptance
     if: >-
       ${{
         github.ref == 'refs/heads/main' &&

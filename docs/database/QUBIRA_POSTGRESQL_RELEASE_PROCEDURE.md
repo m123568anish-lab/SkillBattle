@@ -98,6 +98,7 @@ through a separately reviewed, out-of-band channel:
 python scripts\legacy_schema_fixture.py restore `
   --fixture-dir "<verified-fixture-directory>" `
   --expected-provenance-sha256 "<reviewed-provenance-digest>" `
+  --expected-schema-sha256 "<reviewed-schema-dump-digest>" `
   --expected-target-host "127.0.0.1" `
   --expected-target-port 5432 `
   --expected-target-database "qubira_test_<unique-suffix>" `
@@ -108,9 +109,35 @@ Restore refuses non-empty or non-loopback targets. It verifies the restored
 schema fingerprint before restoring only the verified revision metadata; it
 does not add application records or execute the legacy migration. Independently
 review the fixture, seed synthetic preservation records, and run the
-coordinated legacy-upgrade harness as a separate validation. The CI
-legacy-upgrade prerequisite remains blocked until such a fixture is supplied
-and reviewed.
+coordinated legacy-upgrade harness as a separate validation.
+
+The protected CI acceptance workflow downloads `schema.sql` and
+`provenance.json` from private HTTPS storage; neither file is committed to this
+repository or uploaded as a workflow artifact. Store the object base URL and a
+read-only bearer token as `QUBIRA_LEGACY_FIXTURE_URL` and
+`QUBIRA_LEGACY_FIXTURE_TOKEN` secrets in the `qubira-legacy-fixture`
+Environment. The base URL must serve those exact filenames. The workflow pins
+the approved schema dump SHA-256
+`cc335f8bcb2f9257830e0512459b0017f6a70417df077256847cf9bb2a565adb` and
+provenance/evidence SHA-256
+`64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8`.
+
+Configure that Environment with required reviewers, prevent self-review,
+administrator bypass disabled, and only the `main` and
+`release/qubira-coding-staging` deployment branches. The workflow validates
+those protections before assigning storage credentials to a step. It restores
+to a matching disposable PostgreSQL 16.16 or 18.6 service, checks exactly 44
+reviewed changes and no unexpected differences after migration, preserves a
+synthetic question record, and verifies that a repeated migration is a no-op.
+Fixture contents are not printed and are removed from runner temp storage in
+an always-run cleanup step.
+
+The legacy acceptance workflow is a blocking dependency of both staging
+release CI and the staging migration preflight. Repository rules must also
+require its check before release approval; they cannot be created or verified
+by workflow YAML. Until the protected storage and Environment are configured,
+legacy acceptance remains blocked and no successful legacy migration result
+is claimed.
 
 ## Required tests for future schema changes
 
