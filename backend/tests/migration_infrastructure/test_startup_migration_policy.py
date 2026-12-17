@@ -34,6 +34,7 @@ def test_staging_services_do_not_receive_migration_credentials() -> None:
         REPOSITORY_ROOT / "render.staging.yaml"
     ).read_text(encoding="utf-8")
 
+    assert "healthCheckPath: /ready" in staging_blueprint
     assert "MIGRATION_DATABASE_URL" not in staging_blueprint
     assert "NEON_API_KEY" not in staging_blueprint
     assert "STAGING_MIGRATION_APPROVED" not in staging_blueprint

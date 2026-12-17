@@ -28,25 +28,12 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
-      postgres18:
-        image: postgres:18.6
-        env:
-          POSTGRES_USER: qubira_test
-          POSTGRES_DB: qubira_test_legacy
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U qubira_test -d qubira_test_legacy"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
     env:
       ENVIRONMENT: test
       QUBIRA_TEST_MODE: "1"
       PYTHONPATH: ${{ github.workspace }}/backend
       EXPECTED_FIXTURE_SCHEMA_SHA256: cc335f8bcb2f9257830e0512459b0017f6a70417df077256847cf9bb2a565adb
-      EXPECTED_FIXTURE_EVIDENCE_SHA256: 64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8
+      EXPECTED_SOURCE_EVIDENCE_SHA256: 64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,7 +94,7 @@ jobs:
             echo "::error::Protected legacy fixture storage is not configured."
             exit 1
           fi
-          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          fixture_dir="$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           umask 077
           install -d -m 700 "$fixture_dir"
           base_url="${QUBIRA_LEGACY_FIXTURE_URL%/}"
@@ -120,50 +107,71 @@ jobs:
           done
           printf '%s  %s\n' "$EXPECTED_FIXTURE_SCHEMA_SHA256" "$fixture_dir/schema.sql" \
             | sha256sum --check --status
-          printf '%s  %s\n' "$EXPECTED_FIXTURE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
+          printf '%s  %s\n' "$EXPECTED_SOURCE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
             | sha256sum --check --status
-          echo "Private fixture integrity checks passed."
+          echo "Original private evidence and schema integrity checks passed."
 
-      - name: Select a disposable PostgreSQL matching the verified fixture
+      - name: Create isolated preparation database
         shell: bash
         run: |
           set -euo pipefail
-          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          source_version="$(python -c "import json, pathlib; print(json.loads((pathlib.Path(r'$fixture_dir') / 'provenance.json').read_text(encoding='utf-8'))['source_server_version'])")"
-          case "$source_version" in
-            16.*) port=5432 ;;
-            18.6) port=5433 ;;
-            *) echo "::error::Fixture PostgreSQL version is unsupported."; exit 1 ;;
-          esac
-          printf 'QUBIRA_TEST_POSTGRESQL_URL=postgresql+psycopg://qubira_test@127.0.0.1:%s/qubira_test_legacy\nQUBIRA_LEGACY_TEST_PORT=%s\n' \
-            "$port" "$port" >> "$GITHUB_ENV"
+          python -c "from sqlalchemy import create_engine, text; engine=create_engine('postgresql+psycopg://qubira_test@127.0.0.1:5432/postgres'); connection=engine.connect().execution_options(isolation_level='AUTOCOMMIT'); connection.execute(text('CREATE DATABASE qubira_test_fixture_prepare')); connection.close(); engine.dispose()"
+
+      - name: Prepare validation package from verified source evidence
+        id: prepare
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_fixture_prepare
+        run: >-
+          python scripts/prepare_legacy_schema_fixture.py
+          --schema-file "$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/schema.sql"
+          --evidence-file "$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/provenance.json"
+          --output-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-target-host 127.0.0.1
+          --expected-target-port 5432
+          --expected-target-database qubira_test_fixture_prepare
+          --expected-target-user qubira_test
 
       - name: Restore verified schema to disposable PostgreSQL
         working-directory: backend
+        env:
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
         run: >-
           python scripts/legacy_schema_fixture.py restore
-          --fixture-dir "$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          --expected-provenance-sha256 "$EXPECTED_FIXTURE_EVIDENCE_SHA256"
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "${{ steps.prepare.outputs.provenance_sha256 }}"
           --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
           --expected-target-host 127.0.0.1
-          --expected-target-port "$QUBIRA_LEGACY_TEST_PORT"
+          --expected-target-port 5432
           --expected-target-database qubira_test_legacy
           --expected-target-user qubira_test
 
       - name: Verify 44 reviewed changes, preservation, and idempotency
         working-directory: backend
+        env:
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
         run: >-
           python scripts/validate_legacy_schema_fixture.py
-          --fixture-dir "$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          --expected-provenance-sha256 "$EXPECTED_FIXTURE_EVIDENCE_SHA256"
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "${{ steps.prepare.outputs.provenance_sha256 }}"
           --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
-          --expected-target-port "$QUBIRA_LEGACY_TEST_PORT"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
+          --expected-target-port 5432
 
       - name: Remove private fixture material
         if: always()
         shell: bash
         run: |
-          fixture_dir="$RUNNER_TEMP/qubira-legacy-fixture-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          if [[ -d "$fixture_dir" ]]; then
-            rm -rf -- "$fixture_dir"
-          fi
+          source_dir="$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          prepared_dir="$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ -d "$source_dir" ]]; then rm -rf -- "$source_dir"; fi
+          if [[ -d "$prepared_dir" ]]; then rm -rf -- "$prepared_dir"; fi

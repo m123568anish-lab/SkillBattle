@@ -101,6 +101,7 @@ def validate_fixture(arguments: argparse.Namespace) -> None:
             fixture_dir,
             expected_provenance_sha256=arguments.expected_provenance_sha256,
             expected_schema_sha256=arguments.expected_schema_sha256,
+            expected_source_evidence_sha256=arguments.expected_source_evidence_sha256,
         )
         raw_url = os.environ.get("QUBIRA_TEST_POSTGRESQL_URL", "").strip()
         if not raw_url:
@@ -281,6 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fixture-dir", required=True)
     parser.add_argument("--expected-provenance-sha256", required=True)
     parser.add_argument("--expected-schema-sha256", required=True)
+    parser.add_argument("--expected-source-evidence-sha256")
     parser.add_argument("--expected-target-port", type=int, required=True)
     arguments = parser.parse_args(argv)
     validate_fixture(arguments)

@@ -100,14 +100,26 @@ Configure only these environment secrets:
   downloads `schema.sql` and `provenance.json` from that base.
 - `QUBIRA_LEGACY_FIXTURE_TOKEN`: read-only bearer token for those two objects.
 
-The workflow pins the approved schema and provenance SHA-256 digests, rejects
-redirects, never prints fixture contents, restores only to a disposable
-loopback PostgreSQL service matching the verified fixture version, and removes
-the downloaded files in an always-run cleanup step. It verifies the 44-change
-allowlist, zero unexpected post-migration schema differences, synthetic data
-preservation, and repeat-run idempotency. Missing storage configuration or
-failed checks remain blocking; no skip or continue-on-error path represents
-acceptance.
+Here, remote `provenance.json` is the byte-preserved
+`Qubira-Step29-Source-Evidence.json`, not the generated provenance schema used
+by the restore helper. The workflow pins its original evidence and schema
+SHA-256 digests. `prepare_legacy_schema_fixture.py` verifies both, restores the
+schema into an empty disposable PostgreSQL 16.16 preparation database, and
+builds a normalized package with a locally reconstructed manifest and database
+identity. The original source evidence is copied unchanged into that private
+temporary package. Source host, port, and role are absent from the source
+evidence and are not invented; the preparation and acceptance database
+identities are checked independently. The generated provenance digest is
+computed and checked between steps in the same run; it does not replace either
+pinned source digest.
+
+The workflow rejects redirects, never prints fixture contents, restores the
+verified package to a separate disposable loopback PostgreSQL 16.16 database,
+and removes both download and package directories in an always-run cleanup
+step. It verifies the 44-change allowlist, zero unexpected post-migration
+schema differences, synthetic data preservation, and repeat-run idempotency.
+Missing storage configuration or failed checks remain blocking; no skip or
+continue-on-error path represents acceptance.
 
 The reusable workflow is also a dependency of the staging migration
 preflight. Repository rules must separately require the resulting acceptance
@@ -116,13 +128,12 @@ protection or Environment reviewers.
 
 ---
 
-## Why Tests Continue on Error
+## Failure handling
 
-The workflows are configured with `continue-on-error: true` to:
-- Prevent blocking PRs due to test failures
-- Provide continuous feedback
-- Allow manual review of failures
-- Support deployment pipelines that need to proceed
+The workflow files do not use `continue-on-error`. Required checks fail closed;
+in particular, a missing protected fixture, failed legacy acceptance, or
+failed migration preflight is not represented as a pass. Keep advisory checks
+explicitly separate from required release and migration gates.
 
 ## Requirements Met
 

@@ -112,25 +112,42 @@ review the fixture, seed synthetic preservation records, and run the
 coordinated legacy-upgrade harness as a separate validation.
 
 The protected CI acceptance workflow downloads `schema.sql` and
-`provenance.json` from private HTTPS storage; neither file is committed to this
+`provenance.json` from private HTTPS storage; the remote `provenance.json`
+object must be the original `Qubira-Step29-Source-Evidence.json` bytes, not a
+generated provenance document. Neither source file is committed to this
 repository or uploaded as a workflow artifact. Store the object base URL and a
 read-only bearer token as `QUBIRA_LEGACY_FIXTURE_URL` and
 `QUBIRA_LEGACY_FIXTURE_TOKEN` secrets in the `qubira-legacy-fixture`
 Environment. The base URL must serve those exact filenames. The workflow pins
-the approved schema dump SHA-256
+the original schema dump SHA-256
 `cc335f8bcb2f9257830e0512459b0017f6a70417df077256847cf9bb2a565adb` and
-provenance/evidence SHA-256
+original source-evidence SHA-256
 `64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8`.
+
+The original evidence observes the source project, branch, database name,
+timestamp, PostgreSQL version, revision, and schema digest. It does not record
+the source connection host, port, or role; do not manufacture a source
+identity digest from the local test target. The workflow runs
+`backend/scripts/prepare_legacy_schema_fixture.py` against an empty disposable
+PostgreSQL 16.16 database. The utility checks the source hashes and revision,
+restores the schema-only dump, verifies the database identity and empty data
+state, and reconstructs the `public` schema manifest and fingerprint. It
+copies the original evidence byte-for-byte into the generated private package
+and labels source-observed and locally reconstructed metadata separately.
+It prints digests only. The package digest is generated and checked within the
+same run; source trust continues to come from the independently pinned source
+evidence and schema hashes.
 
 Configure that Environment with required reviewers, prevent self-review,
 administrator bypass disabled, and only the `main` and
 `release/qubira-coding-staging` deployment branches. The workflow validates
 those protections before assigning storage credentials to a step. It restores
-to a matching disposable PostgreSQL 16.16 or 18.6 service, checks exactly 44
-reviewed changes and no unexpected differences after migration, preserves a
-synthetic question record, and verifies that a repeated migration is a no-op.
-Fixture contents are not printed and are removed from runner temp storage in
-an always-run cleanup step.
+the prepared package into a second empty disposable PostgreSQL 16.16 database,
+checks exactly 44 reviewed changes and no unexpected differences after
+migration, preserves a synthetic question record, and verifies that a repeated
+migration is a no-op. Fixture contents are not printed and both source and
+prepared files are removed from runner temp storage in an always-run cleanup
+step.
 
 The legacy acceptance workflow is a blocking dependency of both staging
 release CI and the staging migration preflight. Repository rules must also

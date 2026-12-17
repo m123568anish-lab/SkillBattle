@@ -16,6 +16,19 @@ This guide prepares an isolated staging deployment without changing the live `pr
 
 The Render blueprint is [render.staging.yaml](../render.staging.yaml). Its presence in Git does not prove that the branch or services exist in Neon or Render. The currently identified Render service is the production `skillbattle-backend`; no separate staging service or connected Blueprint has been verified. Do not repoint that service, connect a new Blueprint, or create duplicate services as part of this procedure.
 
+The staging API blueprint uses `/ready` as its Render health check. `/health`
+is process liveness only; `/ready` checks database/schema compatibility and
+returns unavailable until the database is at the repository migration head.
+After the separately approved migration, verify `/health/db` reports
+`connection_ready: true` and `migration_status: "current"` before routing
+staging traffic. The configured placement background worker is not the coding
+execution worker. `EXECUTION_PROVIDER=remote_worker` additionally requires a
+separate private HTTPS Docker execution service, matching `EXECUTION_WORKER_URL`
+and `EXECUTION_WORKER_TOKEN`, and successful per-language health checks as
+described in [CODING_EXECUTION_WORKER.md](./CODING_EXECUTION_WORKER.md). The
+current staging blueprint does not provide that compiler worker; preserve the
+API's fail-closed behavior until it is independently provisioned and tested.
+
 ## Connection semantics derived from the application
 
 - `DATABASE_URL` feeds the synchronous SQLAlchemy engine and startup/readiness code. It accepts a normal SQLAlchemy PostgreSQL URL and is converted to the psycopg dialect by the application.

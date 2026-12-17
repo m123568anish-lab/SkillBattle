@@ -23,6 +23,8 @@ _REPOSITORY_ROOT = _BACKEND_ROOT.parent
 
 EXPECTED_LEGACY_REVISION = "d1f5a8e7c2b4"
 FIXTURE_FORMAT_VERSION = 1
+PREPARED_FIXTURE_FORMAT_VERSION = 2
+SOURCE_EVIDENCE_FILENAME = "source-evidence.json"
 _DATA_STATEMENT = re.compile(
     r"(?im)^\s*(?:--\s*Data for Name:|COPY\s+.+\s+FROM\s+stdin\s*;)"
 )
@@ -360,11 +362,104 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _read_original_source_evidence(
+    evidence_path: Path,
+    schema_path: Path,
+    *,
+    expected_source_evidence_sha256: str,
+    expected_schema_sha256: str,
+) -> tuple[dict[str, Any], str]:
+    if not _SHA256.fullmatch(expected_source_evidence_sha256.lower()):
+        raise FixtureError("An approved original source-evidence SHA-256 digest is required.")
+    if not _SHA256.fullmatch(expected_schema_sha256.lower()):
+        raise FixtureError("An independently approved schema SHA-256 digest is required.")
+    if not evidence_path.is_file() or not schema_path.is_file():
+        raise FixtureError("Original source evidence and schema.sql are both required.")
+
+    evidence_bytes = evidence_path.read_bytes()
+    schema_sha256 = _sha256_file(schema_path)
+    if hashlib.sha256(evidence_bytes).hexdigest() != expected_source_evidence_sha256.lower():
+        raise FixtureError("Original source-evidence digest does not match the approved digest.")
+    if schema_sha256 != expected_schema_sha256.lower():
+        raise FixtureError("Fixture schema digest does not match the approved digest.")
+
+    try:
+        evidence = json.loads(evidence_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise FixtureError("Original source evidence is unreadable or invalid JSON.") from error
+    string_fields = (
+        "project_id",
+        "branch_id",
+        "database_name",
+        "branch",
+        "observed_at",
+        "db",
+        "postgres",
+        "definitions",
+        "schema_sha256",
+        "query",
+        "scope",
+    )
+    if (
+        not isinstance(evidence, dict)
+        or any(not isinstance(evidence.get(field), str) for field in string_fields)
+        or not isinstance(evidence.get("revisions"), list)
+    ):
+        raise FixtureError("Original source evidence does not match the observed Step 29 format.")
+    if evidence["database_name"] != evidence["db"]:
+        raise FixtureError("Original source evidence has conflicting database identifiers.")
+    if evidence["revisions"] != [EXPECTED_LEGACY_REVISION]:
+        raise FixtureError("Original source evidence does not identify the approved legacy revision.")
+    if evidence["schema_sha256"].lower() != schema_sha256:
+        raise FixtureError("Original source evidence schema digest differs from schema.sql.")
+
+    versions = re.findall(
+        r"(?<!\d)(\d+\.\d+(?:\.\d+)?)(?!\d)",
+        evidence["postgres"],
+    )
+    if "16.16" not in versions:
+        raise FixtureError(
+            "Original source evidence does not verify PostgreSQL 16.16."
+        )
+    try:
+        datetime.fromisoformat(evidence["observed_at"].replace("Z", "+00:00"))
+    except ValueError as error:
+        raise FixtureError("Original source evidence has an invalid observation timestamp.") from error
+
+    return evidence, "16.16"
+
+
+def _source_observed_metadata(
+    evidence: dict[str, Any],
+    *,
+    source_evidence_sha256: str,
+    schema_sha256: str,
+    source_server_version: str,
+) -> dict[str, Any]:
+    return {
+        "source_evidence_sha256": source_evidence_sha256,
+        "schema_dump_sha256": schema_sha256,
+        "source_server_version": source_server_version,
+        "legacy_revision": evidence["revisions"][0],
+        "observed_at": evidence["observed_at"],
+        "project_id": evidence["project_id"],
+        "branch_id": evidence["branch_id"],
+        "branch": evidence["branch"],
+        "database_name": evidence["database_name"],
+        "source_connection_fields_not_present": [
+            field
+            for field in ("source_host", "source_port", "source_role")
+            if field not in evidence
+        ],
+    }
+
+
 def _read_fixture(
     fixture_dir: Path,
     *,
     expected_provenance_sha256: str,
     expected_schema_sha256: str,
+    expected_source_evidence_sha256: str | None = None,
 ) -> tuple[dict[str, Any], Path]:
     _, manifest_fingerprint = _schema_manifest_functions()
     provenance_path = fixture_dir / "provenance.json"
@@ -384,6 +479,65 @@ def _read_fixture(
         provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise FixtureError("Fixture provenance is unreadable or invalid JSON.") from error
+    if not _schema_only_sql_is_safe(schema_path.read_text(encoding="utf-8")):
+        raise FixtureError("Fixture SQL contains data statements or credential-like defaults.")
+
+    if (
+        isinstance(provenance, dict)
+        and provenance.get("format_version") == PREPARED_FIXTURE_FORMAT_VERSION
+    ):
+        source_evidence_path = fixture_dir / SOURCE_EVIDENCE_FILENAME
+        if expected_source_evidence_sha256 is None:
+            raise FixtureError("An approved original source-evidence digest is required.")
+        evidence, source_server_version = _read_original_source_evidence(
+            source_evidence_path,
+            schema_path,
+            expected_source_evidence_sha256=expected_source_evidence_sha256,
+            expected_schema_sha256=expected_schema_sha256,
+        )
+        observed_source = _source_observed_metadata(
+            evidence,
+            source_evidence_sha256=expected_source_evidence_sha256.lower(),
+            schema_sha256=expected_schema_sha256.lower(),
+            source_server_version=source_server_version,
+        )
+        reconstructed = provenance.get("local_reconstruction")
+        if not isinstance(reconstructed, dict):
+            raise FixtureError("Prepared provenance lacks locally reconstructed database metadata.")
+        manifest = reconstructed.get("schema_manifest")
+        manifest_sha256 = reconstructed.get("schema_manifest_sha256")
+        identity = reconstructed.get("database_identity")
+        if (
+            provenance.get("source_observed") != observed_source
+            or reconstructed.get("postgres_server_version") != source_server_version
+            or reconstructed.get("schema_name") != "public"
+            or reconstructed.get("legacy_revision") != EXPECTED_LEGACY_REVISION
+            or reconstructed.get("contains_application_records") is not False
+            or reconstructed.get("contains_credentials") is not False
+            or not isinstance(manifest, dict)
+            or not isinstance(manifest_sha256, str)
+            or manifest_fingerprint(manifest) != manifest_sha256
+            or not isinstance(identity, dict)
+            or identity.get("host") not in _LOOPBACK_HOSTS
+            or identity.get("port") != 5432
+            or identity.get("database") != "qubira_test_fixture_prepare"
+            or identity.get("user") != "qubira_test"
+            or identity.get("postgres_server_version") != source_server_version
+        ):
+            raise FixtureError("Prepared provenance does not match the verified source evidence and local restore.")
+        return {
+            "format_version": PREPARED_FIXTURE_FORMAT_VERSION,
+            "schema_name": reconstructed["schema_name"],
+            "legacy_revision": reconstructed["legacy_revision"],
+            "source_server_version": reconstructed["postgres_server_version"],
+            "contains_application_records": reconstructed["contains_application_records"],
+            "contains_credentials": reconstructed["contains_credentials"],
+            "schema_manifest": manifest,
+            "schema_manifest_sha256": manifest_sha256,
+            "schema_dump_sha256": expected_schema_sha256.lower(),
+            "source_observed": observed_source,
+        }, schema_path
+
     if (
         not isinstance(provenance, dict)
         or provenance.get("format_version") != FIXTURE_FORMAT_VERSION
@@ -411,8 +565,6 @@ def _read_fixture(
         or manifest_fingerprint(manifest) != manifest_sha256
     ):
         raise FixtureError("Fixture schema or manifest fingerprint is invalid.")
-    if not _schema_only_sql_is_safe(schema_path.read_text(encoding="utf-8")):
-        raise FixtureError("Fixture SQL contains data statements or credential-like defaults.")
     return provenance, schema_path
 
 
@@ -455,8 +607,10 @@ def _verify_disposable_target(
             if (
                 database != expected_database
                 or user != expected_user
-                or not (
-                    actual_version.startswith("16.")
+                or                 not (
+                    actual_version == source_server_version
+                    if source_server_version == "16.16"
+                    else actual_version.startswith("16.")
                     if source_server_version.startswith("16.")
                     else actual_version == source_server_version == "18.6"
                 )
@@ -488,6 +642,7 @@ def restore_fixture(arguments: argparse.Namespace) -> None:
         fixture_dir,
         expected_provenance_sha256=arguments.expected_provenance_sha256,
         expected_schema_sha256=arguments.expected_schema_sha256,
+        expected_source_evidence_sha256=arguments.expected_source_evidence_sha256,
     )
     url = _postgres_url(
         os.environ.get("QUBIRA_TEST_POSTGRESQL_URL", ""),
@@ -567,6 +722,7 @@ def _parser() -> argparse.ArgumentParser:
     restore = subparsers.add_parser("restore")
     restore.add_argument("--expected-provenance-sha256", required=True)
     restore.add_argument("--expected-schema-sha256", required=True)
+    restore.add_argument("--expected-source-evidence-sha256")
     restore.add_argument("--expected-target-host", required=True)
     restore.add_argument("--expected-target-port", type=int, required=True)
     restore.add_argument("--expected-target-database", required=True)
