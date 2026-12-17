@@ -362,6 +362,10 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _is_valid_port_number(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 65535
+
+
 def _read_original_source_evidence(
     evidence_path: Path,
     schema_path: Path,
@@ -518,8 +522,9 @@ def _read_fixture(
             or not isinstance(manifest_sha256, str)
             or manifest_fingerprint(manifest) != manifest_sha256
             or not isinstance(identity, dict)
+            or not isinstance(identity.get("host"), str)
             or identity.get("host") not in _LOOPBACK_HOSTS
-            or identity.get("port") != 5432
+            or not _is_valid_port_number(identity.get("port"))
             or identity.get("database") != "qubira_test_fixture_prepare"
             or identity.get("user") != "qubira_test"
             or identity.get("postgres_server_version") != source_server_version
@@ -576,6 +581,7 @@ def _verify_disposable_target(
     expected_database: str,
     expected_user: str,
     source_server_version: str,
+    require_empty: bool = True,
 ) -> None:
     _validate_explicit_identity(
         url,
@@ -618,15 +624,17 @@ def _verify_disposable_target(
                 raise FixtureError(
                     "Disposable target identity or PostgreSQL version does not match the fixture."
                 )
-            relation_count = connection.execute(
-                text(
-                    "SELECT count(*) FROM pg_class AS c "
-                    "JOIN pg_namespace AS n ON n.oid = c.relnamespace "
-                    "WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm', 'S')"
-                )
-            ).scalar_one()
-            if relation_count != 0:
-                raise FixtureError("Disposable restore target must be empty.")
+            if require_empty:
+                relation_count = connection.execute(
+                    text(
+                        "SELECT count(*) FROM pg_class AS c "
+                        "JOIN pg_namespace AS n ON n.oid = c.relnamespace "
+                        "WHERE n.nspname = 'public' "
+                        "AND c.relkind IN ('r', 'p', 'v', 'm', 'S')"
+                    )
+                ).scalar_one()
+                if relation_count != 0:
+                    raise FixtureError("Disposable restore target must be empty.")
     except SQLAlchemyError as error:
         raise FixtureError(
             "Disposable target verification failed; database diagnostics were suppressed."

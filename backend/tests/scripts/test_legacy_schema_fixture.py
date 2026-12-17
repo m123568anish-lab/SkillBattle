@@ -296,7 +296,7 @@ def test_prepared_fixture_verifies_original_evidence_and_reconstruction_metadata
             "schema_manifest_sha256": manifest_fingerprint(manifest),
             "database_identity": {
                 "host": "127.0.0.1",
-                "port": 5432,
+                "port": 55432,
                 "database": "qubira_test_fixture_prepare",
                 "user": "qubira_test",
                 "postgres_server_version": "16.16",

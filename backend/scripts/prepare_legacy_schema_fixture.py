@@ -32,6 +32,7 @@ from scripts.legacy_schema_fixture import (
     _structural_manifest,
     _verify_disposable_target,
     _database_client_environment,
+    _is_valid_port_number,
 )
 
 
@@ -214,7 +215,7 @@ def prepare_fixture(arguments: argparse.Namespace) -> None:
         or target_url.database != arguments.expected_target_database
         or target_url.username != arguments.expected_target_user
         or arguments.expected_target_host != "127.0.0.1"
-        or arguments.expected_target_port != 5432
+        or not _is_valid_port_number(arguments.expected_target_port)
         or arguments.expected_target_database != PREPARE_DATABASE
         or arguments.expected_target_user != PREPARE_ROLE
         or os.environ.get("QUBIRA_TEST_MODE") != "1"

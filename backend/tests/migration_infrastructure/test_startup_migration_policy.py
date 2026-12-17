@@ -40,6 +40,22 @@ def test_staging_services_do_not_receive_migration_credentials() -> None:
     assert "STAGING_MIGRATION_APPROVED" not in staging_blueprint
 
 
+def test_legacy_acceptance_configures_alembic_for_its_disposable_postgresql_target() -> None:
+    acceptance_workflow = (
+        REPOSITORY_ROOT / ".github" / "workflows" / "legacy-migration-acceptance.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "DATABASE_TYPE: postgresql" in acceptance_workflow
+    assert (
+        "DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/"
+        "qubira_test_legacy"
+    ) in acceptance_workflow
+    assert (
+        "MIGRATION_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/"
+        "qubira_test_legacy"
+    ) in acceptance_workflow
+
+
 def test_production_services_do_not_receive_migration_credentials() -> None:
     production_blueprint = (
         REPOSITORY_ROOT / "render.yaml"

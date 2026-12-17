@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import sys
 import uuid
@@ -128,6 +129,7 @@ def validate_fixture(arguments: argparse.Namespace) -> None:
             expected_database=EXPECTED_TARGET_DATABASE,
             expected_user=EXPECTED_TARGET_USER,
             source_server_version=provenance["source_server_version"],
+            require_empty=False,
         )
 
         phase = "migration setup"
@@ -173,6 +175,7 @@ def validate_fixture(arguments: argparse.Namespace) -> None:
             connection.commit()
 
             phase = "44-change preflight"
+            logging.disable(logging.INFO)
             preflight = build_staging_preflight(
                 connection,
                 authorization,

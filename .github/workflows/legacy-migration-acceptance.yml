@@ -156,6 +156,9 @@ jobs:
       - name: Verify 44 reviewed changes, preservation, and idempotency
         working-directory: backend
         env:
+          DATABASE_TYPE: postgresql
+          DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
+          MIGRATION_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
           ENVIRONMENT: test
           QUBIRA_TEST_MODE: "1"
           QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
