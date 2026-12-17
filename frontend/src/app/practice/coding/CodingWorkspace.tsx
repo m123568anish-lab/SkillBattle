@@ -452,7 +452,7 @@ function AccountEditorSession({
     setTab(next);
     if (next !== "terminal") setCustom(nextCustom);
   }
-  function useExample(input: string) {
+  function applyExampleInput(input: string) {
     setCustomInput(input);
     selectTab("custom_input");
     setActiveMobileView("editor");
@@ -839,7 +839,7 @@ function AccountEditorSession({
                           type="button"
                           disabled={!selected.can_solve || !!job}
                           className="text-[11px] font-semibold text-cyan-300 hover:underline disabled:opacity-50"
-                          onClick={() => useExample(ex.input)}
+                          onClick={() => applyExampleInput(ex.input)}
                         >
                           Use as input
                         </button>

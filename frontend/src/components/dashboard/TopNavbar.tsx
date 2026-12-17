@@ -73,7 +73,12 @@ export default function TopNavbar({
   const [searchError, setSearchError] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [hasHydrated, setHasHydrated] = useState(false);
   const pageLabel = getPageTitle(pathname);
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -122,7 +127,7 @@ export default function TopNavbar({
     };
   }, [searchQuery]);
 
-  const logoHref = user ? getDashboardPath(user) : "/login";
+  const logoHref = hasHydrated && user ? getDashboardPath(user) ?? "/support" : "/login";
 
   return (
     <motion.header

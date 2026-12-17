@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { UserSummary, DashboardStats } from "@/types/dashboard";
 import { formatDashboardNumber } from "@/lib/dashboard-data.mjs";
+import { useCursorSpotlight } from "@/hooks/use-cursor-spotlight";
 
 interface DashboardHeroProps {
   user: UserSummary;
@@ -29,6 +30,7 @@ export default function DashboardHero({
   learningGoal,
   nextAction,
 }: DashboardHeroProps) {
+  const { ref: heroRef, onPointerMove, onPointerLeave } = useCursorSpotlight();
   const firstName =
     user.full_name?.trim().split(/\s+/)[0] || user.username || "Learner";
   const level = Math.max(1, Number.isFinite(stats.level) ? stats.level : 1);
@@ -53,6 +55,9 @@ export default function DashboardHero({
 
   return (
     <section
+      ref={heroRef}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       data-dashboard-hero
       aria-labelledby="dashboard-welcome-title"
       className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(135deg,rgba(216,255,62,0.06)_0%,rgba(16,16,16,0.95)_45%,rgba(8,8,8,1)_100%)] p-6 shadow-2xl transition-all sm:p-8 xl:p-9"

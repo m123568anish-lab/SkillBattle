@@ -32,6 +32,7 @@ import { authService } from "@/services/auth.service";
 import ProfilePhotoChooser from "@/components/profile/ProfilePhotoChooser";
 import { toast } from "react-hot-toast";
 import { useTheme, type ThemePreference } from "@/components/common/ThemeProvider";
+import { useRouter } from "next/navigation";
 
 type SettingTab =
   | "profile"
@@ -109,6 +110,7 @@ const defaultNotifications: NotificationPreferences = {
 };
 
 export default function SettingsPage() {
+  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const { preference, setPreference } = useTheme();
   const [activeTab, setActiveTab] = useState<SettingTab>("appearance");
@@ -434,7 +436,7 @@ export default function SettingsPage() {
       await authService.deleteAccount(deleteConfirmationInput.trim(), deletePasswordInput || undefined);
       toast.success("Account permanently deleted.");
       useAuthStore.getState().logout();
-      window.location.href = "/login";
+      router.replace("/login");
     } catch (err: any) {
       const msg = err?.response?.data?.detail || "Failed to delete account.";
       setDeleteAccountError(msg);
@@ -1095,7 +1097,7 @@ export default function SettingsPage() {
                         type="button"
                         onClick={async () => {
                           await useAuthStore.getState().logout();
-                          window.location.href = "/login";
+                          router.replace("/login");
                         }}
                         className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 transition"
                       >

@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Search } from "lucide-react";
+import Image from "next/image";
 
 export default function Topbar() {
 
@@ -26,10 +27,11 @@ export default function Topbar() {
 
                 <Bell />
 
-                <img
-
+                <Image
                     src="https://ui-avatars.com/api/?name=User"
-
+                    width={40}
+                    height={40}
+                    unoptimized
                     className="h-10 w-10 rounded-full"
 
                     alt="Avatar"

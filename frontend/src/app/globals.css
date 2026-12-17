@@ -5,10 +5,10 @@
   color-scheme: dark;
   --app-bg: #050505;
   --app-fg: #F5F5F5;
-  --surface-canvas: #050505;
+  --surface-canvas: #030405;
   --surface-sidebar: #090909;
   --surface-topbar: #080808;
-  --surface-card: #101010;
+  --surface-card: #0a0b0d;
   --surface-elevated: #151515;
   --surface-subtle: #1B1B1B;
   --surface-hover: var(--surface-subtle);
@@ -17,12 +17,12 @@
   --border-focus: #D8FF3E;
   --text-primary: #F5F5F5;
   --text-secondary: #D4D4D8;
-  --text-muted: #737373;
+  --text-muted: #7a7a7a;
   --accent: #D8FF3E;
   --accent-strong: #EAFCCB;
   --text-on-accent: #101010;
-  --accent-secondary: #D8FF3E;
-  --accent-secondary-strong: #EAFCCB;
+  --accent-secondary: #A78BFA;
+  --accent-secondary-strong: #C4B5FD;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
   --status-success: #35C98A;
   --status-warning: #F3B84B;
@@ -356,6 +356,10 @@ select {
 
 :root[data-theme="dark"] [class*="bg-white"][class*="text-gray-900"] {
   color: #111827 !important;
+}
+
+:root[data-theme="dark"] [class*="bg-[#0"] {
+  background-color: var(--surface-card) !important;
 }
 
 :root[data-theme="light"] [class*="border-white"] {

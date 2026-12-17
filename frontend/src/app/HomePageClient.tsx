@@ -94,7 +94,7 @@ export default function Home() {
 
   return (
     <main id="main-content" className="min-h-screen overflow-x-clip bg-[var(--surface-canvas)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-50 border-b border-[var(--border-default)] bg-[var(--surface-canvas)]/95 backdrop-blur">
+      <header id="home" className="sticky top-0 z-50 border-b border-[var(--border-default)] bg-[var(--surface-canvas)]/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <QubiraLogo variant="full" size="sm" href="/" />
 
