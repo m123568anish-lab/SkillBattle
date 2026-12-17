@@ -155,6 +155,26 @@ export async function authenticateStudent(
         },
       });
     }
+    if (path.endsWith("/admin/placement-intelligence")) {
+      return route.fulfill({
+        json: {
+          total_approved_questions: 0,
+          pending_review_count: 0,
+          duplicate_candidates: 0,
+          retry_history: 0,
+          job_queue_status: { queued: 0, running: 0, failed: 0 },
+          source_records_processed: 0,
+          inventory_shortages: [],
+          recent_failed_jobs: [],
+          recent_sources: [],
+        },
+      });
+    }
+    if (path.endsWith("/admin/placement-provider-health")) {
+      return route.fulfill({
+        json: { available: false, provider: "unconfigured", detail: "Not configured" },
+      });
+    }
     if (path.endsWith("/admin/users")) {
       return route.fulfill({ json: [] });
     }

@@ -16,9 +16,13 @@ export default function proxy(request: NextRequest) {
       "/forgot-password",
       "/verify-email",
       "/reset-password",
+      "/about",
       "/faq",
       "/privacy",
+      "/support",
       "/terms",
+      "/icon.svg",
+      "/manifest.webmanifest",
       // These routes are authorized by the FastAPI API using Neon bearer tokens.
       "/api/v1",
       "/api/battle",
