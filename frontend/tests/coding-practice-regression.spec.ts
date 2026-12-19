@@ -634,7 +634,7 @@ test("practice run and submission return through the dashboard using local fixtu
     .click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
-  await page.getByRole("button", { name: "Practice", exact: true }).click();
+  await page.getByRole("button", { name: "Expand Practice submenu" }).click();
   await page.getByRole("link", { name: "Coding Practice", exact: true }).click();
   await expect(page).toHaveURL(/\/practice\/coding$/);
   await expect(page.getByRole("heading", { name: "Coding Practice", level: 1 })).toBeVisible();

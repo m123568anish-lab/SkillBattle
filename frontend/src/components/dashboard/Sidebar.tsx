@@ -213,7 +213,39 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
       </>
     );
 
-    const parent = children.length > 0 ? (
+    const parent = children.length > 0 ? item.href ? (
+      <div className={`group relative flex h-11 w-full items-center rounded-lg text-xs font-semibold transition-colors ${active ? "bg-[var(--accent)]/[0.07] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+        {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
+        <Link
+          href={item.href}
+          onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }}
+          onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
+          onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
+          onMouseLeave={() => setActiveTooltip(null)}
+          onBlur={() => setActiveTooltip(null)}
+          title={effectiveCollapsed ? item.title : undefined}
+          aria-label={item.title}
+          aria-current={isActive(item.href) ? "page" : undefined}
+          className={`relative flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg px-2.5 ${effectiveCollapsed ? "justify-center" : ""}`}
+        >
+          <Icon size={18} className={`relative z-10 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"}`} />
+          <motion.span aria-hidden={effectiveCollapsed} initial={false} animate={{ width: effectiveCollapsed ? 0 : "auto", opacity: effectiveCollapsed ? 0 : 1, x: effectiveCollapsed ? -4 : 0 }} className="relative z-10 min-w-0 flex-1 truncate text-xs">
+            {item.title}
+          </motion.span>
+        </Link>
+        {!effectiveCollapsed && (
+          <button
+            type="button"
+            aria-label={`${expanded ? "Collapse" : "Expand"} ${item.title} submenu`}
+            aria-expanded={expanded}
+            onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))}
+            className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+          >
+            <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
+          </button>
+        )}
+      </div>
+    ) : (
       <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.07] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </button>

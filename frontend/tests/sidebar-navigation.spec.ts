@@ -24,6 +24,25 @@ test("cached auth state hydrates without Sidebar, TopNavbar, or Practice markup 
     name: new RegExp(`^(Good morning|Good afternoon|Good evening), ${testStudent.full_name.split(" ")[0]}!$`),
   })).toBeVisible();
   expect(consoleErrors).toEqual([]);
+test("cached portal profile does not cause a coding workspace hydration mismatch", async ({ page }) => {
+  const hydrationErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydration/i.test(message.text())) {
+      hydrationErrors.push(message.text());
+    }
+  });
+  page.on("pageerror", (error) => {
+    if (/hydration/i.test(error.message)) hydrationErrors.push(error.message);
+  });
+  await page.addInitScript((user) => {
+    localStorage.setItem("skillbattle_user_cache", JSON.stringify(user));
+  }, { ...testStudent, role: "platform_admin", resolved_role: "admin" });
+  await authenticateStudent(page);
+
+  await page.goto("/practice/coding");
+  await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
+
+  expect(hydrationErrors).toEqual([]);
 });
 
 for (const { role, resolvedRole, accountType, href } of [
@@ -84,9 +103,10 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
   await expect(drawer).toHaveCount(0);
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await drawer.getByRole("button", { name: "Practice" }).click();
-  await drawer.getByRole("link", { name: "Coding Practice" }).click();
-  await page.waitForURL(/\/practice\/coding$/);
+  await drawer.getByRole("button", { name: "Expand Learn submenu" }).click();
+  await expect(drawer.getByRole("link", { name: "Daily Challenge" })).toBeVisible();
+  await drawer.getByRole("link", { name: "Learn", exact: true }).click();
+  await page.waitForURL(/\/practice$/);
   await expect(drawer).toHaveCount(0);
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -109,12 +129,12 @@ test("admin mobile drawer keeps its role route and closes on successful navigati
   const menuButton = page.getByRole("button", { name: "Open navigation" });
   await menuButton.click();
 
-  const drawerNavigation = page.getByRole("navigation", { name: "Admin navigation" });
-  await expect(drawerNavigation).toBeVisible();
+  const drawer = page.getByRole("navigation", { name: "Admin navigation" });
+  await expect(drawer.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
 
-  await drawerNavigation.getByRole("link", { name: "User management" }).click();
+  await drawer.getByRole("link", { name: "User management" }).click();
   await page.waitForURL(/\/admin\?tab=users$/);
-  await expect(drawerNavigation).toHaveCount(0);
+  await expect(drawer).toBeHidden();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(
     page.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "User management" })

@@ -70,3 +70,5 @@ coverage/
 node_modules
 
 certificates
+.vercel
+.env*
