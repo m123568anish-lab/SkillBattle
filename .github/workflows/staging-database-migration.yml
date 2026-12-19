@@ -3,6 +3,10 @@ name: Staging database migration
 on:
   workflow_dispatch:
     inputs:
+      release_commit_sha:
+        description: Exact approved release branch commit SHA
+        required: true
+        type: string
       confirm_staging_target:
         description: Confirm this run is for the verified qubira-staging branch
         required: true
@@ -27,8 +31,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  authorize-release:
+    name: Authorize exact release commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RELEASE_COMMIT_SHA: ${{ inputs.release_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_commit_sha }}
+          persist-credentials: false
+
+      - name: Verify trusted branch and exact remote commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" != "refs/heads/release/qubira-coding-staging" ]]; then
+            echo "::error::Staging migration dispatch is restricted to the release branch."
+            exit 1
+          fi
+          if [[ "$RELEASE_COMMIT_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::The approved release SHA must equal the workflow commit SHA."
+            exit 1
+          fi
+          if [[ ! "$RELEASE_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::The release commit SHA is not a full 40-character SHA."
+            exit 1
+          fi
+          git fetch --no-tags origin \
+            refs/heads/release/qubira-coding-staging:refs/remotes/origin/release/qubira-coding-staging
+          remote_tip="$(git rev-parse refs/remotes/origin/release/qubira-coding-staging)"
+          if [[ "$RELEASE_COMMIT_SHA" != "$remote_tip" ]]; then
+            echo "::error::The approved SHA is not the exact trusted release branch tip."
+            exit 1
+          fi
+          if [[ "$(git rev-parse HEAD)" != "$RELEASE_COMMIT_SHA" ]]; then
+            echo "::error::The checked-out source does not match the approved release SHA."
+            exit 1
+          fi
+
   validate:
     name: Validate (PostgreSQL ${{ matrix.postgres_version }})
+    needs:
+      - authorize-release
+    if: >-
+      ${{
+        needs.authorize-release.result == 'success' &&
+        github.ref == 'refs/heads/release/qubira-coding-staging' &&
+        github.sha == inputs.release_commit_sha
+      }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -61,6 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_commit_sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -112,16 +165,32 @@ jobs:
 
   legacy-upgrade-acceptance:
     name: Legacy upgrade acceptance
-    if: github.ref == 'refs/heads/main'
+    needs:
+      - authorize-release
+      - validate
+    if: >-
+      ${{
+        needs.authorize-release.result == 'success' &&
+        needs.validate.result == 'success' &&
+        github.ref == 'refs/heads/release/qubira-coding-staging' &&
+        github.sha == inputs.release_commit_sha
+      }}
     uses: ./.github/workflows/legacy-migration-acceptance.yml
+    with:
+      approved_release_sha: ${{ inputs.release_commit_sha }}
 
   preflight:
     needs:
+      - authorize-release
       - validate
       - legacy-upgrade-acceptance
     if: >-
       ${{
-        github.ref == 'refs/heads/main' &&
+        needs.authorize-release.result == 'success' &&
+        needs.validate.result == 'success' &&
+        needs.legacy-upgrade-acceptance.result == 'success' &&
+        github.ref == 'refs/heads/release/qubira-coding-staging' &&
+        github.sha == inputs.release_commit_sha &&
         inputs.confirm_staging_target == true &&
         inputs.backup_restorable_verified == true &&
         inputs.backup_snapshot_reference != ''
@@ -145,6 +214,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_commit_sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -200,13 +270,16 @@ jobs:
 
   migrate:
     needs:
+      - authorize-release
       - validate
       - preflight
     if: >-
       ${{
+        needs.authorize-release.result == 'success' &&
         needs.validate.result == 'success' &&
         needs.preflight.result == 'success' &&
-        github.ref == 'refs/heads/main' &&
+        github.ref == 'refs/heads/release/qubira-coding-staging' &&
+        github.sha == inputs.release_commit_sha &&
         inputs.confirm_staging_target == true &&
         inputs.backup_restorable_verified == true &&
         inputs.backup_snapshot_reference != ''
@@ -229,6 +302,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.release_commit_sha }}
           persist-credentials: false
 
       - name: Set up Python

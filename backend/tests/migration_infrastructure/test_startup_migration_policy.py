@@ -54,6 +54,35 @@ def test_legacy_acceptance_configures_alembic_for_its_disposable_postgresql_targ
         "MIGRATION_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/"
         "qubira_test_legacy"
     ) in acceptance_workflow
+    assert "approved_release_sha" in acceptance_workflow
+
+
+def test_staging_migration_dispatches_only_from_approved_release_commit() -> None:
+    staging_workflow = (
+        REPOSITORY_ROOT / ".github" / "workflows" / "staging-database-migration.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "release_commit_sha:" in staging_workflow
+    assert 'github.ref == \'refs/heads/release/qubira-coding-staging\'' in staging_workflow
+    assert "github.sha == inputs.release_commit_sha" in staging_workflow
+    assert "refs/heads/main" not in staging_workflow
+    assert "STAGING_MIGRATION_APPROVED: \"true\"" in staging_workflow
+    assert "STAGING_MIGRATION_APPROVED" not in (
+        REPOSITORY_ROOT / "render.staging.yaml"
+    ).read_text(encoding="utf-8")
+
+
+def test_staging_role_template_contains_no_migration_credentials() -> None:
+    role_template = (
+        REPOSITORY_ROOT / "backend" / "scripts" / "provision_staging_postgresql_roles.sql"
+    ).read_text(encoding="utf-8")
+
+    assert "qubira_staging_preflight" in role_template
+    assert "qubira_staging_migration" in role_template
+    assert "qubira_staging_runtime" in role_template
+    assert "PASSWORD '" not in role_template.upper()
+    assert "ALTER ROLE " not in role_template.upper()
+    assert "REVOKE ALL ON SCHEMA public FROM PUBLIC" in role_template
 
 
 def test_production_services_do_not_receive_migration_credentials() -> None:

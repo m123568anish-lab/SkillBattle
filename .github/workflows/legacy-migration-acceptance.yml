@@ -2,6 +2,12 @@ name: Protected legacy migration acceptance
 
 on:
   workflow_call:
+    inputs:
+      approved_release_sha:
+        description: Exact approved release branch commit SHA
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -37,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.approved_release_sha || github.sha }}
           persist-credentials: false
 
       - uses: actions/setup-python@v5
@@ -50,9 +57,16 @@ jobs:
       - name: Require protected environment and trusted workflow branches
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          APPROVED_RELEASE_SHA: ${{ inputs.approved_release_sha }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -n "$APPROVED_RELEASE_SHA" ]]; then
+            if [[ ! "$APPROVED_RELEASE_SHA" =~ ^[0-9a-fA-F]{40}$ || "$APPROVED_RELEASE_SHA" != "$GITHUB_SHA" ]]; then
+              echo "::error::Legacy acceptance requires an exact approved release SHA."
+              exit 1
+            fi
+          fi
           environment_json="$(curl --fail --silent --show-error \
             --header "Accept: application/vnd.github+json" \
             --header "Authorization: Bearer $GITHUB_TOKEN" \
