@@ -125,6 +125,19 @@ function CodingPracticeInner() {
   );
 }
 
+function practicePick(items: PracticeProblem[]) {
+  const rank = (item: PracticeProblem) => {
+    const level = ["easy", "medium", "hard"].indexOf((item.difficulty || "").toLowerCase());
+    return (item.status === "attempted" ? 0 : 4) + (level < 0 ? 3 : level);
+  };
+  return items.reduce<PracticeProblem | null>((best, item) => {
+    if (!item.can_solve || !item.title || item.status === "solved" || item.metadata_status === "needs_repair") {
+      return best;
+    }
+    return !best || rank(item) < rank(best) ? item : best;
+  }, null);
+}
+
 function Catalog({
   invalidId,
   onProblemOpened,
@@ -319,6 +332,7 @@ function Catalog({
     summaryLoaded && !summaryError && !loadingList && !catalogError && availableTotal !== null && availableTotal > 0
       ? Math.min(100, Math.round((summary.solved / availableTotal) * 100))
       : null;
+  const pick = loadingList || catalogError ? null : practicePick(items);
   // CATALOG BROWSER VIEW
   return (
     <DashboardLayout>
@@ -614,6 +628,31 @@ function Catalog({
               Retry
             </button>
           </div>
+        )}
+
+        {pick && (
+          <section
+            aria-label="Suggested practice"
+            className="flex flex-col gap-3 rounded-2xl border border-lime-400/20 bg-lime-400/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-lime-300">
+                {pick.status === "attempted" ? "Continue where you left off" : "Suggested from this page"}
+              </p>
+              <p className="mt-1 break-words font-semibold text-white"><span className="sr-only">Suggested problem: </span>{pick.title}</p>
+              <p className="mt-1 text-xs capitalize text-slate-300">
+                {[pick.difficulty, pick.category].filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openProblem(pick.id)}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-lime-300 px-4 text-sm font-semibold text-black hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+            >
+              <Play aria-hidden="true" className="h-4 w-4" />
+              {pick.status === "attempted" ? "Resume problem" : "Try suggestion"}
+            </button>
+          </section>
         )}
 
         {/* Problem Catalog */}
