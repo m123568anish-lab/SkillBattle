@@ -85,6 +85,21 @@ def test_staging_role_template_contains_no_migration_credentials() -> None:
     assert "REVOKE ALL ON SCHEMA public FROM PUBLIC" in role_template
 
 
+def test_synthetic_workflow_supports_zip_and_private_url_fixture_sources() -> None:
+    workflow = (
+        REPOSITORY_ROOT / ".github" / "workflows" / "synthetic-staging.yml"
+    ).read_text(encoding="utf-8")
+
+    assert "QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64" in workflow
+    assert "backend/scripts/extract_private_fixture_zip.py" in workflow
+    assert "secrets.QUBIRA_SYNTHETIC_FIXTURE_URL" in workflow
+    assert "secrets.QUBIRA_SYNTHETIC_FIXTURE_TOKEN" in workflow
+    assert "QUBIRA_LEGACY_FIXTURE_URL" in workflow
+    assert "QUBIRA_LEGACY_FIXTURE_TOKEN" in workflow
+    assert "Protected legacy fixture storage is not configured" in workflow
+    assert "Remove private fixture material" in workflow
+
+
 def test_production_services_do_not_receive_migration_credentials() -> None:
     production_blueprint = (
         REPOSITORY_ROOT / "render.yaml"

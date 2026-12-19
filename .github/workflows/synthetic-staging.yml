@@ -219,28 +219,39 @@ jobs:
         env:
           QUBIRA_LEGACY_FIXTURE_URL: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_URL }}
           QUBIRA_LEGACY_FIXTURE_TOKEN: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_TOKEN }}
+          QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64 }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "$QUBIRA_LEGACY_FIXTURE_URL" || -z "$QUBIRA_LEGACY_FIXTURE_TOKEN" ]]; then
-            echo "::error::Protected legacy fixture storage is not configured."
-            exit 1
-          fi
           fixture_dir="$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           umask 077
           install -d -m 700 "$fixture_dir"
-          base_url="${QUBIRA_LEGACY_FIXTURE_URL%/}"
-          for fixture_file in schema.sql provenance.json; do
-            curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
-              --max-time 60 --max-filesize 50000000 \
-              --header "Authorization: Bearer $QUBIRA_LEGACY_FIXTURE_TOKEN" \
-              --output "$fixture_dir/$fixture_file" \
-              "$base_url/$fixture_file"
-          done
-          printf '%s  %s\n' "$EXPECTED_FIXTURE_SCHEMA_SHA256" "$fixture_dir/schema.sql" \
-            | sha256sum --check --status
-          printf '%s  %s\n' "$EXPECTED_SOURCE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
-            | sha256sum --check --status
+
+          if [[ -n "$QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64" ]]; then
+            if [[ "${#QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64}" -gt 49152 ]]; then
+              echo "::error::Base64 fixture secret exceeds the 48 KiB GitHub secret limit."
+              exit 1
+            fi
+            python backend/scripts/extract_private_fixture_zip.py \
+              --output-dir "$fixture_dir" \
+              --base64-env QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64
+          elif [[ -n "$QUBIRA_LEGACY_FIXTURE_URL" && -n "$QUBIRA_LEGACY_FIXTURE_TOKEN" ]]; then
+            base_url="${QUBIRA_LEGACY_FIXTURE_URL%/}"
+            for fixture_file in schema.sql provenance.json; do
+              curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
+                --max-time 60 --max-filesize 50000000 \
+                --header "Authorization: Bearer $QUBIRA_LEGACY_FIXTURE_TOKEN" \
+                --output "$fixture_dir/$fixture_file" \
+                "$base_url/$fixture_file"
+            done
+            printf '%s  %s\n' "$EXPECTED_FIXTURE_SCHEMA_SHA256" "$fixture_dir/schema.sql" \
+              | sha256sum --check --status
+            printf '%s  %s\n' "$EXPECTED_SOURCE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
+              | sha256sum --check --status
+          else
+            echo "::error::Protected legacy fixture storage is not configured: provide the ZIP secret or both private URL secrets."
+            exit 1
+          fi
           echo "Original private evidence and schema integrity checks passed."
 
       - name: Create isolated preparation database
