@@ -29,6 +29,7 @@ import {
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
+  const [hasHydrated, setHasHydrated] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -50,6 +51,10 @@ function PracticeHomeContent() {
     if (hour < 18) return "Good afternoon";
     return "Good evening";
   };
+
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -89,7 +94,8 @@ function PracticeHomeContent() {
     };
   }, []);
 
-  const firstName = user?.full_name ? user.full_name.split(" ")[0] : "Learner";
+  const greeting = hasHydrated ? getGreeting() : "Welcome";
+  const firstName = hasHydrated && user?.full_name ? user.full_name.split(" ")[0] : "Learner";
   const metricValue = (value: string | number) => loading || loadError ? "—" : value;
 
   return (
@@ -120,7 +126,7 @@ function PracticeHomeContent() {
                 <span>Practice progress</span>
               </div>
               <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                {getGreeting()}, {firstName}!
+                {greeting}, {firstName}!
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
                 Your practice metrics reflect saved submissions and activity recorded for your account.

@@ -6,7 +6,9 @@ from app.database.session import AsyncSessionLocal
 from app.models.challenge import Challenge
 from app.models.compiler import CodeSubmission
 from app.models.problem import Problem
+from app.models.problem_starter_code import ProblemStarterCode
 from app.models.problem_tag import ProblemTag
+from app.models.problem_testcase import ProblemTestCase
 
 
 async def _headers(client) -> dict[str, str]:
@@ -293,3 +295,403 @@ async def test_catalogue_search_filters_verified_topics_and_flags_placeholder_co
     assert progress.status_code == 200
     assert progress.json()["solved"] == 0
     assert progress.json()["attempted"] == 0
+
+
+@pytest.mark.asyncio
+async def test_coding_problem_details_preserve_public_data_and_exclude_hidden_cases(client):
+    headers = await _headers(client)
+    key = uuid4().hex[:8]
+    private_input = f"private-input-{key}"
+    private_output = f"private-output-{key}"
+    private_explanation = f"private-explanation-{key}"
+    sum_case = ("3 5\n", "8\n", False, "Three plus five is eight.")
+    fixtures = {
+        "mixed": {
+            "title": f"Add two integers {key}",
+            "description": "Read two integers and print their sum.",
+            "cases": [sum_case, (private_input, private_output, True, private_explanation)],
+        },
+        "missing_title": {
+            "title": f"Problem {int(key[:4], 16)}",
+            "description": "Read two integers and print their sum.",
+            "cases": [sum_case],
+        },
+        "missing_statement": {
+            "title": f"Retained title {key}",
+            "description": "",
+            "cases": [sum_case],
+        },
+        "public_only": {
+            "title": f"Echo input {key}",
+            "description": "Print the input unchanged; an empty input produces empty output.",
+            "cases": [
+                ("", "", False, "The empty string remains empty."),
+                ("Hello\n", "Hello\n", False, "The input is returned unchanged."),
+            ],
+        },
+        "hidden_only": {
+            "title": f"Hidden cases only {key}",
+            "description": "Read two integers and print their sum.",
+            "cases": [(private_input, private_output, True, private_explanation)],
+        },
+        "no_cases": {
+            "title": f"No cases {key}",
+            "description": "Read two integers and print their sum.",
+            "cases": [],
+        },
+    }
+
+    problem_ids = {}
+    async with AsyncSessionLocal() as db:
+        for name, fixture in fixtures.items():
+            problem = Problem(
+                title=fixture["title"],
+                slug=f"step03-{name}-{key}",
+                difficulty="Easy",
+                category="Math",
+                description=fixture["description"],
+                input_format="Two integers separated by a space.",
+                output_format="Their sum.",
+                constraints="-10 <= a, b <= 10",
+                explanation="Add the two input integers.",
+                is_active=True,
+            )
+            db.add(problem)
+            await db.flush()
+            problem_ids[name] = problem.id
+            db.add(ProblemTag(problem_id=problem.id, tag="Synthetic"))
+            for input_data, expected_output, is_hidden, explanation in fixture["cases"]:
+                db.add(ProblemTestCase(
+                    problem_id=problem.id,
+                    input_data=input_data,
+                    expected_output=expected_output,
+                    is_hidden=is_hidden,
+                    explanation=explanation,
+                ))
+            if name == "mixed":
+                db.add(ProblemStarterCode(
+                    problem_id=problem.id,
+                    language="python",
+                    code="a, b = map(int, input().split())\nprint(a + b)\n",
+                ))
+        await db.commit()
+
+    details = {}
+    for name, problem_id in problem_ids.items():
+        response = await client.get(f"/api/v1/practice/problems/{problem_id}", headers=headers)
+        assert response.status_code == 200
+        details[name] = response.json()
+
+    mixed = details["mixed"]
+    assert mixed["title"] == fixtures["mixed"]["title"]
+    assert mixed["description"] == fixtures["mixed"]["description"]
+    assert mixed["input_format"] == "Two integers separated by a space."
+    assert mixed["output_format"] == "Their sum."
+    assert mixed["constraints"] == "-10 <= a, b <= 10"
+    assert mixed["explanation"] == "Add the two input integers."
+    assert mixed["difficulty"] == "Easy"
+    assert mixed["tags"] == ["Synthetic"]
+    assert mixed["starter_codes"] == {
+        "python": "a, b = map(int, input().split())\nprint(a + b)\n"
+    }
+    assert mixed["can_solve"] is True
+    assert mixed["has_hidden_tests"] is True
+    assert mixed["samples"] == [
+        {"input": "3 5\n", "output": "8\n", "explanation": "Three plus five is eight."}
+    ]
+
+    missing_title = details["missing_title"]
+    assert missing_title["title"] is None
+    assert missing_title["description"] == fixtures["missing_title"]["description"]
+    assert missing_title["can_solve"] is False
+    assert missing_title["samples"] == [
+        {"input": "3 5\n", "output": "8\n", "explanation": "Three plus five is eight."}
+    ]
+    assert any("title is missing" in warning for warning in missing_title["metadata_warnings"])
+
+    missing_statement = details["missing_statement"]
+    assert missing_statement["title"] == fixtures["missing_statement"]["title"]
+    assert missing_statement["description"] == ""
+    assert missing_statement["can_solve"] is False
+    assert missing_statement["samples"] == [
+        {"input": "3 5\n", "output": "8\n", "explanation": "Three plus five is eight."}
+    ]
+    assert any("statement is placeholder" in warning for warning in missing_statement["metadata_warnings"])
+
+    public_only = details["public_only"]
+    assert public_only["can_solve"] is True
+    assert public_only["has_hidden_tests"] is False
+    assert public_only["samples"] == [
+        {"input": "", "output": "", "explanation": "The empty string remains empty."},
+        {"input": "Hello\n", "output": "Hello\n", "explanation": "The input is returned unchanged."},
+    ]
+
+    hidden_only = details["hidden_only"]
+    assert hidden_only["can_solve"] is True
+    assert hidden_only["has_hidden_tests"] is True
+    assert hidden_only["samples"] == []
+
+    no_cases = details["no_cases"]
+    assert no_cases["can_solve"] is True
+    assert no_cases["has_hidden_tests"] is False
+    assert no_cases["samples"] == []
+
+    serialized_details = str(details)
+    assert private_input not in serialized_details
+    assert private_output not in serialized_details
+    assert private_explanation not in serialized_details
+
+
+@pytest.mark.asyncio
+async def test_coding_submission_xp_is_idempotent_and_runtime_bonus_uses_rounded_up_ms(
+    client, monkeypatch
+):
+    from datetime import date
+    from sqlalchemy import select
+
+    from app.models.daily_practice import DailyPracticeSession
+    from app.models.streak import Streak, UserDailyActivity
+    from app.models.user_skill_stat import UserSkillStat
+    from app.models.xp import XP, XPLedger
+    from app.modules.compiler.executor.execution_manager import execution_manager
+    from app.modules.compiler.executor.result import ExecutionResult
+
+    headers = await _headers(client)
+    user_response = await client.get("/auth/me", headers=headers)
+    user_id = user_response.json()["id"]
+    key = uuid4().hex[:8]
+    async with AsyncSessionLocal() as db:
+        problem = Problem(
+            title=f"Reward boundary {key}",
+            slug=f"reward-boundary-{key}",
+            difficulty="Easy",
+            category="Math",
+            description="Read two integers and print their sum.",
+            input_format="Two integers.",
+            output_format="Their sum.",
+            constraints="a, b are small integers.",
+            is_active=True,
+        )
+        db.add(problem)
+        await db.flush()
+        db.add(ProblemTestCase(
+            problem_id=problem.id,
+            input_data="3 5",
+            expected_output="8",
+            is_hidden=True,
+        ))
+        db.add(DailyPracticeSession(
+            user_id=user_id,
+            session_date=date.today(),
+            problem_id=problem.id,
+            status="IN_PROGRESS",
+        ))
+        problem_id = problem.id
+        await db.commit()
+
+    monkeypatch.setattr(
+        execution_manager,
+        "execute",
+        lambda **_kwargs: ExecutionResult(True, "8", runtime_ms=200.9),
+    )
+    first = await client.post(
+        "/api/v1/compiler/submit",
+        headers=headers,
+        json={"problem_id": problem_id, "language": "python", "source_code": "trusted fixture"},
+    )
+    assert first.status_code == 200
+    first_result = first.json()
+    assert first_result["verdict"] == "Accepted"
+    assert first_result["execution_time"] == 201
+    assert first_result["xp_earned"] == 100
+    assert first_result["xp_status"] == "granted"
+
+    for _ in range(2):
+        finalized = await client.post(
+            f"/api/v1/compiler/submissions/{first_result['submission_id']}/finalize-xp",
+            headers=headers,
+        )
+        assert finalized.status_code == 200
+        assert finalized.json()["xp_earned"] == 100
+
+    second = await client.post(
+        "/api/v1/compiler/submit",
+        headers=headers,
+        json={"problem_id": problem_id, "language": "python", "source_code": "another fixture attempt"},
+    )
+    assert second.status_code == 200
+    assert second.json()["verdict"] == "Accepted"
+    assert second.json()["xp_earned"] == 0
+    assert second.json()["xp_status"] == "not_eligible"
+
+    async with AsyncSessionLocal() as db:
+        ledger = (await db.execute(
+            select(XPLedger).where(
+                XPLedger.user_id == user_id,
+                XPLedger.source == "problem_submission",
+            )
+        )).scalars().all()
+        xp = (await db.execute(select(XP).where(XP.user_id == user_id))).scalar_one()
+        attempts = (await db.execute(
+            select(CodeSubmission).where(
+                CodeSubmission.user_id == user_id,
+                CodeSubmission.problem_id == problem_id,
+            )
+        )).scalars().all()
+        skill = (await db.execute(
+            select(UserSkillStat).where(
+                UserSkillStat.user_id == user_id,
+                UserSkillStat.subject == "Math",
+            )
+        )).scalar_one()
+        activities = (await db.execute(
+            select(UserDailyActivity).where(UserDailyActivity.user_id == user_id)
+        )).scalars().all()
+        streak = (await db.execute(
+            select(Streak).where(Streak.user_id == user_id)
+        )).scalar_one()
+        daily = (await db.execute(
+            select(DailyPracticeSession).where(
+                DailyPracticeSession.user_id == user_id,
+                DailyPracticeSession.problem_id == problem_id,
+            )
+        )).scalar_one()
+
+    history = await client.get("/api/v1/compiler/submissions/me", headers=headers)
+    assert len(ledger) == 1 and ledger[0].amount == 100
+    assert xp.total_xp == 100
+    assert len(attempts) == 2
+    assert all(attempt.execution_time == 201 for attempt in attempts)
+    assert skill.total_attempts == 2 and skill.correct_attempts == 2
+    assert len(activities) == 1 and activities[0].xp_earned == 100
+    assert streak.current_streak == 1 and streak.best_streak == 1
+    assert daily.status == "COMPLETED"
+    assert daily.submission_id == first_result["submission_id"]
+    assert history.status_code == 200 and len(history.json()) == 2
+
+
+@pytest.mark.asyncio
+async def test_coding_submission_runner_outage_creates_no_attempt_or_reward(client, monkeypatch):
+    from sqlalchemy import select
+    from app.models.xp import XPLedger
+    from app.modules.compiler.executor.execution_manager import RunnerUnavailable, execution_manager
+
+    headers = await _headers(client)
+    user_id = (await client.get("/auth/me", headers=headers)).json()["id"]
+    key = uuid4().hex[:8]
+    async with AsyncSessionLocal() as db:
+        problem = Problem(
+            title=f"Unavailable runner {key}",
+            slug=f"unavailable-runner-{key}",
+            difficulty="Easy",
+            category="Math",
+            description="Read two integers and print their sum.",
+            input_format="Two integers.",
+            output_format="Their sum.",
+            constraints="a, b are small integers.",
+            is_active=True,
+        )
+        db.add(problem)
+        await db.flush()
+        db.add(ProblemTestCase(
+            problem_id=problem.id, input_data="3 5", expected_output="8", is_hidden=True
+        ))
+        problem_id = problem.id
+        await db.commit()
+
+    def unavailable(**_kwargs):
+        raise RunnerUnavailable("runner details are private")
+
+    monkeypatch.setattr(execution_manager, "execute", unavailable)
+    response = await client.post(
+        "/api/v1/compiler/submit",
+        headers=headers,
+        json={"problem_id": problem_id, "language": "python", "source_code": "trusted fixture"},
+    )
+    assert response.status_code == 503
+    assert "runner details" not in response.text
+
+    async with AsyncSessionLocal() as db:
+        attempts = (await db.execute(
+            select(CodeSubmission).where(
+                CodeSubmission.user_id == user_id,
+                CodeSubmission.problem_id == problem_id,
+            )
+        )).scalars().all()
+        ledger = (await db.execute(
+            select(XPLedger).where(XPLedger.user_id == user_id)
+        )).scalars().all()
+    assert attempts == []
+    assert ledger == []
+
+
+@pytest.mark.asyncio
+async def test_coding_submission_rolls_back_attempt_and_rewards_on_progress_failure(
+    client, monkeypatch
+):
+    from sqlalchemy import select
+
+    from app.models.streak import UserDailyActivity
+    from app.models.xp import XP, XPLedger
+    from app.modules.compiler.executor.execution_manager import execution_manager
+    from app.modules.compiler.executor.result import ExecutionResult
+    from app.modules.practice import service as practice_service_module
+
+    headers = await _headers(client)
+    user_id = (await client.get("/auth/me", headers=headers)).json()["id"]
+    key = uuid4().hex[:8]
+    async with AsyncSessionLocal() as db:
+        problem = Problem(
+            title=f"Rollback fixture {key}",
+            slug=f"rollback-fixture-{key}",
+            difficulty="Easy",
+            category="Math",
+            description="Read two integers and print their sum.",
+            input_format="Two integers.",
+            output_format="Their sum.",
+            constraints="a, b are small integers.",
+            is_active=True,
+        )
+        db.add(problem)
+        await db.flush()
+        db.add(ProblemTestCase(
+            problem_id=problem.id, input_data="3 5", expected_output="8", is_hidden=True
+        ))
+        problem_id = problem.id
+        await db.commit()
+
+    monkeypatch.setattr(
+        execution_manager,
+        "execute",
+        lambda **_kwargs: ExecutionResult(True, "8", runtime_ms=40),
+    )
+
+    async def fail_daily_progress(*_args, **_kwargs):
+        raise RuntimeError("synthetic progress failure")
+
+    monkeypatch.setattr(practice_service_module, "mark_daily_complete", fail_daily_progress)
+    response = await client.post(
+        "/api/v1/compiler/submit",
+        headers=headers,
+        json={"problem_id": problem_id, "language": "python", "source_code": "trusted fixture"},
+    )
+    assert response.status_code == 500
+
+    async with AsyncSessionLocal() as db:
+        attempts = (await db.execute(
+            select(CodeSubmission).where(
+                CodeSubmission.user_id == user_id,
+                CodeSubmission.problem_id == problem_id,
+            )
+        )).scalars().all()
+        xp = (await db.execute(select(XP).where(XP.user_id == user_id))).scalar_one_or_none()
+        ledger = (await db.execute(
+            select(XPLedger).where(XPLedger.user_id == user_id)
+        )).scalars().all()
+        activities = (await db.execute(
+            select(UserDailyActivity).where(UserDailyActivity.user_id == user_id)
+        )).scalars().all()
+    assert attempts == []
+    assert xp is None or xp.total_xp == 0
+    assert ledger == []
+    assert activities == []

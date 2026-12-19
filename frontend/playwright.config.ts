@@ -33,7 +33,7 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   timeout: 120_000,
   workers: 2,
-  use: { baseURL: frontendOrigin, ignoreHTTPSErrors: true, trace: "retain-on-failure" },
+  use: { baseURL: frontendOrigin, ignoreHTTPSErrors: true, screenshot: "only-on-failure", trace: "retain-on-failure" },
   webServer: [
     { command: "node tests/fixtures/neon-auth-server.mjs", url: `${authOrigin}/health`, reuseExistingServer: false, timeout: 30_000 },
     { command: "python ..\\backend\\tests\\fixtures\\playwright_api_server.py", url: `${apiOrigin}/health`, reuseExistingServer: false, timeout: 60_000 },

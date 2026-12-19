@@ -10,6 +10,7 @@ import {
 import { useAuthStore } from "../store/authStore";
 import { configureNeonTokenProvider } from "@/lib/api";
 import { authClient } from "@/lib/auth/client";
+import { provisionPendingNeonProfile } from "@/services/auth.service";
 
 interface AuthContextType {
     loading: boolean;
@@ -18,6 +19,27 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
     loading: true,
 });
+
+async function loadNeonProfile(
+    sessionUser: { id: string; email?: string | null; image?: string | null },
+) {
+    try {
+        await provisionPendingNeonProfile(sessionUser.email);
+        await useAuthStore.getState().loadUser(`neon:${sessionUser.id}`);
+    } catch (error) {
+        useAuthStore.getState().markUnavailable(
+            error instanceof Error
+                ? error.message
+                : "Your Qubira profile could not be initialized. Please try again.",
+        );
+        return;
+    }
+
+    const currentUser = useAuthStore.getState().user;
+    if (sessionUser.image && currentUser && !currentUser.avatar_url) {
+        useAuthStore.getState().updateUserPartial({ avatar_url: sessionUser.image });
+    }
+}
 
 export function AuthProvider({
 
@@ -31,6 +53,7 @@ export function AuthProvider({
     const { data: session, isPending, error } = authClient.useSession();
     const loading = useAuthStore((state) => state.loading);
     const loadUser = useAuthStore((state) => state.loadUser);
+    const restoreCachedUser = useAuthStore((state) => state.restoreCachedUser);
 
     useEffect(() => {
         configureNeonTokenProvider(async () => {
@@ -56,6 +79,10 @@ export function AuthProvider({
     }, []);
 
     useEffect(() => {
+        restoreCachedUser();
+    }, [restoreCachedUser]);
+
+    useEffect(() => {
         if (isPending) {
             useAuthStore.setState({ loading: true, status: "loading" });
             return;
@@ -69,13 +96,7 @@ export function AuthProvider({
         }
 
         if (session?.user) {
-            void loadUser(`neon:${session.user.id}`).then(() => {
-                const currentUser = useAuthStore.getState().user;
-                const oauthImage = (session?.user as any)?.image;
-                if (oauthImage && currentUser && !currentUser.avatar_url) {
-                    useAuthStore.getState().updateUserPartial({ avatar_url: oauthImage });
-                }
-            });
+            void loadNeonProfile(session.user);
         } else if (typeof window !== "undefined" && localStorage.getItem("access_token")) {
             // A legacy Qubira JWT is a valid application session even when
             // Neon Auth has no browser session (for example, platform admins
@@ -94,13 +115,7 @@ export function AuthProvider({
                         "Authentication could not be initialized. Check your connection and try again.",
                     );
                 } else if (data?.user) {
-                    void loadUser(`neon:${data.user.id}`).then(() => {
-                        const currentUser = useAuthStore.getState().user;
-                        const oauthImage = (data?.user as any)?.image;
-                        if (oauthImage && currentUser && !currentUser.avatar_url) {
-                            useAuthStore.getState().updateUserPartial({ avatar_url: oauthImage });
-                        }
-                    });
+                    void loadNeonProfile(data.user);
                 } else {
                     useAuthStore.getState().clearSession(
                         "Your session has expired. Please sign in again.",

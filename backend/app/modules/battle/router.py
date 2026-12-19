@@ -43,6 +43,7 @@ from app.modules.battle.repository import battle_repository
 from app.modules.xp.service import xp_service
 from app.modules.company.service import company_service
 from app.modules.college.service import college_service
+from app.modules.compiler.executor.execution_manager import RunnerUnavailable
 
 router = APIRouter(
     prefix="/battle",
@@ -366,6 +367,11 @@ async def submit_answer(
 ):
     try:
         return await battle_service.submit_answer(db, current_user, request)
+    except RunnerUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The code runner is unavailable. Please try again later.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

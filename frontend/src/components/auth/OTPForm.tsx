@@ -106,7 +106,8 @@ export default function OTPForm() {
       toast.success("Email verified successfully 🎉");
 
       setTimeout(() => {
-        router.push(user ? getPostLoginPath(user) : "/login");
+        const destination = user ? getPostLoginPath(user) : "/login";
+        if (destination) router.push(destination);
       }, 2000);
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Invalid or expired verification code.";

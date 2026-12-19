@@ -37,6 +37,8 @@ Source review of `backend/alembic/versions/f9a1b2c3d4e5_add_placement_jobs_and_q
 
 The migration defines unique constraints for job idempotency keys and source URLs, plus indexes. It declares no foreign keys. The `failure_reasons` column is nullable in the migration while the model expects non-null; this known mismatch remains. Defaults do not establish actual source licensing or canonical hashes. `downgrade()` drops the placement tables and all added provenance columns, so it is not an automatic rollback.
 
+**Step 15.2 correction:** The preceding sentence is inaccurate on two points. The migration creates the self-referencing `fk_questions_duplicate_of_id_questions` foreign key, and `failure_reasons` is declared `nullable=False`. The model agrees on nullability; a disposable PostgreSQL 18.6 upgrade and model-schema comparison also verified zero differences for these objects.
+
 Because no live preflight ran, existing placement tables, provenance columns, row counts, legacy preservation, index/constraint conflicts, and destructive-operation inspection against the live branch are **unknown**. No live schema or data claim is made.
 
 ## Epoch issue

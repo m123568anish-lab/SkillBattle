@@ -1,13 +1,32 @@
 import { expect, test } from "@playwright/test";
 
 test("signup skips email verification, redirects to login, and allows sign-in", async ({ page }) => {
-  const email = "new-student@example.com";
+  const email = "student@example.com";
   const password = "StrongPass123!";
   let loginStarted = false;
   let loginRequestHadToken = false;
   let linkRequestCount = 0;
+  let profileRegistrationType: string | null = null;
+  let profileRegistrationHadToken = false;
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/auth/neon/register-profile")) {
+      profileRegistrationType = route.request().postDataJSON().account_type;
+      profileRegistrationHadToken = route.request().headers().authorization === "Bearer e2e.access.signature";
+      return route.fulfill({
+        json: {
+          id: "e2e-app-user",
+          email: "student@example.com",
+          username: "new_student",
+          full_name: "New Student",
+          role: "student",
+          account_type: "STUDENT",
+          resolved_role: "student",
+          is_verified: true,
+          onboarding_completed: true,
+        },
+      });
+    }
     if (path.endsWith("/auth/me")) {
       const authorization = route.request().headers().authorization;
       if (loginStarted) {
@@ -51,6 +70,8 @@ test("signup skips email verification, redirects to login, and allows sign-in", 
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
   await expect(page.getByText(/verification email/i)).toHaveCount(0);
+  expect(profileRegistrationType).toBe("STUDENT");
+  expect(profileRegistrationHadToken).toBe(true);
 
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -60,6 +81,42 @@ test("signup skips email verification, redirects to login, and allows sign-in", 
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
   expect(loginRequestHadToken).toBe(true);
   expect(linkRequestCount).toBe(0);
+});
+
+test("audience registration preserves supported college and company account types", async ({ page }) => {
+  const requestedTypes: string[] = [];
+  await page.route("**/api/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/auth/neon/register-profile")) {
+      requestedTypes.push(route.request().postDataJSON().account_type);
+      return route.fulfill({ json: { id: "e2e-app-user" } });
+    }
+    if (path.endsWith("/auth/me")) {
+      return route.fulfill({ json: { id: "e2e-app-user", role: "student", resolved_role: "student" } });
+    }
+    return route.fulfill({ json: {} });
+  });
+
+  for (const accountType of ["COLLEGE", "COMPANY"]) {
+    await page.goto(`/register?account_type=${accountType}`);
+    await expect(page.getByText(`Account type: ${accountType}`)).toBeVisible();
+    await page.getByLabel("Full name").fill("Qubira Test User");
+    await page.getByLabel("Email address").fill("student@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("StrongPass123!");
+    await page.getByLabel("Confirm password").fill("StrongPass123!");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Create Qubira account" }).click();
+    await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
+  }
+
+  expect(requestedTypes).toEqual(["COLLEGE", "COMPANY"]);
+});
+
+test("unsupported account type does not silently register as student", async ({ page }) => {
+  await page.goto("/register?account_type=PLATFORM_ADMIN");
+  await expect(page.getByRole("alert")).toContainText("This account type is not supported");
+  await expect(page.getByRole("button", { name: "Create Qubira account" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Sign up with Google" })).toBeDisabled();
 });
 
 test("links an imported account with its previous password after Neon sign-in", async ({ page }) => {

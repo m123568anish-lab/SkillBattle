@@ -20,6 +20,8 @@ async function authenticateStudent(page: import("@playwright/test").Page) {
       username: "e2e_student",
       full_name: "E2E Student",
       role: "student",
+      resolved_role: "student",
+      account_type: "STUDENT",
       is_verified: true,
       onboarding_completed: true,
     },

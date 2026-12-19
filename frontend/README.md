@@ -124,3 +124,7 @@ The script performs:
 - For production, set `ENVIRONMENT=production` and use PostgreSQL.
 - `NEXT_PUBLIC_API_URL` must point to the FastAPI backend origin. Local development defaults to `http://localhost:8000`; production must be configured explicitly and verified against the Render service.
 - If you want HTTPS, add Certbot and reverse proxy cert automation later.
+
+### Vercel previews
+
+The Vercel project root is `frontend`; use `npm run build` with Node.js 24.x. Set `NEXT_PUBLIC_API_URL` for Preview and Production builds. Next.js embeds `NEXT_PUBLIC_` values during `next build`, so a missing value fails the build and a preview should use an explicitly approved API target. Preview and Production runtime authentication also requires `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`; configure an approved auth endpoint and a secret of at least 32 characters in each environment that serves authenticated routes.

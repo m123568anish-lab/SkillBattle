@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import uuid
 from pathlib import Path
 
 import pytest
@@ -15,10 +16,13 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 from sqlalchemy import create_engine
 
+from app.core.config import settings
+from app.database import database as database_module
 from app.database.migration_infrastructure.migration_coordinator import (
     acquire_postgresql_migration_ownership,
 )
 from app.database.migration_preflight import compare_model_schema
+from app.database.staging_migration import validate_staging_schema_delta
 
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +37,7 @@ SAFE_TARGET = (
 
 pytestmark = pytest.mark.skipif(
     not SAFE_TARGET,
-    reason="Requires a fresh uniquely named loopback PostgreSQL 18.6 database.",
+    reason="Requires a fresh uniquely named loopback PostgreSQL test database.",
 )
 
 
@@ -52,9 +56,21 @@ def _run_migration(connection, migration) -> None:
         migration.upgrade()
 
 
-def test_d1f5_to_f9_migration_reconciles_models_and_preserves_legacy_rows() -> None:
+def test_d1f5_to_f9_migration_reconciles_models_and_preserves_legacy_rows(
+    monkeypatch,
+) -> None:
     assert TEST_URL_OBJ is not None
-    engine = create_engine(TEST_URL_OBJ, poolclass=NullPool)
+    test_database_name = f"qubira_test_phase32n_{uuid.uuid4().hex}"
+    admin_engine = create_engine(
+        TEST_URL_OBJ.set(database="postgres"),
+        poolclass=NullPool,
+    )
+    with admin_engine.connect().execution_options(
+        isolation_level="AUTOCOMMIT"
+    ) as connection:
+        connection.execute(text(f'CREATE DATABASE "{test_database_name}"'))
+    test_url = TEST_URL_OBJ.set(database=test_database_name)
+    engine = create_engine(test_url, poolclass=NullPool)
     baseline = _load_revision(
         "094cdd2eab54_create_postgresql_epoch_baseline.py",
         "phase32n_epoch_baseline",
@@ -102,6 +118,16 @@ def test_d1f5_to_f9_migration_reconciles_models_and_preserves_legacy_rows() -> N
             + json.dumps(before, indent=2, default=str)
         )
         assert len(before) == 44, json.dumps(before, indent=2, default=str)
+        assert validate_staging_schema_delta(before) == {
+            "difference_count": 44,
+            "operations": {
+                "add_column": 17,
+                "add_fk": 1,
+                "add_index": 23,
+                "add_table": 3,
+            },
+            "matches_reviewed_target": True,
+        }
         assert {
             item["operation"] for item in before
         } == {"add_table", "add_column", "add_index", "add_fk"}
@@ -109,9 +135,12 @@ def test_d1f5_to_f9_migration_reconciles_models_and_preserves_legacy_rows() -> N
         config = Config(str(BACKEND_ROOT / "alembic.ini"))
         config.set_main_option(
             "sqlalchemy.url",
-            str(TEST_URL_OBJ).replace("%", "%%"),
+            str(test_url).replace("%", "%%"),
         )
-        with acquire_postgresql_migration_ownership(TEST_URL_OBJ) as ownership:
+        with acquire_postgresql_migration_ownership(test_url) as ownership:
+            monkeypatch.setattr(database_module, "engine", ownership.connection.engine)
+            monkeypatch.setattr(settings, "DATABASE_URL", str(test_url))
+            monkeypatch.setattr(settings, "MIGRATION_DATABASE_URL", str(test_url))
             config.attributes["connection"] = ownership.connection
             config.attributes["migration_ownership"] = ownership
             command.upgrade(config, "head")
@@ -173,3 +202,10 @@ def test_d1f5_to_f9_migration_reconciles_models_and_preserves_legacy_rows() -> N
             } >= {"fk_questions_duplicate_of_id_questions"}
     finally:
         engine.dispose()
+        with admin_engine.connect().execution_options(
+            isolation_level="AUTOCOMMIT"
+        ) as connection:
+            connection.execute(
+                text(f'DROP DATABASE IF EXISTS "{test_database_name}"')
+            )
+        admin_engine.dispose()

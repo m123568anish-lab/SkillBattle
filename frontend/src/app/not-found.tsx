@@ -9,7 +9,7 @@ import { getPostLoginPath } from "@/lib/auth-routing";
 export default function NotFound() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
-  const workspacePath = user ? getPostLoginPath(user) : "/login";
+  const workspacePath = user ? getPostLoginPath(user) ?? "/support" : "/login";
 
   return (
     <main id="main-content" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-6 text-center text-[var(--text-primary)]">

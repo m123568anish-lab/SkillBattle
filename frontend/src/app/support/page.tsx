@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import QubiraLogo from "@/components/brand/QubiraLogo";
 
 export const metadata: Metadata = {
-  title: "Support | Qubira",
+  title: "Support",
   description: "Find Qubira help and contact support.",
 };
 

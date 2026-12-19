@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +23,7 @@ from app.database.migration_infrastructure.schema_manifest import (
 )
 
 CURRENT_TARGET_REVISION = "f9a1b2c3d4e5"
+SUPPORTED_POSTGRESQL_MAJOR_VERSIONS = {16, 18}
 
 
 class CompatibilityHarnessError(RuntimeError):
@@ -345,16 +347,31 @@ def _verify_database_identity(
     )
     server_host = (server_address or "").strip("[]").lower()
     expected_host = host
+    try:
+        expected_major_version = int(profile.server_version.partition(".")[0])
+        actual_major_version = int(version_num) // 10_000
+    except (TypeError, ValueError) as error:
+        raise CompatibilityHarnessError(
+            "The reviewed PostgreSQL server version is invalid."
+        ) from error
+    ci_service_server = (
+        os.environ.get("GITHUB_ACTIONS") == "true"
+        and os.environ.get("QUBIRA_TEST_POSTGRESQL_CI_SERVICE") == "1"
+    )
     if (
         database != url.database
         or user != url.username
-        or server_host not in {"127.0.0.1", "::1"}
+        or (
+            server_host not in {"127.0.0.1", "::1"}
+            and not ci_service_server
+        )
         or expected_host not in {"127.0.0.1", "localhost", "::1"}
         or str(url.port or 5432) != str(
             connection.execute(text("SELECT inet_server_port()")).scalar_one()
         )
         or server_version != profile.server_version
-        or not version_num.startswith("18")
+        or expected_major_version not in SUPPORTED_POSTGRESQL_MAJOR_VERSIONS
+        or actual_major_version != expected_major_version
     ):
         raise CompatibilityHarnessError(
             "Connected PostgreSQL identity differs from the approved disposable target."

@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import QubiraLogo from "@/components/brand/QubiraLogo";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Qubira",
+  title: "Privacy Policy",
   description: "Learn what account, assessment, battle, organization, and profile information Qubira processes and how to contact us about privacy requests.",
   alternates: { canonical: "/privacy" },
   openGraph: { title: "Qubira Privacy Policy", description: "How Qubira handles account, assessment, battle, organization, and profile information." },

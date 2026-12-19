@@ -27,3 +27,9 @@ class ExecutionResult:
     timed_out: bool = False
 
     killed: bool = False
+
+    # Keep the original positional fields for callers and distinguish failure stages.
+    stage: str = "run"
+    output_limited: bool = False
+    memory_limited: bool = False
+    memory_measured: bool = False

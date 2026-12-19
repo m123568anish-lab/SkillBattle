@@ -40,7 +40,7 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
   const navigationDrawer = page.getByRole("dialog", { name: "Navigation menu" });
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
-  await expect(navigationDrawer.getByRole("link", { name: "Support" })).toBeVisible();
+  await expect(navigationDrawer.getByRole("link", { name: "Support", exact: true })).toBeVisible();
   await page.mouse.click(380, 400);
   await expect(navigationDrawer).toHaveCount(0);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
@@ -70,7 +70,7 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
       for (const control of [
         page.locator("[data-mobile-menu-trigger]"),
         page.getByRole("button", { name: /^Notifications/ }),
-        page.getByRole("button", { name: "Open profile menu" }),
+        page.getByRole("button", { name: "Open user profile menu" }),
       ]) {
         const box = await control.boundingBox();
         expect(box?.width).toBeGreaterThanOrEqual(44);
@@ -171,15 +171,18 @@ test("dashboard organizes live progress, learning actions, and weekly activity",
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/dashboard");
 
-  await expect(page.getByRole("heading", { name: "Welcome back, Mina" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Mina\.$/ }))
+    .toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Performance overview" })).toContainText("Lifetime XP");
   await expect(page.getByRole("heading", { name: "Battle Arena" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Solo practice/ })).toHaveAttribute("href", "/battle/solo");
-  await expect(page.getByRole("link", { name: /Multiplayer arena/ })).toHaveAttribute("href", "/battle/lobby");
+  await expect(page.getByRole("link", { name: /Solo Coding/ }))
+    .toHaveAttribute("href", "/battle/solo?mode=coding");
+  await expect(page.getByRole("link", { name: /Multiplayer Coding/ }))
+    .toHaveAttribute("href", "/battle/lobby?question_type=coding");
   await expect(page.getByRole("heading", { name: "Trace a graph traversal" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Backend engineering" })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Roadmap progress" })).toHaveAttribute("aria-valuenow", "35");
-  await expect(page.getByRole("progressbar", { name: "2025-03-10: 10 XP" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Mon (2025-03-10): 10 XP" })).toBeVisible();
   await expect(page.getByText("Mon", { exact: true })).toBeVisible();
   await expect(page.getByText("Sun", { exact: true })).toBeVisible();
 
@@ -195,7 +198,11 @@ test("dashboard organizes live progress, learning actions, and weekly activity",
 });
 
 test("mobile brand navigation follows the authenticated account role", async ({ page }) => {
-  await authenticateStudent(page, { role: "recruiter" });
+  await authenticateStudent(page, {
+    role: "recruiter",
+    accountType: "COMPANY",
+    resolvedRole: "company",
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/profile");
 
@@ -218,15 +225,18 @@ test("profile keeps its live details readable across mobile and desktop", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/profile");
 
-  await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Profile & Portfolio", exact: true }))
+    .toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "E2E Student" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Profile overview" }).getByText("Qubira Test University")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Account settings" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Profile identity header" }).getByText("Qubira Test University"),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Account Settings" })).toBeVisible();
 
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.screenshot({ path: "test-results/qubira-profile-mobile.png" });
 
-  await page.getByRole("button", { name: "Edit profile" }).click();
+  await page.getByRole("button", { name: "Edit Profile" }).click();
   await page.getByRole("button", { name: "Education" }).click();
   await expect(page.getByRole("textbox", { name: "College / University" })).toHaveValue("Qubira Test University");
   await expect(page.getByRole("spinbutton", { name: "Graduation Year" })).toHaveValue("2027");
@@ -236,7 +246,7 @@ test("profile keeps its live details readable across mobile and desktop", async 
 
   await page.setViewportSize({ width: 1440, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
-  await page.getByRole("button", { name: "Close editor" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.screenshot({ path: "test-results/qubira-profile-desktop.png" });
 });
 
@@ -261,7 +271,7 @@ test("solo challenges stay readable and usable on mobile and desktop in dark the
     if (viewport.width >= 1024) await expect(mobileNavigation).toBeHidden();
 
     const codingCard = await codingHeading.evaluate((heading) => {
-      const card = heading.closest("div.rounded-3xl");
+      const card = heading.closest("section[aria-labelledby='solo-coding-title']");
       if (!card) throw new Error("Coding challenge card was not found.");
       const style = getComputedStyle(card);
       const headingStyle = getComputedStyle(heading);
@@ -271,9 +281,9 @@ test("solo challenges stay readable and usable on mobile and desktop in dark the
         headingColor: headingStyle.color,
       };
     });
-    expect(codingCard.backgroundColor).toBe("rgb(10, 11, 13)");
+    expect(codingCard.backgroundColor).toBe("rgb(16, 16, 16)");
     expect(codingCard.backgroundImage).toBe("none");
-    expect(codingCard.headingColor).toBe("rgb(255, 255, 255)");
+    expect(codingCard.headingColor).toBe("rgb(245, 245, 245)");
 
     for (const control of [
       page.getByRole("button", { name: "Python 3" }),

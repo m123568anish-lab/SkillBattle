@@ -32,9 +32,9 @@ test("dashboard navigation uses only the backend-resolved account role", () => {
 });
 
 test("missing and invalid resolved roles never default to student access", () => {
-  assert.equal(getDashboardPath({ role: "student" }), "/");
-  assert.equal(getDashboardPath({ role: "company_admin", account_type: "COMPANY" }), "/");
-  assert.equal(getPostLoginPath({ role: "student" }), "/");
+  assert.equal(getDashboardPath({ role: "student" }), null);
+  assert.equal(getDashboardPath({ role: "company_admin", account_type: "COMPANY" }), null);
+  assert.equal(getPostLoginPath({ role: "student" }), null);
 });
 
 test("post-login routing preserves organization setup and student onboarding", () => {

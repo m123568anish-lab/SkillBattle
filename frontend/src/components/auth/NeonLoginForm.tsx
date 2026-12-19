@@ -31,8 +31,13 @@ export default function NeonLoginForm() {
   async function onSubmit(data: LoginFormData) {
     try {
       const result = await signIn(data, needsLegacyPassword ? legacyPassword : undefined);
+      const destination = getPostLoginPath(result.user);
+      if (!destination) {
+        toast.error("Your account is signed in, but its role could not be verified. Use the recovery options.");
+        return;
+      }
       toast.success("Welcome back to Qubira.");
-      router.replace(getPostLoginPath(result.user));
+      router.replace(destination);
     } catch (error) {
       if (error instanceof LegacyAccountPasswordRequiredError) {
         setNeedsLegacyPassword(true);

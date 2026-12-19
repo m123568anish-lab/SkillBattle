@@ -2,14 +2,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
+from sqlalchemy.pool import NullPool
 
 from app.database.migration_infrastructure.schema_manifest import (
     manifest_fingerprint,
 )
 from tests.migration_infrastructure.postgresql_compatibility_harness import (
     CompatibilityHarnessError,
+    VerifiedSchemaProfile,
+    _verify_database_identity,
     load_verified_profile,
 )
 
@@ -138,3 +144,42 @@ def test_profile_rejects_unknown_starting_revision(tmp_path) -> None:
             path,
             expected_profile_sha256=hashlib.sha256(raw).hexdigest(),
         )
+
+
+def test_database_identity_accepts_postgresql_16_and_18_test_servers() -> None:
+    raw_url = os.environ.get("QUBIRA_TEST_POSTGRESQL_URL", "").strip()
+    if not raw_url:
+        pytest.skip("Requires a disposable PostgreSQL test service.")
+    url = make_url(raw_url)
+    if (
+        url.get_backend_name() != "postgresql"
+        or url.host not in {"127.0.0.1", "localhost", "::1"}
+        or not (url.database or "").startswith("qubira_test_")
+    ):
+        pytest.fail("The compatibility test refuses non-loopback or non-test databases.")
+
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        with engine.connect() as connection:
+            server_version = str(
+                connection.exec_driver_sql("SHOW server_version").scalar_one()
+            )
+            server_major = int(server_version.partition(".")[0])
+            assert server_major in {16, 18}
+            profile = VerifiedSchemaProfile(
+                profile_id="ci-server-version",
+                fixture_id="synthetic-only",
+                supported_starting_revision="d1f5a8e7c2b4",
+                target_revision="f9a1b2c3d4e5",
+                server_version=server_version,
+                schema_name="public",
+                source_manifest={},
+                target_manifest={},
+                preservation_tables=(),
+            )
+
+            _, verified_version = _verify_database_identity(connection, profile)
+
+        assert verified_version == server_version
+    finally:
+        engine.dispose()

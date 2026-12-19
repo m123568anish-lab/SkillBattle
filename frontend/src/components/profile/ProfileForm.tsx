@@ -560,10 +560,11 @@ export default function ProfileForm() {
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label htmlFor="profile-college" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       College / University
                     </label>
                     <input
+                      id="profile-college"
                       type="text"
                       placeholder="e.g., IIT Bombay, NIT Surathkal, VIT"
                       value={profile.college ?? ""}
@@ -573,10 +574,11 @@ export default function ProfileForm() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label htmlFor="profile-branch" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       Branch / Department
                     </label>
                     <input
+                      id="profile-branch"
                       type="text"
                       placeholder="e.g., Computer Science & Engineering"
                       value={profile.branch ?? ""}
@@ -587,10 +589,11 @@ export default function ProfileForm() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label htmlFor="profile-graduation-year" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Graduation Year
                   </label>
                   <input
+                    id="profile-graduation-year"
                     type="number"
                     min={2023}
                     max={2032}

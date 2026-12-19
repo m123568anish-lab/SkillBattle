@@ -3,10 +3,31 @@ from typing import List
 
 from pydantic import BaseModel, Field
 
+from app.modules.compiler.executor.worker_protocol import (
+    MAX_SOURCE_CODE_LENGTH,
+    MAX_STANDARD_INPUT_LENGTH,
+)
+
 
 # ==========================================================
 # Run Code
 # ==========================================================
+
+class PublicSample(BaseModel):
+    input: str = Field(max_length=65536)
+    output: str = Field(max_length=65536)
+
+
+class SampleResult(BaseModel):
+    input: str
+    expected_output: str
+    actual_output: str
+    passed: bool
+    status: str
+    error: str = ""
+    execution_time: int
+    memory_used: int | None = None
+
 
 class RunCodeRequest(BaseModel):
 
@@ -14,11 +35,13 @@ class RunCodeRequest(BaseModel):
 
     language_version: str | None = None
 
-    source_code: str
+    source_code: str = Field(max_length=MAX_SOURCE_CODE_LENGTH)
 
-    stdin: str = ""
+    stdin: str = Field(default="", max_length=MAX_STANDARD_INPUT_LENGTH)
 
     custom_input: bool = True
+    # Preview only. These client-supplied examples can never award XP.
+    samples: list[PublicSample] | None = Field(default=None, min_length=1, max_length=4)
 
 class RunCodeResponse(BaseModel):
 
@@ -31,6 +54,8 @@ class RunCodeResponse(BaseModel):
     memory_used: int
 
     status: str
+    memory_measured: bool = False
+    test_cases: list[SampleResult] = Field(default_factory=list)
 
 
 # ==========================================================
@@ -43,7 +68,7 @@ class SubmitCodeRequest(BaseModel):
 
     language: str
 
-    source_code: str
+    source_code: str = Field(max_length=MAX_SOURCE_CODE_LENGTH)
 
     battle_id: str | None = None
 
@@ -66,6 +91,8 @@ class SubmitCodeResponse(BaseModel):
 
     xp_earned: int
 
+    failed_test_index: int | None = None
+    memory_measured: bool = False
     evaluation_status: str = "evaluated"
 
     xp_status: str = "not_eligible"
@@ -165,6 +192,7 @@ class JudgeResult(BaseModel):
     runtime_ms: float = 0.0
 
     memory_mb: float = 0.0
+    memory_measured: bool = False
 
     score: int = 0
 

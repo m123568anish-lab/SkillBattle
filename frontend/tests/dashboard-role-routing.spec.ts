@@ -61,7 +61,7 @@ test("unresolved account role does not load student dashboard data", async ({ pa
 
   await page.goto("/dashboard");
   await expect(
-    page.getByText("Your account role is missing or invalid. Contact support for assistance."),
+    page.getByText("Your session is valid, but access is paused until your account role can be verified."),
   ).toBeVisible();
   expect(studentDashboardRequests).toBe(0);
 });
