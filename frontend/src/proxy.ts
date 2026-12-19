@@ -23,6 +23,10 @@ export default function proxy(request: NextRequest) {
       "/terms",
       "/icon.svg",
       "/manifest.webmanifest",
+      "/llms.txt",
+      "/opengraph-image",
+      "/robots.txt",
+      "/sitemap.xml",
       // These routes are authorized by the FastAPI API using Neon bearer tokens.
       "/api/v1",
       "/api/battle",
