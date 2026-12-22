@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
       <div className="w-full">
         {sent ? (
           <div className="rounded-3xl border border-[var(--border-default,#202022)] bg-[var(--surface-elevated,#0D0D0D)] p-6 text-center sm:p-8">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/10 text-[var(--accent-strong,#D8FF3E)]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/10 text-[var(--accent-strong,#8B7CFF)]">
               <CheckCircle2 size={28} />
             </div>
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--text-primary,#F5F5F5)]">
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
             <div className="mt-6 pt-2">
               <Link
                 href="/login"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent,#D8FF3E)] px-6 text-sm font-bold text-black transition hover:brightness-105"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent,#8B7CFF)] px-6 text-sm font-bold text-black transition hover:brightness-105"
               >
                 Return to sign in
               </Link>
@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <div>
             <div className="mb-7">
-              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#D8FF3E)]/25 bg-[var(--accent,#D8FF3E)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#D8FF3E)]">
+              <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/25 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#8B7CFF)]">
                 <KeyRound size={11} />
                 Recovery
               </div>
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="engineer@qubira.com"
-                    className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#D8FF3E)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#D8FF3E)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading || !email.trim()}
-                  className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#D8FF3E)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
+                  className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#8B7CFF)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading ? (
                     <>

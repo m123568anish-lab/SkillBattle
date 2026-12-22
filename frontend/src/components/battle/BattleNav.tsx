@@ -64,13 +64,13 @@ export function BattleNav() {
               href={tab.href}
               className={`flex items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
                 active
-                  ? "border-[#D8FF3E]/35 bg-[#D8FF3E]/10 text-[#F5F5F5] shadow-[0_0_0_1px_rgba(216,255,62,0.12)]"
+                  ? "border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[#F5F5F5] shadow-[0_0_0_1px_rgba(139,124,255,0.12)]"
                   : "border-transparent text-[#A1A1AA] hover:border-[#252525] hover:bg-[#101010] hover:text-[#F5F5F5]"
               }`}
             >
               <Icon
                 className={`h-4 w-4 shrink-0 transition-transform ${
-                  active ? "scale-105 text-[#D8FF3E]" : "text-[#A1A1AA]"
+                  active ? "scale-105 text-[var(--accent)]" : "text-[#A1A1AA]"
                 }`}
               />
               <span>{tab.label}</span>
@@ -85,11 +85,11 @@ export function BattleNav() {
           title="Qubira Rankings"
           className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
             pathname.startsWith("/leaderboard")
-              ? "border-[#D8FF3E]/35 bg-[#D8FF3E]/10 text-[#F5F5F5]"
+              ? "border-[var(--accent)]/35 bg-[var(--accent)]/10 text-[#F5F5F5]"
               : "border-transparent text-[#A1A1AA] hover:border-[#252525] hover:bg-[#101010] hover:text-[#F5F5F5]"
           }`}
         >
-          <BarChart3 className="h-3.5 w-3.5 text-[#D8FF3E]" />
+          <BarChart3 className="h-3.5 w-3.5 text-[var(--accent)]" />
           <span>Qubira Rankings</span>
         </Link>
       </div>

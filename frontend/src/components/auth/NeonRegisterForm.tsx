@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,9 +12,22 @@ import PasswordStrength from "./PasswordStrength";
 import SocialLogin from "./SocialLogin";
 import { registerSchema, type RegisterFormData } from "@/lib/validation";
 import { useRegister } from "@/hooks/use-register";
+import type { RegistrationAccountType } from "@/services/auth.service";
 
 export default function NeonRegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedAccountType = searchParams.get("account_type");
+  const normalizedAccountType = requestedAccountType?.toUpperCase();
+  const accountType: RegistrationAccountType | null = normalizedAccountType === "STUDENT"
+    ? "STUDENT"
+    : normalizedAccountType === "COLLEGE"
+      ? "COLLEGE"
+      : normalizedAccountType === "COMPANY"
+        ? "COMPANY"
+        : requestedAccountType === null
+          ? "STUDENT"
+          : null;
   const { loading, signUp } = useRegister();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -32,8 +45,9 @@ export default function NeonRegisterForm() {
   const isPending = loading || isSubmitting;
 
   async function onSubmit(data: RegisterFormData) {
+    if (!accountType) return;
     try {
-      await signUp(data);
+      await signUp(data, accountType);
       toast.success("Account created successfully. Welcome to Qubira!");
       router.replace("/login");
     } catch (error) {
@@ -58,7 +72,16 @@ export default function NeonRegisterForm() {
       </div>
 
       {/* Social Registration */}
-      <SocialLogin mode="register" className="mb-6" />
+      <SocialLogin mode="register" accountType={accountType} className="mb-6" />
+      {accountType ? (
+        <p className="mb-5 text-sm text-[var(--text-secondary,#999999)]">
+          Account type: <span className="font-semibold text-[var(--text-primary,#F5F5F5)]">{accountType}</span>
+        </p>
+      ) : (
+        <p role="alert" className="mb-5 text-sm text-rose-400">
+          This account type is not supported. Choose Student, College, or Company to continue.
+        </p>
+      )}
 
       {/* Divider */}
       <div className="relative mb-6 flex items-center justify-center">
@@ -81,7 +104,7 @@ export default function NeonRegisterForm() {
           <input
             id="register-name"
             autoComplete="name"
-            disabled={isPending}
+            disabled={isPending || !accountType}
             {...register("name")}
             placeholder="Ada Lovelace"
             aria-invalid={Boolean(errors.name)}
@@ -107,7 +130,7 @@ export default function NeonRegisterForm() {
             id="register-email"
             type="email"
             autoComplete="email"
-            disabled={isPending}
+            disabled={isPending || !accountType}
             {...register("email")}
             placeholder="engineer@qubira.com"
             aria-invalid={Boolean(errors.email)}
@@ -134,7 +157,7 @@ export default function NeonRegisterForm() {
               id="register-password"
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              disabled={isPending}
+              disabled={isPending || !accountType}
               {...register("password")}
               placeholder="Minimum 8 characters"
               aria-invalid={Boolean(errors.password)}
@@ -171,7 +194,7 @@ export default function NeonRegisterForm() {
               id="register-confirm-password"
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
-              disabled={isPending}
+              disabled={isPending || !accountType}
               {...register("confirmPassword")}
               placeholder="Re-enter your password"
               aria-invalid={Boolean(errors.confirmPassword)}
@@ -199,6 +222,7 @@ export default function NeonRegisterForm() {
           <label className="flex items-start gap-3 text-xs text-[var(--text-secondary,#999999)]">
             <input
               type="checkbox"
+              disabled={isPending || !accountType}
               {...register("acceptTerms")}
               className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] accent-[var(--accent,#D8FF3E)] focus:ring-[var(--accent,#D8FF3E)]"
             />
@@ -225,7 +249,7 @@ export default function NeonRegisterForm() {
         <div className="pt-2">
           <button
             type="submit"
-            disabled={isPending}
+            disabled={isPending || !accountType}
             className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#D8FF3E)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? (

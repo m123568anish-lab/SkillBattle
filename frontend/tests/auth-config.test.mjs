@@ -67,3 +67,15 @@ test("Auth test mode accepts only the local test fixture", () => {
     /loopback NEON_AUTH_BASE_URL/,
   );
 });
+
+test("preview fails clearly if either branch-scoped login setting is absent", () => {
+  for (const key of ["NEON_AUTH_BASE_URL", "NEON_AUTH_COOKIE_SECRET"]) {
+    const env = { ...validEnv, VERCEL_ENV: "preview", [key]: "" };
+    assert.throws(
+      () => getNeonAuthConfig(env),
+      (error) => error.message.includes(key) &&
+        !error.message.includes(validEnv.NEON_AUTH_COOKIE_SECRET) &&
+        !error.message.includes(validEnv.NEON_AUTH_BASE_URL),
+    );
+  }
+});

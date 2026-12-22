@@ -32,9 +32,9 @@ test("dashboard navigation uses only the backend-resolved account role", () => {
 });
 
 test("missing and invalid resolved roles never default to student access", () => {
-  assert.equal(getDashboardPath({ role: "student" }), "/");
-  assert.equal(getDashboardPath({ role: "company_admin", account_type: "COMPANY" }), "/");
-  assert.equal(getPostLoginPath({ role: "student" }), "/");
+  assert.equal(getDashboardPath({ role: "student" }), null);
+  assert.equal(getDashboardPath({ role: "company_admin", account_type: "COMPANY" }), null);
+  assert.equal(getPostLoginPath({ role: "student" }), null);
 });
 
 test("post-login routing preserves organization setup and student onboarding", () => {
@@ -50,4 +50,27 @@ test("post-login routing preserves organization setup and student onboarding", (
     getPostLoginPath({ resolved_role: "admin", onboarding_completed: false }),
     "/admin",
   );
+});
+
+test("public informational routes are excluded from authentication middleware", async () => {
+  const proxyPath = fileURLToPath(new URL("../src/proxy.ts", import.meta.url));
+  const proxySource = await import("node:fs/promises").then((fs) => fs.readFile(proxyPath, "utf8"));
+  for (const route of ["/about", "/support", "/faq", "/privacy", "/terms", "/robots.txt", "/sitemap.xml", "/llms.txt", "/opengraph-image"]) {
+    assert.match(proxySource, new RegExp(`"${route.replace(".", "\\.")}"`));
+  }
+});
+
+
+test("email verification takes precedence over onboarding and organization setup", () => {
+  for (const [role, next] of [
+    ["student", "/onboarding"],
+    ["college", "/organization-setup"],
+    ["company", "/organization-setup"],
+    ["admin", "/admin"],
+  ]) {
+    const user = { resolved_role: role, onboarding_completed: false, status: "PENDING_VERIFICATION" };
+    assert.equal(getPostLoginPath({ ...user, is_verified: false }), "/verify-email");
+    assert.equal(getPostLoginPath({ ...user, is_verified: true }), next);
+  }
+  assert.equal(getPostLoginPath({ role: "student", is_verified: false }), null);
 });

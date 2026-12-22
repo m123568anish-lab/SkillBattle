@@ -26,8 +26,8 @@ export default function BattleArenaCard() {
       className="rounded-3xl border border-[#252525] bg-[#101010] p-8 shadow-[0_18px_50px_rgba(0,0,0,0.18)]"
     >
       <div className="flex items-center gap-4">
-        <div className="rounded-2xl border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 p-4">
-          <Sword size={34} className="text-[#D8FF3E]" />
+        <div className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4">
+          <Sword size={34} className="text-[var(--accent)]" />
         </div>
 
         <div>
@@ -38,7 +38,7 @@ export default function BattleArenaCard() {
 
       <div className="mt-8 rounded-2xl border border-[#252525] bg-[#050505] p-6">
         <div className="flex items-center gap-3">
-          <Users className="text-[#D8FF3E]" size={22} />
+          <Users className="text-[var(--accent)]" size={22} />
           <span className="font-semibold text-[#F5F5F5]">Competitive modes</span>
         </div>
 
@@ -51,7 +51,7 @@ export default function BattleArenaCard() {
         <button
           type="button"
           onClick={() => router.push("/battle/solo")}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#D8FF3E] px-5 py-3 font-bold text-[#101010] transition hover:bg-[#EAFCCB]"
+          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-bold text-[#101010] transition hover:bg-[#A89FFF]"
         >
           ⚡ Solo Battle (Coding & MCQs)
         </button>

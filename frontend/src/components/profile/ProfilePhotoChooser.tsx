@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Camera,
@@ -197,9 +198,11 @@ export default function ProfilePhotoChooser({
         <div className="relative group shrink-0">
           <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[var(--border-focus,#444444)] bg-[var(--surface-input,#141414)] shadow-2xl transition-all duration-200 group-hover:border-[var(--accent,#D8FF3E)]/70 group-hover:shadow-[0_0_24px_rgba(216,255,62,0.25)]">
             {activeAvatar ? (
-              <img
+              <Image
                 src={activeAvatar}
                 alt={fullName}
+                fill
+                unoptimized
                 onError={() => setAvatarError(true)}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
@@ -366,9 +369,11 @@ export default function ProfilePhotoChooser({
                     }`}
                   >
                     <div className="relative h-12 w-12 overflow-hidden rounded-full border border-white/10 bg-black/40">
-                      <img
+                      <Image
                         src={avatar.url}
                         alt={avatar.name}
+                        fill
+                        unoptimized
                         className="h-full w-full object-cover transition-transform group-hover:scale-110"
                         loading="lazy"
                       />

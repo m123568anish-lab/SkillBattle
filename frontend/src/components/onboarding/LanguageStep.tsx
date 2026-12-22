@@ -1,10 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search, Code2, ArrowRight } from "lucide-react";
-import GradientButton from "@/components/ui/gradient-button";
 import { languages } from "@/data/languages";
-import LanguageCard from "./LanguageCard";
 
 interface Props {
   selected: string[];
@@ -12,17 +9,11 @@ interface Props {
   onNext: () => void;
 }
 
-export default function LanguageStep({
-  selected,
-  onChange,
-  onNext,
-}: Props) {
+export default function LanguageStep({ selected, onChange, onNext }: Props) {
   const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
-    return languages.filter((language) =>
-      language.toLowerCase().includes(search.toLowerCase())
-    );
+    return languages.filter((language) => language.toLowerCase().includes(search.trim().toLowerCase()));
   }, [search]);
 
   function toggle(language: string) {
@@ -35,65 +26,56 @@ export default function LanguageStep({
 
   return (
     <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            Programming Languages
-          </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[var(--text-secondary)]">
-            Select the languages you code in or are actively learning.
-          </p>
-        </div>
-        <div className="self-start sm:self-auto rounded-full border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-1 text-xs font-semibold text-[var(--text-muted)]">
-          <span className="text-[var(--accent-strong)] font-bold">{selected.length}</span> selected
-        </div>
-      </div>
-
-      <div className="relative mt-6">
-        <Search
-          size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-        />
+      <h1 className="text-3xl font-bold tracking-tight text-white">Programming Languages</h1>
+      <label className="mt-6 block text-sm text-slate-200">
+        Search languages
         <input
+          type="search"
+          placeholder="Try Python or Java"
+          className="mt-2 block w-full rounded-xl border border-white/15 bg-[#0b1120] px-4 py-3 text-white"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search programming languages..."
-          className="h-12 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] pl-11 pr-4 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] transition-colors"
         />
-      </div>
-
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
+      </label>
+      <div className="my-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {filtered.map((language) => (
-          <LanguageCard
+          <button
             key={language}
-            language={language}
-            selected={selected.includes(language)}
+            type="button"
+            aria-pressed={selected.includes(language)}
             onClick={() => toggle(language)}
-          />
+            className={
+              "rounded-2xl border px-3 py-4 text-left text-sm font-semibold " +
+              (selected.includes(language)
+                ? "border-teal-300 bg-teal-300/10 text-teal-100"
+                : "border-white/10 bg-white/5 text-slate-200 hover:border-white/40")
+            }
+          >
+            <span aria-hidden="true" className="mb-3 flex justify-between font-mono text-lg">
+              <span>{language.slice(0, 2).toUpperCase()}</span>
+              <span>{selected.includes(language) ? "✓" : "+"}</span>
+            </span>
+            {language}
+          </button>
         ))}
       </div>
-
-      {filtered.length === 0 && (
-        <div className="mt-8 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-8 text-center">
-          <Code2 size={32} className="mx-auto text-[var(--text-muted)]" />
-          <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">No languages matching &quot;{search}&quot;</p>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">Try a different search query or clear the filter.</p>
-        </div>
+      {!filtered.length && (
+        <button type="button" className="text-sm text-teal-200 underline" onClick={() => setSearch("")}>
+          No matches · Clear search
+        </button>
       )}
-
-      <div className="mt-10 flex items-center justify-between pt-4 border-t border-[var(--border-subtle)]">
-        <p className="text-xs text-[var(--text-muted)]">
-          {selected.length === 0 ? "Select at least 1 language to continue" : "Ready to proceed"}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+        <p role="status" className="text-sm text-slate-200">
+          {selected.length ? selected.length + " selected" : "Select at least 1 language to continue"}
         </p>
-        <GradientButton
+        <button
+          type="button"
+          disabled={!selected.length}
           onClick={onNext}
-          disabled={selected.length === 0}
-          className="group"
+          className="rounded-xl bg-[#dcfc70] px-6 py-3 font-bold text-slate-950 disabled:opacity-40"
         >
-          <span className="flex items-center gap-1.5">
-            Continue <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-          </span>
-        </GradientButton>
+          Continue →
+        </button>
       </div>
     </div>
   );

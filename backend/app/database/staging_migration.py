@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -23,6 +25,8 @@ from app.database.migration_infrastructure.epoch_state import (
 )
 from app.database.migration_state import (
     MigrationStateError,
+    find_missing_applied_tables,
+    find_pending_table_conflicts,
     inspect_migration_state,
 )
 
@@ -55,6 +59,63 @@ PLACEMENT_QUESTION_COLUMNS = frozenset(
         "failure_reasons",
         "canonical_hash",
         "reuse_permission",
+    }
+)
+PLACEMENT_SCHEMA_INDEXES = {
+    "questions": frozenset(
+        {
+            "ix_questions_source_classification",
+            "ix_questions_company",
+            "ix_questions_role",
+            "ix_questions_assessment_round",
+            "ix_questions_question_kind",
+            "ix_questions_topic",
+            "ix_questions_subtopic",
+            "ix_questions_verification_status",
+            "ix_questions_approval_status",
+            "ix_questions_lifecycle_state",
+            "ix_questions_duplicate_of_id",
+            "ix_questions_canonical_hash",
+        }
+    ),
+    "placement_jobs": frozenset(
+        {
+            "ix_placement_jobs_job_type",
+            "ix_placement_jobs_status",
+            "ix_placement_jobs_idempotency_key",
+        }
+    ),
+    "placement_source_records": frozenset(
+        {
+            "ix_placement_source_records_company",
+            "ix_placement_source_records_role",
+            "ix_placement_source_records_source_url",
+        }
+    ),
+    "placement_inventory_targets": frozenset(
+        {
+            "ix_placement_inventory_targets_company",
+            "ix_placement_inventory_targets_difficulty",
+            "ix_placement_inventory_targets_question_type",
+            "ix_placement_inventory_targets_role",
+            "ix_placement_inventory_targets_topic",
+        }
+    ),
+}
+_EXPECTED_STAGING_SCHEMA_DELTA = frozenset(
+    {
+        *(("add_table", table, table) for table in PLACEMENT_TABLES),
+        *(("add_column", "questions", column) for column in PLACEMENT_QUESTION_COLUMNS),
+        *(
+            ("add_index", table, index_name)
+            for table, index_names in PLACEMENT_SCHEMA_INDEXES.items()
+            for index_name in index_names
+        ),
+        (
+            "add_fk",
+            "questions",
+            "fk_questions_duplicate_of_id_questions",
+        ),
     }
 )
 LEGACY_QUESTION_COLUMNS = frozenset(
@@ -118,6 +179,7 @@ class StagingMigrationAuthorization:
 class StagingMigrationPreflight:
     report: dict[str, Any]
     question_counts: tuple[tuple[str, bool, bool, int], ...]
+    legacy_question_fingerprint: str = field(repr=False)
 
 
 def _required_value(name: str, environ: dict[str, str]) -> str:
@@ -522,12 +584,87 @@ def _question_counts(connection: Connection) -> tuple[tuple[str, bool, bool, int
     )
 
 
+def _legacy_question_data_fingerprint(connection: Connection) -> str:
+    if connection.dialect.name != "postgresql":
+        raise StagingMigrationError(
+            "Staging question-data preservation checks require PostgreSQL."
+        )
+
+    batches = connection.execute(
+        text(
+            "WITH numbered_questions AS ("
+            "SELECT row_number() OVER (ORDER BY question_row.id) AS row_position, "
+            "md5((to_jsonb(question_row) - CAST(:excluded_columns AS text[]))::text) "
+            "AS row_hash FROM questions AS question_row"
+            "), batch_hashes AS ("
+            "SELECT ((row_position - 1) / 1000) AS batch_number, "
+            "COUNT(*) AS row_count, "
+            "md5(string_agg(row_hash, '' ORDER BY row_position)) AS batch_hash "
+            "FROM numbered_questions "
+            "GROUP BY ((row_position - 1) / 1000)"
+            ") SELECT batch_number, row_count, batch_hash "
+            "FROM batch_hashes ORDER BY batch_number"
+        ),
+        {"excluded_columns": sorted(PLACEMENT_QUESTION_COLUMNS)},
+    ).all()
+    fingerprint = hashlib.sha256()
+    for batch_number, row_count, batch_hash in batches:
+        fingerprint.update(
+            f"{int(batch_number)}:{int(row_count)}:{batch_hash}\n".encode("utf-8")
+        )
+    return fingerprint.hexdigest()
+
+
+def validate_staging_schema_delta(
+    differences: list[dict[str, object]],
+) -> dict[str, Any]:
+    signatures: list[tuple[str, str, str]] = []
+    for difference in differences:
+        operation = str(difference.get("operation", ""))
+        table = str(difference.get("table", ""))
+        object_name = (
+            difference.get("column")
+            if operation == "add_column"
+            else difference.get("name") or table
+        )
+        signatures.append((operation, table, str(object_name or "")))
+
+    observed = set(signatures)
+    missing = sorted(_EXPECTED_STAGING_SCHEMA_DELTA - observed)
+    unexpected = sorted(observed - _EXPECTED_STAGING_SCHEMA_DELTA)
+    duplicates = sorted(
+        signature
+        for signature, count in Counter(signatures).items()
+        if count > 1
+    )
+    if (
+        len(signatures) != len(_EXPECTED_STAGING_SCHEMA_DELTA)
+        or missing
+        or unexpected
+        or duplicates
+    ):
+        operations = dict(sorted(Counter(item[0] for item in signatures).items()))
+        raise StagingMigrationError(
+            "Staging schema delta does not match the reviewed placement migration "
+            f"(expected 44 exact differences; found {len(signatures)} with "
+            f"operations {operations}; missing={missing}; unexpected={unexpected}; "
+            f"duplicates={duplicates})."
+        )
+
+    return {
+        "difference_count": len(signatures),
+        "operations": dict(sorted(Counter(item[0] for item in signatures).items())),
+        "matches_reviewed_target": True,
+    }
+
+
 def build_staging_preflight(
     connection: Connection,
     authorization: StagingMigrationAuthorization,
     script: ScriptDirectory,
     *,
     expected_schema: str = "public",
+    strict_schema_delta: bool = False,
 ) -> StagingMigrationPreflight:
     connection.exec_driver_sql("SET TRANSACTION READ ONLY")
     database_name, database_role, current_schema, is_replica = connection.execute(
@@ -594,6 +731,29 @@ def build_staging_preflight(
         )
 
     counts = _question_counts(connection)
+    legacy_question_fingerprint = _legacy_question_data_fingerprint(connection)
+    schema_delta: dict[str, Any] | None = None
+    schema_differences: list[dict[str, object]] = []
+    if strict_schema_delta:
+        try:
+            missing_applied_tables = find_missing_applied_tables(script, state)
+            pending_table_conflicts = find_pending_table_conflicts(script, state)
+        except MigrationStateError as error:
+            raise StagingMigrationError(
+                "Migration ancestry could not be verified against the staging schema."
+            ) from error
+        if missing_applied_tables or pending_table_conflicts:
+            raise StagingMigrationError(
+                "Staging migration state has table conflicts "
+                f"(missing applied tables={list(missing_applied_tables)}; "
+                f"pending conflicts={list(pending_table_conflicts)})."
+            )
+
+        from app.database.migration_preflight import compare_model_schema
+
+        schema_differences = compare_model_schema(connection)
+        schema_delta = validate_staging_schema_delta(schema_differences)
+
     report: dict[str, Any] = {
         "environment": "staging",
         "project_id": authorization.project_id,
@@ -615,12 +775,27 @@ def build_staging_preflight(
         ],
         "placement_tables_absent": True,
         "placement_columns_absent": True,
+        "legacy_question_data_fingerprint_captured": True,
         "upgrade_destructive_operations": [],
         "downgrade_destructive_operations": list(downgrade_operations),
         "read_only": True,
         "execution_approved": authorization.approved,
     }
-    return StagingMigrationPreflight(report=report, question_counts=counts)
+    if schema_delta is not None:
+        report["schema_delta"] = schema_delta
+        report["schema_differences"] = [
+            {
+                key: difference[key]
+                for key in ("operation", "table", "column", "name", "object_id")
+                if difference.get(key) is not None
+            }
+            for difference in schema_differences
+        ]
+    return StagingMigrationPreflight(
+        report=report,
+        question_counts=counts,
+        legacy_question_fingerprint=legacy_question_fingerprint,
+    )
 
 
 def verify_staging_postflight(
@@ -628,6 +803,9 @@ def verify_staging_postflight(
     authorization: StagingMigrationAuthorization,
     script: ScriptDirectory,
     preflight: StagingMigrationPreflight,
+    *,
+    expected_schema: str = "public",
+    verify_model_schema: bool = True,
 ) -> dict[str, Any]:
     connection.exec_driver_sql("SET TRANSACTION READ ONLY")
     database_name, database_role, current_schema, is_replica = connection.execute(
@@ -639,7 +817,7 @@ def verify_staging_postflight(
     if (
         database_name != authorization.database_name
         or database_role != authorization.database_role
-        or current_schema != "public"
+        or current_schema != expected_schema
         or is_replica
     ):
         raise StagingMigrationError(
@@ -662,15 +840,68 @@ def verify_staging_postflight(
             "Post-migration revision or placement table verification failed."
         )
     question_columns = {
-        column["name"] for column in inspector.get_columns("questions")
+        column["name"]
+        for column in inspector.get_columns("questions", schema=expected_schema)
     }
     if not PLACEMENT_QUESTION_COLUMNS <= question_columns:
         raise StagingMigrationError(
             "Post-migration placement question columns are incomplete."
         )
+    schema_difference_count: int | None = None
+    if verify_model_schema:
+        from app.database.migration_preflight import compare_model_schema
+
+        schema_differences = compare_model_schema(connection)
+        if schema_differences:
+            raise StagingMigrationError(
+                "Post-migration schema differs from the application models "
+                f"({len(schema_differences)} unexpected difference(s))."
+            )
+        schema_difference_count = 0
+    missing_indexes = {
+        table: sorted(
+            expected_indexes
+            - {
+                index["name"]
+                for index in inspector.get_indexes(table, schema=expected_schema)
+            }
+        )
+        for table, expected_indexes in PLACEMENT_SCHEMA_INDEXES.items()
+    }
+    missing_indexes = {
+        table: indexes
+        for table, indexes in missing_indexes.items()
+        if indexes
+    }
+    if missing_indexes:
+        raise StagingMigrationError(
+            f"Post-migration placement indexes are incomplete: {missing_indexes}."
+        )
+    foreign_keys = inspector.get_foreign_keys("questions", schema=expected_schema)
+    matching_foreign_keys = [
+        foreign_key
+        for foreign_key in foreign_keys
+        if foreign_key.get("name") == "fk_questions_duplicate_of_id_questions"
+        and foreign_key.get("constrained_columns") == ["duplicate_of_id"]
+        and foreign_key.get("referred_table") == "questions"
+        and foreign_key.get("referred_columns") == ["id"]
+        and (foreign_key.get("options") or {}).get("ondelete", "").upper()
+        == "SET NULL"
+    ]
+    if len(matching_foreign_keys) != 1:
+        raise StagingMigrationError(
+            "Post-migration duplicate-question foreign key verification failed."
+        )
     if _question_counts(connection) != preflight.question_counts:
         raise StagingMigrationError(
             "Legacy question type, active, or validation counts changed during migration."
+        )
+    if (
+        _legacy_question_data_fingerprint(connection)
+        != preflight.legacy_question_fingerprint
+    ):
+        raise StagingMigrationError(
+            "Legacy question data changed during migration."
         )
     invalid_rows = connection.execute(
         text(
@@ -696,7 +927,14 @@ def verify_staging_postflight(
         "current_revision": state.current_revision,
         "placement_tables_present": sorted(PLACEMENT_TABLES),
         "placement_question_columns_present": sorted(PLACEMENT_QUESTION_COLUMNS),
+        "placement_indexes_present": {
+            table: sorted(indexes)
+            for table, indexes in PLACEMENT_SCHEMA_INDEXES.items()
+        },
+        "duplicate_question_foreign_key_present": True,
+        "schema_difference_count": schema_difference_count,
         "legacy_question_counts_preserved": True,
+        "legacy_question_data_preserved": True,
         "question_kind_and_approval_backfills_valid": True,
         "read_only": True,
     }

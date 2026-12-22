@@ -38,6 +38,7 @@ from app.modules.auth.schemas.requests import (
     ForgotPasswordRequest,
     ResetPasswordRequest,
     NeonIdentityLinkRequest,
+    NeonProfileRegistrationRequest,
 )
 
 from app.modules.auth.schemas.responses import (
@@ -50,7 +51,11 @@ from app.modules.auth.schemas.responses import (
 from app.modules.auth.services.auth_service import auth_service
 from app.modules.auth.repositories.user_repository import user_repository
 
-from app.core.dependencies import get_current_user, oauth2_scheme
+from app.core.dependencies import (
+    _get_or_create_neon_user,
+    get_current_user,
+    oauth2_scheme,
+)
 from app.core.security import (
     NeonAuthenticationConfigurationError,
     NeonAuthenticationError,
@@ -337,6 +342,45 @@ async def me(
 ):
 
     return current_user
+
+
+@router.post("/neon/register-profile", response_model=UserResponse)
+async def register_neon_profile(
+    request: NeonProfileRegistrationRequest,
+    neon_token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    try:
+        claims = await verify_neon_token(neon_token)
+    except NeonAuthenticationConfigurationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Neon Auth verification is not configured on the application API.",
+        ) from exc
+    except NeonAuthenticationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Neon Auth session.",
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+    if not isinstance(claims.get("sub"), str) or not claims["sub"]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Neon Auth session is missing account information.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        return await _get_or_create_neon_user(
+            db,
+            claims,
+            account_type=request.account_type,
+        )
+    except NeonAuthenticationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
 
 
 @router.post(

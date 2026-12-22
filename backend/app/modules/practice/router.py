@@ -671,6 +671,7 @@ async def get_problem(
             "time_limit": problem.time_limit,
             "memory_limit": problem.memory_limit,
             "starter_codes": {code.language: code.code for code in problem.starter_codes},
+            "has_hidden_tests": any(case.is_hidden for case in problem.test_cases),
             "samples": [
                 {
                     "input": case.input_data,

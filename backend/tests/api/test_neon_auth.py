@@ -155,8 +155,7 @@ async def test_unverified_new_neon_identity_creates_and_reuses_local_user(client
         )
         assert user.neon_user_id == neon_user_id
         assert user.email == email
-        assert user.is_verified is True
-        assert user.is_verified is True
+        assert user.is_verified is False
 
         profile_result = await db.execute(
             select(Profile).where(Profile.user_id == user.id)
@@ -175,6 +174,72 @@ async def test_unverified_new_neon_identity_creates_and_reuses_local_user(client
             },
         )
         assert existing.id == user.id
+
+
+@pytest.mark.parametrize(
+    ("account_type", "expected_role", "expected_status"),
+    [
+        ("STUDENT", "student", "ACTIVE"),
+        ("COLLEGE", "college", "PENDING_VERIFICATION"),
+        ("COMPANY", "company", "PENDING_VERIFICATION"),
+    ],
+)
+@pytest.mark.asyncio
+async def test_neon_registration_preserves_selected_non_admin_account_type(
+    client,
+    monkeypatch,
+    account_type,
+    expected_role,
+    expected_status,
+):
+    unique_id = uuid4().hex[:8]
+    neon_user_id = f"neon_registration_{unique_id}"
+    email = f"neon_registration_{unique_id}@example.com"
+
+    async def verify_neon_token(token: str) -> dict:
+        assert token == "valid-neon-token"
+        return {
+            "sub": neon_user_id,
+            "email": email,
+            "email_verified": True,
+            "name": "Neon Registration User",
+        }
+
+    monkeypatch.setattr("app.modules.auth.router.verify_neon_token", verify_neon_token)
+    response = await client.post(
+        "/auth/neon/register-profile",
+        headers={"Authorization": "Bearer valid-neon-token"},
+        json={"account_type": account_type},
+    )
+
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["account_type"] == account_type
+    assert data["resolved_role"] == expected_role
+    assert data["status"] == expected_status
+    assert data["role"] == "student"
+    assert data["is_superuser"] is False
+    assert data["is_verified"] is True
+
+    repeated = await client.post(
+        "/auth/neon/register-profile",
+        headers={"Authorization": "Bearer valid-neon-token"},
+        json={"account_type": "STUDENT"},
+    )
+    assert repeated.status_code == 200
+    assert repeated.json()["account_type"] == account_type
+    assert repeated.json()["resolved_role"] == expected_role
+
+
+@pytest.mark.asyncio
+async def test_neon_registration_rejects_unsupported_account_type(client):
+    response = await client.post(
+        "/auth/neon/register-profile",
+        headers={"Authorization": "Bearer valid-neon-token"},
+        json={"account_type": "PLATFORM_ADMIN"},
+    )
+
+    assert response.status_code == 422
 
 
 @pytest.mark.asyncio

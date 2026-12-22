@@ -9,13 +9,19 @@ services:
     region: ohio
     buildCommand: python --version && pip install --upgrade pip setuptools wheel && pip install --no-cache-dir -r requirements.txt
     startCommand: exec uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    healthCheckPath: /health
+    healthCheckPath: /ready
     autoDeploy: false
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: ENVIRONMENT
         value: staging
+      - key: EXECUTION_PROVIDER
+        value: remote_worker
+      - key: EXECUTION_WORKER_URL
+        sync: false
+      - key: EXECUTION_WORKER_TOKEN
+        sync: false
       - key: DEBUG
         value: "false"
       - key: DATABASE_READINESS_MODE

@@ -13,11 +13,11 @@ export default function SettingsRoutePage() {
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl opacity-15"
             style={{
-              background: "radial-gradient(circle, var(--accent,#D8FF3E) 0%, transparent 70%)",
+              background: "radial-gradient(circle, var(--accent,#8B7CFF) 0%, transparent 70%)",
             }}
           />
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#D8FF3E)]/20 bg-[var(--accent,#D8FF3E)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#D8FF3E)]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/20 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#8B7CFF)]">
               <Sliders size={12} />
               <span>Control Center</span>
             </div>

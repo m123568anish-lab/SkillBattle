@@ -11,7 +11,7 @@ Authentication Request Schemas — Pydantic v2, strict validation
 from __future__ import annotations
 
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel
 from pydantic import ConfigDict
@@ -112,6 +112,17 @@ class NeonIdentityLinkRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
     model_config = ConfigDict(extra="forbid")
+
+
+class NeonProfileRegistrationRequest(BaseModel):
+    account_type: Literal["STUDENT", "COLLEGE", "COMPANY"]
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    @field_validator("account_type", mode="before")
+    @classmethod
+    def normalize_account_type(cls, value: object) -> object:
+        return value.strip().upper() if isinstance(value, str) else value
 
 
 class RefreshTokenRequest(BaseModel):

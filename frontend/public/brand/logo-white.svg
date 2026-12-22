@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Qubira — white logo</title>
+  <path d="M22 6h16l20 20v12L40 56H24L6 38V22L22 6Zm1 10-11 11v9l14 14h13l11-11v-9L34 16H23Z" fill="#F4F6FC" fill-rule="evenodd" clip-rule="evenodd"/>
+  <path d="m37 37 19 19" stroke="#F4F6FC" stroke-width="7" stroke-linecap="square"/>
+  <text x="78" y="43" fill="#F4F6FC" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="800" letter-spacing="5">QUBIRA</text>
+</svg>

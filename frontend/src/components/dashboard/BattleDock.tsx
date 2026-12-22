@@ -71,7 +71,7 @@ export default function BattleDock({
       className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-xl"
     >
       {/* Header Banner */}
-      <div className="flex flex-col gap-5 border-b border-[var(--border-subtle)] bg-[linear-gradient(110deg,rgba(216,255,62,0.06)_0%,transparent_60%)] p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
+      <div className="flex flex-col gap-5 border-b border-[var(--border-subtle)] bg-[linear-gradient(110deg,rgba(139,124,255,0.06)_0%,transparent_60%)] p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
@@ -181,7 +181,7 @@ export default function BattleDock({
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(216,255,62,0.4)] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(139,124,255,0.4)] transition-all duration-500 ease-out"
               style={{ width: `${winRate ?? 0}%` }}
             />
           </div>

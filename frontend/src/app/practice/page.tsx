@@ -1,16 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
+import Horizon, { primary, secondary } from "@/components/student/Horizon";
+import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
+import Warmup from "@/components/student/Warmup";
 import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import PracticeNav from "@/components/practice/PracticeNav";
-import {
-  PageHeader,
-  StatCard,
-  DifficultyBadge,
-  EmptyState,
-  LoadingSkeleton,
-} from "@/components/arena";
+import { DifficultyBadge, EmptyState, LoadingSkeleton } from "@/components/arena";
 import { useAuthStore } from "@/store/authStore";
 import { practiceService, type PracticeProblem } from "@/services/practice.service";
 import { dashboardService } from "@/services/dashboard.service";
@@ -29,6 +26,7 @@ import {
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
+  const [hasHydrated, setHasHydrated] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -44,123 +42,124 @@ function PracticeHomeContent() {
   const [categories, setCategories] = useState<string[]>([]);
 
   // Time-based greeting
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
-  };
-
+  const [topicQuery, setTopicQuery] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [missing, setMissing] = useState<string[]>([]);
+  useEffect(() => setHasHydrated(true), []);
   useEffect(() => {
     let active = true;
-
-    async function loadData() {
-      try {
-        const [summary, activeRes, availableRes, dash] = await Promise.all([
-          practiceService.summary(),
-          practiceService.list({ page: 1, page_size: 3, status: "attempted" }),
-          practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }),
-          dashboardService.getDashboard(),
-        ]);
-
-        if (!active) return;
-
-        setActiveProblems(activeRes.items);
-        setAvailableProblems(availableRes.items);
-        setAvailableProblemTotal(availableRes.available_total);
-        setCategories([...new Set(availableRes.categories)]);
-        setStats({
-          solved: summary.solved,
-          attempted: summary.attempted,
-          accuracy: summary.accuracy,
-          streak: dash.stats.streak,
-        });
-      } catch (err) {
-        console.error("Practice Home load error:", err);
-        if (active) setLoadError("Practice metrics could not be loaded. Please try again later.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    loadData();
+    setLoading(true);
+    setLoadError("");
+    Promise.allSettled([
+      practiceService.summary(),
+      practiceService.list({ page: 1, page_size: 3, status: "attempted" }),
+      practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }),
+      dashboardService.getDashboard(),
+    ]).then((results) => {
+      if (!active) return;
+      const [summary, unfinished, available, dashboard] = results;
+      const failures = ["progress", "attempts", "catalogue", "streak"].filter(
+        (_, i) => results[i].status === "rejected",
+      );
+      setMissing(failures);
+      if (failures.length) setLoadError("Could not load " + failures.join(", ") + ".");
+      setActiveProblems(unfinished.status === "fulfilled" ? unfinished.value.items : []);
+      const list = available.status === "fulfilled" ? available.value : null;
+      setAvailableProblems(list?.items ?? []);
+      setAvailableProblemTotal(list?.available_total ?? 0);
+      setCategories([...new Set<string>(list?.categories ?? [])]);
+      const metrics = summary.status === "fulfilled" ? summary.value : null;
+      setStats({
+        solved: metrics?.solved ?? 0,
+        attempted: metrics?.attempted ?? 0,
+        accuracy: metrics?.accuracy ?? null,
+        streak: dashboard.status === "fulfilled" ? dashboard.value.stats.streak : 0,
+      });
+      setLoading(false);
+    });
     return () => {
       active = false;
     };
-  }, []);
-
-  const firstName = user?.full_name ? user.full_name.split(" ")[0] : "Learner";
-  const metricValue = (value: string | number) => loading || loadError ? "—" : value;
-
+  }, [retry]);
+  const metricValue = (value: string | number, key = "progress") =>
+    loading || missing.includes(key) ? "—" : value;
+  const next =
+    activeProblems.find((p) => p.can_solve && p.title) ??
+    availableProblems.find((p) => p.can_solve && p.title);
+  const name = hasHydrated && user?.full_name?.trim().split(/\s+/)[0];
   return (
     <DashboardLayout>
-      <div className="space-y-8 pb-12">
-        {/* Practice Header & Sub Navigation */}
-        <PageHeader
-          title="Qubira Learn"
-          subtitle="A focused, calm, distraction-free environment to master core software concepts and prepare for technical interviews."
-          theme="practice"
-          breadcrumbs={[{ label: "Qubira Learn", href: "/practice", current: true }]}
-        />
-
+      <div className="mx-auto max-w-7xl space-y-6 pb-12">
+        <Horizon tone="learn" label="Qubira Learn" title="Practice & Learn">
+          <p className="mt-4 break-words text-sm leading-6 text-slate-200">
+            {name ? name + ", " : ""}
+            {next
+              ? "your next problem is " + next.title + "."
+              : "choose a topic or start with a quick review."}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link
+              className={primary}
+              href={
+                next ? "/practice/coding?problem=" + encodeURIComponent(next.id) : "/practice/coding"
+              }
+            >
+              {next && activeProblems.includes(next)
+                ? "Resume problem"
+                : next
+                  ? "Try this problem"
+                  : "Browse problems"}{" "}
+              →
+            </Link>
+            <Link className={secondary} href="/practice/topics">
+              Explore topics
+            </Link>
+          </div>
+        </Horizon>
         <PracticeNav />
-
         {loadError && (
-          <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-            {loadError}
+          <div role="alert" className="text-sm text-amber-200">
+            {loadError}{" "}
+            <button className="underline" onClick={() => setRetry((v) => v + 1)}>
+              Retry
+            </button>
           </div>
         )}
-
-        {/* Student Welcome */}
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-7">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent-strong)]">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Practice progress</span>
-              </div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                {getGreeting()}, {firstName}!
-              </h2>
-              <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-                Your practice metrics reflect saved submissions and activity recorded for your account.
-              </p>
+        <LaunchDeck mode="learn" />
+        <section
+          aria-label="Practice progress"
+          className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-4"
+        >
+          {(
+            [
+              [Flame, "Learning Streak", metricValue(stats.streak + " days", "streak"), "#ffc18a"],
+              [CheckCircle2, "Problems Solved", metricValue(stats.solved), "#6de9d1"],
+              [
+                TrendingUp,
+                "Accuracy",
+                metricValue(stats.accuracy == null ? "N/A" : Math.round(stats.accuracy) + "%"),
+                "#b8b1ff",
+              ],
+              [
+                BookOpen,
+                "Available Problems",
+                metricValue(availableProblemTotal, "catalogue"),
+                "#f5df98",
+              ],
+            ] as const
+          ).map(([Icon, label, value, color]) => (
+            <div key={label} className="bg-[#101727] p-4 sm:p-6">
+              <Icon size={20} style={{ color }} />
+              <p className="mt-3 text-2xl font-bold tabular-nums text-white">{value}</p>
+              <p className="mt-1 text-xs text-slate-300">{label}</p>
+              {label === "Problems Solved" && (
+                <p className="text-xs text-slate-400">{metricValue(stats.attempted)} attempted</p>
+              )}
             </div>
-          </div>
-        </div>
-
-        {/* Learning Metric Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            label="Learning Streak"
-            value={metricValue(`${stats.streak} Days`)}
-            subtext="Current recorded streak"
-            icon={Flame}
-            variant="amber"
-          />
-          <StatCard
-            label="Problems Solved"
-            value={metricValue(stats.solved)}
-            subtext={`${metricValue(stats.attempted)} attempted problems`}
-            icon={CheckCircle2}
-            variant="emerald"
-          />
-          <StatCard
-            label="Success Accuracy"
-            value={metricValue(stats.accuracy === null ? "N/A" : `${Math.round(stats.accuracy)}%`)}
-            subtext="Problems with an accepted solution"
-            icon={TrendingUp}
-            variant="practice"
-          />
-          <StatCard
-            label="Available Problems"
-            value={metricValue(availableProblemTotal)}
-            subtext="Unsolved active problems"
-            icon={BookOpen}
-            variant="neutral"
-          />
-        </div>
-
+          ))}
+        </section>
+        <JudgePanel />
+        <Warmup />
         {/* Continue Learning Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -169,7 +168,9 @@ function PracticeHomeContent() {
                 <RotateCcw className="h-4 w-4 text-[var(--accent-strong)]" />
                 <span>Unfinished Problems</span>
               </h3>
-              <p className="text-xs text-[var(--text-muted)]">Problems with a saved attempt and no accepted solution.</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Problems with a saved attempt and no accepted solution.
+              </p>
             </div>
             <Link
               href="/practice/topics"
@@ -182,7 +183,7 @@ function PracticeHomeContent() {
 
           {loading ? (
             <LoadingSkeleton count={3} />
-          ) : !loadError && activeProblems.length > 0 ? (
+          ) : !missing.includes("attempts") && activeProblems.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {activeProblems.map((prob) => (
                 <div
@@ -191,17 +192,25 @@ function PracticeHomeContent() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-400">{prob.category || "Uncategorized"}</span>
+                      <span className="text-xs font-medium text-slate-400">
+                        {prob.category || "Uncategorized"}
+                      </span>
                       <DifficultyBadge difficulty={prob.difficulty || "Unknown"} size="sm" />
                     </div>
-                    <h4 className={`font-bold text-base line-clamp-1 ${prob.title ? "text-white" : "text-amber-200"}`}>
+                    <h4
+                      className={`font-bold text-base line-clamp-1 ${prob.title ? "text-white" : "text-amber-200"}`}
+                    >
                       {prob.title ?? "Metadata repair required"}
                     </h4>
                     {!prob.can_solve && (
-                      <p className="text-[11px] text-amber-300">This saved problem is unavailable until its metadata is repaired.</p>
+                      <p className="text-[11px] text-amber-300">
+                        This saved problem is unavailable until its metadata is repaired.
+                      </p>
                     )}
                     <p className="text-xs text-slate-400 line-clamp-2">
-                      {prob.tags.length > 0 ? `Tags: ${prob.tags.join(", ")}` : "No problem tags provided."}
+                      {prob.tags.length > 0
+                        ? `Tags: ${prob.tags.join(", ")}`
+                        : "No problem tags provided."}
                     </p>
                   </div>
 
@@ -221,7 +230,7 @@ function PracticeHomeContent() {
                 </div>
               ))}
             </div>
-          ) : !loadError ? (
+          ) : !missing.includes("attempts") ? (
             <EmptyState
               title="No unfinished problems"
               description="No attempted problems are currently waiting for an accepted solution."
@@ -241,7 +250,7 @@ function PracticeHomeContent() {
             <p className="text-xs text-slate-400">Systematic learning modules organized by domain.</p>
           </div>
 
-          {loadError ? (
+          {missing.includes("catalogue") ? (
             <p role="status" className="text-sm text-[var(--text-muted)]">
               Catalog categories are unavailable right now.
             </p>
@@ -249,17 +258,38 @@ function PracticeHomeContent() {
             <LoadingSkeleton count={4} />
           ) : categories.length > 0 ? (
             <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <Link
-                  key={category}
-                  href={`/practice/coding?category=${encodeURIComponent(category)}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+              <input
+                type="search"
+                value={topicQuery}
+                onChange={(e) => setTopicQuery(e.target.value)}
+                aria-label="Filter categories"
+                placeholder="Search topics…"
+                className="mb-2 w-full rounded-xl border border-white/15 bg-[#101727] px-4 py-3 text-white"
+              />
+              {!categories.some((category) =>
+                category.toLowerCase().includes(topicQuery.trim().toLowerCase()),
+              ) && (
+                <button
+                  type="button"
+                  onClick={() => setTopicQuery("")}
+                  className="text-sm text-teal-200"
                 >
-                  <Layers className="h-4 w-4 text-[var(--accent-strong)]" aria-hidden="true" />
-                  {category}
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                </Link>
-              ))}
+                  No topics found · Clear search
+                </button>
+              )}
+              {categories
+                .filter((category) => category.toLowerCase().includes(topicQuery.trim().toLowerCase()))
+                .map((category) => (
+                  <Link
+                    key={category}
+                    href={`/practice/coding?category=${encodeURIComponent(category)}`}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                  >
+                    <Layers className="h-4 w-4 text-[var(--accent-strong)]" aria-hidden="true" />
+                    {category}
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  </Link>
+                ))}
             </div>
           ) : (
             <EmptyState
@@ -291,7 +321,7 @@ function PracticeHomeContent() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {loadError ? (
+            {missing.includes("catalogue") ? (
               <div role="alert" className="col-span-2 text-center py-6 text-rose-300 text-xs">
                 Available problems could not be loaded.
               </div>
@@ -303,7 +333,9 @@ function PracticeHomeContent() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-slate-400">{prob.category || "Uncategorized"}</span>
+                      <span className="text-xs font-medium text-slate-400">
+                        {prob.category || "Uncategorized"}
+                      </span>
                       <DifficultyBadge difficulty={prob.difficulty || "Unknown"} size="sm" />
                     </div>
                     <h4 className="font-bold text-white text-sm sm:text-base line-clamp-1">

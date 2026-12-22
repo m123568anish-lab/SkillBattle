@@ -15,6 +15,12 @@ services:
         value: 3.11.9
       - key: ENVIRONMENT
         value: production
+      - key: EXECUTION_PROVIDER
+        value: remote_worker
+      - key: EXECUTION_WORKER_URL
+        sync: false
+      - key: EXECUTION_WORKER_TOKEN
+        sync: false
       - key: SECRET_KEY
         sync: false
       - key: CLERK_SECRET_KEY
@@ -60,7 +66,7 @@ services:
       - key: DEBUG
         value: "false"
 
-    autoDeploy: true
+    autoDeploy: false
     region: singapore
 
   - type: worker
@@ -97,5 +103,5 @@ services:
       - key: PLACEMENT_JOB_BATCH_SIZE
         value: "10"
 
-    autoDeploy: true
+    autoDeploy: false
     region: singapore

@@ -35,8 +35,8 @@ export default function PasswordStrength({ password }: Props) {
       textColor = "text-lime-400";
     } else if (score === 4) {
       tierLabel = "Strong";
-      tierColor = "bg-[var(--accent,#D8FF3E)]";
-      textColor = "text-[var(--accent-strong,#D8FF3E)]";
+      tierColor = "bg-[var(--accent,#8B7CFF)]";
+      textColor = "text-[var(--accent-strong,#8B7CFF)]";
     }
 
     return { checks, score, tierLabel, tierColor, textColor };
@@ -75,7 +75,7 @@ export default function PasswordStrength({ password }: Props) {
             }`}
           >
             {met ? (
-              <Check size={11} className="shrink-0 text-[var(--accent,#D8FF3E)]" />
+              <Check size={11} className="shrink-0 text-[var(--accent,#8B7CFF)]" />
             ) : (
               <X size={11} className="shrink-0 text-[var(--text-muted,#666666)]" />
             )}

@@ -15,12 +15,12 @@ export default function VerificationSuccess() {
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 220, damping: 18 }}
-        className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/15 text-[var(--accent-strong,#D8FF3E)] shadow-[0_0_30px_rgba(216,255,62,0.2)]"
+        className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/15 text-[var(--accent-strong,#8B7CFF)] shadow-[0_0_30px_rgba(139,124,255,0.2)]"
       >
         <CheckCircle2 size={40} />
       </motion.div>
 
-      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#D8FF3E)]">
+      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#8B7CFF)]">
         <Sparkles size={11} />
         Verified
       </div>

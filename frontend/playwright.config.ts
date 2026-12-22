@@ -5,6 +5,9 @@ import { resolve } from "node:path";
 if (!Reflect.set(process.env, "NODE_ENV", "test")) {
   throw new Error("Playwright requires NODE_ENV=test.");
 }
+const tlsArgs = process.env.QUBIRA_CI_LOCAL_TLS === "1"
+  ? " --experimental-https-key ./certificates/ci.key --experimental-https-cert ./certificates/ci.crt"
+  : "";
 const authPort = Number(process.env.QUBIRA_PLAYWRIGHT_AUTH_PORT ?? "8765");
 const apiPort = Number(process.env.QUBIRA_PLAYWRIGHT_API_PORT ?? "8000");
 const frontendPort = Number(process.env.QUBIRA_PLAYWRIGHT_FRONTEND_PORT ?? "3001");
@@ -33,10 +36,10 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   timeout: 120_000,
   workers: 2,
-  use: { baseURL: frontendOrigin, ignoreHTTPSErrors: true, trace: "retain-on-failure" },
+  use: { baseURL: frontendOrigin, ignoreHTTPSErrors: true, screenshot: "only-on-failure", trace: "retain-on-failure" },
   webServer: [
     { command: "node tests/fixtures/neon-auth-server.mjs", url: `${authOrigin}/health`, reuseExistingServer: false, timeout: 30_000 },
-    { command: "python ..\\backend\\tests\\fixtures\\playwright_api_server.py", url: `${apiOrigin}/health`, reuseExistingServer: false, timeout: 60_000 },
-    { command: `npm run dev -- --experimental-https --port ${frontendPort}`, url: frontendOrigin, ignoreHTTPSErrors: true, reuseExistingServer: false, timeout: 120_000 },
+    { command: "python ../backend/tests/fixtures/playwright_api_server.py", url: `${apiOrigin}/health`, reuseExistingServer: false, timeout: 60_000 },
+    { command: `npm run dev -- --experimental-https${tlsArgs} --port ${frontendPort}`, url: frontendOrigin, ignoreHTTPSErrors: true, reuseExistingServer: false, timeout: 120_000 },
   ],
 });

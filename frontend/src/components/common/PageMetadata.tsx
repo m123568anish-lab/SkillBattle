@@ -31,6 +31,8 @@ const pageTitles: Record<string, string> = {
   "/faq": "Help and FAQ",
   "/privacy": "Privacy Policy",
   "/terms": "Terms of Service",
+  "/support": "Support",
+  "/about": "About Qubira",
 };
 
 export default function PageMetadata() {

@@ -228,7 +228,7 @@ export default function ProfileMenu() {
         onClick={() => setIsMenuOpen((open) => !open)}
         className={`group relative flex h-11 shrink-0 items-center gap-2.5 rounded-xl border px-2 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] max-[359px]:h-9 max-[359px]:w-9 max-[359px]:px-1 sm:h-10 sm:px-2.5 md:px-3.5 ${
           isMenuOpen
-            ? "border-[var(--accent)] bg-[var(--surface-elevated)] shadow-[0_0_16px_rgba(216,255,62,0.2)]"
+            ? "border-[var(--accent)] bg-[var(--surface-elevated)] shadow-[0_0_16px_rgba(139,124,255,0.2)]"
             : "border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-elevated)]"
         }`}
       >
@@ -296,7 +296,7 @@ export default function ProfileMenu() {
             className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(22.5rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl"
           >
             {/* Identity Hero Header */}
-            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[linear-gradient(135deg,rgba(216,255,62,0.08)_0%,transparent_60%)] p-4 sm:p-5">
+            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[linear-gradient(135deg,rgba(139,124,255,0.08)_0%,transparent_60%)] p-4 sm:p-5">
               <div className="flex items-start gap-3.5">
                 <div className="relative shrink-0">
                   {avatarUrl && !avatarError ? (
@@ -354,7 +354,7 @@ export default function ProfileMenu() {
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
                   <div
-                    className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(216,255,62,0.4)] transition-all duration-300"
+                    className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(139,124,255,0.4)] transition-all duration-300"
                     style={{
                       width: `${
                         progressPercent !== undefined

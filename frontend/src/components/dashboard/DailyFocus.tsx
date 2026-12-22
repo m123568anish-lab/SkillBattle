@@ -150,7 +150,7 @@ export default function DailyFocus({
       <div className="mt-5 pt-3">
         <Link
           href={isAvailable && challenge ? "/practice/tasks" : "/practice"}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-xs font-bold text-[var(--text-on-accent)] shadow-[0_0_16px_rgba(216,255,62,0.2)] transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-xs font-bold text-[var(--text-on-accent)] shadow-[0_0_16px_rgba(139,124,255,0.2)] transition-all hover:bg-[var(--accent-strong)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] sm:w-auto"
         >
           <span>{isCompleted ? "Review Challenge" : "Start Today's Challenge"}</span>
           <ArrowRight size={14} aria-hidden="true" />

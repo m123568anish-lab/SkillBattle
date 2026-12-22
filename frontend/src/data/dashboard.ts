@@ -74,7 +74,7 @@ export function getUserPortalKind(
   user: AuthUser | null | undefined,
   pathname: string,
 ): PortalKind {
-  return getPortalKind(user ? getDashboardPath(user) : pathname);
+  return getPortalKind(user ? getDashboardPath(user) ?? pathname : pathname);
 }
 
 function toPortalItem(item: SidebarItem): PortalNavItem {

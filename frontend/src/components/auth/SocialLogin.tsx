@@ -4,18 +4,30 @@ import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
+import {
+  clearPendingNeonRegistration,
+  savePendingNeonRegistration,
+  type RegistrationAccountType,
+} from "@/services/auth.service";
 
 interface SocialLoginProps {
   mode?: "login" | "register";
+  accountType?: RegistrationAccountType | null;
   className?: string;
 }
 
-export default function SocialLogin({ mode = "login", className = "" }: SocialLoginProps) {
+export default function SocialLogin({ mode = "login", accountType, className = "" }: SocialLoginProps) {
   const [loadingProvider, setLoadingProvider] = useState<"google" | "github" | null>(null);
 
   async function handleSocialSignIn(provider: "google" | "github") {
     try {
       setLoadingProvider(provider);
+      if (mode === "register") {
+        if (!accountType) {
+          throw new Error("Choose a supported account type before registering.");
+        }
+        savePendingNeonRegistration(null, accountType);
+      }
       const result = await authClient.signIn.social({
         provider,
         callbackURL: "/dashboard",
@@ -24,6 +36,7 @@ export default function SocialLogin({ mode = "login", className = "" }: SocialLo
         throw new Error(result.error.message || `Unable to sign in with ${provider}.`);
       }
     } catch (error) {
+      if (mode === "register") clearPendingNeonRegistration();
       toast.error(error instanceof Error ? error.message : `Unable to connect to ${provider}. Please try email instead.`);
     } finally {
       setLoadingProvider(null);
@@ -38,7 +51,7 @@ export default function SocialLogin({ mode = "login", className = "" }: SocialLo
       <button
         type="button"
         onClick={() => handleSocialSignIn("google")}
-        disabled={loadingProvider !== null}
+        disabled={loadingProvider !== null || (mode === "register" && !accountType)}
         aria-label={`${actionText} Google`}
         className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)]/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -71,7 +84,7 @@ export default function SocialLogin({ mode = "login", className = "" }: SocialLo
       <button
         type="button"
         onClick={() => handleSocialSignIn("github")}
-        disabled={loadingProvider !== null}
+        disabled={loadingProvider !== null || (mode === "register" && !accountType)}
         aria-label={`${actionText} GitHub`}
         className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)]/50 disabled:cursor-not-allowed disabled:opacity-50"
       >

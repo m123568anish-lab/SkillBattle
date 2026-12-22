@@ -15,8 +15,8 @@ import {
   organizationDashboardService,
 } from "@/services/organization-dashboard.service";
 
-const inputClass = "h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20";
-const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
+const inputClass = "h-11 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
+const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--text-on-accent)] transition hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
 function errorMessage(error: unknown): string {
   if (isAxiosError(error)) {
@@ -29,7 +29,7 @@ function errorMessage(error: unknown): string {
 
 function Metric({ label, value, note, icon: Icon }: { label: string; value: string | number; note?: string; icon: typeof Users }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#0a0f1d] p-5 shadow-lg shadow-black/30">
+    <section className="min-w-0 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-panel)]">
       <div className="flex items-start justify-between gap-3">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</p>
         <Icon className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />

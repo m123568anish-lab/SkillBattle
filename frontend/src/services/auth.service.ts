@@ -19,6 +19,87 @@ import type {
     CompanyRegistrationRequest,
 } from "@/types/organization";
 
+export type RegistrationAccountType = "STUDENT" | "COLLEGE" | "COMPANY";
+
+type PendingNeonRegistration = {
+    email: string | null;
+    account_type: RegistrationAccountType;
+};
+
+const PENDING_NEON_REGISTRATION_KEY = "qubira_pending_neon_registration";
+const pendingNeonRegistrations = new Map<string, Promise<boolean>>();
+
+function isRegistrationAccountType(value: unknown): value is RegistrationAccountType {
+    return value === "STUDENT" || value === "COLLEGE" || value === "COMPANY";
+}
+
+export function savePendingNeonRegistration(
+    email: string | null,
+    accountType: RegistrationAccountType,
+) {
+    if (typeof window === "undefined") {
+        throw new Error("Registration preferences can only be saved in a browser.");
+    }
+    const pending: PendingNeonRegistration = {
+        email: email?.trim().toLowerCase() || null,
+        account_type: accountType,
+    };
+    localStorage.setItem(PENDING_NEON_REGISTRATION_KEY, JSON.stringify(pending));
+}
+
+export function clearPendingNeonRegistration() {
+    if (typeof window !== "undefined") {
+        localStorage.removeItem(PENDING_NEON_REGISTRATION_KEY);
+    }
+}
+
+export async function provisionPendingNeonProfile(email?: string | null): Promise<boolean> {
+    if (typeof window === "undefined") return false;
+    const serialized = localStorage.getItem(PENDING_NEON_REGISTRATION_KEY);
+    if (!serialized) return false;
+
+    let pending: PendingNeonRegistration;
+    try {
+        const parsed: unknown = JSON.parse(serialized);
+        if (
+            !parsed ||
+            typeof parsed !== "object" ||
+            !("account_type" in parsed) ||
+            !isRegistrationAccountType(parsed.account_type) ||
+            !("email" in parsed) ||
+            (parsed.email !== null && typeof parsed.email !== "string")
+        ) {
+            clearPendingNeonRegistration();
+            return false;
+        }
+        pending = {
+            email: parsed.email,
+            account_type: parsed.account_type,
+        };
+    } catch {
+        clearPendingNeonRegistration();
+        return false;
+    }
+
+    const normalizedEmail = email?.trim().toLowerCase();
+    if (pending.email && normalizedEmail !== pending.email) return false;
+
+    const key = `${pending.email ?? "*"}:${pending.account_type}`;
+    const active = pendingNeonRegistrations.get(key);
+    if (active) return active;
+
+    const operation = authService.registerNeonProfile(pending.account_type)
+        .then(() => {
+            if (localStorage.getItem(PENDING_NEON_REGISTRATION_KEY) === serialized) {
+                clearPendingNeonRegistration();
+            }
+            return true;
+        })
+        .finally(() => pendingNeonRegistrations.delete(key));
+    pendingNeonRegistrations.set(key, operation);
+    return operation;
+}
+
 function clearStoredAuthTokens() {
     if (typeof window === "undefined") return;
     localStorage.removeItem("access_token");
@@ -85,6 +166,13 @@ class AuthService {
 
     async registerCompany(data: CompanyRegistrationRequest) {
         const response = await api.post("/company/register", data);
+        return response.data;
+    }
+
+    async registerNeonProfile(accountType: RegistrationAccountType) {
+        const response = await api.post<User>("/auth/neon/register-profile", {
+            account_type: accountType,
+        });
         return response.data;
     }
 

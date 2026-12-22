@@ -225,3 +225,22 @@ async def test_advanced_battle_engine_workflow(client: AsyncClient, battle_quest
         headers=second_headers,
     )
     assert peer_result_resp.status_code == 200, peer_result_resp.text
+
+
+@pytest.mark.asyncio
+async def test_battle_submission_returns_service_unavailable_when_runner_is_down(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.modules.battle import router as battle_router
+    from app.modules.compiler.executor.execution_manager import RunnerUnavailable
+
+    async def unavailable(*args, **kwargs):
+        raise RunnerUnavailable("private runner diagnostic")
+
+    monkeypatch.setattr(battle_router.battle_service, "submit_answer", unavailable)
+
+    with pytest.raises(HTTPException) as exc_info:
+        await battle_router.submit_answer(None, db=None, current_user=None)
+
+    assert exc_info.value.status_code == 503
+    assert exc_info.value.detail == "The code runner is unavailable. Please try again later."

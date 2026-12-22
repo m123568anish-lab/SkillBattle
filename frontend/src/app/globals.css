@@ -3,26 +3,26 @@
 
 :root {
   color-scheme: dark;
-  --app-bg: #050505;
+  --app-bg: #090B10;
   --app-fg: #F5F5F5;
-  --surface-canvas: #050505;
-  --surface-sidebar: #090909;
-  --surface-topbar: #080808;
-  --surface-card: #101010;
-  --surface-elevated: #151515;
-  --surface-subtle: #1B1B1B;
+  --surface-canvas: #090B10;
+  --surface-sidebar: #0D111A;
+  --surface-topbar: #090B10;
+  --surface-card: #121824;
+  --surface-elevated: #192231;
+  --surface-subtle: #202A3A;
   --surface-hover: var(--surface-subtle);
-  --border-default: #252525;
-  --border-subtle: #1D1D1D;
-  --border-focus: #D8FF3E;
-  --text-primary: #F5F5F5;
-  --text-secondary: #D4D4D8;
-  --text-muted: #737373;
-  --accent: #D8FF3E;
-  --accent-strong: #EAFCCB;
-  --text-on-accent: #101010;
-  --accent-secondary: #D8FF3E;
-  --accent-secondary-strong: #EAFCCB;
+  --border-default: #253044;
+  --border-subtle: #1C2535;
+  --border-focus: #45D6E8;
+  --text-primary: #F4F6FC;
+  --text-secondary: #A3AEC2;
+  --text-muted: #718096;
+  --accent: #8B7CFF;
+  --accent-strong: #A89FFF;
+  --text-on-accent: #090B10;
+  --accent-secondary: #5B8CFF;
+  --accent-secondary-strong: #45D6E8;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
   --status-success: #35C98A;
   --status-warning: #F3B84B;
@@ -70,15 +70,15 @@
   --surface-subtle: #E2E8F0;
   --border-default: #E2E8F0;
   --border-subtle: #F1F5F9;
-  --border-focus: #65A30D;
+  --border-focus: #6C5CE7;
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
-  --accent: #65A30D;
-  --accent-strong: #4D7C0F;
+  --accent: #6C5CE7;
+  --accent-strong: #5544C3;
   --text-on-accent: #FFFFFF;
-  --accent-secondary: #65A30D;
-  --accent-secondary-strong: #4D7C0F;
+  --accent-secondary: #4976E7;
+  --accent-secondary-strong: #147F91;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
   --status-success: #16A34A;
   --status-warning: #D97706;
@@ -115,15 +115,15 @@
     --surface-subtle: #E2E8F0;
     --border-default: #E2E8F0;
     --border-subtle: #F1F5F9;
-    --border-focus: #65A30D;
+    --border-focus: #6C5CE7;
     --text-primary: #0F172A;
     --text-secondary: #475569;
     --text-muted: #64748B;
-    --accent: #65A30D;
-    --accent-strong: #4D7C0F;
+    --accent: #6C5CE7;
+    --accent-strong: #5544C3;
     --text-on-accent: #FFFFFF;
-    --accent-secondary: #65A30D;
-    --accent-secondary-strong: #4D7C0F;
+    --accent-secondary: #4976E7;
+    --accent-secondary-strong: #147F91;
     --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
     --status-success: #16A34A;
     --status-warning: #D97706;
@@ -249,7 +249,8 @@ body {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(circle at 76% -12%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 31rem),
+    radial-gradient(circle at 78% -10%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 34rem),
+    radial-gradient(circle at 12% 95%, color-mix(in srgb, var(--accent-secondary) 7%, transparent), transparent 30rem),
     var(--surface-canvas);
 }
 
@@ -356,6 +357,54 @@ select {
 
 :root[data-theme="dark"] [class*="bg-white"][class*="text-gray-900"] {
   color: #111827 !important;
+}
+
+/* Legacy component compatibility: remap former lime accents to Qubira V4 violet/cyan. */
+[class*="text-[var(--accent)]"],
+[class*="text-[#A89FFF]"] {
+  color: var(--accent-strong) !important;
+}
+
+[class*="bg-[var(--accent)]"] {
+  background-color: var(--accent) !important;
+}
+
+[class*="border-[var(--accent)]"] {
+  border-color: var(--accent) !important;
+}
+
+[class*="border-[#252525]"] {
+  border-color: var(--border-default) !important;
+}
+
+[class*="bg-[#0B0B0B]"],
+[class*="bg-[#101010]"],
+[class*="bg-[#151515]"] {
+  background-color: var(--surface-card) !important;
+}
+
+[class*="text-lime-"] {
+  color: var(--accent-strong) !important;
+}
+
+[class*="bg-lime-"] {
+  background-color: var(--accent) !important;
+}
+
+[class*="border-lime-"] {
+  border-color: var(--accent) !important;
+}
+
+[class*="ring-lime-"] {
+  --tw-ring-color: var(--accent) !important;
+}
+
+[class~="rounded-3xl"] {
+  border-radius: 1.25rem !important;
+}
+
+[class~="rounded-2xl"] {
+  border-radius: 1rem !important;
 }
 
 :root[data-theme="light"] [class*="border-white"] {

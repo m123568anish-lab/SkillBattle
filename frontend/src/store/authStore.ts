@@ -20,6 +20,7 @@ interface AuthState {
     isAuthenticated: boolean;
     status: AuthStatus;
     authError: string | null;
+    restoreCachedUser(): void;
     login(data: LoginRequest, legacyPassword?: string): Promise<User>;
     logout(): Promise<void>;
     loadUser(sessionKey?: string): Promise<void>;
@@ -36,7 +37,6 @@ function getInitialUser(): User | null {
     } catch { return null; }
 }
 
-const initialCachedUser = getInitialUser();
 let activeLoadUser: { sessionKey: string; promise: Promise<void> } | null = null;
 let activeAuthSessionKey: string | null = null;
 let authRequestGeneration = 0;
@@ -66,12 +66,17 @@ function cacheUser(user: User | null) {
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
-    user: initialCachedUser,
+    user: null,
     // A cached profile is not proof of a live Neon Auth session.
     loading: true,
     isAuthenticated: false,
     status: "loading",
     authError: null,
+
+    restoreCachedUser() {
+        const cachedUser = getInitialUser();
+        if (cachedUser && !get().user) set({ user: cachedUser });
+    },
 
     async login(data, legacyPassword) {
         authRequestGeneration += 1;

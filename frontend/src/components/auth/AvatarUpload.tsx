@@ -2,6 +2,7 @@
 
 import { Camera, Check, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AI_AVATARS } from "@/lib/avatars";
 
 interface AvatarUploadProps {
@@ -47,9 +48,11 @@ export default function AvatarUpload({ value, onChange }: AvatarUploadProps) {
           className="group relative h-28 w-28 cursor-pointer overflow-hidden rounded-full border-2 border-cyan-500/80 bg-slate-900/60 shadow-[0_0_20px_rgba(6,182,212,0.25)] transition hover:border-cyan-400 hover:shadow-[0_0_30px_rgba(6,182,212,0.4)]"
         >
           {currentDisplay ? (
-            <img
+            <Image
               src={currentDisplay}
               alt="Selected profile avatar"
+              fill
+              unoptimized
               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
             />
           ) : (
@@ -107,9 +110,11 @@ export default function AvatarUpload({ value, onChange }: AvatarUploadProps) {
                   : "border-white/10 bg-slate-900/40 hover:border-white/30"
               }`}
             >
-              <img
+              <Image
                 src={avatar.url}
                 alt={avatar.name}
+                fill
+                unoptimized
                 className="h-full w-full object-cover transition duration-200 group-hover:scale-110"
               />
               {isSelected && (

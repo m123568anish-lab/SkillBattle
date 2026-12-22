@@ -17,6 +17,7 @@ import {
   Award,
   CheckCircle2,
 } from "lucide-react";
+import { QubiraIcon } from "@/components/brand/QubiraLogo";
 
 const STARTER_CODES: Record<string, string> = {
   python: `def solve():\n    # Enter competitive solution\n    pass\n\nif __name__ == "__main__":\n    solve()\n`,
@@ -189,7 +190,7 @@ function SoloCodingBattleInner() {
   if (loading) {
     return (
       <div className="flex min-h-[100svh] flex-col items-center justify-center bg-[#050505] px-4 text-center text-[#A1A1AA]">
-        <Swords className="mb-3 h-10 w-10 animate-pulse text-[#D8FF3E]" />
+        <Swords className="mb-3 h-10 w-10 animate-pulse text-[var(--accent)]" />
         <p className="text-sm font-semibold">Initializing Solo Coding Battle Arena...</p>
       </div>
     );
@@ -197,15 +198,23 @@ function SoloCodingBattleInner() {
 
   if (error || !problem) {
     return (
-      <div className="flex min-h-[100svh] flex-col items-center justify-center gap-4 bg-[#050505] px-4 text-center text-[#A1A1AA]">
-        <AlertTriangle className="h-10 w-10 text-amber-500" />
-        <p className="text-sm font-semibold">{error || "Challenge not found."}</p>
-        <Link
-          href="/battle/solo"
-          className="inline-flex min-h-11 items-center rounded-xl bg-[#D8FF3E] px-4 py-2 text-xs font-bold text-[#101010] transition hover:bg-[#EAFCCB]"
-        >
-          Return to Arena
-        </Link>
+      <div className="flex min-h-[100svh] items-center justify-center bg-[#090B10] px-4 py-10 text-[#F4F6FC]">
+        <section className="w-full max-w-xl rounded-[28px] border border-violet-300/20 bg-[radial-gradient(circle_at_top_right,rgba(91,140,255,0.15),transparent_40%),linear-gradient(145deg,#121824,#0b1020)] p-6 text-center shadow-2xl shadow-violet-950/20 sm:p-9">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.08]">
+            <QubiraIcon size={34} />
+          </div>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-cyan-300">Battle Arena · Solo coding</p>
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">Challenge unavailable</h1>
+          <p role="status" className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-300">
+            {error || "Challenge not found."}
+          </p>
+          <Link
+            href="/battle/solo"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-violet-500 to-blue-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-violet-950/30 transition hover:brightness-110"
+          >
+            Return to Solo Arena
+          </Link>
+        </section>
       </div>
     );
   }
@@ -215,7 +224,8 @@ function SoloCodingBattleInner() {
       {/* Competitive Header */}
       <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-[#252525] bg-[#090909] px-3 sm:px-4">
         <div className="flex items-center gap-3">
-          <div className="flex shrink-0 items-center gap-2 rounded-lg border border-[#D8FF3E]/25 bg-[#D8FF3E]/10 px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-[#D8FF3E] sm:text-xs">
+          <div className="flex shrink-0 items-center gap-2 rounded-lg border border-[var(--accent)]/25 bg-[var(--accent)]/10 px-2.5 py-1.5 text-[10px] font-bold tracking-wide text-[var(--accent)] sm:text-xs">
+            <QubiraIcon size={19} />
             <Swords className="h-4 w-4" aria-hidden="true" />
             <span>QUBIRA CODE</span>
           </div>
@@ -225,7 +235,7 @@ function SoloCodingBattleInner() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/battle/solo" className="inline-flex min-h-10 items-center rounded-lg border border-[#252525] bg-[#101010] px-3 py-1.5 text-[11px] font-bold text-[#F5F5F5] transition hover:border-[#D8FF3E]/30 sm:text-xs">
+          <Link href="/battle/solo" className="inline-flex min-h-10 items-center rounded-lg border border-[#252525] bg-[#101010] px-3 py-1.5 text-[11px] font-bold text-[#F5F5F5] transition hover:border-[var(--accent)]/30 sm:text-xs">
             Exit
           </Link>
         </div>
@@ -251,7 +261,7 @@ function SoloCodingBattleInner() {
             onClick={() => setActiveMobilePanel(panel)}
             className={`min-h-11 rounded-lg px-2 text-xs font-semibold transition-colors ${
               activeMobilePanel === panel
-                ? "bg-[#D8FF3E]/10 text-[#D8FF3E]"
+                ? "bg-[var(--accent)]/10 text-[var(--accent)]"
                 : "text-[#A1A1AA] hover:bg-[#151515] hover:text-[#F5F5F5]"
             }`}
           >
@@ -272,7 +282,7 @@ function SoloCodingBattleInner() {
         >
           <div className="space-y-3 pb-5 border-b border-white/[0.08]">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#D8FF3E]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
                 {problem.category}
               </span>
               <span className="text-slate-600">•</span>
@@ -280,9 +290,9 @@ function SoloCodingBattleInner() {
                 <Award className="h-3.5 w-3.5 text-amber-400" /> Configured reward: {problem.xp_reward} XP
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               {problem.title ?? "Metadata repair required"}
-            </h2>
+            </h1>
           </div>
 
           {!problem.can_solve && (
@@ -309,7 +319,7 @@ function SoloCodingBattleInner() {
             {problem.constraints && (
               <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
                 <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Constraints</div>
-                <pre className="break-words whitespace-pre-wrap font-mono text-xs text-[#D8FF3E]">{problem.constraints}</pre>
+                <pre className="break-words whitespace-pre-wrap font-mono text-xs text-[var(--accent)]">{problem.constraints}</pre>
               </div>
             )}
 
@@ -322,7 +332,7 @@ function SoloCodingBattleInner() {
                     <div className="break-words rounded bg-[#050505] p-2 text-[#F5F5F5]">
                       <span className="text-slate-500">Input: </span>{ex.input}
                     </div>
-                    <div className="break-words rounded bg-[#050505] p-2 text-[#D8FF3E]">
+                    <div className="break-words rounded bg-[#050505] p-2 text-[var(--accent)]">
                       <span className="text-slate-500">Output: </span>{ex.output}
                     </div>
                   </div>
