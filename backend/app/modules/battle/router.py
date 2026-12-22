@@ -83,6 +83,29 @@ def battle_to_response(battle, *, submitted_question_ids: list[int] | None = Non
         submitted_question_ids=submitted_question_ids or [],
     )
 
+@router.get("/solo/mcq/availability")
+async def solo_mcq_availability(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Count playable questions using the same rules as battle creation."""
+    from app.models.question import Question
+    from app.modules.battle.question_engine import question_engine
+
+    counts = dict.fromkeys(("Algorithms", "System Design", "SQL", "JavaScript"), 0)
+    rows = await db.scalars(select(Question).where(
+        Question.question_type == "mcq",
+        Question.is_active.is_(True),
+        Question.is_validated.is_(True),
+    ))
+    for row in rows:
+        if question_engine._is_adaptively_eligible(row):
+            for topic in counts:
+                if question_engine.category_matches(topic, row.skill_category):
+                    counts[topic] += 1
+    return counts
+
+
 @router.get("/health")
 async def health():
     return {
