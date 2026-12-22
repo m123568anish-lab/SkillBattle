@@ -650,9 +650,14 @@ test("practice links load their canonical destinations without battle side effec
   const battleArena = page.getByRole("link", { name: "Battle arena" });
   const dashboard = page.getByRole("link", { name: "Dashboard" });
   await expect(practiceHub).toHaveAttribute("href", "/practice");
-  await expect(soloBattle).toHaveAttribute("href", "/battle/solo/coding");
+  await expect(soloBattle).toHaveAttribute("href", "/battle/solo?mode=coding");
   await expect(battleArena).toHaveAttribute("href", "/battle");
   await expect(dashboard).toHaveAttribute("href", "/dashboard");
+
+  await soloBattle.click();
+  await expect(page).toHaveURL(/\/battle\/solo\?mode=coding$/);
+  await expect(page.getByRole("button", { name: "Select MCQ", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Selected mode", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   for (const path of ["/practice", "/dashboard", "/battle", "/battle/solo/coding"]) {
     const response = await page.goto(path);

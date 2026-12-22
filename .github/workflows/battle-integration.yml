@@ -6,6 +6,8 @@ on:
       - .github/workflows/battle-integration.yml
       - frontend/playwright.config.ts
       - frontend/tests/battle-lifecycle.spec.ts
+      - frontend/tests/coding-practice-regression.spec.ts
+      - frontend/src/app/practice/coding/**
       - frontend/src/app/battle/**
       - frontend/src/components/battle/**
       - backend/app/modules/battle/**
