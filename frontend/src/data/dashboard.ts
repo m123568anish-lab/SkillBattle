@@ -229,15 +229,6 @@ export const sidebarCategories: SidebarCategory[] = [
       { title: "Help & Support", href: "/support", icon: HelpCircle, category: "account" },
     ],
   },
-  {
-    id: "account-profile",
-    label: "Account",
-    items: [
-      { title: "Profile", href: "/profile", icon: User, category: "account" },
-      { title: "Settings", href: "/settings", icon: Settings, category: "account" },
-      { title: "Support", href: "/support", icon: HelpCircle, category: "account" },
-    ],
-  },
 ];
 
 export const sidebarItems: SidebarItem[] = sidebarCategories.flatMap((cat) => cat.items);

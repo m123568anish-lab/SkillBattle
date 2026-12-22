@@ -39,7 +39,7 @@ export default function AuthLayout({
   description = "One secure identity for students, campuses, and engineering teams mastering technical excellence together.",
 }: AuthLayoutProps) {
   return (
-    <main className="relative min-h-screen bg-[var(--surface-canvas,#050505)] text-[var(--text-primary,#F5F5F5)]">
+    <main className="relative min-h-screen bg-[var(--surface-canvas,#090B10)] text-[var(--text-primary,#F4F6FC)]">
       {/* Background Subtle Technical Grid */}
       <div
         aria-hidden="true"

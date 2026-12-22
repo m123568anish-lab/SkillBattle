@@ -55,7 +55,7 @@ export default function DashboardHero({
     <section
       data-dashboard-hero
       aria-labelledby="dashboard-welcome-title"
-      className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(135deg,rgba(216,255,62,0.06)_0%,rgba(16,16,16,0.95)_45%,rgba(8,8,8,1)_100%)] p-6 shadow-2xl transition-all sm:p-8 xl:p-9"
+      className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_10%,transparent)_0%,var(--surface-card)_48%,var(--surface-canvas)_100%)] p-6 shadow-2xl transition-all sm:p-8 xl:p-9"
     >
       {/* Decorative ambient background glows */}
       <div
