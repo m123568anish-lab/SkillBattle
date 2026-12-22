@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/store/authStore";
+import LaunchDeck from "@/components/student/LaunchDeck";
 import Horizon, { primary } from "@/components/student/Horizon";
 
 interface Props {
@@ -24,19 +25,7 @@ export default function WelcomeStep({ onNext }: Props) {
           Get Started →
         </button>
       </Horizon>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["01", "Pick your tools", "Choose languages and target companies."],
-          ["02", "Set your pace", "Share your skill level, goals and daily study time."],
-          ["03", "Review your plan", "Preview your roadmap before starting practice."],
-        ].map(([number, title, detail]) => (
-          <div key={number} className="border-t border-white/15 pt-4">
-            <span className="font-mono text-xs text-teal-300">{number}</span>
-            <h2 className="my-2 font-bold">{title}</h2>
-            <p className="text-sm leading-6 text-slate-300">{detail}</p>
-          </div>
-        ))}
-      </div>
+      <LaunchDeck mode="setup" />
     </div>
   );
 }

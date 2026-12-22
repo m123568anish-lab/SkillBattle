@@ -1,22 +1,12 @@
 "use client";
 
 import Horizon, { primary, secondary } from "@/components/student/Horizon";
+import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
 import Warmup from "@/components/student/Warmup";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  ShieldCheck,
-  BrainCircuit,
-  Flame,
-  CheckCircle2,
-  Swords,
-  Gauge,
-  Users,
-  Trophy,
-  Code2,
-  BookOpen,
-} from "lucide-react";
+import { ShieldCheck, BrainCircuit, Flame, CheckCircle2, Swords, Gauge } from "lucide-react";
 import type { BattleHistoryItem } from "@/services/battle.service";
 
 type Skill = {
@@ -97,39 +87,8 @@ export default function BattleArenaCommandCenter({
           </Link>
         </div>
       </Horizon>
-      <section aria-label="Choose your battle" className="grid gap-3 sm:grid-cols-2">
-        {(
-          [
-            [
-              BookOpen,
-              "MCQ Practice",
-              "Choose a topic, difficulty and round length.",
-              "/battle/solo?mode=mcq",
-            ],
-            [
-              Code2,
-              "Start Coding Battle",
-              "Choose your language and check judge availability.",
-              "/battle/solo?mode=coding",
-            ],
-            [Users, "Multiplayer Queue", "Find an opponent for a head-to-head match.", "/battle/lobby"],
-            [Trophy, "Tournaments", "Browse events and competition schedules.", "/tournament"],
-          ] as const
-        ).map(([Icon, title, description, href]) => (
-          <Link
-            key={href}
-            href={href}
-            className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-[#121928] p-5 transition hover:border-orange-300/70"
-          >
-            <Icon className="shrink-0 text-orange-300" size={24} />
-            <div>
-              <h2 className="font-bold">{title}</h2>
-              <p className="mt-1 text-sm text-slate-300">{description}</p>
-            </div>
-            <span className="ml-auto group-hover:text-orange-300">↗</span>
-          </Link>
-        ))}
-      </section>
+      <LaunchDeck mode="arena" />
+      <JudgePanel />
       <Warmup />
       <div className="flex flex-wrap gap-3">
         <Link className={secondary} href="/battle/placement-prep">

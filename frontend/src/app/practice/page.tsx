@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import Horizon, { primary, secondary } from "@/components/student/Horizon";
+import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
 import Warmup from "@/components/student/Warmup";
 import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import PracticeNav from "@/components/practice/PracticeNav";
-import { StatCard, DifficultyBadge, EmptyState, LoadingSkeleton } from "@/components/arena";
+import { DifficultyBadge, EmptyState, LoadingSkeleton } from "@/components/arena";
 import { useAuthStore } from "@/store/authStore";
 import { practiceService, type PracticeProblem } from "@/services/practice.service";
 import { dashboardService } from "@/services/dashboard.service";
@@ -41,6 +42,7 @@ function PracticeHomeContent() {
   const [categories, setCategories] = useState<string[]>([]);
 
   // Time-based greeting
+  const [topicQuery, setTopicQuery] = useState("");
   const [retry, setRetry] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
   useEffect(() => setHasHydrated(true), []);
@@ -123,38 +125,40 @@ function PracticeHomeContent() {
             </button>
           </div>
         )}
-        {/* Learning Metric Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            label="Learning Streak"
-            value={metricValue(`${stats.streak} Days`, "streak")}
-            subtext="Current recorded streak"
-            icon={Flame}
-            variant="amber"
-          />
-          <StatCard
-            label="Problems Solved"
-            value={metricValue(stats.solved)}
-            subtext={`${metricValue(stats.attempted)} attempted problems`}
-            icon={CheckCircle2}
-            variant="emerald"
-          />
-          <StatCard
-            label="Accuracy"
-            value={metricValue(stats.accuracy === null ? "N/A" : `${Math.round(stats.accuracy)}%`)}
-            subtext="Problems with an accepted solution"
-            icon={TrendingUp}
-            variant="practice"
-          />
-          <StatCard
-            label="Available Problems"
-            value={metricValue(availableProblemTotal, "catalogue")}
-            subtext="Unsolved active problems"
-            icon={BookOpen}
-            variant="neutral"
-          />
-        </div>
-
+        <LaunchDeck mode="learn" />
+        <section
+          aria-label="Practice progress"
+          className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-4"
+        >
+          {(
+            [
+              [Flame, "Learning Streak", metricValue(stats.streak + " days", "streak"), "#ffc18a"],
+              [CheckCircle2, "Problems Solved", metricValue(stats.solved), "#6de9d1"],
+              [
+                TrendingUp,
+                "Accuracy",
+                metricValue(stats.accuracy == null ? "N/A" : Math.round(stats.accuracy) + "%"),
+                "#b8b1ff",
+              ],
+              [
+                BookOpen,
+                "Available Problems",
+                metricValue(availableProblemTotal, "catalogue"),
+                "#f5df98",
+              ],
+            ] as const
+          ).map(([Icon, label, value, color]) => (
+            <div key={label} className="bg-[#101727] p-4 sm:p-6">
+              <Icon size={20} style={{ color }} />
+              <p className="mt-3 text-2xl font-bold tabular-nums text-white">{value}</p>
+              <p className="mt-1 text-xs text-slate-300">{label}</p>
+              {label === "Problems Solved" && (
+                <p className="text-xs text-slate-400">{metricValue(stats.attempted)} attempted</p>
+              )}
+            </div>
+          ))}
+        </section>
+        <JudgePanel />
         <Warmup />
         {/* Continue Learning Section */}
         <div className="space-y-4">
@@ -254,17 +258,38 @@ function PracticeHomeContent() {
             <LoadingSkeleton count={4} />
           ) : categories.length > 0 ? (
             <div className="flex flex-wrap gap-2">
-              {categories.map((category) => (
-                <Link
-                  key={category}
-                  href={`/practice/coding?category=${encodeURIComponent(category)}`}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+              <input
+                type="search"
+                value={topicQuery}
+                onChange={(e) => setTopicQuery(e.target.value)}
+                aria-label="Filter categories"
+                placeholder="Search topics…"
+                className="mb-2 w-full rounded-xl border border-white/15 bg-[#101727] px-4 py-3 text-white"
+              />
+              {!categories.some((category) =>
+                category.toLowerCase().includes(topicQuery.trim().toLowerCase()),
+              ) && (
+                <button
+                  type="button"
+                  onClick={() => setTopicQuery("")}
+                  className="text-sm text-teal-200"
                 >
-                  <Layers className="h-4 w-4 text-[var(--accent-strong)]" aria-hidden="true" />
-                  {category}
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
-                </Link>
-              ))}
+                  No topics found · Clear search
+                </button>
+              )}
+              {categories
+                .filter((category) => category.toLowerCase().includes(topicQuery.trim().toLowerCase()))
+                .map((category) => (
+                  <Link
+                    key={category}
+                    href={`/practice/coding?category=${encodeURIComponent(category)}`}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)]/40 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                  >
+                    <Layers className="h-4 w-4 text-[var(--accent-strong)]" aria-hidden="true" />
+                    {category}
+                    <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" aria-hidden="true" />
+                  </Link>
+                ))}
             </div>
           ) : (
             <EmptyState

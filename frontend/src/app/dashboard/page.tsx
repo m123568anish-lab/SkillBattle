@@ -1,5 +1,6 @@
 "use client";
 
+import FocusClock from "@/components/student/FocusClock";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -106,6 +107,7 @@ export default function DashboardPage() {
             </nav>
             {/* Performance Metric Instruments */}
             <StatsGrid stats={dashboard.stats} />
+            <FocusClock />
 
             {/* Roadmap & Daily Focus Dual Columns */}
             <section

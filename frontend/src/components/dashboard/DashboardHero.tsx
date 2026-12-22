@@ -1,6 +1,6 @@
 "use client";
 
-import Horizon, { primary, secondary } from "@/components/student/Horizon";
+import { primary, secondary } from "@/components/student/Horizon";
 import Image from "next/image";
 import Link from "next/link";
 import type { UserSummary, DashboardStats } from "@/types/dashboard";
@@ -27,28 +27,38 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
     .join("");
   const avatarUrl = user.avatar_url || user.avatar || null;
   return (
-    <>
-      <Horizon tone="home" title={"Welcome back, " + firstName} label="Student dashboard">
-        <p className="mt-4 break-words text-sm leading-6 text-slate-200">
-          {nextAction || "Start a practice session or challenge a friend in the arena."}
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Link className={primary} href="/practice">
-            Practice & Learn →
-          </Link>
-          <Link className={secondary} href="/battle">
-            Battle Arena
-          </Link>
-          <Link className={secondary} href="/coach">
-            AI Coach
-          </Link>
-        </div>
-      </Horizon>
-      <section
-        aria-label="Learning progress"
-        className="grid items-center gap-5 rounded-2xl border border-white/10 bg-[#121928] p-5 text-white lg:grid-cols-[1fr_1fr_auto]"
-      >
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="grid min-w-0 gap-4 text-white xl:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]">
+      <section className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#21244a] p-6 sm:p-9">
+        <svg
+          className="absolute inset-0 -z-10 h-full w-full opacity-30 sm:opacity-100"
+          aria-hidden="true"
+          viewBox="0 0 620 350"
+          preserveAspectRatio="xMaxYMid slice"
+        >
+          <defs>
+            <radialGradient id="qbNebula">
+              <stop stopColor="#9374ff" />
+              <stop offset="1" stopColor="#21244a" />
+            </radialGradient>
+          </defs>
+          <circle cx="570" cy="50" r="290" fill="url(#qbNebula)" />
+          {Array.from({ length: 20 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx="565"
+              cy="42"
+              rx={65 + i * 9}
+              ry={30 + i * 5}
+              transform="rotate(-45 565 42)"
+              fill="none"
+              stroke="white"
+              opacity=".21"
+            />
+          ))}
+          <circle cx="530" cy="80" r="22" fill="#d9fa86" />
+          <circle cx="445" cy="52" r="6" fill="#fff" />
+        </svg>
+        <div className="flex items-center gap-3">
           <div className="relative shrink-0">
             {avatarUrl ? (
               <Image
@@ -68,29 +78,67 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
               </div>
             )}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs text-slate-400">Current goal</p>
-            <p className="break-words font-semibold">{learningGoal || "Build a practice habit"}</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-100">Student dashboard</p>
+        </div>
+        <h1 className="mt-7 max-w-lg break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          Welcome back, <span className="text-[#dcfc70]">{firstName}</span>
+        </h1>
+        <p className="mt-4 max-w-md break-words text-sm leading-6 text-slate-100">
+          {nextAction || "Pick up a problem, challenge a friend or plan your next study session."}
+        </p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          <Link className={primary} href="/practice">
+            Practice & Learn →
+          </Link>
+          <Link className={secondary} href="/battle">
+            Battle Arena
+          </Link>
+          <Link className={secondary} href="/coach">
+            AI Coach
+          </Link>
+        </div>
+      </section>
+      <section
+        aria-label="Learning progress"
+        className="flex flex-col justify-between gap-4 rounded-[28px] border border-white/10 bg-[#111b2e] p-6"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-semibold">Level progress</h2>
+          <span className="text-sm text-[#dcfc70]">{formatDashboardNumber(stats.xp)} XP</span>
+        </div>
+        <div className="relative mx-auto grid h-36 w-36 place-items-center">
+          <svg className="absolute inset-0 -rotate-90" viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="#29344c" strokeWidth="10" />
+            <circle
+              cx="70"
+              cy="70"
+              r="60"
+              fill="none"
+              stroke="#dcfc70"
+              strokeWidth="10"
+              pathLength="100"
+              strokeDasharray={progress + " 100"}
+              strokeLinecap="round"
+            />
+            <circle cx="70" cy="70" r="49" fill="none" stroke="#8891ad" strokeDasharray="1 5" />
+          </svg>
+          <div className="text-center">
+            <b className="block text-xl">Level {level}</b>
+            <span className="text-sm text-slate-300">{Math.round(progress)}%</span>
           </div>
         </div>
-        <div>
-          <div className="flex justify-between text-sm">
-            <b>Level {level}</b>
-            <span>{formatDashboardNumber(stats.xp)} XP</span>
-          </div>
-          <div className="my-2 h-2 overflow-hidden rounded-full bg-slate-700">
-            <div className="h-full rounded-full bg-[#dcfc70]" style={{ width: progress + "%" }} />
-          </div>
-          <p className="text-xs text-slate-300">
-            {formatDashboardNumber(stats.xp_to_next_level)} XP to level {level + 1}
+        <p className="text-center text-sm text-slate-300">
+          {formatDashboardNumber(stats.xp_to_next_level)} XP to level {level + 1}
+        </p>
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-xs uppercase tracking-widest text-slate-400">Current goal</p>
+          <p className="mt-1 break-words font-semibold">{learningGoal || "Build a practice habit"}</p>
+          <p className="mt-2 text-xs text-slate-300">
+            {stats.battles_won} wins / {stats.battles_played} battles · {stats.streak} day streak · Best{" "}
+            {stats.longest_streak}
           </p>
         </div>
-        <p className="text-sm leading-6 text-slate-300">
-          {stats.battles_won} wins / {stats.battles_played} battles
-          <br />
-          {stats.streak} days active in a row · Best {stats.longest_streak}
-        </p>
       </section>
-    </>
+    </div>
   );
 }

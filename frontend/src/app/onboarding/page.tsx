@@ -51,6 +51,8 @@ export default function OnboardingPage() {
         }
       }}
       summary={{
+        languages: data.languages,
+        goals: data.goals,
         languagesCount: data.languages.length,
         companiesCount: data.companies.length,
         level: data.level,
