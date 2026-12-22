@@ -412,7 +412,7 @@ async function enterInviteRoom(page: Page, battleId: string) {
   const expectedRoomPath = `/battle/${encodeURIComponent(battleId)}`;
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(expectedRoomPath);
   expect(new URL(page.url()).pathname).toBe(expectedRoomPath);
-  await expect(page.getByText("Live Duel Room", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Qubira · Duel room", { exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 async function joinInviteRoom(page: Page, battleId: string, diagnostics?: string[]) {
@@ -446,7 +446,7 @@ async function joinInviteRoom(page: Page, battleId: string, diagnostics?: string
   const expectedRoomPath = `/battle/${encodeURIComponent(battleId)}`;
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(expectedRoomPath);
   expect(new URL(page.url()).pathname).toBe(expectedRoomPath);
-  await expect(page.getByText("Live Duel Room", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Qubira · Duel room", { exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 test("solo MCQ completes from assigned database questions through persisted results", async ({ browser, request }, testInfo) => {
@@ -622,7 +622,7 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   const account = await createAccount(request, "solo_coding");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   await page.goto("/battle/solo?mode=coding");
-  await page.getByRole("button", { name: "Java 17" }).click();
+  await page.getByRole("button", { name: "Java", exact: true }).click();
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
   const createResponse = await createResponsePromise;

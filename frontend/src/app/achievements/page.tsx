@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import Link from "next/link";
 import api from "@/services/api";
 import { Lock, Unlock } from "lucide-react";
 
@@ -38,33 +39,68 @@ export default function AchievementsPage() {
 
   const unlocked = achievements.filter((a) => a.unlocked);
   const locked = achievements.filter((a) => !a.unlocked);
-
+  const [filter, setFilter] = useState<"All" | "Earned" | "Locked">("All");
+  const percent = achievements.length ? Math.round((100 * unlocked.length) / achievements.length) : 0;
   return (
     <DashboardLayout>
-      <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <header className="mb-6 grid gap-6 rounded-[28px] border border-teal-200/20 bg-[radial-gradient(ellipse_at_top_right,#164644,#0e182c_70%)] p-6 text-white sm:grid-cols-[1fr_auto] sm:p-9">
         <div>
-          <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-violet-500 tracking-tight">
-            🏅 Achievements Gallery
-          </h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Collect badges by mastering algorithms, climbing rankings, and conquering the battlefield.
+          <Link
+            href="/leaderboard"
+            className="text-xs font-semibold uppercase tracking-widest text-teal-200"
+          >
+            Rankings ↗
+          </Link>
+          <h1 className="my-3 text-3xl font-bold tracking-tight sm:text-5xl">Achievements Gallery</h1>
+          <p className="text-sm text-slate-300">
+            Explore the skills behind each badge and see what to unlock next.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-bold text-emerald-400">
-            {unlocked.length} / {achievements.length} Unlocked
+        {!loading && !error && (
+          <div
+            className="grid h-32 w-32 place-items-center rounded-full"
+            style={{ background: "conic-gradient(#94f1cc " + percent + "%, #ffffff1a 0)" }}
+          >
+            <div className="grid h-28 w-28 content-center rounded-full bg-[#101b2b] text-center">
+              <b className="text-xl">
+                {unlocked.length} / {achievements.length}
+              </b>
+              <span className="text-xs text-teal-200">Unlocked</span>
+            </div>
           </div>
-        </div>
+        )}
+      </header>
+      <div className="mb-6 flex gap-2">
+        {(["All", "Earned", "Locked"] as const).map((key) => (
+          <button
+            type="button"
+            key={key}
+            onClick={() => setFilter(key)}
+            aria-pressed={filter === key}
+            className={
+              "rounded-xl px-4 py-3 text-sm font-bold " +
+              (filter === key ? "bg-teal-200 text-slate-950" : "bg-white/10 text-white")
+            }
+          >
+            {key}
+          </button>
+        ))}
       </div>
-
       {loading ? (
         <div className="flex h-64 items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-500 border-t-transparent" />
         </div>
       ) : error ? (
-        <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-950/30 p-6 text-slate-200">
+        <div
+          role="alert"
+          className="rounded-2xl border border-rose-500/30 bg-rose-950/30 p-6 text-slate-200"
+        >
           <p>{error}</p>
-          <button type="button" onClick={() => void loadAchievements()} className="mt-4 rounded-lg bg-white/10 px-4 py-2 font-semibold hover:bg-white/15">
+          <button
+            type="button"
+            onClick={() => void loadAchievements()}
+            className="mt-4 rounded-lg bg-white/10 px-4 py-2 font-semibold hover:bg-white/15"
+          >
             Retry
           </button>
         </div>
@@ -74,55 +110,60 @@ export default function AchievementsPage() {
         </div>
       ) : (
         <div className="space-y-8">
-          {/* Unlocked Section */}
-          <div>
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-emerald-400">
-              <Unlock className="h-5 w-5" /> Earned Achievements ({unlocked.length})
-            </h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {unlocked.map((ach) => (
-                <div
-                  key={ach.id}
-                  className="group relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/10"
-                >
-                  <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-emerald-500/10 blur-2xl transition-opacity group-hover:opacity-60" />
-                  <div className="text-4xl mb-3">{ach.icon}</div>
-                  <h3 className="font-extrabold text-white">{ach.title}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{ach.description}</p>
-                  <div className="mt-4 flex items-center gap-2">
-                    <span className="text-xs font-bold text-emerald-300">
-                      {ach.earned_at ? `Earned ${new Date(ach.earned_at).toLocaleDateString()}` : "Recorded"}
-                    </span>
+          {(["Earned", "Locked"] as const)
+            .filter((key) => filter === "All" || key === filter)
+            .map((key) => {
+              const earned = key === "Earned",
+                list = earned ? unlocked : locked,
+                Icon = earned ? Unlock : Lock;
+              return (
+                <section key={key}>
+                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-100">
+                    <Icon size={18} />
+                    {key} Achievements ({list.length})
+                  </h2>
+                  {!list.length && (
+                    <p className="text-sm text-slate-300">
+                      {earned ? "Your first badge will appear here." : "All available badges unlocked."}
+                    </p>
+                  )}
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {list.map((ach) => (
+                      <article
+                        key={ach.id}
+                        className={
+                          "rounded-3xl border p-6 text-center text-white motion-safe:transition-transform motion-safe:hover:-translate-y-1 " +
+                          (earned
+                            ? "border-teal-300/30 bg-gradient-to-b from-teal-400/10 to-[#101728]"
+                            : "border-white/10 bg-[#121a2a]")
+                        }
+                      >
+                        <div
+                          aria-hidden="true"
+                          className={
+                            "mx-auto mb-5 grid h-20 w-20 place-items-center rounded-full border-4 border-double text-4xl " +
+                            (earned
+                              ? "border-amber-200/60 bg-amber-300/10"
+                              : "border-slate-500 grayscale")
+                          }
+                        >
+                          {ach.icon || <Icon />}
+                        </div>
+                        <h3 className="font-bold">{ach.title}</h3>
+                        <p className="my-3 text-sm leading-6 text-slate-300">{ach.description}</p>
+                        <p className="text-xs font-bold text-teal-200">
+                          {earned
+                            ? ach.earned_at
+                              ? "Earned " + new Date(ach.earned_at).toLocaleDateString()
+                              : "Recorded"
+                            : "Not yet unlocked"}
+                        </p>
+                      </article>
+                    ))}
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Locked Section */}
-          {locked.length > 0 && (
-            <div>
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-500">
-                <Lock className="h-5 w-5" /> Locked Achievements ({locked.length})
-              </h2>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {locked.map((ach) => (
-                  <div
-                    key={ach.id}
-                    className="rounded-2xl border border-white/5 bg-slate-900/30 p-6 opacity-50"
-                  >
-                    <div className="text-4xl mb-3 grayscale">{ach.icon}</div>
-                    <h3 className="font-extrabold text-slate-400">{ach.title}</h3>
-                    <p className="mt-1 text-xs text-slate-500">{ach.description}</p>
-                    <div className="mt-4 flex items-center gap-2">
-                      <Lock className="h-3.5 w-3.5 text-slate-500" />
-                      <span className="text-xs font-bold text-slate-500">Not yet unlocked</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </section>
+              );
+            })}
         </div>
       )}
     </DashboardLayout>

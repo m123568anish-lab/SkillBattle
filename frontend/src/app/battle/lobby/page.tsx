@@ -3,27 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import {
-  PageHeader,
-  StatCard,
-  BattleNav,
-} from "@/components/arena";
+import { PageHeader, StatCard, BattleNav } from "@/components/arena";
 import { api } from "@/lib/api";
 import {
   clearBattleCreationKey,
   createBattleWithRetry,
   getBattleCreationKey,
 } from "@/services/battle.service";
-import {
-  Swords,
-  Zap,
-  UserPlus,
-  Lock,
-  ArrowRight,
-  RotateCcw,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Swords, Zap, UserPlus, Lock, ArrowRight, RotateCcw, Copy, Check } from "lucide-react";
 import toast from "react-hot-toast";
 
 type LobbyState = {
@@ -48,6 +35,7 @@ export default function BattleLobbyPage() {
   const [queueError, setQueueError] = useState<string | null>(null);
 
   const [roomIdInput, setRoomIdInput] = useState("");
+  const [roomWarning, setRoomWarning] = useState("");
   const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
   const [roomActionLoading, setRoomActionLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -136,8 +124,40 @@ export default function BattleLobbyPage() {
   };
 
   const handleCreateRoom = async () => {
+    if (roomActionLoading) return;
     setRoomActionLoading(true);
+    setRoomWarning("");
     try {
+      if (selectedQuestionType === "coding") {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch("/api/v1/compiler/health", {
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          const info = await response.json();
+          if (
+            !(
+              (response.ok || response.status === 503) &&
+              ["python", "javascript", "cpp", "java"].some(
+                (lang) => info?.languages?.[lang]?.available === true,
+              )
+            ) &&
+            !(response.ok && !info?.languages && info?.status === "healthy")
+          ) {
+            setRoomWarning(
+              "No coding judge is ready. Try an MCQ room or retry when a language is available.",
+            );
+            return;
+          }
+        } catch {
+          setRoomWarning("Could not check the coding judge. Retry or choose an MCQ room.");
+          return;
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
       const request = {
         title: "Invite battle",
         difficulty: selectedDifficulty,
@@ -180,11 +200,14 @@ export default function BattleLobbyPage() {
 
   const copyCode = () => {
     if (!createdRoomId) return;
-    void navigator.clipboard.writeText(createdRoomId).then(() => {
-      setCopied(true);
-      toast.success("Battle ID copied to clipboard.");
-      setTimeout(() => setCopied(false), 2000);
-    }).catch(() => toast.error("Unable to copy the battle ID."));
+    void navigator.clipboard
+      .writeText(createdRoomId)
+      .then(() => {
+        setCopied(true);
+        toast.success("Battle ID copied to clipboard.");
+        setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => toast.error("Unable to copy the battle ID."));
   };
 
   return (
@@ -192,7 +215,7 @@ export default function BattleLobbyPage() {
       <div className="space-y-8 pb-12">
         <PageHeader
           title="Arena Duels"
-          subtitle="Compete in real-time synchronized coding duels and knowledge sprints against active engineers globally."
+          subtitle="Join the queue, invite a friend, or enter a room ID to play together."
           theme="battle"
           breadcrumbs={[
             { label: "Qubira Arena", href: "/battle" },
@@ -205,7 +228,13 @@ export default function BattleLobbyPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
             label="Players in queue"
-            value={queueLoading ? "Loading" : lobbyState.queue_size === null ? "Unavailable" : `${lobbyState.queue_size}`}
+            value={
+              queueLoading
+                ? "Loading"
+                : lobbyState.queue_size === null
+                  ? "Unavailable"
+                  : `${lobbyState.queue_size}`
+            }
             subtext="Live server matchmaking count"
             icon={Swords}
             variant="amber"
@@ -220,9 +249,20 @@ export default function BattleLobbyPage() {
         </div>
 
         {queueError && (
-          <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-950/30 p-4 text-sm text-rose-200">
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-4 rounded-xl border border-rose-500/30 bg-rose-950/30 p-4 text-sm text-rose-200"
+          >
             <span>{queueError}</span>
-            <button type="button" onClick={() => void loadQueueStatus().catch(() => setQueueError("Unable to load live matchmaking status."))} className="font-bold underline">
+            <button
+              type="button"
+              onClick={() =>
+                void loadQueueStatus().catch(() =>
+                  setQueueError("Unable to load live matchmaking status."),
+                )
+              }
+              className="font-bold underline"
+            >
               Retry
             </button>
           </div>
@@ -242,7 +282,8 @@ export default function BattleLobbyPage() {
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-white">Searching for an Opponent...</h3>
               <p className="text-xs text-slate-400">
-                Waiting for the server to match another active player. No opponent is assumed until a battle is created.
+                Waiting for the server to match another active player. No opponent is assumed until a
+                battle is created.
               </p>
               <div className="font-mono text-lg font-bold text-purple-400 pt-2">
                 Time elapsed: {searchSeconds}s
@@ -276,7 +317,8 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Quick Match</h3>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  Join the server-managed queue. A battle starts only after the backend matches players and creates its room.
+                    Join the server-managed queue. A battle starts only after the backend matches players
+                    and creates its room.
                   </p>
                 </div>
 
@@ -321,7 +363,8 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Create Battle Room</h3>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Create a real waiting battle room and share its server-generated ID with another player.
+                    Create a real waiting battle room and share its server-generated ID with another
+                    player.
                   </p>
                 </div>
 
@@ -331,7 +374,11 @@ export default function BattleLobbyPage() {
                       key={questionType}
                       type="button"
                       aria-pressed={selectedQuestionType === questionType}
-                      onClick={() => setSelectedQuestionType(questionType)}
+                      disabled={roomActionLoading || !!createdRoomId}
+                      onClick={() => {
+                        setRoomWarning("");
+                        setSelectedQuestionType(questionType);
+                      }}
                       className={`min-h-10 rounded-lg border px-3 text-xs font-bold capitalize ${
                         selectedQuestionType === questionType
                           ? "border-cyan-400/50 bg-cyan-400/10 text-cyan-200"
@@ -343,17 +390,28 @@ export default function BattleLobbyPage() {
                   ))}
                 </div>
 
+                {roomWarning && (
+                  <p role="alert" className="rounded-xl bg-amber-300/10 p-3 text-sm text-amber-100">
+                    {roomWarning}
+                  </p>
+                )}
                 {createdRoomId ? (
                   <div className="rounded-xl border border-cyan-500/30 bg-black/50 p-3 space-y-2">
                     <span className="text-[11px] text-slate-400 block">Battle ID:</span>
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-mono font-black text-cyan-300">{createdRoomId}</span>
+                      <span className="text-base font-mono font-black text-cyan-300">
+                        {createdRoomId}
+                      </span>
                       <button
                         onClick={copyCode}
                         className="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white"
                         title="Copy Code"
                       >
-                        {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                        {copied ? (
+                          <Check className="h-4 w-4 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -401,7 +459,8 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Join with Battle ID</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Enter the ID of an existing waiting battle room. The server verifies availability before you join.
+                    Enter the ID of an existing waiting battle room. The server verifies availability
+                    before you join.
                   </p>
                 </div>
 

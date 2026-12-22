@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Compass, Sparkles, Target, Trophy, Clock, ShieldCheck, ChevronRight } from "lucide-react";
 import QubiraLogo from "@/components/brand/QubiraLogo";
 
 interface Props {
@@ -10,6 +9,8 @@ interface Props {
   totalSteps?: number;
   onJumpToStep?: (step: number) => void;
   summary?: {
+    languages?: string[];
+    goals?: string[];
     languagesCount?: number;
     companiesCount?: number;
     level?: string;
@@ -18,204 +19,112 @@ interface Props {
     dailyHours?: number;
   };
 }
-
-const setupStages = [
-  {
-    stepIndex: 0,
-    label: "Welcome",
-    detail: "Setup overview & goals",
-    icon: Sparkles,
-  },
-  {
-    stepIndex: 1,
-    label: "Core Stack",
-    detail: "Programming languages",
-    icon: Compass,
-  },
-  {
-    stepIndex: 2,
-    label: "Target Companies",
-    detail: "Dream hiring tiers",
-    icon: Target,
-  },
-  {
-    stepIndex: 3,
-    label: "Skill & Readiness",
-    detail: "Current proficiency level",
-    icon: ShieldCheck,
-  },
-  {
-    stepIndex: 4,
-    label: "Goals & Schedule",
-    detail: "Daily practice commitment",
-    icon: Clock,
-  },
-  {
-    stepIndex: 5,
-    label: "AI Curriculum",
-    detail: "Milestone roadmap",
-    icon: Trophy,
-  },
+const stages = [
+  "Welcome",
+  "Languages",
+  "Companies",
+  "Skill level",
+  "Goals & schedule",
+  "Build roadmap",
+  "Your plan",
 ];
-
 export default function OnboardingLayout({
   children,
   step,
-  totalSteps = 6,
+  totalSteps = 7,
   onJumpToStep,
   summary,
 }: Props) {
-  // Estimate time left based on current step
-  const remainingMinutes = Math.max(1, Math.ceil((totalSteps - step) * 0.5));
-
   return (
-    <main className="relative min-h-screen overflow-x-hidden bg-[#070A11] text-[#F3F4F6] selection:bg-emerald-500/30 selection:text-white">
-      {/* Background ambient lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[500px] w-full max-w-7xl overflow-hidden opacity-30 blur-3xl"
-      >
-        <div className="absolute -left-20 -top-20 h-96 w-96 rounded-full bg-emerald-500/15" />
-        <div className="absolute right-0 top-10 h-96 w-96 rounded-full bg-cyan-500/15" />
-        <div className="absolute left-1/3 top-32 h-64 w-64 rounded-full bg-violet-600/10" />
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,#173944,#080f1e_52%)] px-4 pb-14 text-white sm:px-8">
+      <div role="progressbar" aria-label="Onboarding progress" aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={step+1} className="mx-auto grid max-w-6xl grid-cols-7 gap-1 pt-5">
+        {stages.map((name, i) => (
+          <div
+            key={name}
+            className={"h-1 rounded-full " + (i <= step ? "bg-teal-300" : "bg-slate-700")}
+          />
+        ))}
       </div>
-
-      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
-        {/* Top Navbar */}
-        <header className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-white/[0.07] bg-[#0C101A]/80 px-4 py-3 backdrop-blur-xl sm:px-6">
-          <Link
-            href="/"
-            aria-label="Qubira home"
-            className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-          >
-            <QubiraLogo variant="full" size="sm" />
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-              <Clock className="h-3.5 w-3.5" />
-              <span>Est. {remainingMinutes} min to finish</span>
+      <header className="mx-auto flex max-w-6xl items-center justify-between py-6">
+        <Link href="/" aria-label="Qubira home">
+          <QubiraLogo variant="full" size="sm" />
+        </Link>
+        <span className="text-sm text-slate-300" aria-live="polite">
+          Step {step + 1} of {totalSteps}
+        </span>
+      </header>
+      <div className="mx-auto grid max-w-6xl items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="rounded-3xl border border-white/10 bg-gradient-to-b from-[#203246] to-[#101825] p-5">
+          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-teal-200">
+            Your learning plan
+          </p>
+          <nav aria-label="Setup progress" className="grid grid-cols-7 gap-1 lg:grid-cols-1">
+            {stages.map((title, i) => (
+              <button
+                key={title}
+                type="button"
+                aria-label={title}
+                aria-current={i === step ? "step" : undefined}
+                disabled={i >= step || !onJumpToStep}
+                onClick={() => onJumpToStep?.(i)}
+                className={
+                  "flex min-h-11 items-center justify-center gap-3 rounded-xl text-sm lg:justify-start lg:px-3 " +
+                  (i === step
+                    ? "bg-[#dcfc70] font-bold text-slate-950"
+                    : i < step
+                      ? "text-teal-200 hover:bg-white/10"
+                      : "text-slate-400")
+                }
+              >
+                <span>{i < step ? "✓" : i + 1}</span>
+                <span className="hidden lg:inline">{title}</span>
+              </button>
+            ))}
+          </nav>
+          <p className="mt-3 text-sm lg:hidden">{stages[step]}</p>
+          {summary && step > 0 && (
+            <div className="mt-5 border-t border-white/10 pt-4 text-sm leading-6 text-slate-300">
+              <h2 className="mb-3 font-semibold text-white">Your choices</h2>
+              <dl className="grid gap-3 text-xs">
+                {[
+                  ["Languages", summary.languages?.join(", ") || "Choose your languages"],
+                  ["Companies", String(summary.companiesCount ?? 0) + " selected"],
+                  ["Level", summary.level],
+                  ["Target", summary.target],
+                  ["Goals", summary.goals?.join(", ") || "Choose your goals"],
+                  ["Study time", String(summary.dailyHours) + " h/day"],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex flex-wrap justify-between gap-2">
+                    <dt className="text-slate-400">{label}</dt>
+                    <dd className="break-words text-teal-100">{value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-slate-400">
-                Step <strong className="text-white font-bold">{Math.min(step + 1, totalSteps)}</strong> of {totalSteps}
-              </span>
-              <div className="h-2 w-20 sm:w-28 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300"
-                  style={{ width: `${Math.min(100, Math.round(((step + 1) / totalSteps) * 100))}%` }}
-                />
-              </div>
+          )}
+          {step < 5 && (
+            <p className="mt-4 text-xs text-slate-300">About {Math.ceil((6 - step) / 2)} min left</p>
+          )}
+        </aside>
+        <section
+          key={step}
+          className="min-w-0 rounded-3xl border border-white/10 bg-[#101825] p-4 sm:p-7"
+        >
+          {step > 0 && step < 5 && (
+            <div className="mb-6 rounded-xl border-l-2 border-teal-300 bg-teal-300/5 px-4 py-3 text-sm leading-6 text-teal-100">
+              {
+                [
+                  "",
+                  "Pick languages you want to learn as well as those you already know.",
+                  "Choose companies whose interview formats interest you.",
+                  "Use your current skill level so the plan starts at the right difficulty.",
+                  "Pick a daily commitment you can sustain during a busy week.",
+                ][step]
+              }
             </div>
-          </div>
-        </header>
-
-        {/* Main 2-column layout */}
-        <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr]">
-          {/* Left Sidebar Steps Navigator (Desktop) */}
-          <aside className="hidden lg:flex flex-col gap-5 rounded-3xl border border-white/[0.08] bg-[#0C101D]/90 p-6 backdrop-blur-xl shadow-2xl shadow-black/50">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                <Sparkles className="h-3 w-3" />
-                Adaptive Journey
-              </span>
-              <h2 className="mt-3 text-xl font-bold tracking-tight text-white">
-                Personalized Setup
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                We use your exact targets to tailor the coding arena, mock interviews, and curriculum roadmap.
-              </p>
-            </div>
-
-            {/* Stepper list */}
-            <nav aria-label="Onboarding Steps" className="space-y-1.5">
-              {setupStages.map((stageItem) => {
-                const isComplete = step > stageItem.stepIndex;
-                const isCurrent = step === stageItem.stepIndex;
-                const isClickable = isComplete && onJumpToStep;
-                const IconComponent = stageItem.icon;
-
-                return (
-                  <button
-                    key={stageItem.label}
-                    onClick={() => isClickable && onJumpToStep(stageItem.stepIndex)}
-                    disabled={!isClickable}
-                    type="button"
-                    className={`group w-full flex items-center gap-3.5 rounded-xl border p-3 text-left transition-all duration-150 ${
-                      isCurrent
-                        ? "border-emerald-500/40 bg-emerald-500/10 shadow-lg shadow-emerald-950/20"
-                        : isComplete
-                        ? "border-white/[0.06] bg-[#0E1424]/60 hover:border-emerald-500/30 hover:bg-[#0E1424]"
-                        : "border-transparent bg-transparent opacity-60"
-                    }`}
-                  >
-                    <span
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold transition-colors ${
-                        isCurrent
-                          ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/30"
-                          : isComplete
-                          ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
-                          : "border border-white/10 bg-slate-900 text-slate-400"
-                      }`}
-                    >
-                      {isComplete ? <Check className="h-4 w-4 stroke-[2.5]" /> : <IconComponent className="h-4 w-4" />}
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className={`block text-xs font-bold leading-none ${isCurrent ? "text-white" : isComplete ? "text-slate-200" : "text-slate-400"}`}>
-                        {stageItem.label}
-                      </span>
-                      <span className="mt-1 block text-[11px] text-slate-500 truncate">
-                        {stageItem.detail}
-                      </span>
-                    </span>
-
-                    {isComplete && (
-                      <ChevronRight className="h-4 w-4 text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Live Preference Summary Card */}
-            {summary && (
-              <div className="mt-2 rounded-2xl border border-white/[0.06] bg-[#080C16] p-4 text-xs">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Your Configuration Preview
-                </p>
-                <div className="mt-2.5 space-y-1.5 text-slate-300">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Tech Stack:</span>
-                    <span className="font-semibold text-emerald-400">
-                      {summary.languagesCount ? `${summary.languagesCount} selected` : "Pending"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Target Companies:</span>
-                    <span className="font-semibold text-cyan-400">
-                      {summary.companiesCount ? `${summary.companiesCount} chosen` : "Pending"}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Experience Tier:</span>
-                    <span className="font-semibold text-violet-400">{summary.level || "Pending"}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Package Target:</span>
-                    <span className="font-semibold text-amber-400">{summary.target || "Pending"}</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </aside>
-
-          {/* Right Main Step Canvas */}
-          <section className="relative min-w-0 rounded-3xl border border-white/[0.08] bg-[#0C101D]/90 p-6 sm:p-8 lg:p-10 backdrop-blur-xl shadow-2xl shadow-black/50">
-            {children}
-          </section>
-        </div>
+          )}
+          {children}
+        </section>
       </div>
     </main>
   );

@@ -31,8 +31,13 @@ export default function NeonLoginForm() {
   async function onSubmit(data: LoginFormData) {
     try {
       const result = await signIn(data, needsLegacyPassword ? legacyPassword : undefined);
+      const destination = getPostLoginPath(result.user);
+      if (!destination) {
+        toast.error("Your account is signed in, but its role could not be verified. Use the recovery options.");
+        return;
+      }
       toast.success("Welcome back to Qubira.");
-      router.replace(getPostLoginPath(result.user));
+      router.replace(destination);
     } catch (error) {
       if (error instanceof LegacyAccountPasswordRequiredError) {
         setNeedsLegacyPassword(true);
@@ -47,7 +52,7 @@ export default function NeonLoginForm() {
     <div className="w-full">
       {/* Intro Header */}
       <div className="mb-8">
-        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/25 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#8B7CFF)]">
+        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#D8FF3E)]/25 bg-[var(--accent,#D8FF3E)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#D8FF3E)]">
           <Sparkles size={11} />
           Welcome back
         </div>
@@ -90,7 +95,7 @@ export default function NeonLoginForm() {
               placeholder="engineer@qubira.com"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "login-email-error" : undefined}
-              className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#D8FF3E)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#D8FF3E)]/20 disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
           {errors.email && (
@@ -111,7 +116,7 @@ export default function NeonLoginForm() {
             </label>
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-[var(--text-secondary,#999999)] transition hover:text-[var(--accent-strong,#8B7CFF)] hover:underline"
+              className="text-xs font-medium text-[var(--text-secondary,#999999)] transition hover:text-[var(--accent-strong,#D8FF3E)] hover:underline"
             >
               Forgot password?
             </Link>
@@ -126,13 +131,13 @@ export default function NeonLoginForm() {
               placeholder="Enter your password"
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? "login-password-error" : undefined}
-              className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] pl-4 pr-12 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] pl-4 pr-12 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#D8FF3E)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#D8FF3E)]/20 disabled:cursor-not-allowed disabled:opacity-50"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-muted,#777777)] transition hover:text-[var(--text-primary,#F5F5F5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-muted,#777777)] transition hover:text-[var(--text-primary,#F5F5F5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)]"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -174,7 +179,7 @@ export default function NeonLoginForm() {
           <button
             type="submit"
             disabled={isPending}
-            className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#8B7CFF)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
+            className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#D8FF3E)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? (
               <>
@@ -196,7 +201,7 @@ export default function NeonLoginForm() {
         New to Qubira?{" "}
         <Link
           href="/register"
-          className="font-bold text-[var(--accent-strong,#8B7CFF)] transition hover:underline"
+          className="font-bold text-[var(--accent-strong,#D8FF3E)] transition hover:underline"
         >
           Create account
         </Link>

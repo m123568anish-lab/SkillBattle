@@ -1,5 +1,6 @@
 "use client";
 
+import FocusClock from "@/components/student/FocusClock";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -37,36 +38,21 @@ function DashboardPlaceholder({ minHeight }: { minHeight: string }) {
 const BattleDock = dynamic(() => import("@/components/dashboard/BattleDock"), {
   loading: () => <DashboardPlaceholder minHeight="19rem" />,
 });
-const LeaderboardWidget = dynamic(
-  () => import("@/components/dashboard/LeaderboardWidget"),
-  {
-    loading: () => <DashboardPlaceholder minHeight="17rem" />,
-  }
-);
-const AchievementWidget = dynamic(
-  () => import("@/components/dashboard/AchievementWidget"),
-  {
-    loading: () => <DashboardPlaceholder minHeight="17rem" />,
-  }
-);
-const QuickSpeedrunWidget = dynamic(
-  () => import("@/components/dashboard/QuickSpeedrunWidget"),
-  {
-    loading: () => <DashboardPlaceholder minHeight="9rem" />,
-  }
-);
-const AICoachCard = dynamic(
-  () => import("@/components/dashboard/AICoachCard"),
-  {
-    loading: () => <DashboardPlaceholder minHeight="12rem" />,
-  }
-);
-const ServerStatus = dynamic(
-  () => import("@/components/dashboard/ServerStatus"),
-  {
-    loading: () => <DashboardPlaceholder minHeight="12rem" />,
-  }
-);
+const LeaderboardWidget = dynamic(() => import("@/components/dashboard/LeaderboardWidget"), {
+  loading: () => <DashboardPlaceholder minHeight="17rem" />,
+});
+const AchievementWidget = dynamic(() => import("@/components/dashboard/AchievementWidget"), {
+  loading: () => <DashboardPlaceholder minHeight="17rem" />,
+});
+const QuickSpeedrunWidget = dynamic(() => import("@/components/dashboard/QuickSpeedrunWidget"), {
+  loading: () => <DashboardPlaceholder minHeight="9rem" />,
+});
+const AICoachCard = dynamic(() => import("@/components/dashboard/AICoachCard"), {
+  loading: () => <DashboardPlaceholder minHeight="12rem" />,
+});
+const ServerStatus = dynamic(() => import("@/components/dashboard/ServerStatus"), {
+  loading: () => <DashboardPlaceholder minHeight="12rem" />,
+});
 
 export default function DashboardPage() {
   const { dashboard, loading, isRefreshing, error, refresh } = useDashboard();
@@ -108,11 +94,25 @@ export default function DashboardPage() {
               nextAction={dashboard.command_center?.next_best_action?.title}
             />
 
+            <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
+              {["Today", "Activity", "Compete", "Community", "Coach"].map((label) => (
+                <a
+                  key={label}
+                  className="rounded-full border border-white/15 px-4 py-2 text-sm text-slate-200 hover:bg-white/10"
+                  href={"#student-" + label}
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
             {/* Performance Metric Instruments */}
             <StatsGrid stats={dashboard.stats} />
+            <FocusClock />
 
             {/* Roadmap & Daily Focus Dual Columns */}
             <section
+              id="student-Today"
+              style={{ scrollMarginTop: 96 }}
               aria-label="Roadmap and daily focus"
               className="grid items-stretch gap-6 xl:grid-cols-2"
             >
@@ -122,15 +122,12 @@ export default function DashboardPage() {
                 commandCenter={dashboard.command_center}
               />
             </section>
-
-            {/* Battle Arena Command Dock */}
-            <BattleDock
-              stats={dashboard.stats}
-              recentActivity={dashboard.recent_activity}
-            />
-
             {/* Weekly Consistency & Learning Pathways */}
-            <div className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(19rem,0.7fr)]">
+            <div
+              id="student-Activity"
+              style={{ scrollMarginTop: 96 }}
+              className="grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(19rem,0.7fr)]"
+            >
               <WeeklyActivityPanel
                 activity={dashboard.weekly_activity}
                 completedTasks={dashboard.stats.practice_completed}
@@ -139,8 +136,16 @@ export default function DashboardPage() {
               <ExploreLearning />
             </div>
 
+            <div id="student-Compete" className="scroll-mt-24 space-y-5">
+              {/* Battle Arena Command Dock */}
+              <BattleDock stats={dashboard.stats} recentActivity={dashboard.recent_activity} />
+
+              <QuickSpeedrunWidget />
+            </div>
             {/* Community, Leaderboard & Achievements */}
             <section
+              id="student-Community"
+              style={{ scrollMarginTop: 96 }}
               aria-labelledby="community-progress-title"
               className="space-y-4"
             >
@@ -162,15 +167,12 @@ export default function DashboardPage() {
             </section>
 
             {/* AI Skill Advisor & Platform Telemetry */}
-            <div className="grid items-start gap-6 xl:grid-cols-2">
+            <div id="student-Coach" className="scroll-mt-24 grid items-start gap-6 xl:grid-cols-2">
               {dashboard.ai_recommendation && (
                 <AICoachCard recommendation={dashboard.ai_recommendation} />
               )}
               <ServerStatus />
             </div>
-
-            {/* Placement Quick Speedrun */}
-            <QuickSpeedrunWidget />
           </>
         ) : loading ? (
           <div className="space-y-6">
@@ -372,8 +374,8 @@ function WeeklyActivityPanel({
             currentStreak > 0 && isActiveToday
               ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
               : currentStreak > 0
-              ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-              : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)]"
+                ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                : "border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-secondary)]"
           }`}
         >
           <div className="shrink-0">
@@ -390,15 +392,15 @@ function WeeklyActivityPanel({
               {currentStreak > 0 && isActiveToday
                 ? `${currentStreak}-Day Streak Active for Today!`
                 : currentStreak > 0
-                ? `${currentStreak}-Day Streak at Risk!`
-                : "Start Your Day Streak Today"}
+                  ? `${currentStreak}-Day Streak at Risk!`
+                  : "Start Your Day Streak Today"}
             </p>
             <p className="mt-0.5 text-[11px] opacity-85 leading-relaxed">
               {currentStreak > 0 && isActiveToday
                 ? "Qualifying activity recorded today. Your day streak is secured."
                 : currentStreak > 0
-                ? "Solve a challenge or compete in the arena today to maintain your streak."
-                : "Complete today's daily focus challenge or an arena duel to begin your streak."}
+                  ? "Solve a challenge or compete in the arena today to maintain your streak."
+                  : "Complete today's daily focus challenge or an arena duel to begin your streak."}
             </p>
           </div>
         </div>
@@ -406,9 +408,7 @@ function WeeklyActivityPanel({
         {activity.length === 0 ? (
           <div className="mt-6 flex min-h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-8 text-center">
             <Flame className="h-8 w-8 text-[var(--text-muted)]" />
-            <p className="mt-2 text-sm font-bold text-[var(--text-primary)]">
-              A fresh week begins here
-            </p>
+            <p className="mt-2 text-sm font-bold text-[var(--text-primary)]">A fresh week begins here</p>
             <p className="mt-1 max-w-xs text-xs leading-relaxed text-[var(--text-muted)]">
               Solve problems or duel in the Battle Arena today to record your first XP streak.
             </p>
@@ -419,12 +419,9 @@ function WeeklyActivityPanel({
               {activity.map((item, idx) => {
                 const isDayActive = item.xp > 0 || Boolean(item.is_active);
                 const isToday = item.day === todayIso || idx === activity.length - 1;
-                const height =
-                  item.xp > 0 ? Math.max(12, (item.xp / peakXp) * 100) : 4;
+                const height = item.xp > 0 ? Math.max(12, (item.xp / peakXp) * 100) : 4;
                 const date = new Date(`${item.day}T00:00:00Z`);
-                const dayLabel = Number.isNaN(date.getTime())
-                  ? item.day
-                  : weekday.format(date);
+                const dayLabel = Number.isNaN(date.getTime()) ? item.day : weekday.format(date);
 
                 return (
                   <div
@@ -442,10 +439,7 @@ function WeeklyActivityPanel({
                           <Flame size={13} className="text-amber-400 fill-amber-400/30" />
                         </span>
                       ) : isToday ? (
-                        <span
-                          title="Pending activity for today"
-                          className="relative flex h-2 w-2"
-                        >
+                        <span title="Pending activity for today" className="relative flex h-2 w-2">
                           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
                         </span>
@@ -465,7 +459,7 @@ function WeeklyActivityPanel({
                         title={`${item.xp.toLocaleString()} XP`}
                         className={`w-full rounded-lg transition-all duration-300 ${
                           item.xp > 0
-                            ? "bg-[var(--accent)] shadow-[0_0_10px_rgba(139,124,255,0.35)]"
+                            ? "bg-[var(--accent)] shadow-[0_0_10px_rgba(216,255,62,0.35)]"
                             : "bg-[var(--surface-subtle)]"
                         }`}
                         style={{ height: `${height}%` }}
@@ -479,8 +473,8 @@ function WeeklyActivityPanel({
                           isToday
                             ? "text-[var(--accent-strong)]"
                             : isDayActive
-                            ? "text-[var(--text-primary)]"
-                            : "text-[var(--text-muted)]"
+                              ? "text-[var(--text-primary)]"
+                              : "text-[var(--text-muted)]"
                         }`}
                       >
                         {dayLabel}
@@ -497,15 +491,19 @@ function WeeklyActivityPanel({
             {/* Footer Telemetry */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-muted)]">
               <span>
-                <strong className="font-bold text-[var(--text-primary)]">
-                  {activeDays}
-                </strong>{" "}
-                active {activeDays === 1 ? "day" : "days"} this week
+                <strong className="font-bold text-[var(--text-primary)]">{activeDays}</strong> active{" "}
+                {activeDays === 1 ? "day" : "days"} this week
               </span>
               <span className="font-mono text-[11px]">
-                Streak: <strong className="text-amber-400">{currentStreak} {currentStreak === 1 ? "day" : "days"}</strong>
+                Streak:{" "}
+                <strong className="text-amber-400">
+                  {currentStreak} {currentStreak === 1 ? "day" : "days"}
+                </strong>
                 {longestStreak > 0 && (
-                  <span className="text-[var(--text-muted)]"> · Best: {longestStreak} {longestStreak === 1 ? "day" : "days"}</span>
+                  <span className="text-[var(--text-muted)]">
+                    {" "}
+                    · Best: {longestStreak} {longestStreak === 1 ? "day" : "days"}
+                  </span>
                 )}
               </span>
               <span className="font-mono font-bold text-[var(--accent-strong)]">
@@ -532,9 +530,7 @@ function DashboardSectionError({
       className="flex min-h-52 flex-col items-center justify-center rounded-3xl border border-rose-400/25 bg-rose-500/[0.06] p-8 text-center"
     >
       <h2 className="text-xl font-bold text-rose-200">{title}</h2>
-      <p className="mt-2 text-sm text-rose-200/70">
-        Live data could not be retrieved from the server.
-      </p>
+      <p className="mt-2 text-sm text-rose-200/70">Live data could not be retrieved from the server.</p>
       <button
         type="button"
         onClick={() => void onRetry()}

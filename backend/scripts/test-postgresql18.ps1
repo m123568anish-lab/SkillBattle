@@ -1,18 +1,22 @@
 param(
     [switch]$PrepareEpochBaselineOnly,
-    [switch]$PlacementMigrationReplayOnly
+    [switch]$PlacementMigrationReplayOnly,
+    [string]$PostgresBinPath = "C:\Program Files\PostgreSQL\18\bin",
+    [string]$PostgresVersion = "18.6"
 )
 
 $ErrorActionPreference = "Stop"
 
-$postgresBin = "C:\Program Files\PostgreSQL\18\bin"
+$postgresBin = $PostgresBinPath
+$postgresMajor = ($PostgresVersion -split "\.")[0]
+$temporaryPrefix = "qubira-pg$postgresMajor-test-"
 $postgres = Join-Path $postgresBin "postgres.exe"
 $initdb = Join-Path $postgresBin "initdb.exe"
 $pgCtl = Join-Path $postgresBin "pg_ctl.exe"
 $psql = Join-Path $postgresBin "psql.exe"
 $createdb = Join-Path $postgresBin "createdb.exe"
 $backendRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$temporaryRoot = Join-Path $env:TEMP ("qubira-pg18-test-" + [Guid]::NewGuid().ToString("N"))
+$temporaryRoot = Join-Path $env:TEMP ($temporaryPrefix + [Guid]::NewGuid().ToString("N"))
 $dataDirectory = Join-Path $temporaryRoot "data"
 $passwordFile = Join-Path $temporaryRoot "initdb-password.txt"
 $serverLog = Join-Path $temporaryRoot "postgres.log"
@@ -90,15 +94,19 @@ function Test-LoopbackAddress {
 }
 
 try {
+    if ($PostgresVersion -notmatch "^(16\.\d+|18\.6)$") {
+        throw "Supported disposable test versions are PostgreSQL 16.x and 18.6."
+    }
+
     foreach ($binary in @($postgres, $initdb, $pgCtl, $psql, $createdb)) {
         if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
-            throw "Required PostgreSQL 18 binary is missing: $binary"
+            throw "Required PostgreSQL $PostgresVersion binary is missing: $binary"
         }
     }
 
     $version = (& $postgres --version | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $version -ne "postgres (PostgreSQL) 18.6") {
-        throw "This test launcher requires PostgreSQL 18.6; found: $version"
+    if ($LASTEXITCODE -ne 0 -or $version -ne "postgres (PostgreSQL) $PostgresVersion") {
+        throw "The requested PostgreSQL version did not match the binary; found: $version"
     }
 
     $temporaryParent = [System.IO.Path]::GetFullPath($env:TEMP)
@@ -134,7 +142,7 @@ try {
     & $initdb -D $dataDirectory -U $owner "--pwfile=$passwordFile" `
         --auth-local=trust --auth-host=scram-sha-256 --encoding=UTF8 --no-locale *> $null
     if ($LASTEXITCODE -ne 0) {
-        throw "PostgreSQL 18.6 initdb failed; see the temporary server log."
+        throw "PostgreSQL $PostgresVersion initdb failed; see the temporary server log."
     }
     Remove-Item -LiteralPath $passwordFile -Force
 
@@ -143,7 +151,7 @@ try {
         -o "-h 127.0.0.1 -p $port -c listen_addresses=127.0.0.1" `
         -w start
     if ($LASTEXITCODE -ne 0) {
-        throw "PostgreSQL 18.6 did not start; see the temporary server log."
+        throw "PostgreSQL $PostgresVersion did not start; see the temporary server log."
     }
     $serverStarted = $true
 
@@ -153,7 +161,7 @@ try {
     $resolvedDataDirectory = [System.IO.Path]::GetFullPath($dataDirectory)
     $clusterIdentityChecks = @{
         FieldCount = $clusterIdentity.Count -eq 7
-        Version = $clusterIdentity.Count -eq 7 -and $clusterIdentity[0] -eq "18.6"
+        Version = $clusterIdentity.Count -eq 7 -and $clusterIdentity[0] -eq $PostgresVersion
         Database = $clusterIdentity.Count -eq 7 -and $clusterIdentity[1] -eq "postgres"
         User = $clusterIdentity.Count -eq 7 -and $clusterIdentity[2] -eq $owner
         ServerAddressLoopback = $clusterIdentity.Count -eq 7 -and (Test-LoopbackAddress $clusterIdentity[3])
@@ -181,7 +189,7 @@ try {
     $databaseIdentity = Invoke-PsqlIdentity -Database $database -User $owner -Port $port
     $databaseIdentityChecks = @{
         FieldCount = $databaseIdentity.Count -eq 7
-        Version = $databaseIdentity.Count -eq 7 -and $databaseIdentity[0] -eq "18.6"
+        Version = $databaseIdentity.Count -eq 7 -and $databaseIdentity[0] -eq $PostgresVersion
         Database = $databaseIdentity.Count -eq 7 -and $databaseIdentity[1] -eq $database
         User = $databaseIdentity.Count -eq 7 -and $databaseIdentity[2] -eq $owner
         ServerAddressLoopback = $databaseIdentity.Count -eq 7 -and (Test-LoopbackAddress $databaseIdentity[3])
@@ -210,7 +218,7 @@ try {
     $env:MIGRATION_DATABASE_URL = ""
     $env:RESET_DB = "false"
 
-    Write-Output "PostgreSQL 18.6 isolated cluster: verified (loopback only)"
+    Write-Output "PostgreSQL $PostgresVersion isolated cluster: verified (loopback only)"
     Write-Output "Disposable database identity: verified before test DDL"
     if ($PlacementMigrationReplayOnly) {
         Set-Location $backendRoot
@@ -231,7 +239,7 @@ try {
             -Database $downgradeDatabase -User $owner -Port $port
         if (
             $downgradeIdentity.Count -ne 7 -or
-            $downgradeIdentity[0] -ne "18.6" -or
+            $downgradeIdentity[0] -ne $PostgresVersion -or
             $downgradeIdentity[1] -ne $downgradeDatabase -or
             $downgradeIdentity[2] -ne $owner -or
             -not (Test-LoopbackAddress $downgradeIdentity[3]) -or
@@ -309,9 +317,6 @@ with acquire_postgresql_migration_ownership(url) as ownership:
         throw "PostgreSQL advisory-lock test suite failed."
     }
 
-    $legacyDatabaseUrl = $env:DATABASE_URL
-    $legacyAsyncDatabaseUrl = $env:ASYNC_DATABASE_URL
-    $legacyTestDatabaseUrl = $env:QUBIRA_TEST_POSTGRESQL_URL
     $epochDatabase = "qubira_test_epoch_" + [Guid]::NewGuid().ToString("N")
     & $createdb -h 127.0.0.1 -p $port -U $owner $epochDatabase
     if ($LASTEXITCODE -ne 0) {
@@ -320,21 +325,31 @@ with acquire_postgresql_migration_ownership(url) as ownership:
     $epochIdentity = Invoke-PsqlIdentity -Database $epochDatabase -User $owner -Port $port
     if (
         $epochIdentity.Count -ne 7 -or
-        $epochIdentity[0] -ne "18.6" -or
+        $epochIdentity[0] -ne $PostgresVersion -or
         $epochIdentity[1] -ne $epochDatabase -or
         $epochIdentity[2] -ne $owner -or
         -not (Test-LoopbackAddress $epochIdentity[3])
     ) {
         throw "The isolated epoch-install database identity could not be verified."
     }
-    $env:DATABASE_URL = "postgresql+psycopg://${owner}:${encodedPassword}@127.0.0.1:${port}/${epochDatabase}"
-    $env:ASYNC_DATABASE_URL = "postgresql+asyncpg://${owner}:${encodedPassword}@127.0.0.1:${port}/${epochDatabase}"
+    $epochDatabaseUrl = "postgresql+psycopg://${owner}:${encodedPassword}@127.0.0.1:${port}/${epochDatabase}"
+    $epochAsyncDatabaseUrl = "postgresql+asyncpg://${owner}:${encodedPassword}@127.0.0.1:${port}/${epochDatabase}"
+    $env:DATABASE_URL = $epochDatabaseUrl
+    $env:ASYNC_DATABASE_URL = $epochAsyncDatabaseUrl
     $env:QUBIRA_TEST_POSTGRESQL_URL = $env:DATABASE_URL
     Write-Output "Running the coordinated epoch fresh-install test on $epochDatabase."
     & python -m pytest --confcutdir=tests/migration_infrastructure -q `
         tests/migration_infrastructure/test_epoch_postgresql_runner.py::test_epoch_fresh_install_is_coordinated_and_readiness_is_read_only
     if ($LASTEXITCODE -ne 0) {
         throw "The coordinated epoch fresh-install test failed."
+    }
+
+    Write-Output "Running epoch schema reconciliation, synthetic-data preservation, and domain-model tests."
+    & python -m pytest --confcutdir=tests/migration_infrastructure -q `
+        tests/migration_infrastructure/test_epoch_postgresql_runner.py::test_epoch_reconciliation_preserves_synthetic_records `
+        tests/migration_infrastructure/test_epoch_postgresql_runner.py::test_epoch_auth_coding_battle_and_placement_models_persist
+    if ($LASTEXITCODE -ne 0) {
+        throw "The epoch reconciliation and domain-model tests failed."
     }
 
     $failureDatabase = "qubira_test_epoch_failure_" + [Guid]::NewGuid().ToString("N")
@@ -345,7 +360,7 @@ with acquire_postgresql_migration_ownership(url) as ownership:
     $failureIdentity = Invoke-PsqlIdentity -Database $failureDatabase -User $owner -Port $port
     if (
         $failureIdentity.Count -ne 7 -or
-        $failureIdentity[0] -ne "18.6" -or
+        $failureIdentity[0] -ne $PostgresVersion -or
         $failureIdentity[1] -ne $failureDatabase -or
         $failureIdentity[2] -ne $owner -or
         -not (Test-LoopbackAddress $failureIdentity[3])
@@ -372,7 +387,7 @@ with acquire_postgresql_migration_ownership(url) as ownership:
     $terminationIdentity = Invoke-PsqlIdentity -Database $terminationDatabase -User $owner -Port $port
     if (
         $terminationIdentity.Count -ne 7 -or
-        $terminationIdentity[0] -ne "18.6" -or
+        $terminationIdentity[0] -ne $PostgresVersion -or
         $terminationIdentity[1] -ne $terminationDatabase -or
         $terminationIdentity[2] -ne $owner -or
         -not (Test-LoopbackAddress $terminationIdentity[3])
@@ -401,7 +416,7 @@ with acquire_postgresql_migration_ownership(url) as ownership:
     $verificationIdentity = Invoke-PsqlIdentity -Database $verificationDatabase -User $owner -Port $port
     if (
         $verificationIdentity.Count -ne 7 -or
-        $verificationIdentity[0] -ne "18.6" -or
+        $verificationIdentity[0] -ne $PostgresVersion -or
         $verificationIdentity[1] -ne $verificationDatabase -or
         $verificationIdentity[2] -ne $owner -or
         -not (Test-LoopbackAddress $verificationIdentity[3])
@@ -420,28 +435,44 @@ with acquire_postgresql_migration_ownership(url) as ownership:
     }
     Remove-Item Env:QUBIRA_EPOCH_VERIFY_FAILURE_TEST -ErrorAction SilentlyContinue
 
-    $env:DATABASE_URL = $legacyDatabaseUrl
-    $env:ASYNC_DATABASE_URL = $legacyAsyncDatabaseUrl
-    $env:QUBIRA_TEST_POSTGRESQL_URL = $legacyTestDatabaseUrl
+    $env:DATABASE_URL = $epochDatabaseUrl
+    $env:ASYNC_DATABASE_URL = $epochAsyncDatabaseUrl
+    $env:QUBIRA_TEST_POSTGRESQL_URL = $epochDatabaseUrl
+    $env:DATABASE_READINESS_MODE = "epoch"
+
+    Write-Output "Applying the coordinated epoch migration to the isolated API smoke database."
+    & python -c "import run_migrations; raise SystemExit(run_migrations.run_migrations())"
+    if ($LASTEXITCODE -ne 0) {
+        throw "The coordinated epoch migration failed on the isolated API smoke database."
+    }
 
     Write-Output "Starting API-only Uvicorn smoke test."
-    $beforeRelations = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $beforeRelations = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
         "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S')").Trim()
     if ($LASTEXITCODE -ne 0) {
         throw "Could not capture pre-start API schema inventory."
     }
-    $beforeVersionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $beforeLegacyVersionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
         "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version'").Trim()
-    if ($LASTEXITCODE -ne 0 -or $beforeVersionTables -ne "1") {
-        throw "The synthetic Alembic connection probe did not create its expected disposable revision table."
+    if ($LASTEXITCODE -ne 0 -or $beforeLegacyVersionTables -ne "0") {
+        throw "The fresh epoch database unexpectedly contains the legacy revision table."
     }
-    $beforeRevisionRows = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $beforeVersionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
-        "SELECT COALESCE(string_agg(version_num, ',' ORDER BY version_num), '') FROM public.alembic_version").Trim()
+        "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version_epoch'").Trim()
     if ($LASTEXITCODE -ne 0) {
-        throw "Could not capture the synthetic revision state before API startup."
+        throw "Could not capture epoch revision table state before API startup."
+    }
+    if ($beforeVersionTables -ne "1") {
+        throw "The fresh epoch database is missing its epoch revision table."
+    }
+    $beforeRevisionRows = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
+        -v ON_ERROR_STOP=1 -A -t -c `
+        "SELECT COALESCE(string_agg(version_num, ',' ORDER BY version_num), '') FROM public.alembic_version_epoch").Trim()
+    if ($LASTEXITCODE -ne 0 -or $beforeRevisionRows -ne "a61d4e8c2f90") {
+        throw "The fresh epoch database did not reach the expected reconciliation revision."
     }
 
     $apiPort = Get-FreeLoopbackPort
@@ -478,10 +509,16 @@ with acquire_postgresql_migration_ownership(url) as ownership:
         }
 
         $readyStatus = Get-HttpStatus -Client $client -Uri "http://127.0.0.1:${apiPort}/ready"
+        $databaseHealthStatus = Get-HttpStatus -Client $client -Uri "http://127.0.0.1:${apiPort}/health/db"
         $authStatus = Get-HttpStatus -Client $client -Uri "http://127.0.0.1:${apiPort}/api/v1/auth/me"
         $dashboardStatus = Get-HttpStatus -Client $client -Uri "http://127.0.0.1:${apiPort}/api/v1/dashboard"
-        if ($readyStatus -ne 503 -or $authStatus -ne 401 -or $dashboardStatus -ne 401) {
-            throw "API-only status mismatch: ready=$readyStatus auth/me=$authStatus dashboard=$dashboardStatus."
+        if (
+            $readyStatus -ne 200 -or
+            $databaseHealthStatus -ne 200 -or
+            $authStatus -ne 401 -or
+            $dashboardStatus -ne 401
+        ) {
+            throw "API-only status mismatch: ready=$readyStatus health/db=$databaseHealthStatus auth/me=$authStatus dashboard=$dashboardStatus."
         }
     }
     finally {
@@ -492,31 +529,35 @@ with acquire_postgresql_migration_ownership(url) as ownership:
         }
     }
 
-    $afterRelations = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $afterRelations = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
         "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S')").Trim()
-    $versionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $legacyVersionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
         "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version'").Trim()
     if ($LASTEXITCODE -ne 0) {
         throw "Could not capture post-start Alembic table state."
     }
-    $afterRevisionRows = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $database `
+    $versionTables = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
         -v ON_ERROR_STOP=1 -A -t -c `
-        "SELECT COALESCE(string_agg(version_num, ',' ORDER BY version_num), '') FROM public.alembic_version").Trim()
+        "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name='alembic_version_epoch'").Trim()
+    $afterRevisionRows = (& $psql -X -h 127.0.0.1 -p $port -U $owner -d $epochDatabase `
+        -v ON_ERROR_STOP=1 -A -t -c `
+        "SELECT COALESCE(string_agg(version_num, ',' ORDER BY version_num), '') FROM public.alembic_version_epoch").Trim()
     if (
         $LASTEXITCODE -ne 0 -or
         $beforeRelations -ne $afterRelations -or
+        $beforeLegacyVersionTables -ne $legacyVersionTables -or
         $beforeVersionTables -ne $versionTables -or
         $beforeRevisionRows -ne $afterRevisionRows
     ) {
         Write-Output "API schema inventory before=$beforeRelations after=$afterRelations"
-        Write-Output "Synthetic revision rows preserved=$($beforeRevisionRows -eq $afterRevisionRows)"
+        Write-Output "Epoch revision preserved=$($beforeRevisionRows -eq $afterRevisionRows)"
         throw "API-only startup changed the disposable database schema or synthetic revision state."
     }
 
-    Write-Output "API-only startup: /health=$healthStatus /ready=$readyStatus /api/v1/auth/me=$authStatus /api/v1/dashboard=$dashboardStatus"
-    Write-Output "API-only startup schema check: unchanged; synthetic revision state preserved"
+    Write-Output "API-only startup: /health=$healthStatus /ready=$readyStatus /health/db=$databaseHealthStatus /api/v1/auth/me=$authStatus /api/v1/dashboard=$dashboardStatus"
+    Write-Output "API-only startup schema check: unchanged; epoch revision state preserved"
 }
 finally {
     if ($apiProcess -and -not $apiProcess.HasExited) {
@@ -548,7 +589,7 @@ finally {
                 $temporaryParent,
                 [System.StringComparison]::OrdinalIgnoreCase
             ) -and
-            (Split-Path -Leaf $resolvedTemporaryRoot) -like "qubira-pg18-test-*"
+            (Split-Path -Leaf $resolvedTemporaryRoot) -like "$temporaryPrefix*"
         ) {
             Remove-Item -LiteralPath $resolvedTemporaryRoot -Recurse -Force
         }

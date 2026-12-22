@@ -64,9 +64,13 @@ async def test_user_can_list_and_revoke_only_own_sessions(client):
     })
     assert first.status_code == 201, first.text
     assert second.status_code == 201, second.text
+    assert first.json()["resolved_role"] == "student"
+    assert second.json()["resolved_role"] == "student"
 
     first_login = await client.post("/auth/login", json={"email": f"session_{unique_id}@example.com", "password": password})
     second_login = await client.post("/auth/login", json={"email": f"other_{unique_id}@example.com", "password": password})
+    assert first_login.json()["user"]["resolved_role"] == "student"
+    assert second_login.json()["user"]["resolved_role"] == "student"
     first_headers = {"Authorization": f"Bearer {first_login.json()['tokens']['access_token']}"}
     second_headers = {"Authorization": f"Bearer {second_login.json()['tokens']['access_token']}"}
     foreign_refresh_token = second_login.json()["tokens"]["refresh_token"]
@@ -84,6 +88,9 @@ async def test_user_can_list_and_revoke_only_own_sessions(client):
     forbidden = await client.delete(f"/auth/sessions/{foreign_session_id}", headers=first_headers)
     assert forbidden.status_code == 404, forbidden.text
 
+    still_active = await client.get("/auth/me", headers=first_headers)
+    assert still_active.status_code == 200, still_active.text
+
     own_refresh_token = first_login.json()["tokens"]["refresh_token"]
     async with AsyncSessionLocal() as db:
         own_result = await db.execute(select(RefreshToken).where(RefreshToken.token == own_refresh_token))
@@ -98,8 +105,9 @@ async def test_user_can_list_and_revoke_only_own_sessions(client):
         own_result = await db.execute(select(RefreshToken).where(RefreshToken.id == own_session_id))
         assert own_result.scalar_one().revoked is True
 
-    still_works = await client.get("/auth/me", headers=first_headers)
-    assert still_works.status_code == 401, still_works.text
+    revoked_access = await client.get("/auth/me", headers=first_headers)
+    assert revoked_access.status_code == 401, revoked_access.text
+    assert revoked_access.json()["detail"] == "Authentication session is no longer active."
 
 
 @pytest.mark.asyncio

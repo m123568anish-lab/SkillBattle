@@ -16,6 +16,19 @@ This guide prepares an isolated staging deployment without changing the live `pr
 
 The Render blueprint is [render.staging.yaml](../render.staging.yaml). Its presence in Git does not prove that the branch or services exist in Neon or Render. The currently identified Render service is the production `skillbattle-backend`; no separate staging service or connected Blueprint has been verified. Do not repoint that service, connect a new Blueprint, or create duplicate services as part of this procedure.
 
+The staging API blueprint uses `/ready` as its Render health check. `/health`
+is process liveness only; `/ready` checks database/schema compatibility and
+returns unavailable until the database is at the repository migration head.
+After the separately approved migration, verify `/health/db` reports
+`connection_ready: true` and `migration_status: "current"` before routing
+staging traffic. The configured placement background worker is not the coding
+execution worker. `EXECUTION_PROVIDER=remote_worker` additionally requires a
+separate private HTTPS Docker execution service, matching `EXECUTION_WORKER_URL`
+and `EXECUTION_WORKER_TOKEN`, and successful per-language health checks as
+described in [CODING_EXECUTION_WORKER.md](./CODING_EXECUTION_WORKER.md). The
+current staging blueprint does not provide that compiler worker; preserve the
+API's fail-closed behavior until it is independently provisioned and tested.
+
 ## Connection semantics derived from the application
 
 - `DATABASE_URL` feeds the synchronous SQLAlchemy engine and startup/readiness code. It accepts a normal SQLAlchemy PostgreSQL URL and is converted to the psycopg dialect by the application.
@@ -31,8 +44,10 @@ Use [backend/.env.staging.example](../backend/.env.staging.example) as the place
 
 The staging blueprint is a local configuration reference only. The confirmed
 production service is on the Free plan, deploys `main`, uses the `backend`
-root, has automatic deployment enabled, and has no pre-deploy command. Render
-Free does not provide the required pre-deploy migration hook. No active staging
+root, has automatic deployment enabled, and has no pre-deploy command. The
+local production blueprint now proposes `autoDeploy: false`; this file change
+does not update the live Render service. Render Free does not provide the
+required pre-deploy migration hook. No active staging
 service, connected Blueprint, or staging health-check URL was identified.
 
 Do not create a second service or change the existing production service to
@@ -50,7 +65,7 @@ branch. The repository manifest's intended settings are:
 | Build command | `python --version && python -c "from pathlib import Path; print('Psycopg requirement:', next(line for line in Path('requirements.txt').read_text().splitlines() if line.startswith('psycopg')))" && pip install --upgrade pip setuptools wheel && pip install --no-cache-dir -r requirements.txt` |
 | Start command | `exec uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | Health-check path | `/health` |
-| Automatic deploy | Currently enabled for production; do not change it in this task |
+| Automatic deploy | Proposed `false` in the local production blueprint; the live dashboard remains unchanged and must be verified separately |
 | Pre-deploy migration | Not supported on the confirmed Free plan; keep migrations in the separately approved one-off workflow |
 
 The manifest calls the API service `skillbattle-api`, while the confirmed
@@ -80,6 +95,12 @@ The placement migration is the legacy Alembic revision
 `f9a1b2c3d4e5`, directly after `d1f5a8e7c2b4`. The normal API and worker
 must not run migrations at startup. Do not place migration approval or the
 Neon API key in either long-running service.
+
+The separate fresh-install epoch uses
+`backend/alembic_epoch/versions/a61d4e8c2f90_reconcile_placement_schema.py`,
+which descends only from epoch baseline `094cdd2eab54`. It does not replace,
+merge with, or establish provenance for the legacy migration history. Do not
+select the epoch lineage for an existing legacy database.
 
 Run the following only in an isolated one-off staging shell/job for the
 read-only preflight. Supply the staging `DATABASE_URL`, direct
@@ -265,6 +286,25 @@ workflow does not create or deploy one.
    the migrated schema. Do not use the migration downgrade as application
    rollback; it drops the added question columns and placement tables.
 
+### Branch-based recovery rehearsal when native snapshots are unavailable
+
+This is a documented fallback, not an executed recovery test. Once an
+independently approved staging branch and recovery window exist, create a
+separate disposable branch from the verified staging branch, record both
+branch identities and revisions, and validate connectivity, schema revision,
+question counts, and representative data fingerprints on the disposable
+branch. Do not redirect application traffic or write to the source branch
+during the rehearsal.
+
+A branch copy can exercise identity checks, read access, and a controlled
+cutover procedure, but it does not prove that a native snapshot or
+point-in-time restore is available or restorable. It may also inherit the source
+branch's current state rather than a separately selected recovery point.
+Therefore it must not be represented as snapshot evidence or used to satisfy
+`backup_restorable_verified` without an approved, independent recovery
+procedure. If the required backup evidence cannot be established, retain the
+existing migration approval block and do not dispatch the migration.
+
 Keep migration execution separate from API and worker startup. The Render API
 start command is Uvicorn-only; do not add migration execution to every
 application start. The current production manifest names its API service
@@ -312,37 +352,38 @@ or run this command against production.
 
 ## Current verification status
 
-- Configuration source audit: completed locally.
-- Staging files: prepared with placeholders only.
-- The authenticated Neon CLI confirmed that the `SkillBattle` project exists.
-  Its branch metadata has no `qubira-staging` branch; the local `.neon` pointer
-  matches the default production branch. The read-only snapshot listing was
-  empty. A backup-labelled branch derived from production is not an eligible
-  staging backup and was not accessed. No SQL connection was made to any Neon
-  branch. Staging identity and a restorable staging backup are **not verified**.
-- The public GitHub repository has Actions enabled. Its remote workflow list
-  does not yet include this local, untracked workflow. The repository has no
-  `qubira-staging-preflight` or `qubira-staging-migration` Environment; the
-  existing Environments are production-named and have no protection rules.
-  Required reviewers, prevent-self-review, and disabling administrator bypass
-  are supported for public repositories, but need an owner/admin to configure.
-  GitHub CLI is not installed and the available repository access is
-  read-only. No Environment variables, secrets, or protections were changed.
-- Render service creation/configuration: not executed.
-- Staging and production migrations: not executed. A synthetic
-  `d1f5a8e7c2b4` baseline was replayed on a new loopback-only PostgreSQL 18.6
-  database: the preflight found 44 differences (3 tables, 17 columns, 23
-  indexes and 1 foreign key), the coordinated migration reduced them to zero,
-  preserved synthetic question data, and a repeated core-runner invocation
-  made no further changes.
-- Exact staging-workflow validation suite: **161 passed, 64 warnings** using
-  Python 3.11.9 and a fresh loopback-only PostgreSQL 18.6 cluster. The 14
-  PostgreSQL migration, schema, preflight/postflight, preservation,
-  idempotency, and coordinator tests in that suite all passed.
-- The separate epoch PostgreSQL runner is not part of this staging workflow;
-  its fresh-install test reported a 44-object model mismatch. The requested
-  staging migration path remains the independent legacy lineage and does not
-  invoke that epoch runner.
-- Production branch/service: not contacted or modified.
-- No migration workflow was triggered, and no files were staged, committed,
-  pushed, or deployed.
+This Step 27 update is based on local repository and disposable loopback test
+evidence only. No Neon, Render, or GitHub connection was made; remote-resource
+observations in earlier versions of this document are historical and were not
+reverified here.
+
+- Configuration and workflow source audit: completed locally. No staging or
+  production resource was changed, and no migration was executed externally.
+- The earlier claim that a synthetic `d1f5a8e7c2b4` baseline had been replayed
+  successfully is withdrawn. The former rehearsal applied the separate epoch
+  baseline and then manually inserted `d1f5a8e7c2b4` into `alembic_version`;
+  it did not construct a genuine legacy database.
+- A genuine replay from an empty disposable PostgreSQL 18.6 database fails at
+  the legacy root revision because `refresh_tokens` references the absent
+  `users` table. The transaction rolls back without leaving tables or a
+  revision row. No reviewed source-schema profile is available to construct
+  the required legacy starting state.
+- The local PostgreSQL 18.6/Python 3.11.9 compatibility selection passed
+  **166 tests**. The PostgreSQL practice-submission and XP selection passed
+  **11 tests**. The PostgreSQL coordinator selection passed **11 tests twice
+  consecutively** against the same disposable database. These results do not
+  validate a d1-to-f9 migration.
+- The separate epoch fresh-install test failed with a **44-object schema
+  mismatch**, including placement-schema differences. This failure is
+  independent of the legacy history; the histories must remain separate.
+- The PostgreSQL compatibility workflow is configured for disposable
+  PostgreSQL 16 and 18.6 services and is manual-only. PostgreSQL 16 has not
+  been run; no GitHub Actions workflow was triggered.
+- Repository manifests set production API and worker `autoDeploy: true` and
+  staging API and worker `autoDeploy: false`. These are repository settings,
+  not verification of the deployed Render configuration. The staging
+  migration workflow is manual and has separate preflight and migration
+  Environment gates; remote Environment protections were not reverified.
+- No complete d1-to-f9 rehearsal, 44-difference reconciliation, data
+  preservation/idempotency proof, or branch-based recovery rehearsal is
+  claimed. The branch-based procedure above is documentation only.

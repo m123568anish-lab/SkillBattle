@@ -10,13 +10,11 @@ export default async function BattleRoomPage({ params, searchParams }: BattleRoo
   const [routeParams, query] = await Promise.all([params, searchParams]);
   const { battleId } = routeParams;
   const requestedLanguage = query.lang;
-  const initialLanguage = Array.isArray(requestedLanguage)
-    ? requestedLanguage[0]
-    : requestedLanguage;
+  const initialLanguage = Array.isArray(requestedLanguage) ? requestedLanguage[0] : requestedLanguage;
 
   return (
     <DashboardLayout>
-      <BattleDetails battleId={battleId} initialLanguage={initialLanguage} />
+      <BattleDetails key={battleId} battleId={battleId} initialLanguage={initialLanguage} />
     </DashboardLayout>
   );
 }

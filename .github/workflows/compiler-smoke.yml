@@ -1,0 +1,88 @@
+name: Isolated compiler smoke tests
+on:
+  push:
+    branches: [release/qubira-coding-staging]
+    paths:
+      - .github/workflows/compiler-smoke.yml
+      - backend/app/modules/compiler/**
+      - backend/requirements.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.repository == 'm123568anish-lab/SkillBattle' && github.ref == 'refs/heads/release/qubira-coding-staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ENVIRONMENT: test
+      QUBIRA_TEST_MODE: "1"
+      DATABASE_TYPE: sqlite
+      DATABASE_URL: sqlite:////tmp/qubira-ci-ambient.sqlite3
+      ASYNC_DATABASE_URL: sqlite+aiosqlite:////tmp/qubira-ci-ambient.sqlite3
+      EXECUTION_PROVIDER: local_docker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - run: python -m pip install -q -r requirements.txt
+      - name: Preload fixed official images and record exact digests
+        run: |
+          set -euo pipefail
+          for image in python:3.12-slim node:22 gcc:13 eclipse-temurin:21; do
+            docker pull --quiet "$image"
+            docker image inspect --format '{{index .RepoDigests 0}}' "$image"
+          done
+      - name: Verify worker authentication, real execution, error handling and cleanup
+        run: |
+          python -u - <<'PY'
+          import os, secrets, subprocess
+          from fastapi.testclient import TestClient
+          from app.modules.compiler.worker_app import app
+
+          # Fixed CI fixtures only. Never read submissions or use a shared worker token.
+          token = secrets.token_hex(32)
+          os.environ["EXECUTION_WORKER_TOKEN"] = token
+          client = TestClient(app)
+          assert client.get("/internal/v1/health").status_code == 401
+          client.headers["Authorization"] = "Bearer " + token
+          cases = {
+              "python": "print(sum(map(int,input().split())))",
+              "javascript": "console.log(require('fs').readFileSync(0,'utf8').trim().split(/\\s+/).map(Number).reduce((x,y)=>x+y))",
+              "cpp": "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}",
+              "java": "import java.util.Scanner; public class Main {public static void main(String[] args){Scanner in=new Scanner(System.in);System.out.println(in.nextInt()+in.nextInt());}}",
+          }
+          health = client.get("/internal/v1/health")
+          print(health.json())
+          assert set(health.json()["available_languages"]) == set(cases)
+          def run(lang, source, data=""):
+              response = client.post("/internal/v1/execute", json=dict(language=lang, source_code=source, stdin=data))
+              response.raise_for_status()
+              return response.json()
+          failures = []
+          for lang, source in cases.items():
+              for data, expected in [("3 5\n", "8"), ("-12 5\n", "-7")]:
+                  try:
+                      result = run(lang, source, data)
+                      assert result["success"] and result["stdout"].strip() == expected, result
+                      print(lang, expected, "PASS")
+                  except Exception as exc:
+                      failures.append((lang, str(exc)[:350]))
+                      print(failures[-1])
+          invalid = run("cpp", "int main( {")
+          assert not invalid["success"] and invalid["stage"] == "compile" and invalid["stderr"]
+          error = run("python", "raise ValueError('fixture')")
+          assert not error["success"] and error["stage"] == "run" and "ValueError" in error["stderr"]
+          remaining = subprocess.check_output(["docker","ps","-aq","--filter","name=qubira-"], text=True)
+          assert not remaining.strip(), "Disposable container left behind"
+          assert not failures, failures
+          print("Compile error, runtime error and cleanup PASS")
+          PY

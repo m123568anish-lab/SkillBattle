@@ -53,7 +53,7 @@ jobs:
 
       - name: Build frontend
         env:
-          NEXT_PUBLIC_API_URL: https://skillbattle-api.onrender.com
+          NEXT_PUBLIC_API_URL: https://skillbattle-backend.onrender.com
         run: |
           cd frontend
           npm run build
