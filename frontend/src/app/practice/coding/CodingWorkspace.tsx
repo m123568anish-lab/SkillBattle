@@ -26,6 +26,62 @@ const SOURCE_EXTENSIONS: Record<string, string> = {
   java: "java",
 };
 
+function BrowserSample({code, input, expected}: {code: string; input: string; expected?: string}) {
+  const [pending, setPending] = useState(false);
+  const [report, setReport] = useState("");
+  const running = useRef<Worker | null>(null);
+  useEffect(() => {
+    setReport("");
+    setPending(false);
+    return () => { running.current?.terminate(); running.current = null; };
+  }, [code, input, expected]);
+
+  function runSample() {
+    if (running.current) return;
+    if (input.length > 65536 || code.length > 65536) {
+      setReport("Use up to 65,536 characters each for code and input.");
+      return;
+    }
+    try {
+      const worker = new Worker(new URL("./sample.worker.ts", import.meta.url), { type: "module" });
+      running.current = worker;
+      setPending(true);
+      setReport("");
+      const finish = (message: string) => {
+        window.clearTimeout(timer);
+        if (running.current !== worker) return;
+        worker.terminate();
+        running.current = null;
+        setPending(false);
+        setReport(message);
+      };
+      const timer = window.setTimeout(() => finish("Browser runner timed out."), 9000);
+      worker.onerror = () => finish("This browser could not load the runner.");
+      worker.onmessage = ({data}) => {
+        if (data.error) return finish(data.error);
+        const output = String(data.output);
+        const normalize = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
+        const title = expected === undefined ? "Custom output" :
+          normalize(output) === normalize(expected) ? "Example 1 matches" : "Example 1 differs";
+        finish(title + "\n" + (output || "(no output)"));
+      };
+      worker.postMessage({ code, input });
+    } catch {
+      running.current?.terminate();
+      running.current = null;
+      setPending(false);
+      setReport("Browser runner unavailable.");
+    }
+  }
+  return <div className="border-t border-white/10 bg-[#121a2c] px-4 py-2 text-xs text-[#c4d5f6]">
+    <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
+      {pending ? "Running…" : expected === undefined ? "Run custom input locally" : "Run example 1 locally"}
+    </button>
+    QuickJS · synchronous JavaScript · no XP
+    <pre role="status" className="max-h-28 overflow-auto whitespace-pre-wrap break-all">{report}</pre>
+  </div>;
+}
+
 function RunnerTools({ language, code }: { language: string; code: string }) {
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState<"checking" | "ready" | "offline" | "unknown">("checking");
@@ -1118,6 +1174,10 @@ function AccountEditorSession({
           <div ref={consoleBox} className="shrink-0">
             <div className="mb-2 rounded-xl border border-white/10 bg-[#111b2b] p-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
               <span aria-live="polite">{draft.info}</span>
+              {selected.can_solve && language === "javascript" && (
+                <BrowserSample code={code} input={custom ? customInput : selected.samples[0]?.input ?? ""}
+                  expected={custom ? undefined : selected.samples[0]?.output} />
+              )}
               {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
                 <span className="flex flex-wrap items-center gap-2 text-amber-200" role="status">

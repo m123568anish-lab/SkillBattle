@@ -55,7 +55,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
               opacity=".21"
             />
           ))}
-          <circle cx="530" cy="80" r="22" fill="#d9fa86" />
+          <circle cx="530" cy="80" r="22" fill="#83caff" />
           <circle cx="445" cy="52" r="6" fill="#fff" />
         </svg>
         <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
           <p className="text-xs font-bold uppercase tracking-widest text-slate-100">Student dashboard</p>
         </div>
         <h1 className="mt-7 max-w-lg break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-          Welcome back, <span className="text-[#dcfc70]">{firstName}</span>
+          Welcome back, <span className="text-[#a9cdff]">{firstName}</span>
         </h1>
         <p className="mt-4 max-w-md break-words text-sm leading-6 text-slate-100">
           {nextAction || "Pick up a problem, challenge a friend or plan your next study session."}
@@ -104,7 +104,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">Level progress</h2>
-          <span className="text-sm text-[#dcfc70]">{formatDashboardNumber(stats.xp)} XP</span>
+          <span className="text-sm text-[#a9cdff]">{formatDashboardNumber(stats.xp)} XP</span>
         </div>
         <div className="relative mx-auto grid h-36 w-36 place-items-center">
           <svg className="absolute inset-0 -rotate-90" viewBox="0 0 140 140" aria-hidden="true">
@@ -114,7 +114,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
               cy="70"
               r="60"
               fill="none"
-              stroke="#dcfc70"
+              stroke="#a9cdff"
               strokeWidth="10"
               pathLength="100"
               strokeDasharray={progress + " 100"}

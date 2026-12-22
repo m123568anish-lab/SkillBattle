@@ -209,7 +209,7 @@ function DashboardLayoutInner({ children }: Props) {
       {!hideDock && (
         <nav
           aria-label="Primary mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-default)] bg-[var(--surface-card)]/95 px-2 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-12px_36px_rgba(0,0,0,0.28)] backdrop-blur-xl lg:hidden"
+          className="qb-dock fixed inset-x-0 z-30 mx-auto lg:hidden"
         >
           <div className="mx-auto flex h-14 max-w-[32rem] items-center justify-around gap-0.5">
             {mobileNavigation.map((tab) => {
@@ -224,7 +224,7 @@ function DashboardLayoutInner({ children }: Props) {
                     className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 text-[10px] font-semibold leading-none tracking-normal text-[var(--text-muted)] transition hover:text-[var(--text-primary)] motion-reduce:transition-none"
                   >
                     <tab.icon size={20} />
-                    <span>{tab.title}</span>
+                    <span className="sr-only">{tab.title}</span>
                   </button>
                 );
               }
@@ -242,12 +242,12 @@ function DashboardLayoutInner({ children }: Props) {
                   {active && (
                     <motion.span
                       layoutId="mobile-dock-active"
-                      className="absolute inset-0 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 pointer-events-none"
+                      className="absolute inset-0 rounded-full bg-white/10 pointer-events-none"
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 320 }}
                     />
                   )}
-                  <tab.icon size={19} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
-                  <span className="relative z-10 max-w-full truncate">{tab.title}</span>
+                  <tab.icon aria-hidden="true" size={24} fill={active && tab.title === "Home" ? "currentColor" : "none"} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
+                  <span className="sr-only">{tab.title}</span>
                 </Link>
               );
             })}

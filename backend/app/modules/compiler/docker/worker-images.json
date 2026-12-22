@@ -1,0 +1,6 @@
+{
+  "python": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "javascript": "node@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63",
+  "cpp": "gcc@sha256:8b415224ed9c921155ad877fe7439d5437c0679915e383cc25c7d3ccc7590866",
+  "java": "eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d"
+}

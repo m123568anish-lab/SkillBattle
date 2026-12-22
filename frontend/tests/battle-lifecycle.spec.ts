@@ -999,9 +999,20 @@ test("mobile users can navigate the arena and complete a solo MCQ battle", async
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/battle");
+  const dock = page.getByRole("navigation", { name: "Primary mobile navigation" });
+  await expect(dock).toBeVisible();
+  expect(await dock.evaluate(el => el.getBoundingClientRect().bottom < innerHeight)).toBeTruthy();
+  const inventory = page.waitForResponse(r => r.url().endsWith("/battle/solo/mcq/availability"));
   await page.getByRole("link", { name: "Solo Challenges" }).click();
   await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible();
+  const counts = await (await inventory).json();
+  expect(counts.Algorithms).toBeGreaterThanOrEqual(5);
   await page.locator("select").nth(1).selectOption("5");
+  if (counts["System Design"] < 5) {
+    await page.locator("select").first().selectOption("System Design & Caching");
+    await expect(page.getByRole("button", { name: /Start MCQ Practice/ })).toBeDisabled();
+    await page.getByRole("button", { name: "Switch to Algorithms" }).click();
+  }
 
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Start MCQ Practice/ }).click();

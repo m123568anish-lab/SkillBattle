@@ -611,3 +611,26 @@ select {
   background-size: 200% 100%;
   animation: shimmer-sweep 2s infinite linear;
 }
+
+/* Keep the student dock legible across both workspace themes. */
+@media (max-width: 1023px) {
+  main nav.qb-dock {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(27rem, calc(100% - 24px));
+    padding: 1px 7px;
+    background: #121620 !important;
+    border: 1px solid #ffffff26;
+    border-radius: 999px;
+    box-shadow: 0 8px 28px #05081555;
+  }
+  main nav.qb-dock :is(a,button) {
+    color: #d8deed !important;
+    background: transparent !important;
+    border-radius: 999px;
+  }
+  main nav.qb-dock a[aria-current="page"] {
+    color: white !important;
+    background: #242b3b !important;
+  }
+  main nav.qb-dock svg { color: inherit !important; }
+}
