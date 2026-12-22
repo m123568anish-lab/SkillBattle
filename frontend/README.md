@@ -57,6 +57,17 @@ copy .env.example .env
 
 Set `SECRET_KEY` and any other required values before running the application.
 
+### Vercel preview branches
+
+Set `NEXT_PUBLIC_API_URL` in the Preview environment for each new branch before building.
+For `feature/qubira-v4-redesign`, use the staging origin `https://qubira-staging-api.onrender.com`.
+Next.js reads the origin when loading `next.config.ts`, so changes require a fresh build.
+Check `/api/health` on the new preview to verify its API rewrite.
+
+Authenticated previews also require a staging `NEON_AUTH_BASE_URL` and a unique
+`NEON_AUTH_COOKIE_SECRET` of at least 32 characters. Keep the cookie secret in the
+branch's server-side environment. Never put production credentials in previews.
+
 ## Docker Compose
 
 ### Development
