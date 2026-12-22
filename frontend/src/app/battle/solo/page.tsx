@@ -199,8 +199,14 @@ function SoloBattleSelectionContent() {
                       <option key={key} value={label}>{label}{inventory ? " · " + inventory[key] + " ready" : ""}</option>
                     ))}
                   </select>
+                  {available !== undefined && !short && (
+                    <p role="status" className="mt-3 text-sm text-[#b5ddff]">
+                      {available} ready · {mcqQuestionsCount} in this round
+                    </p>
+                  )}
                   {short && <div role="status" className="mt-3 text-sm text-[#b5ddff]">
                     {available} questions ready for {topic}. {available >= 5 ? "Choose a smaller round." : "A round needs at least 5."}
+                    {available >= 5 && <button type="button" className="block min-h-11 font-bold underline underline-offset-4" onClick={() => setMcqQuestionsCount([20, 15, 10, 5].find(n => n <= available) ?? 5)}>Use largest available round</button>}
                     {alternative && <button type="button" className="block min-h-11 font-bold underline underline-offset-4" onClick={() => setMcqCategory(alternative)}>Switch to {topics[alternative]}</button>}
                   </div>}
                 </div>
@@ -240,8 +246,8 @@ function SoloBattleSelectionContent() {
                       className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[#a9bcff]/60 focus:outline-none"
                     >
                       {[5, 10, 20].map((count) => (
-                        <option key={count} value={count}>
-                          {count}
+                        <option key={count} value={count} disabled={available !== undefined && count > available}>
+                          {count}{available !== undefined && count > available ? " · unavailable" : ""}
                         </option>
                       ))}
                     </select>
