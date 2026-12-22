@@ -1,7 +1,7 @@
 name: Isolated compiler smoke tests
 on:
   push:
-    branches: [release/qubira-coding-staging]
+    branches: [release/qubira-coding-staging, feature/qubira-v4-redesign]
     paths:
       - .github/workflows/compiler-smoke.yml
       - backend/app/modules/compiler/**
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   smoke:
-    if: github.repository == 'm123568anish-lab/SkillBattle' && github.ref == 'refs/heads/release/qubira-coding-staging'
+    if: github.repository == 'm123568anish-lab/SkillBattle' && (github.ref == 'refs/heads/release/qubira-coding-staging' || github.ref == 'refs/heads/feature/qubira-v4-redesign')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -37,36 +37,49 @@ jobs:
       - name: Preload fixed official images and record exact digests
         run: |
           set -euo pipefail
-          for image in python:3.12-slim node:22 gcc:13 eclipse-temurin:21; do
-            docker pull --quiet "$image"
-            docker image inspect --format '{{index .RepoDigests 0}}' "$image"
-          done
+          python - <<'PY'
+          import subprocess
+          from app.modules.compiler.worker_app import worker_images
+          for ref in worker_images().values():
+              subprocess.run(["docker", "pull", "--quiet", ref], check=True)
+              subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", ref], check=True)
+          PY
+      - name: Run provider regressions
+        run: python -m pytest -q tests/modules/test_execution_provider.py tests/modules/test_coding_practice_repair.py --tb=short
       - name: Verify worker authentication, real execution, error handling and cleanup
         run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          export QUBIRA_TEST_CERT="$work/localhost.crt"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext 'subjectAltName=IP:127.0.0.1' -keyout "$work/localhost.key" -out "$QUBIRA_TEST_CERT" 2>/dev/null
+          export EXECUTION_WORKER_TOKEN="$(python -c 'import secrets;print(secrets.token_hex(32))')"
+          python -m uvicorn app.modules.compiler.worker_app:app --host 127.0.0.1 --port 19870 --ssl-certfile "$QUBIRA_TEST_CERT" --ssl-keyfile "$work/localhost.key" --no-access-log &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true; rm -rf "$work"' EXIT
+          curl --silent --show-error --fail --retry 15 --retry-delay 1 --retry-connrefused --cacert "$QUBIRA_TEST_CERT" https://127.0.0.1:19870/health
           python -u - <<'PY'
-          import os, secrets, subprocess
-          from fastapi.testclient import TestClient
-          from app.modules.compiler.worker_app import app
-
-          # Fixed CI fixtures only. Never read submissions or use a shared worker token.
-          token = secrets.token_hex(32)
-          os.environ["EXECUTION_WORKER_TOKEN"] = token
-          client = TestClient(app)
-          assert client.get("/internal/v1/health").status_code == 401
-          client.headers["Authorization"] = "Bearer " + token
+          import os, ssl, subprocess, httpx
+          from dataclasses import asdict
+          from app.modules.compiler.executor.execution_manager import RemoteWorkerProvider
+          origin = "https://127.0.0.1:19870"
+          tls = ssl.create_default_context(cafile=os.environ["QUBIRA_TEST_CERT"])
+          with httpx.Client(verify=tls, trust_env=False) as client:
+              assert client.get(origin + "/internal/v1/health").status_code == 401
+          def provider():
+              return RemoteWorkerProvider(origin, os.environ["EXECUTION_WORKER_TOKEN"],
+                  environment="production", transport=httpx.HTTPTransport(verify=tls, trust_env=False))
           cases = {
               "python": "print(sum(map(int,input().split())))",
               "javascript": "console.log(require('fs').readFileSync(0,'utf8').trim().split(/\\s+/).map(Number).reduce((x,y)=>x+y))",
               "cpp": "#include <iostream>\nint main(){int a,b;std::cin>>a>>b;std::cout<<a+b;}",
               "java": "import java.util.Scanner; public class Main {public static void main(String[] args){Scanner in=new Scanner(System.in);System.out.println(in.nextInt()+in.nextInt());}}",
           }
-          health = client.get("/internal/v1/health")
-          print(health.json())
-          assert set(health.json()["available_languages"]) == set(cases)
+          health = provider().health()
+          print(health)
+          assert set(health["available_languages"]) == set(cases)
+          assert health["provider"] == "remote_worker"
           def run(lang, source, data=""):
-              response = client.post("/internal/v1/execute", json=dict(language=lang, source_code=source, stdin=data))
-              response.raise_for_status()
-              return response.json()
+              return asdict(provider().execute(lang, source, data))
           failures = []
           for lang, source in cases.items():
               for data, expected in [("3 5\n", "8"), ("-12 5\n", "-7")]:

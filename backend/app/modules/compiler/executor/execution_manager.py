@@ -45,6 +45,14 @@ class ExecutionProvider(Protocol):
 class DockerExecutionProvider:
     name = "local_docker"
 
+    def __init__(self, *, images: dict[str, str] | None = None):
+        self._images = dict(images) if images is not None else None
+
+    def _image(self, language: str) -> str:
+        if self._images is not None:
+            return self._images[language]
+        return LANGUAGES[language]["image"]
+
     def execute(self, language: str, source_code: str, stdin: str) -> ExecutionResult:
         config = LANGUAGES[language]
         limits = ExecutionLimits(
@@ -52,7 +60,7 @@ class DockerExecutionProvider:
             memory_mb=config["memory"],
         )
         return docker_runner.run(
-            image=config["image"],
+            image=self._image(language),
             compile_cmd=config["compile"],
             run_cmd=config["run"],
             filename="Main" + config["extension"],
@@ -62,7 +70,7 @@ class DockerExecutionProvider:
         )
 
     def health(self) -> dict:
-        images = {language: config["image"] for language, config in LANGUAGES.items()}
+        images = {language: self._image(language) for language in LANGUAGES}
         languages = docker_runner.probe_images(images)
         return health_from_languages(self.name, languages)
 
