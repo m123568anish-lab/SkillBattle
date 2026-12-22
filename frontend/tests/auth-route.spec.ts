@@ -21,3 +21,25 @@ test("backend API auth is handled by the API, not the page login redirect", asyn
   expect(response.status()).toBe(401);
   expect(await response.json()).toEqual({ detail: "Not authenticated" });
 });
+
+test("public information pages and generated assets are accessible while signed out", async ({ request }) => {
+  for (const [path, heading] of [
+    ["/about", "Learn. Build. Compete."],
+    ["/support", "Answers when you need them."],
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/html");
+    expect(await response.text()).toContain(heading);
+  }
+
+  const icon = await request.get("/icon.svg", { maxRedirects: 0 });
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+  expect(await icon.text()).toContain("<svg");
+
+  const manifest = await request.get("/manifest.webmanifest", { maxRedirects: 0 });
+  expect(manifest.status()).toBe(200);
+  expect(manifest.headers()["content-type"]).toContain("json");
+  expect((await manifest.json()).name).toContain("Qubira");
+});

@@ -9,7 +9,7 @@ export default function VerifyEmailCard() {
     <div className="w-full">
       {/* Intro Header */}
       <div className="mb-7 text-left">
-        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#D8FF3E)]/25 bg-[var(--accent,#D8FF3E)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#D8FF3E)]">
+        <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/25 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#8B7CFF)]">
           <Sparkles size={11} />
           Verification
         </div>
@@ -27,7 +27,7 @@ export default function VerifyEmailCard() {
       {/* Alternative Action */}
       <div className="mt-8 border-t border-[var(--border-default,#202022)] pt-6 text-center text-xs text-[var(--text-muted,#777777)]">
         Already completed verification in another tab?{" "}
-        <Link href="/login" className="font-bold text-[var(--accent-strong,#D8FF3E)] hover:underline">
+        <Link href="/login" className="font-bold text-[var(--accent-strong,#8B7CFF)] hover:underline">
           Return to sign in
         </Link>
       </div>

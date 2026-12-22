@@ -70,15 +70,15 @@
   --surface-subtle: #E2E8F0;
   --border-default: #E2E8F0;
   --border-subtle: #F1F5F9;
-  --border-focus: #65A30D;
+  --border-focus: #6C5CE7;
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
-  --accent: #65A30D;
-  --accent-strong: #4D7C0F;
+  --accent: #6C5CE7;
+  --accent-strong: #5544C3;
   --text-on-accent: #FFFFFF;
-  --accent-secondary: #65A30D;
-  --accent-secondary-strong: #4D7C0F;
+  --accent-secondary: #4976E7;
+  --accent-secondary-strong: #147F91;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
   --status-success: #16A34A;
   --status-warning: #D97706;
@@ -115,15 +115,15 @@
     --surface-subtle: #E2E8F0;
     --border-default: #E2E8F0;
     --border-subtle: #F1F5F9;
-    --border-focus: #65A30D;
+    --border-focus: #6C5CE7;
     --text-primary: #0F172A;
     --text-secondary: #475569;
     --text-muted: #64748B;
-    --accent: #65A30D;
-    --accent-strong: #4D7C0F;
+    --accent: #6C5CE7;
+    --accent-strong: #5544C3;
     --text-on-accent: #FFFFFF;
-    --accent-secondary: #65A30D;
-    --accent-secondary-strong: #4D7C0F;
+    --accent-secondary: #4976E7;
+    --accent-secondary-strong: #147F91;
     --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
     --status-success: #16A34A;
     --status-warning: #D97706;
@@ -360,16 +360,16 @@ select {
 }
 
 /* Legacy component compatibility: remap former lime accents to Qubira V4 violet/cyan. */
-[class*="text-[#D8FF3E]"],
-[class*="text-[#EAFCCB]"] {
+[class*="text-[var(--accent)]"],
+[class*="text-[#A89FFF]"] {
   color: var(--accent-strong) !important;
 }
 
-[class*="bg-[#D8FF3E]"] {
+[class*="bg-[var(--accent)]"] {
   background-color: var(--accent) !important;
 }
 
-[class*="border-[#D8FF3E]"] {
+[class*="border-[var(--accent)]"] {
   border-color: var(--accent) !important;
 }
 
@@ -381,6 +381,30 @@ select {
 [class*="bg-[#101010]"],
 [class*="bg-[#151515]"] {
   background-color: var(--surface-card) !important;
+}
+
+[class*="text-lime-"] {
+  color: var(--accent-strong) !important;
+}
+
+[class*="bg-lime-"] {
+  background-color: var(--accent) !important;
+}
+
+[class*="border-lime-"] {
+  border-color: var(--accent) !important;
+}
+
+[class*="ring-lime-"] {
+  --tw-ring-color: var(--accent) !important;
+}
+
+[class~="rounded-3xl"] {
+  border-radius: 1.25rem !important;
+}
+
+[class~="rounded-2xl"] {
+  border-radius: 1rem !important;
 }
 
 :root[data-theme="light"] [class*="border-white"] {

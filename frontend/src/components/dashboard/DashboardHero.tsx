@@ -150,7 +150,7 @@ export default function DashboardHero({
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/practice"
-              className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] shadow-[0_0_20px_rgba(216,255,62,0.25)] transition-all hover:bg-[var(--accent-strong)] hover:shadow-[0_0_28px_rgba(216,255,62,0.4)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+              className="group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] shadow-[0_0_20px_color-mix(in_srgb,var(--accent)_25%,transparent)] transition-all hover:bg-[var(--accent-strong)] hover:shadow-[0_0_28px_color-mix(in_srgb,var(--accent)_40%,transparent)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
             >
               <BookOpen size={16} aria-hidden="true" />
               <span>Resume Learning</span>
@@ -221,7 +221,7 @@ export default function DashboardHero({
                 aria-valuemax={100}
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)] shadow-[0_0_12px_rgba(216,255,62,0.5)] transition-all duration-500 ease-out"
+                  className="h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-strong)] shadow-[0_0_12px_color-mix(in_srgb,var(--accent)_50%,transparent)] transition-all duration-500 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>

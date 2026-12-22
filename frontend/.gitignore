@@ -70,3 +70,8 @@ coverage/
 node_modules
 
 certificates
+.vercel/
+.env*
+!.env.example
+!.env.production.example
+!.env.*.example

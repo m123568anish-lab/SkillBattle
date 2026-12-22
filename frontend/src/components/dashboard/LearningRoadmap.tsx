@@ -69,7 +69,7 @@ export default function LearningRoadmap({
                 aria-valuemax={100}
               >
                 <div
-                  className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(216,255,62,0.4)] transition-all duration-500 ease-out"
+                  className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(139,124,255,0.4)] transition-all duration-500 ease-out"
                   style={{ width: `${progress}%` }}
                 />
               </div>

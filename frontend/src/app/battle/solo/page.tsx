@@ -120,13 +120,13 @@ function SoloBattleSelectionContent() {
             aria-labelledby="solo-mcq-title"
             className={`relative flex flex-col justify-between space-y-5 overflow-hidden rounded-[24px] border p-4 transition-colors sm:space-y-6 sm:rounded-3xl sm:p-8 ${
               activeMode === "mcq"
-                ? "border-[#D8FF3E]/45 bg-[#101010] ring-1 ring-[#D8FF3E]/20"
+                ? "border-[var(--accent)]/45 bg-[#101010] ring-1 ring-[var(--accent)]/20"
                 : "border-[#252525] bg-[#101010]"
             }`}
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <div className="rounded-2xl border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 p-3 text-[#D8FF3E]">
+                <div className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-[var(--accent)]">
                   <BookOpen className="h-6 w-6" />
                 </div>
                 <button
@@ -135,7 +135,7 @@ function SoloBattleSelectionContent() {
                   onClick={() => setActiveMode("mcq")}
                   className={`min-h-10 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
                     activeMode === "mcq"
-                      ? "border-[#D8FF3E]/40 bg-[#D8FF3E]/10 text-[#D8FF3E]"
+                      ? "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]"
                       : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                   }`}
                 >
@@ -160,7 +160,7 @@ function SoloBattleSelectionContent() {
                   <select
                     value={mcqCategory}
                     onChange={(e) => setMcqCategory(e.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-[#252525] bg-[#050505] px-3.5 py-2.5 text-xs font-semibold text-[#F5F5F5] focus:border-[#D8FF3E]/60 focus:outline-none"
+                    className="min-h-12 w-full rounded-xl border border-[#252525] bg-[#050505] px-3.5 py-2.5 text-xs font-semibold text-[#F5F5F5] focus:border-[var(--accent)]/60 focus:outline-none"
                   >
                     <option value="Algorithms & Data Structures">Algorithms & Data Structures</option>
                     <option value="System Design & Caching">System Design & Caching</option>
@@ -184,7 +184,7 @@ function SoloBattleSelectionContent() {
                           onClick={() => setMcqDifficulty(d)}
                           className={`min-h-11 flex-1 rounded-lg text-xs font-bold transition-colors ${
                             mcqDifficulty === d
-                              ? "border border-[#D8FF3E]/40 bg-[#D8FF3E] text-[#101010]"
+                              ? "border border-[var(--accent)]/40 bg-[var(--accent)] text-[#101010]"
                               : "border border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                           }`}
                         >
@@ -201,7 +201,7 @@ function SoloBattleSelectionContent() {
                     <select
                       value={mcqQuestionsCount}
                       onChange={(event) => setMcqQuestionsCount(Number(event.target.value))}
-                      className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[#D8FF3E]/60 focus:outline-none"
+                      className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[var(--accent)]/60 focus:outline-none"
                     >
                       {[5, 10, 20].map((count) => (
                         <option key={count} value={count}>{count}</option>
@@ -217,7 +217,7 @@ function SoloBattleSelectionContent() {
               <button
                 type="button"
                 onClick={handleStartMcq}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D8FF3E] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#EAFCCB] sm:rounded-2xl sm:px-6 sm:py-4"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#A89FFF] sm:rounded-2xl sm:px-6 sm:py-4"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>Start MCQ Practice ({mcqQuestionsCount} Questions)</span>
@@ -230,13 +230,13 @@ function SoloBattleSelectionContent() {
             aria-labelledby="solo-coding-title"
             className={`relative flex flex-col justify-between space-y-5 overflow-hidden rounded-[24px] border p-4 transition-colors sm:space-y-6 sm:rounded-3xl sm:p-8 ${
               activeMode === "coding"
-                ? "border-[#D8FF3E]/45 bg-[#101010] ring-1 ring-[#D8FF3E]/20"
+                ? "border-[var(--accent)]/45 bg-[#101010] ring-1 ring-[var(--accent)]/20"
                 : "border-[#252525] bg-[#101010]"
             }`}
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <div className="rounded-2xl border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 p-3 text-[#D8FF3E]">
+                <div className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-[var(--accent)]">
                   <Code2 className="h-6 w-6" />
                 </div>
                 <button
@@ -245,7 +245,7 @@ function SoloBattleSelectionContent() {
                   onClick={() => setActiveMode("coding")}
                   className={`min-h-10 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
                     activeMode === "coding"
-                      ? "border-[#D8FF3E]/40 bg-[#D8FF3E]/10 text-[#D8FF3E]"
+                      ? "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]"
                       : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                   }`}
                 >
@@ -281,7 +281,7 @@ function SoloBattleSelectionContent() {
                         onClick={() => setCodingLanguage(lang.id)}
                         className={`min-h-11 rounded-xl border px-2 text-xs font-bold transition-colors ${
                           codingLanguage === lang.id
-                            ? "border-[#D8FF3E]/40 bg-[#D8FF3E] text-[#101010]"
+                            ? "border-[var(--accent)]/40 bg-[var(--accent)] text-[#101010]"
                             : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                         }`}
                       >
@@ -305,7 +305,7 @@ function SoloBattleSelectionContent() {
                         onClick={() => setCodingDifficulty(d)}
                         className={`min-h-11 flex-1 rounded-lg border text-xs font-bold transition-colors ${
                           codingDifficulty === d
-                            ? "border-[#D8FF3E]/40 bg-[#D8FF3E]/10 text-[#D8FF3E]"
+                            ? "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]"
                             : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                         }`}
                       >
@@ -323,7 +323,7 @@ function SoloBattleSelectionContent() {
                 type="button"
                 onClick={handleStartCoding}
                 disabled={creatingBattle}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D8FF3E] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#EAFCCB] disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-6 sm:py-4"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#A89FFF] disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-6 sm:py-4"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>{creatingBattle ? "Creating battle..." : `Launch Coding IDE (${codingDifficulty})`}</span>

@@ -66,9 +66,9 @@ export default function BattleArenaCommandCenter({
 
   // Rating Tier Calculation
   const getRatingTier = (rating: number) => {
-    if (rating >= 1800) return { label: "Grandmaster", color: "text-[#F5F5F5] border-[#D8FF3E]/40 bg-[#D8FF3E]/10" };
-    if (rating >= 1500) return { label: "Master", color: "text-[#F5F5F5] border-[#D8FF3E]/30 bg-[#D8FF3E]/10" };
-    if (rating >= 1300) return { label: "Diamond", color: "text-[#D8FF3E] border-[#D8FF3E]/30 bg-[#D8FF3E]/10" };
+    if (rating >= 1800) return { label: "Grandmaster", color: "text-[#F5F5F5] border-[var(--accent)]/40 bg-[var(--accent)]/10" };
+    if (rating >= 1500) return { label: "Master", color: "text-[#F5F5F5] border-[var(--accent)]/30 bg-[var(--accent)]/10" };
+    if (rating >= 1300) return { label: "Diamond", color: "text-[var(--accent)] border-[var(--accent)]/30 bg-[var(--accent)]/10" };
     if (rating >= 1100) return { label: "Platinum", color: "text-[#E4E4E7] border-[#252525] bg-[#101010]" };
     return { label: "Competitor", color: "text-[#A1A1AA] border-[#252525] bg-[#101010]" };
   };
@@ -84,18 +84,18 @@ export default function BattleArenaCommandCenter({
       <motion.section
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-[24px] border border-[#D8FF3E]/25 bg-[#050505] p-5 shadow-[0_16px_48px_rgba(216,255,62,0.08)] sm:rounded-[32px] sm:p-7 md:p-9"
+        className="relative overflow-hidden rounded-[24px] border border-[var(--accent)]/25 bg-[#050505] p-5 shadow-[0_16px_48px_rgba(139,124,255,0.08)] sm:rounded-[32px] sm:p-7 md:p-9"
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(216,255,62,0.10),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(216,255,62,0.06),_transparent_25%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(139,124,255,0.10),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(139,124,255,0.06),_transparent_25%)]" />
         <div className="relative z-10 flex flex-col gap-6 sm:gap-8 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D8FF3E]/35 bg-[#D8FF3E]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#EAFCCB] sm:px-3.5 sm:text-xs sm:tracking-[0.25em]">
-              <Swords size={13} className="text-[#D8FF3E]" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#A89FFF] sm:px-3.5 sm:text-xs sm:tracking-[0.25em]">
+              <Swords size={13} className="text-[var(--accent)]" />
               Battle Arena Command Center
             </div>
 
             <h1 className="max-w-[14ch] text-[2rem] font-black leading-[1.05] tracking-[-0.045em] text-white sm:max-w-none sm:text-4xl md:text-5xl lg:text-6xl">
-              Competitive programming for <span className="text-[#D8FF3E]">serious learners</span>
+              Competitive programming for <span className="text-[var(--accent)]">serious learners</span>
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#A1A1AA] sm:mt-4 sm:text-base md:text-lg">
@@ -108,7 +108,7 @@ export default function BattleArenaCommandCenter({
             <button
               type="button"
               onClick={() => router.push("/battle/solo?mode=mcq")}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#D8FF3E]/40 bg-[#D8FF3E] px-4 py-3 text-sm font-bold text-[#101010] transition-colors hover:bg-[#EAFCCB] active:translate-y-0 sm:w-auto sm:gap-2.5 sm:rounded-2xl sm:px-6 sm:py-3.5 sm:shadow-[0_10px_30px_rgba(216,255,62,0.18)]"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)] px-4 py-3 text-sm font-bold text-[#101010] transition-colors hover:bg-[#A89FFF] active:translate-y-0 sm:w-auto sm:gap-2.5 sm:rounded-2xl sm:px-6 sm:py-3.5 sm:shadow-[0_10px_30px_rgba(139,124,255,0.18)]"
             >
               <BookOpen size={16} />
               Start MCQ Practice
@@ -117,18 +117,18 @@ export default function BattleArenaCommandCenter({
             <button
               type="button"
               onClick={() => router.push("/battle/solo?mode=coding")}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#D8FF3E]/30 bg-[#101010] px-4 py-3 text-sm font-bold text-[#F5F5F5] transition hover:border-[#D8FF3E]/60 hover:bg-[#151515] active:translate-y-0 sm:w-auto sm:gap-2.5 sm:rounded-2xl sm:px-6 sm:py-3.5"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/30 bg-[#101010] px-4 py-3 text-sm font-bold text-[#F5F5F5] transition hover:border-[var(--accent)]/60 hover:bg-[#151515] active:translate-y-0 sm:w-auto sm:gap-2.5 sm:rounded-2xl sm:px-6 sm:py-3.5"
             >
-              <Code2 size={16} className="text-[#D8FF3E]" />
+              <Code2 size={16} className="text-[var(--accent)]" />
               Start Coding Battle
             </button>
 
             <button
               type="button"
               onClick={() => router.push("/battle/lobby")}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#252525] bg-[#101010] px-4 py-3 text-sm font-bold text-[#E4E4E7] transition hover:border-[#D8FF3E]/40 hover:text-[#F5F5F5] sm:w-auto sm:rounded-2xl sm:px-5 sm:py-3.5"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#252525] bg-[#101010] px-4 py-3 text-sm font-bold text-[#E4E4E7] transition hover:border-[var(--accent)]/40 hover:text-[#F5F5F5] sm:w-auto sm:rounded-2xl sm:px-5 sm:py-3.5"
             >
-              <Users size={16} className="text-[#D8FF3E]" />
+              <Users size={16} className="text-[var(--accent)]" />
               1v1 Matchmaking
             </button>
           </div>
@@ -150,9 +150,9 @@ export default function BattleArenaCommandCenter({
             <Link
               key={item.label}
               href={item.href}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#252525] bg-[#0B0B0B] px-4 py-2 text-xs font-semibold text-[#A1A1AA] transition hover:border-[#D8FF3E]/40 hover:bg-[#101010] hover:text-[#F5F5F5]"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#252525] bg-[#0B0B0B] px-4 py-2 text-xs font-semibold text-[#A1A1AA] transition hover:border-[var(--accent)]/40 hover:bg-[#101010] hover:text-[#F5F5F5]"
             >
-              <Icon size={14} className="text-[#D8FF3E]" />
+              <Icon size={14} className="text-[var(--accent)]" />
               {item.label}
             </Link>
           );
@@ -188,7 +188,7 @@ export default function BattleArenaCommandCenter({
         >
           <div className="flex min-h-10 flex-wrap items-start justify-between gap-2 sm:items-center">
             <span className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-[#A1A1AA] sm:text-xs sm:tracking-[0.2em]">Verified XP & Level</span>
-            <span className="rounded-full border border-[#D8FF3E]/40 bg-[#D8FF3E]/10 px-2 py-0.5 text-[9px] font-bold text-[#D8FF3E] sm:px-2.5 sm:text-[10px]">
+            <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2 py-0.5 text-[9px] font-bold text-[var(--accent)] sm:px-2.5 sm:text-[10px]">
               Level {userStats.level ?? (profileLoadFailed ? "Unavailable" : "—")}
             </span>
           </div>
@@ -200,7 +200,7 @@ export default function BattleArenaCommandCenter({
           </div>
           <div className="mt-2 h-1.5 w-full rounded-full bg-[#1a1a1a] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#D8FF3E] transition-all duration-500"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
               style={{ width: `${levelProgressPercent}%` }}
             />
           </div>
@@ -219,7 +219,7 @@ export default function BattleArenaCommandCenter({
         >
           <div className="flex min-h-10 items-start justify-between gap-2 sm:items-center">
             <span className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-[#A1A1AA] sm:text-xs sm:tracking-[0.2em]">Battles Completed</span>
-            <div className="rounded-xl border border-[#D8FF3E]/40 bg-[#D8FF3E]/10 p-1.5 text-[#D8FF3E]">
+            <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-1.5 text-[var(--accent)]">
               <Swords size={14} />
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function BattleArenaCommandCenter({
         >
           <div className="flex min-h-10 items-start justify-between gap-2 sm:items-center">
             <span className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-[#A1A1AA] sm:text-xs sm:tracking-[0.2em]">Placement Score</span>
-            <div className="rounded-xl border border-[#D8FF3E]/40 bg-[#D8FF3E]/10 p-1.5 text-[#D8FF3E]">
+            <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-1.5 text-[var(--accent)]">
               <Gauge size={14} />
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function BattleArenaCommandCenter({
       <section className="space-y-4">
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#D8FF3E]">Dominant Modes</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--accent)]">Dominant Modes</span>
             <h2 className="text-xl font-black text-white sm:text-2xl">Choose Your Battle Discipline</h2>
           </div>
           <span className="text-[11px] leading-relaxed text-slate-400 sm:text-xs">Question availability and rewards are determined by the server</span>
@@ -271,17 +271,17 @@ export default function BattleArenaCommandCenter({
             transition={{ duration: 0.2 }}
             className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#252525] bg-[#0b0b0b] p-4 sm:rounded-[28px] sm:p-7"
           >
-            <div className="absolute top-0 right-0 h-40 w-40 bg-[#D8FF3E]/10 rounded-full blur-3xl group-hover:bg-[#D8FF3E]/20 transition-all duration-500" />
+            <div className="absolute top-0 right-0 h-40 w-40 bg-[var(--accent)]/10 rounded-full blur-3xl group-hover:bg-[var(--accent)]/20 transition-all duration-500" />
             
             <div>
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8FF3E]/35 bg-[#D8FF3E]/10 px-3 py-1 text-xs font-bold text-[#D8FF3E]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]">
                   <BookOpen size={13} />
                   Database-backed MCQ practice
                 </span>
               </div>
 
-              <h3 className="mt-5 text-2xl font-black text-white group-hover:text-[#D8FF3E] transition">
+              <h3 className="mt-5 text-2xl font-black text-white group-hover:text-[var(--accent)] transition">
                 MCQ Practice
               </h3>
 
@@ -295,7 +295,7 @@ export default function BattleArenaCommandCenter({
               <button
                 type="button"
                 onClick={() => router.push("/battle/solo?mode=mcq")}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D8FF3E] px-6 py-3.5 text-sm font-bold text-[#101010] shadow-[0_10px_30px_rgba(216,255,62,0.28)] transition hover:brightness-105 active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[#101010] shadow-[0_10px_30px_rgba(139,124,255,0.28)] transition hover:brightness-105 active:scale-[0.99]"
               >
                 Launch MCQ Practice
                 <ArrowRight size={16} />
@@ -309,11 +309,11 @@ export default function BattleArenaCommandCenter({
             transition={{ duration: 0.2 }}
             className="group relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-[#252525] bg-[#101010] p-4 sm:rounded-[28px] sm:p-7"
           >
-            <div className="absolute top-0 right-0 h-40 w-40 bg-[#D8FF3E]/10 rounded-full blur-3xl group-hover:bg-[#D8FF3E]/20 transition-all duration-500" />
+            <div className="absolute top-0 right-0 h-40 w-40 bg-[var(--accent)]/10 rounded-full blur-3xl group-hover:bg-[var(--accent)]/20 transition-all duration-500" />
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 px-3 py-1 text-xs font-bold text-[#D8FF3E]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]">
                   <Code2 size={13} />
                   Competitive DSA IDE
                 </span>
@@ -322,7 +322,7 @@ export default function BattleArenaCommandCenter({
                 </span>
               </div>
 
-              <h3 className="mt-5 text-2xl font-black text-white group-hover:text-[#D8FF3E] transition">
+              <h3 className="mt-5 text-2xl font-black text-white group-hover:text-[var(--accent)] transition">
                 Coding Battle Arena
               </h3>
 
@@ -337,7 +337,7 @@ export default function BattleArenaCommandCenter({
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950/40 p-2.5">
                   <p className="text-[10px] uppercase text-slate-400">Judge</p>
-                  <p className="mt-1 font-bold text-[#D8FF3E]">Authoritative</p>
+                  <p className="mt-1 font-bold text-[var(--accent)]">Authoritative</p>
                 </div>
               </div>
             </div>
@@ -346,7 +346,7 @@ export default function BattleArenaCommandCenter({
               <button
                 type="button"
                 onClick={() => router.push("/battle/solo?mode=coding")}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#D8FF3E] px-6 py-3.5 text-sm font-bold text-[#101010] shadow-[0_10px_30px_rgba(216,255,62,0.28)] transition hover:brightness-105 active:scale-[0.99]"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] px-6 py-3.5 text-sm font-bold text-[#101010] shadow-[0_10px_30px_rgba(139,124,255,0.28)] transition hover:brightness-105 active:scale-[0.99]"
               >
                 Launch Coding Battle
                 <ArrowRight size={16} />
@@ -361,7 +361,7 @@ export default function BattleArenaCommandCenter({
         <div className="flex flex-col justify-between rounded-[24px] border border-[#252525] bg-[#101010] p-4 sm:rounded-[28px] sm:p-6">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 px-3 py-1 text-xs font-bold text-[#D8FF3E]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]">
                 <Users size={12} />
                 Live Matchmaking
               </div>
@@ -381,7 +381,7 @@ export default function BattleArenaCommandCenter({
             <button
               type="button"
               onClick={() => router.push("/battle/lobby")}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 px-4 py-2 text-xs font-bold text-[#EAFCCB] transition hover:bg-[#D8FF3E]/20 hover:text-[#101010] sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-2 text-xs font-bold text-[#A89FFF] transition hover:bg-[var(--accent)]/20 hover:text-[#101010] sm:w-auto"
             >
               Open Matchmaking
               <ArrowRight size={13} />
@@ -430,10 +430,10 @@ export default function BattleArenaCommandCenter({
         >
           <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#D8FF3E]">Verified Skill Signals</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--accent)]">Verified Skill Signals</p>
               <h3 className="mt-1 text-xl font-black text-white sm:text-2xl">Placement Competency Matrix</h3>
             </div>
-            <div className="rounded-full border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#D8FF3E]">
+            <div className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
               {loading ? "Syncing" : "Server Verified"}
             </div>
           </div>
@@ -456,11 +456,11 @@ export default function BattleArenaCommandCenter({
                       <span className="font-semibold text-white">{skill.skill}</span>
                       {skill.verified ? <ShieldCheck size={14} className="text-emerald-400" /> : null}
                     </div>
-                    <span className="font-bold text-[#D8FF3E]">{skill.score}%</span>
+                    <span className="font-bold text-[var(--accent)]">{skill.score}%</span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#D8FF3E] transition-all duration-500"
+                      className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
                       style={{ width: `${Math.max(6, Math.min(100, skill.score))}%` }}
                     />
                   </div>
@@ -516,8 +516,8 @@ export default function BattleArenaCommandCenter({
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-[#D8FF3E]/20 bg-[#D8FF3E]/10 p-4">
-            <div className="flex items-center gap-2 text-[#D8FF3E] text-xs font-bold uppercase tracking-wider">
+          <div className="mt-6 rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/10 p-4">
+            <div className="flex items-center gap-2 text-[var(--accent)] text-xs font-bold uppercase tracking-wider">
               <Flame size={14} />
               <span>Recommended Next Move</span>
             </div>
@@ -530,7 +530,7 @@ export default function BattleArenaCommandCenter({
               <button
                 type="button"
                 onClick={() => router.push("/battle/solo?mode=mcq")}
-                className="rounded-xl bg-[#D8FF3E]/15 border border-[#D8FF3E]/30 px-3 py-1.5 text-xs font-bold text-[#EAFCCB] hover:bg-[#D8FF3E]/25 transition"
+                className="rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 px-3 py-1.5 text-xs font-bold text-[#A89FFF] hover:bg-[var(--accent)]/25 transition"
               >
                 Target with MCQ Practice →
               </button>
@@ -543,13 +543,13 @@ export default function BattleArenaCommandCenter({
       <section className="rounded-[28px] border border-white/10 bg-[#0b1220]/90 p-6">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#D8FF3E]">Activity Log</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[var(--accent)]">Activity Log</p>
             <h3 className="mt-1 text-2xl font-black text-white">Recent Battle Activity</h3>
           </div>
           <button
             type="button"
             onClick={() => router.push("/analytics")}
-            className="text-xs font-semibold text-[#D8FF3E] hover:text-[#EAFCCB] transition"
+            className="text-xs font-semibold text-[var(--accent)] hover:text-[#A89FFF] transition"
           >
             View Full Analytics →
           </button>
@@ -570,14 +570,14 @@ export default function BattleArenaCommandCenter({
               <button
                 type="button"
                 onClick={() => router.push("/battle/solo?mode=mcq")}
-                className="rounded-xl bg-[#D8FF3E] px-4 py-2 text-xs font-bold text-[#101010] hover:bg-[#EAFCCB] transition"
+                className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[#101010] hover:bg-[#A89FFF] transition"
               >
                 Play MCQ Practice
               </button>
               <button
                 type="button"
                 onClick={() => router.push("/battle/solo?mode=coding")}
-                className="rounded-xl bg-[#D8FF3E] px-4 py-2 text-xs font-bold text-[#101010] hover:bg-[#EAFCCB] transition"
+                className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-bold text-[#101010] hover:bg-[#A89FFF] transition"
               >
                 Play Coding Battle
               </button>

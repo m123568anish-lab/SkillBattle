@@ -173,6 +173,7 @@ async def _get_or_create_clerk_user(
 async def _get_or_create_neon_user(
     db: AsyncSession,
     claims: dict,
+    account_type: str = "STUDENT",
 ) -> User:
     """Link a verified Neon subject to a local application user."""
     from sqlalchemy import select
@@ -197,6 +198,8 @@ async def _get_or_create_neon_user(
         raise NeonAuthenticationError("A Neon Auth email is required to link this account.")
     email = email.strip().lower()
     email_verified = claims.get("email_verified") is True
+    if account_type not in {"STUDENT", "COLLEGE", "COMPANY"}:
+        raise NeonAuthenticationError("Unsupported account type.")
     user = await user_repository.get_by_email(db, email)
     if user is not None:
         if not email_verified:
@@ -223,6 +226,10 @@ async def _get_or_create_neon_user(
     if await user_repository.get_by_username(db, username):
         username = f"{username[:24]}_{secrets.token_hex(3)}"[:30]
 
+    requested_role = {
+        "COLLEGE": "COLLEGE_ADMIN",
+        "COMPANY": "COMPANY_ADMIN",
+    }.get(account_type)
     user = User(
         neon_user_id=neon_user_id,
         username=username,
@@ -230,11 +237,12 @@ async def _get_or_create_neon_user(
         full_name=full_name[:120],
         password_hash=await hash_password_async(secrets.token_urlsafe(32)),
         role="student",
-        account_type="STUDENT",
-        status="ACTIVE",
+        account_type=account_type,
+        requested_role=requested_role,
+        status="ACTIVE" if account_type == "STUDENT" and email_verified else "PENDING_VERIFICATION",
         avatar_url=avatar,
         is_active=True,
-        is_verified=True,
+        is_verified=email_verified,
         onboarding_completed=False,
     )
     from app.models.user_stats import UserSettings, UserStats

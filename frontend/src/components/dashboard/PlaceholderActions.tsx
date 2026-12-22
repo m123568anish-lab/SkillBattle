@@ -37,7 +37,7 @@ export default function PlaceholderActions({ actions }: PlaceholderActionsProps)
             className="rounded-[24px] border border-[#252525] bg-[#101010] p-6"
           >
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D8FF3E]/25 bg-[#D8FF3E]/10 text-[#D8FF3E]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 text-[var(--accent)]">
                 <Icon className="h-6 w-6" />
               </div>
 
@@ -51,7 +51,7 @@ export default function PlaceholderActions({ actions }: PlaceholderActionsProps)
               <button
                 type="button"
                 onClick={() => router.push(action.href)}
-                className="inline-flex min-h-11 w-full items-center justify-between rounded-xl bg-[#D8FF3E] px-4 py-2.5 text-sm font-bold text-[#101010] transition hover:bg-[#EAFCCB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8FF3E]"
+                className="inline-flex min-h-11 w-full items-center justify-between rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-[#101010] transition hover:bg-[#A89FFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 Explore
                 <ArrowRight size={18} className="ml-2" />

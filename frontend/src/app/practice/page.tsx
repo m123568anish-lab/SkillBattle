@@ -29,6 +29,7 @@ import {
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
+  const authLoading = useAuthStore((state) => state.loading);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -52,6 +53,13 @@ function PracticeHomeContent() {
   };
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user || user.resolved_role !== "student") {
+      setLoading(false);
+      setLoadError("Practice metrics are available to signed-in student accounts.");
+      return;
+    }
+
     let active = true;
 
     async function loadData() {
@@ -87,7 +95,7 @@ function PracticeHomeContent() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authLoading, user]);
 
   const firstName = user?.full_name ? user.full_name.split(" ")[0] : "Learner";
   const metricValue = (value: string | number) => loading || loadError ? "—" : value;

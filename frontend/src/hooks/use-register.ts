@@ -4,16 +4,22 @@ import { useState } from "react";
 import { useAuthStore } from "@/store/authStore";
 import { authClient } from "@/lib/auth/client";
 import type { RegisterFormData } from "@/lib/validation";
+import {
+    provisionPendingNeonProfile,
+    savePendingNeonRegistration,
+    type RegistrationAccountType,
+} from "@/services/auth.service";
 
 export function useRegister() {
 
     const [loading, setLoading] = useState(false);
 
-    async function signUp(data: RegisterFormData) {
+    async function signUp(data: RegisterFormData, accountType: RegistrationAccountType) {
 
         setLoading(true);
 
         try {
+            savePendingNeonRegistration(data.email, accountType);
             const result = await authClient.signUp.email({
                 name: data.name,
                 email: data.email,
@@ -29,10 +35,7 @@ export function useRegister() {
             }
 
             if (sessionResult.data?.user) {
-                // Neon Auth owns identity, while Qubira's backend owns the
-                // application profile and role. Resolve /auth/me once while
-                // the Neon bearer session is active so the local users row is
-                // created before signing out of the post-registration session.
+                await provisionPendingNeonProfile(sessionResult.data.user.email);
                 await useAuthStore.getState().loadUser(`neon:${sessionResult.data.user.id}`);
                 await useAuthStore.getState().logout();
             } else {

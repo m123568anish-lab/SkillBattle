@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import QubiraLogo from "@/components/brand/QubiraLogo";
 
 export const metadata: Metadata = {
-  title: "Help and FAQ | Qubira",
+  title: "Help and FAQ",
   description: "Answers about Qubira accounts, coding practice, battles, assessments, AI features, privacy, and organization workflows.",
   alternates: { canonical: "/faq" },
   openGraph: { title: "Qubira Help and FAQ", description: "Answers about using Qubira across student, college, and company workflows." },

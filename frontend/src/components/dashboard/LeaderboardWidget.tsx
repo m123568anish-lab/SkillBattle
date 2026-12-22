@@ -51,10 +51,10 @@ export default function LeaderboardWidget() {
           {leaderboard.slice(0, 10).map((user, index) => (
             <li
               key={user.user_id || index}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#252525] bg-[#0B0B0B] px-4 py-3 transition-colors hover:border-[#D8FF3E]/20"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#252525] bg-[#0B0B0B] px-4 py-3 transition-colors hover:border-[var(--accent)]/20"
             >
               <div className="flex items-center gap-4">
-                <span className="w-8 text-center font-bold tabular-nums text-[#D8FF3E]">
+                <span className="w-8 text-center font-bold tabular-nums text-[var(--accent)]">
                   #{index + 1}
                 </span>
                 <div className="min-w-0">
@@ -66,7 +66,7 @@ export default function LeaderboardWidget() {
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 font-semibold tabular-nums text-[#D8FF3E]">
+              <span className="shrink-0 font-semibold tabular-nums text-[var(--accent)]">
                 {formatDashboardNumber(user.xp)} XP
               </span>
             </li>

@@ -51,7 +51,7 @@ export default function AuthLayout({
         aria-hidden="true"
         className="pointer-events-none fixed -top-40 right-1/4 h-[500px] w-[500px] rounded-full blur-[140px] opacity-20"
         style={{
-          background: "radial-gradient(circle, var(--accent,#D8FF3E) 0%, transparent 70%)",
+          background: "radial-gradient(circle, var(--accent,#8B7CFF) 0%, transparent 70%)",
         }}
       />
 
@@ -62,7 +62,7 @@ export default function AuthLayout({
           <ThemeToggle />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-elevated,#0D0D0D)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary,#999999)] transition hover:border-[var(--accent,#D8FF3E)]/40 hover:text-[var(--text-primary,#F5F5F5)]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-elevated,#0D0D0D)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-secondary,#999999)] transition hover:border-[var(--accent,#8B7CFF)]/40 hover:text-[var(--text-primary,#F5F5F5)]"
           >
             Home <ArrowRight size={13} />
           </Link>
@@ -78,7 +78,7 @@ export default function AuthLayout({
             <QubiraLogo variant="full" size="md" href="/" showTagline />
             <Link
               href="/"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-elevated,#0D0D0D)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary,#999999)] transition hover:border-[var(--accent,#D8FF3E)]/40 hover:text-[var(--text-primary,#F5F5F5)]"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-elevated,#0D0D0D)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary,#999999)] transition hover:border-[var(--accent,#8B7CFF)]/40 hover:text-[var(--text-primary,#F5F5F5)]"
             >
               Explore platform <ArrowRight size={14} />
             </Link>
@@ -86,7 +86,7 @@ export default function AuthLayout({
 
           {/* Center Editorial Column */}
           <div className="relative z-10 my-auto max-w-lg py-12">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#D8FF3E)]">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--accent-strong,#8B7CFF)]">
               <Sparkles size={12} />
               {eyebrow}
             </div>
@@ -107,7 +107,7 @@ export default function AuthLayout({
                   className="group flex items-center justify-between gap-4 rounded-2xl border border-[var(--border-default,#202022)] bg-[var(--surface-elevated,#0D0D0D)] p-3.5 transition-all duration-200 hover:border-[var(--border-focus,#38383c)]"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] text-[var(--accent,#D8FF3E)] transition-colors group-hover:border-[var(--accent,#D8FF3E)]/40">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] text-[var(--accent,#8B7CFF)] transition-colors group-hover:border-[var(--accent,#8B7CFF)]/40">
                       <Icon size={18} />
                     </span>
                     <div>
@@ -124,7 +124,7 @@ export default function AuthLayout({
 
             {/* Platform Trust Note */}
             <div className="mt-8 flex items-center gap-2 text-xs text-[var(--text-muted,#777777)]">
-              <ShieldCheck size={14} className="text-[var(--accent,#D8FF3E)]" />
+              <ShieldCheck size={14} className="text-[var(--accent,#8B7CFF)]" />
               <span>Enterprise encrypted sessions · High-concurrency battle execution engine</span>
             </div>
           </div>

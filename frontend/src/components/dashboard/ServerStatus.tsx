@@ -61,12 +61,12 @@ export default function ServerStatus() {
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D8FF3E]/25 bg-[#D8FF3E]/10">
-            <Activity className="h-5 w-5 text-[#D8FF3E]" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/10">
+            <Activity className="h-5 w-5 text-[var(--accent)]" />
           </div>
           <div>
             <h3 className="text-base font-bold text-[#F5F5F5]">Server Status</h3>
-            <p className="text-xs text-[#A1A1AA]">SkillBattle API</p>
+            <p className="text-xs text-[#A1A1AA]">Qubira API</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -121,14 +121,14 @@ export default function ServerStatus() {
       {/* Stats Row */}
       <div className="grid grid-cols-3 gap-3 mb-5">
         <div className="rounded-2xl bg-white/5 border border-white/5 p-3 text-center">
-          <Wifi className="mx-auto mb-1 h-3.5 w-3.5 text-[#D8FF3E]" />
+          <Wifi className="mx-auto mb-1 h-3.5 w-3.5 text-[var(--accent)]" />
           <p className="text-lg font-black text-white">
             {responseTime != null ? `${responseTime}ms` : "—"}
           </p>
           <p className="text-[10px] uppercase tracking-widest text-slate-500 mt-0.5">Response</p>
         </div>
         <div className="rounded-2xl bg-white/5 border border-white/5 p-3 text-center">
-          <Activity className="mx-auto mb-1 h-3.5 w-3.5 text-[#D8FF3E]" />
+          <Activity className="mx-auto mb-1 h-3.5 w-3.5 text-[var(--accent)]" />
           <p className="text-lg font-black text-white">
             {isChecking ? "…" : isOnline ? "Reachable" : "Unavailable"}
           </p>

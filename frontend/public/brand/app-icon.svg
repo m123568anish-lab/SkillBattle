@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Qubira app icon</title>
+  <defs>
+    <linearGradient id="qubira-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#8B7CFF"/>
+      <stop offset=".54" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#45D6E8"/>
+    </linearGradient>
+    <linearGradient id="qubira-surface" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#192231"/>
+      <stop offset="1" stop-color="#090B10"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#qubira-surface)"/>
+  <rect x="1" y="1" width="254" height="254" rx="59" stroke="#253044" stroke-width="2"/>
+  <g transform="translate(36 36) scale(2.875)">
+    <path d="M22 6h16l20 20v12L40 56H24L6 38V22L22 6Zm1 10-11 11v9l14 14h13l11-11v-9L34 16H23Z" fill="url(#qubira-gradient)" fill-rule="evenodd" clip-rule="evenodd"/>
+    <path d="m37 37 19 19" stroke="url(#qubira-gradient)" stroke-width="7" stroke-linecap="square"/>
+  </g>
+</svg>

@@ -451,7 +451,7 @@ export default function SettingsPage() {
         {/* Settings Sidebar Tabs */}
         <aside className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-3 shadow-2xl shadow-black/50 self-start">
           <div className="p-3 mb-2 border-b border-white/[0.06]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#D8FF3E)]">Settings Center</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#8B7CFF)]">Settings Center</p>
             <h2 className="text-lg font-black text-white">Preferences</h2>
           </div>
           <nav className="space-y-1">
@@ -464,15 +464,15 @@ export default function SettingsPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all duration-150 ${
                     active
-                      ? "bg-[var(--accent,#D8FF3E)]/10 border border-[var(--accent,#D8FF3E)]/30 text-[var(--accent,#D8FF3E)] font-bold shadow-md shadow-[var(--accent,#D8FF3E)]/5"
+                      ? "bg-[var(--accent,#8B7CFF)]/10 border border-[var(--accent,#8B7CFF)]/30 text-[var(--accent,#8B7CFF)] font-bold shadow-md shadow-[var(--accent,#8B7CFF)]/5"
                       : "text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-200"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[var(--accent,#D8FF3E)]" : "text-slate-500"}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[var(--accent,#8B7CFF)]" : "text-slate-500"}`} />
                   <div className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold tracking-wide truncate">{tab.label}</span>
                   </div>
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent,#D8FF3E)]" />}
+                  {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent,#8B7CFF)]" />}
                 </button>
               );
             })}
@@ -639,7 +639,7 @@ export default function SettingsPage() {
                     </div>
                   )}
 
-                  {notifSaving && <p className="text-xs text-[var(--accent,#D8FF3E)]">Saving notification preference...</p>}
+                  {notifSaving && <p className="text-xs text-[var(--accent,#8B7CFF)]">Saving notification preference...</p>}
                 </div>
               </motion.section>
             )}
@@ -715,7 +715,7 @@ export default function SettingsPage() {
                   )}
 
                   {sharingSaving && (
-                    <p className="text-xs text-[var(--accent,#D8FF3E)]">Saving privacy settings...</p>
+                    <p className="text-xs text-[var(--accent,#8B7CFF)]">Saving privacy settings...</p>
                   )}
                 </div>
               </motion.section>
@@ -791,7 +791,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={handlePasswordChange}
                       disabled={passwordLoading || !currentPassword || !newPassword}
-                      className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-[var(--accent,#D8FF3E)] px-5 py-2.5 text-xs font-bold text-slate-950 transition disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-[var(--accent,#8B7CFF)] px-5 py-2.5 text-xs font-bold text-slate-950 transition disabled:opacity-40"
                     >
                       <Lock size={14} />
                       <span>{passwordLoading ? "Updating..." : "Update Password"}</span>
@@ -900,7 +900,7 @@ export default function SettingsPage() {
                           type="button"
                           onClick={verifyTwoFactor}
                           disabled={twoFactorLoading || twoFactorCode.length !== 6}
-                          className="rounded-xl bg-cyan-500 hover:bg-[var(--accent,#D8FF3E)] px-4 py-2 text-xs font-bold text-slate-950 transition disabled:opacity-40"
+                          className="rounded-xl bg-cyan-500 hover:bg-[var(--accent,#8B7CFF)] px-4 py-2 text-xs font-bold text-slate-950 transition disabled:opacity-40"
                         >
                           {twoFactorLoading ? "Verifying..." : "Confirm & Activate"}
                         </button>
@@ -1018,7 +1018,7 @@ export default function SettingsPage() {
                     {/* Primary Email */}
                     <div className="flex items-center justify-between p-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-[var(--accent,#D8FF3E)] font-bold">
+                        <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-[var(--accent,#8B7CFF)] font-bold">
                           @
                         </div>
                         <div>

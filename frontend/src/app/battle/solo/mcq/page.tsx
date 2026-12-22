@@ -103,7 +103,7 @@ function SoloBattleMCQContent() {
           <XCircle className="mx-auto h-8 w-8 text-[#F08A7A]" />
           <h1 className="mt-4 text-2xl font-black">Battle unavailable</h1>
           <p role="alert" className="mt-2 text-sm text-[#A1A1AA]">{error}</p>
-          <Link href="/battle/solo" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#D8FF3E] px-4 py-2 text-sm font-bold text-[#101010]">
+          <Link href="/battle/solo" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[#101010]">
             Return to solo battles
           </Link>
         </div>
@@ -120,7 +120,7 @@ function BattleCreationLoading() {
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-4xl items-center justify-center px-4 py-8">
       <div className="w-full max-w-md rounded-[24px] border border-[#252525] bg-[#101010] p-6 text-center text-[#F5F5F5]">
-        <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#D8FF3E]" />
+        <Loader2 className="mx-auto h-7 w-7 animate-spin text-[var(--accent)]" />
         <p className="mt-4 text-sm font-semibold">Creating your MCQ battle room…</p>
       </div>
     </main>

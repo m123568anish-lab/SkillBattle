@@ -157,7 +157,7 @@ export default function TopNavbar({
           title="Dashboard"
           className="inline-flex min-w-0 shrink-0 items-center rounded-lg px-1 py-1 text-left transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] sm:hidden"
         >
-          <span className="text-sm font-black tracking-[0.12em] text-[var(--text-primary)]">QUBIRA</span>
+          <QubiraLogo variant="full" size="sm" />
         </Link>
         <Link
           href={logoHref}

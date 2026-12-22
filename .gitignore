@@ -89,9 +89,17 @@ htmlcov/
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 backups/
 .neon
+.vercel/
+
+# Private keys and local certificate material
+*.pem
+*.key
+*.p12
+*.pfx
 
 .next-playwright*/
 test-results/

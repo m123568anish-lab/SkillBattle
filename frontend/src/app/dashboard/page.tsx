@@ -465,7 +465,7 @@ function WeeklyActivityPanel({
                         title={`${item.xp.toLocaleString()} XP`}
                         className={`w-full rounded-lg transition-all duration-300 ${
                           item.xp > 0
-                            ? "bg-[var(--accent)] shadow-[0_0_10px_rgba(216,255,62,0.35)]"
+                            ? "bg-[var(--accent)] shadow-[0_0_10px_rgba(139,124,255,0.35)]"
                             : "bg-[var(--surface-subtle)]"
                         }`}
                         style={{ height: `${height}%` }}

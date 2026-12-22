@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { useId } from "react";
 import Link from "next/link";
 
 export interface QubiraLogoProps {
@@ -10,9 +10,25 @@ export interface QubiraLogoProps {
   showTagline?: boolean;
   portalBadge?: string;
   className?: string;
+  tone?: "default" | "white" | "dark";
 }
 
-export function QubiraIcon({ size = 32, className = "" }: { size?: number; className?: string }) {
+const symbolPath =
+  "M22 6h16l20 20v12L40 56H24L6 38V22L22 6Zm1 10-11 11v9l14 14h13l11-11v-9L34 16H23Z";
+
+export function QubiraIcon({
+  size = 32,
+  className = "",
+  tone = "default",
+}: {
+  size?: number;
+  className?: string;
+  tone?: "default" | "white" | "dark";
+}) {
+  const gradientId = useId().replace(/:/g, "");
+  const monochrome = tone !== "default";
+  const foreground = tone === "white" ? "#F4F6FC" : "#090B10";
+
   return (
     <svg
       width={size}
@@ -23,37 +39,25 @@ export function QubiraIcon({ size = 32, className = "" }: { size?: number; class
       aria-hidden="true"
       className={`shrink-0 transition-transform duration-200 group-hover:scale-105 ${className}`}
     >
-      <rect
-        x="3"
-        y="3"
-        width="58"
-        height="58"
-        rx="17"
-        fill="var(--surface-elevated)"
-        stroke="var(--border-default)"
-        strokeWidth="1.5"
+      <defs>
+        <linearGradient id={gradientId} x1="7" y1="8" x2="57" y2="56" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#8B7CFF" />
+          <stop offset=".54" stopColor="#5B8CFF" />
+          <stop offset="1" stopColor="#45D6E8" />
+        </linearGradient>
+      </defs>
+      <path
+        d={symbolPath}
+        fill={monochrome ? foreground : `url(#${gradientId})`}
+        fillRule="evenodd"
+        clipRule="evenodd"
       />
       <path
-        d="M43.1 45.7A18.5 18.5 0 1 1 49 32"
-        stroke="var(--accent-strong)"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="m37 37 19 19"
+        stroke={monochrome ? foreground : `url(#${gradientId})`}
+        strokeWidth="7"
+        strokeLinecap="square"
       />
-      <path
-        d="m25 25-7 7 7 7m14-14 7 7-7 7m-5-16-5 18"
-        stroke="var(--text-primary)"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m43 43 10 10"
-        stroke="var(--accent)"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-      />
-      <circle cx="49" cy="15" r="2.5" fill="var(--accent)" />
     </svg>
   );
 }
@@ -65,49 +69,47 @@ export function QubiraLogo({
   showTagline = false,
   portalBadge,
   className = "",
+  tone = "default",
 }: QubiraLogoProps) {
-  const iconSizeMap = {
-    sm: 24,
-    md: 32,
-    lg: 40,
-    xl: 52,
-  };
-
+  const iconSizeMap = { sm: 30, md: 38, lg: 48, xl: 60 };
   const textStyleMap = {
     sm: "text-sm",
     md: "text-base",
     lg: "text-xl",
     xl: "text-3xl",
   };
+  const wordmarkColor = tone === "white"
+    ? "text-[#F4F6FC]"
+    : tone === "dark"
+      ? "text-[#090B10]"
+      : "text-[var(--text-primary)]";
 
   const content = (
-    <div className={`group inline-flex items-center gap-2.5 select-none ${className}`}>
+    <span className={`group inline-flex items-center gap-2.5 select-none ${className}`}>
       {variant !== "wordmark" && (
-        <QubiraIcon size={iconSizeMap[size]} />
+        <QubiraIcon size={iconSizeMap[size]} tone={tone} />
       )}
 
       {variant !== "icon" && (
-        <div className="flex flex-col leading-none">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`font-black tracking-[0.12em] text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-strong)] ${textStyleMap[size]}`}
-            >
+        <span className="flex flex-col leading-none">
+          <span className="flex items-center gap-1.5">
+            <span className={`font-black tracking-[0.16em] transition-colors group-hover:text-[var(--accent-strong)] ${textStyleMap[size]} ${wordmarkColor}`}>
               QUBIRA
             </span>
             {portalBadge && (
-              <span className="rounded-sm bg-[var(--accent)]/15 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[var(--accent-strong)] border border-[var(--border-default)]">
+              <span className="rounded border border-[var(--border-default)] bg-[var(--accent)]/10 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[var(--accent-strong)]">
                 {portalBadge}
               </span>
             )}
-          </div>
+          </span>
           {showTagline && (
-            <span className="mt-1 text-[9px] font-semibold tracking-[0.18em] uppercase text-[var(--text-muted)]">
+            <span className="mt-1.5 text-[9px] font-semibold tracking-[0.18em] uppercase text-[var(--text-muted)]">
               Learn. Build. Compete.
             </span>
           )}
-        </div>
+        </span>
       )}
-    </div>
+    </span>
   );
 
   if (href) {
