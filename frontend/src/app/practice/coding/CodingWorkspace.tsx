@@ -19,6 +19,70 @@ import {
   type PublicCase,
 } from "@/services/practice.service";
 
+const SOURCE_EXTENSIONS: Record<string, string> = {
+  python: "py", javascript: "js", cpp: "cpp", java: "java",
+};
+
+function RunnerTools({ language, code }: { language: string; code: string }) {
+  const [revision, setRevision] = useState(0);
+  const [state, setState] = useState<"checking" | "ready" | "offline" | "unknown">("checking");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function probe() {
+      try {
+        const response = await fetch("/api/v1/compiler/health", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const health = await response.json();
+        if (controller.signal.aborted) return;
+        const available = health?.languages?.[language]?.available;
+        if (response.ok && available === true) setState("ready");
+        else if ((response.ok || response.status === 503) && available === false) setState("offline");
+        else setState("unknown");
+      } catch {
+        if (!controller.signal.aborted) setState("unknown");
+      }
+    }
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setState("unknown");
+    }, 8000);
+    void probe().finally(() => window.clearTimeout(timeout));
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [language, revision]);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Main." + SOURCE_EXTENSIONS[language];
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span aria-live="polite" className={state === "ready" ? "text-emerald-300" : state === "offline" ? "text-amber-200" : ""}>
+        {state === "checking" ? "Checking runner…" : state === "ready" ? "Runner ready" :
+          state === "offline" ? "Runner offline · keep editing or download" : "Runner status unknown"}
+      </span>
+      <button type="button" disabled={state === "checking"} className="text-cyan-300 underline disabled:opacity-50"
+        onClick={() => { setState("checking"); setRevision((v) => v + 1); }}>
+        Check again
+      </button>
+      <button type="button" disabled={!code.trim()} onClick={download}
+        className="text-slate-200 underline disabled:opacity-50">
+        Download code
+      </button>
+    </div>
+  );
+}
+
 const DEFAULT_STARTER_CODES: Record<string, string> = {
   python: `def solution():\n    # Read input from stdin\n    # line = input()\n    pass\n\nif __name__ == "__main__":\n    solution()\n`,
   javascript: `const fs = require("fs");\n\nfunction solution() {\n    const input = fs.readFileSync(0, "utf-8").trim();\n    // Parse input and print result\n}\nsolution();\n`,
@@ -931,6 +995,7 @@ function AccountEditorSession({
           <div ref={consoleBox} className="shrink-0">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
               <span aria-live="polite">{draft.info}</span>
+              {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
                 <span className="flex flex-wrap items-center gap-2 text-amber-200" role="status">
                   Older drafts on this browser are not linked to an account. Import only if they belong to you.
