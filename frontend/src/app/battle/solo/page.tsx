@@ -3,16 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import {
-  PageHeader,
-  BattleNav,
-} from "@/components/arena";
-import {
-  BookOpen,
-  Code2,
-  ShieldAlert,
-  Play,
-} from "lucide-react";
+import { PageHeader, BattleNav } from "@/components/arena";
+import { BookOpen, Code2, ShieldAlert, Play } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   clearBattleCreationKey,
@@ -22,11 +14,13 @@ import {
 
 export default function SoloBattleSelectionPage() {
   return (
-    <Suspense fallback={
-      <main className="mx-auto flex min-h-[100svh] max-w-3xl items-center justify-center px-4 py-8">
-        <p role="status">Loading solo challenges…</p>
-      </main>
-    }>
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-[100svh] max-w-3xl items-center justify-center px-4 py-8">
+          <p role="status">Loading solo challenges…</p>
+        </main>
+      }
+    >
       <SoloBattleSelectionContent />
     </Suspense>
   );
@@ -46,6 +40,7 @@ function SoloBattleSelectionContent() {
   // Coding Config state
   const [codingDifficulty, setCodingDifficulty] = useState("Medium");
   const [codingLanguage, setCodingLanguage] = useState("python");
+  const [judgeWarning, setJudgeWarning] = useState("");
   const [creatingBattle, setCreatingBattle] = useState(false);
   const [activeMode, setActiveMode] = useState<"mcq" | "coding">(
     preferredMode === "coding" ? "coding" : "mcq",
@@ -56,15 +51,16 @@ function SoloBattleSelectionContent() {
   }, [preferredMode]);
 
   const handleStartMcq = () => {
-    const topic = mcqCategory === "Algorithms & Data Structures"
-      ? "Algorithms"
-      : mcqCategory === "System Design & Caching"
-        ? "System Design"
-        : mcqCategory === "SQL & Database Internals"
-          ? "SQL"
-          : mcqCategory === "Web & JavaScript Core"
-            ? "JavaScript"
-            : mcqCategory;
+    const topic =
+      mcqCategory === "Algorithms & Data Structures"
+        ? "Algorithms"
+        : mcqCategory === "System Design & Caching"
+          ? "System Design"
+          : mcqCategory === "SQL & Database Internals"
+            ? "SQL"
+            : mcqCategory === "Web & JavaScript Core"
+              ? "JavaScript"
+              : mcqCategory;
 
     const params = new URLSearchParams({
       topic,
@@ -75,8 +71,32 @@ function SoloBattleSelectionContent() {
   };
 
   const handleStartCoding = async () => {
+    if (creatingBattle) return;
     setCreatingBattle(true);
+    setJudgeWarning("");
     try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/api/v1/compiler/health", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const health = await response.json();
+        if (
+          health?.languages?.[codingLanguage]?.available !== true &&
+          !(response.ok && !health?.languages && health?.status === "healthy")
+        ) {
+          setJudgeWarning("The judge is unavailable for this language. No match was created.");
+          return;
+        }
+      } catch {
+        setJudgeWarning("Could not reach the judge. No match was created.");
+        return;
+      } finally {
+        window.clearTimeout(timer);
+      }
+
       const request = {
         title: "Solo coding challenge",
         difficulty: codingDifficulty.toLowerCase(),
@@ -144,9 +164,12 @@ function SoloBattleSelectionContent() {
               </div>
 
               <div>
-                <h2 id="solo-mcq-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">MCQ Practice</h2>
+                <h2 id="solo-mcq-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">
+                  MCQ Practice
+                </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  Answer eligible questions from the database. Your submitted answers and qualifying rewards are saved to your account.
+                  Answer eligible questions from the database. Your submitted answers and qualifying
+                  rewards are saved to your account.
                 </p>
               </div>
 
@@ -204,7 +227,9 @@ function SoloBattleSelectionContent() {
                       className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[#D8FF3E]/60 focus:outline-none"
                     >
                       {[5, 10, 20].map((count) => (
-                        <option key={count} value={count}>{count}</option>
+                        <option key={count} value={count}>
+                          {count}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -254,9 +279,12 @@ function SoloBattleSelectionContent() {
               </div>
 
               <div>
-                <h2 id="solo-coding-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">Algorithmic Coding Battle</h2>
+                <h2 id="solo-coding-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">
+                  Algorithmic Coding Battle
+                </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  Solve LeetCode-style algorithmic challenges in our Monaco IDE. Run test cases against hidden unit tests and submit before the clock expires.
+                  Solve LeetCode-style algorithmic challenges in our Monaco IDE. Run test cases against
+                  hidden unit tests and submit before the clock expires.
                 </p>
               </div>
 
@@ -271,13 +299,14 @@ function SoloBattleSelectionContent() {
                     {[
                       { id: "python", label: "Python 3" },
                       { id: "javascript", label: "JavaScript" },
-                      { id: "cpp", label: "C++ 20" },
-                      { id: "java", label: "Java 17" },
+                      { id: "cpp", label: "C++" },
+                      { id: "java", label: "Java" },
                     ].map((lang) => (
                       <button
                         key={lang.id}
                         type="button"
                         aria-pressed={codingLanguage === lang.id}
+                        disabled={creatingBattle}
                         onClick={() => setCodingLanguage(lang.id)}
                         className={`min-h-11 rounded-xl border px-2 text-xs font-bold transition-colors ${
                           codingLanguage === lang.id
@@ -317,7 +346,17 @@ function SoloBattleSelectionContent() {
               </div>
             </div>
 
-            {/* Launch Coding Button */}
+            {judgeWarning && (
+              <div role="alert" className="rounded-xl bg-amber-300/10 p-4 text-sm text-amber-200">
+                <p>{judgeWarning} Retry below or choose another activity.</p>
+                <button type="button" onClick={handleStartMcq} className="mr-4 mt-3 underline">
+                  Start MCQ Practice
+                </button>
+                <button type="button" onClick={() => router.push("/battle")} className="underline">
+                  Back to warm-up
+                </button>
+              </div>
+            )}
             <div className="pt-4">
               <button
                 type="button"
@@ -326,7 +365,9 @@ function SoloBattleSelectionContent() {
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#D8FF3E] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#EAFCCB] disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-6 sm:py-4"
               >
                 <Play className="h-4 w-4 fill-current" />
-                <span>{creatingBattle ? "Creating battle..." : `Launch Coding IDE (${codingDifficulty})`}</span>
+                <span>
+                  {creatingBattle ? "Creating battle..." : `Launch Coding IDE (${codingDifficulty})`}
+                </span>
               </button>
             </div>
           </section>

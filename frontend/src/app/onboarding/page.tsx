@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
 import OnboardingLayout from "@/components/onboarding/OnboardingLayout";
-import ProgressStepper from "@/components/onboarding/ProgressStepper";
 import WelcomeStep from "@/components/onboarding/WelcomeStep";
 import LanguageStep from "@/components/onboarding/LanguageStep";
 import CompanyStep from "@/components/onboarding/CompanyStep";
@@ -16,14 +15,7 @@ import { useAuthStore } from "@/store/authStore";
 import { OnboardingRoadmapResult, saveOnboarding } from "@/services/onboarding.service";
 
 export default function OnboardingPage() {
-  const {
-    step,
-    data,
-    nextStep,
-    previousStep,
-    goToStep,
-    updateData,
-  } = useOnboarding();
+  const { step, isHydrated, data, nextStep, previousStep, goToStep, updateData } = useOnboarding();
   const updateUserPartial = useAuthStore((state) => state.updateUserPartial);
   const [roadmapResult, setRoadmapResult] = useState<OnboardingRoadmapResult | null>(null);
 
@@ -33,11 +25,14 @@ export default function OnboardingPage() {
     return result;
   }, [data, updateUserPartial]);
 
-  const finishRoadmapStep = useCallback((result: OnboardingRoadmapResult | null) => {
-    updateUserPartial({ onboarding_completed: true });
-    setRoadmapResult(result);
-    nextStep();
-  }, [nextStep, updateUserPartial]);
+  const finishRoadmapStep = useCallback(
+    (result: OnboardingRoadmapResult | null) => {
+      updateUserPartial({ onboarding_completed: true });
+      setRoadmapResult(result);
+      nextStep();
+    },
+    [nextStep, updateUserPartial],
+  );
 
   const retryRoadmap = useCallback(async () => {
     const result = await generateRoadmap();
@@ -45,10 +40,11 @@ export default function OnboardingPage() {
     return result;
   }, [generateRoadmap]);
 
+  if (!isHydrated) return <p role="status">Loading your plan…</p>;
   return (
     <OnboardingLayout
       step={step}
-      totalSteps={6}
+      totalSteps={7}
       onJumpToStep={(targetStep) => {
         if (targetStep <= step) {
           goToStep(targetStep);
@@ -63,19 +59,8 @@ export default function OnboardingPage() {
         dailyHours: data.dailyHours,
       }}
     >
-      <div className="mb-6 lg:hidden">
-        <ProgressStepper
-          step={step}
-          total={7}
-        />
-      </div>
-
       {/* STEP 1: Welcome */}
-      {step === 0 && (
-        <WelcomeStep
-          onNext={nextStep}
-        />
-      )}
+      {step === 0 && <WelcomeStep onNext={nextStep} />}
 
       {/* STEP 2: Programming Languages */}
       {step === 1 && (
@@ -119,9 +104,7 @@ export default function OnboardingPage() {
           confidence={data.confidence}
           target={data.target}
           graduationYear={data.graduationYear}
-          onChange={(values) =>
-            updateData(values)
-          }
+          onChange={(values) => updateData(values)}
           onBack={previousStep}
           onNext={nextStep}
         />
@@ -144,12 +127,7 @@ export default function OnboardingPage() {
       )}
 
       {/* STEP 6: AI Roadmap Generation */}
-      {step === 5 && (
-        <RoadmapStep
-          onGenerate={generateRoadmap}
-          onComplete={finishRoadmapStep}
-        />
-      )}
+      {step === 5 && <RoadmapStep onGenerate={generateRoadmap} onComplete={finishRoadmapStep} />}
 
       {/* STEP 7: Blueprint Preview & Launch */}
       {step === 6 && (
