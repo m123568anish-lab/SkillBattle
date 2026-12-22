@@ -59,3 +59,18 @@ test("public informational routes are excluded from authentication middleware", 
     assert.match(proxySource, new RegExp(`"${route.replace(".", "\\.")}"`));
   }
 });
+
+
+test("email verification takes precedence over onboarding and organization setup", () => {
+  for (const [role, next] of [
+    ["student", "/onboarding"],
+    ["college", "/organization-setup"],
+    ["company", "/organization-setup"],
+    ["admin", "/admin"],
+  ]) {
+    const user = { resolved_role: role, onboarding_completed: false, status: "PENDING_VERIFICATION" };
+    assert.equal(getPostLoginPath({ ...user, is_verified: false }), "/verify-email");
+    assert.equal(getPostLoginPath({ ...user, is_verified: true }), next);
+  }
+  assert.equal(getPostLoginPath({ role: "student", is_verified: false }), null);
+});

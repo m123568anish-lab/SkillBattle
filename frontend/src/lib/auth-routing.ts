@@ -20,6 +20,8 @@ export function getPostLoginPath(user: User): string | null {
   const dashboardPath = getDashboardPath(user);
 
   if (!dashboardPath) return null;
+  // Keep the verification page stable until the server confirms the email.
+  if (user.is_verified === false) return "/verify-email";
 
   if (user.resolved_role === "college" || user.resolved_role === "company") {
     return status === "PENDING_VERIFICATION" ? "/organization-setup" : dashboardPath;
