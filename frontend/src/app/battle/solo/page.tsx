@@ -85,26 +85,31 @@ function SoloBattleSelectionContent() {
     setCreatingBattle(true);
     setJudgeWarning("");
     try {
-      const controller = new AbortController();
-      const timer = window.setTimeout(() => controller.abort(), 8000);
-      try {
-        const response = await fetch("/api/v1/compiler/health", {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const health = await response.json();
-        if (
-          health?.languages?.[codingLanguage]?.available !== true &&
-          !(response.ok && !health?.languages && health?.status === "healthy")
-        ) {
-          setJudgeWarning("The judge is unavailable for this language. No match was created.");
-          return;
+      let ready = false;
+      let reached = false;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch("/api/v1/compiler/health", {
+            cache: "no-store", signal: controller.signal,
+          });
+          const health = await response.json();
+          reached = true;
+          ready = health?.languages?.[codingLanguage]?.available === true ||
+            (response.ok && !health?.languages && health?.status === "healthy");
+          if (ready || response.status === 401 || response.status === 403 ||
+              (health?.provider === "remote_worker" && health?.languages?.[codingLanguage]?.available === false)) break;
+        } catch {
+          // Only retry the read-only readiness check. Never replay a submission.
+        } finally {
+          window.clearTimeout(timer);
         }
-      } catch {
-        setJudgeWarning("Could not reach the judge. No match was created.");
+        if (!attempt) await new Promise(resolve => window.setTimeout(resolve, 500));
+      }
+      if (!ready) {
+        setJudgeWarning(reached ? "The judge is unavailable for this language. No match was created." : "Could not reach the judge. No match was created.");
         return;
-      } finally {
-        window.clearTimeout(timer);
       }
 
       const request = {
@@ -199,9 +204,9 @@ function SoloBattleSelectionContent() {
                       <option key={key} value={label}>{label}{inventory ? " · " + inventory[key] + " ready" : ""}</option>
                     ))}
                   </select>
-                  {available !== undefined && !short && (
+                  {!short && (
                     <p role="status" className="mt-3 text-sm text-[#b5ddff]">
-                      {available} ready · {mcqQuestionsCount} in this round
+                      {available !== undefined ? available + " ready · " : ""}{mcqQuestionsCount} in this round
                     </p>
                   )}
                   {short && <div role="status" className="mt-3 text-sm text-[#b5ddff]">

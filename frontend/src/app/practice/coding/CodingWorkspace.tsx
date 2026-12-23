@@ -45,9 +45,12 @@ function BrowserSample({code, samples, customInput, language}: {
     return () => { running.current?.terminate(); running.current = null; };
   }, [code, input, expected, chosen]);
 
-  function runSample() {
+  function runSample(batch = false, position = chosen, previous = "") {
+    const input = batch ? samples[position].input : customInput ?? samples[position]?.input ?? "";
+    const expected = batch || customInput === undefined ? samples[position]?.output : undefined;
     if (running.current) return;
     if (input.length > 65536 || code.length > 65536) {
+      setPending(false);
       setReport("Use up to 65,536 characters each for code and input.");
       return;
     }
@@ -57,14 +60,18 @@ function BrowserSample({code, samples, customInput, language}: {
         : new Worker(new URL("./sample.worker.ts", import.meta.url), { type: "module" });
       running.current = worker;
       setPending(true);
-      setReport("");
+      setReport(batch ? previous + "Running example " + (position + 1) + " of " + samples.length : "");
       const finish = (message: string) => {
         window.clearTimeout(timer);
         if (running.current !== worker) return;
         worker.terminate();
         running.current = null;
         setPending(false);
-        setReport(message);
+        if (batch && position + 1 < samples.length && !message.startsWith("Browser runner")) {
+          runSample(true, position + 1, previous + message.slice(0, 1024) + "\n\n");
+        } else {
+          setReport(previous + message);
+        }
       };
       let timer = window.setTimeout(() => finish("Browser runner timed out."), language === "python" ? 60000 : 9000);
       worker.onerror = () => finish("This browser could not load the runner.");
@@ -74,11 +81,11 @@ function BrowserSample({code, samples, customInput, language}: {
           timer = window.setTimeout(() => finish("Python time limit reached."), 2500);
           return;
         }
-        if (data.error) return finish(data.error);
+        if (data.error) return finish("Example " + (position + 1) + ": " + data.error);
         const output = String(data.output);
         const normalize = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
         const title = expected === undefined ? "Custom output" :
-          normalize(output) === normalize(expected) ? `Example ${chosen + 1} matches` : `Example ${chosen + 1} differs`;
+          normalize(output) === normalize(expected) ? `Example ${position + 1} matches` : `Example ${position + 1} differs`;
         finish(title + "\n" + (output || "(no output)") +
           (expected !== undefined && normalize(output) !== normalize(expected) ? "\nExpected: " + expected.slice(0, 16384) : ""));
       };
@@ -98,9 +105,15 @@ function BrowserSample({code, samples, customInput, language}: {
         {samples.map((_, i) => <option key={i} value={i}>Example {i + 1}</option>)}
       </select>
     )}
-    <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
+    <button type="button" disabled={pending} onClick={() => runSample()} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
       {pending ? "Running…" : expected === undefined ? "Run locally with stdin" : `Run example ${chosen + 1} locally`}
     </button>
+    {expected !== undefined && samples.length > 1 && (
+      <button type="button" disabled={pending} onClick={() => runSample(true, 0)}
+        className="mr-3 min-h-11 rounded-lg bg-[#b5d6ff] px-3 font-bold text-[#10182b] disabled:opacity-50">
+        Check all {samples.length} examples
+      </button>
+    )}
     {language === "python" ? "Python 3.12 · 12 MB first download" : "QuickJS · synchronous JavaScript"} · no XP
     {pending && <button type="button" className="ml-3 min-h-11 underline" onClick={() => {
       running.current?.terminate();
@@ -108,7 +121,7 @@ function BrowserSample({code, samples, customInput, language}: {
       setPending(false);
       setReport("Stopped.");
     }}>Stop</button>}
-    <pre role="status" className="max-h-28 overflow-auto whitespace-pre-wrap break-all">{report}</pre>
+    <pre role="status" className="max-h-36 overflow-auto whitespace-pre-wrap break-all text-sm leading-6 text-slate-100">{report}</pre>
   </div>;
 }
 
@@ -997,7 +1010,13 @@ function AccountEditorSession({
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               {selected.title ?? "Metadata repair required"}
             </h2>
-            <p className="text-xs text-slate-500">Problem ID #{selected.id}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-400">Problem ID #{selected.id}</p>
+              <Link href={`/coach?problem=${selected.id}`} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/30 bg-sky-300/10 px-4 text-sm font-semibold text-sky-200">
+                Ask Coach for a hint ↗
+              </Link>
+            </div>
             {selected.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {selected.tags.map((tag) => (
