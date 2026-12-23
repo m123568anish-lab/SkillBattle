@@ -614,7 +614,10 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   await page.getByRole("button", { name: "Java", exact: true }).click();
   await expect(page.getByRole("button", {name:"Java", exact:true})).toHaveAttribute("aria-pressed", "true");
   const createResponsePromise = captureBattleCreate(page, account);
+  const judgeCheck = page.waitForResponse(r => r.url().endsWith("/compiler/health"), {timeout: 20000});
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
+  const health = await judgeCheck;
+  console.info("Solo judge readiness", health.status(), (await health.json()).languages?.java?.available);
   const createResponse = await createResponsePromise;
   expect(createResponse.status).toBe(200);
   expect(typeof createResponse.battle.id).toBe("string");
