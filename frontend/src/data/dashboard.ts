@@ -206,6 +206,7 @@ export const sidebarCategories: SidebarCategory[] = [
     label: "Growth",
     items: [
       { title: "Career Hub", href: "/career/roadmap", icon: BriefcaseBusiness, category: "career", children: [
+        { title: "Placement Studio", href: "/placement-studio", icon: BriefcaseBusiness, category: "career" },
         { title: "AI Roadmap", href: "/career/roadmap", icon: Map, category: "career" },
         { title: "Company Prep", href: "/opportunities", icon: BriefcaseBusiness, category: "career" },
       ] },
