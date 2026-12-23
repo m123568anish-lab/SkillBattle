@@ -94,6 +94,10 @@ export default function DashboardPage() {
               nextAction={dashboard.command_center?.next_best_action?.title}
             />
 
+            <Link href="/placement-studio" className="flex items-center justify-between gap-3 rounded-2xl border border-sky-300/30 bg-[#102641] p-4 text-white">
+              <span><strong>Placement Studio</strong><span className="block text-sm text-sky-100">Track applications, check skills and rehearse interviews</span></span>
+              <ArrowRight size={20} />
+            </Link>
             <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
               {["Today", "Activity", "Compete", "Community", "Coach"].map((label) => (
                 <a

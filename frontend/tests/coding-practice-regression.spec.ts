@@ -773,3 +773,55 @@ test("coach prompts are editable and exclude the editor draft", async ({page}) =
   expect(requests).toHaveLength(1);
   expect(requests[0]).not.toContain("print(8)");
 });
+
+test("mobile placement tools persist progress and distinguish JavaScript from Java", async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.goto("/placement-studio");
+  const button = (name:string) => page.getByRole("button",{name,exact:true});
+  await expect(page.getByText("Saved on this device",{exact:true})).toBeVisible();
+  await page.getByLabel("Company",{exact:true}).fill("Campus Tech");
+  await page.getByLabel("Role",{exact:true}).fill("Developer");
+  await page.getByLabel("Next action date").fill("2028-04-12");
+  await button("Add application").click();
+  await page.getByLabel("Stage for Campus Tech").selectOption("Applied");
+  await button("Skill check").click();
+  await page.getByLabel("Job description").fill("JavaScript and SQL");
+  await page.getByLabel("Your skills and projects").fill("Java");
+  await expect(page.getByText("Missing from your text · JavaScript, SQL")).toBeVisible();
+  await button("Add missing skills to revision").click();
+  await button("Revision").click();
+  await button("Remembered").first().click();
+  await expect(page.getByText(/Next review ·/)).toBeVisible();
+  await button("Aptitude").click();
+  await button("Start sprint").click();
+  for(let i=0;i<5;i++) await page.locator("fieldset button").first().click();
+  await expect(page.getByText(/Review · [0-5]\/5/)).toBeVisible();
+  await button("Interview").click();
+  await page.getByLabel("Situation",{exact:true}).fill("Campus project");
+  await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.reload();
+  await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
+  await button("Interview").click();
+  await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
+});
+
+test("sidebar search and mobile shortcuts preserve student navigation", async ({ page }) => {
+  await page.setViewportSize({width:1366, height:800});
+  await page.goto("/practice/coding");
+  const nav = page.getByRole("navigation", {name:"Main Navigation"});
+  await expect(nav.getByRole("link",{name:"Prepare",exact:true})).toHaveAttribute("href","/placement-studio");
+  const search = page.getByRole("textbox",{name:"Find a page"});
+  await search.fill("nothing-matches-this");
+  await expect(nav.getByText(/No pages found/)).toBeVisible();
+  await search.fill("studio");
+  await nav.getByRole("link",{name:"Placement Studio"}).click();
+  await expect(page.getByRole("heading",{name:"Placement Studio"})).toBeVisible();
+  await page.setViewportSize({width:360,height:740});
+  await page.getByRole("button",{name:"Open navigation menu",exact:true}).click();
+  const drawer = page.getByRole("dialog",{name:"Navigation menu"});
+  await drawer.getByRole("textbox",{name:"Find a page"}).fill("coding practice");
+  await drawer.getByRole("link",{name:"Coding Practice",exact:true}).click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/practice\/coding/);
+});

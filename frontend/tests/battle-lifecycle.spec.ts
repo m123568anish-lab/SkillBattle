@@ -173,6 +173,7 @@ async function openAuthenticatedPage(
       }
     });
   });
+  let disposing = false;
   await page.route("**/api/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const headers = await route.request().allHeaders();
@@ -182,7 +183,23 @@ async function openAuthenticatedPage(
       headers,
       ...(route.request().method() === "GET" ? { maxRetries: 1 } : {}),
     };
-    await route.fetch(fetchOptions).then((response) => route.fulfill({ response }));
+    // Keep the HTTPS-to-loopback test bridge. Chromium may cancel a read
+    // while a route change is in progress. Never suppress a write or live failure.
+    const response = await route.fetch(fetchOptions);
+    try {
+      await route.fulfill({ response });
+    } catch (error) {
+      const request = route.request();
+      if (request.method() !== "GET" || !(error instanceof Error)
+          || !error.message.includes("Route is already handled")) throw error;
+      // The route may close before requestfailed arrives. Wait for the
+      // browser's terminal event before deciding whether this is a cancellation.
+      if (!disposing && !page.isClosed() && !request.failure()) {
+        await page.waitForEvent("requestfailed", {predicate: failed => failed === request, timeout: 1500}).catch(() => {});
+      }
+      if (!disposing && !page.isClosed() && !/ABORTED|CANCELLED/i.test(request.failure()?.errorText ?? "")) throw error;
+      diagnostics.push("Browser cancelled an in-flight read during navigation or teardown");
+    }
   });
   const authenticatedUserResponsePromise = page.waitForResponse((response) =>
     response.request().method() === "GET" && response.url().endsWith("/api/v1/auth/me"),
@@ -203,6 +220,7 @@ async function openAuthenticatedPage(
     diagnostics,
     socketEvents,
     close: async () => {
+      disposing = true;
       // Finish in-flight room polls and auth refreshes before disposing their responses.
       await page.unrouteAll({ behavior: "wait" });
       await context.unrouteAll({ behavior: "wait" });
