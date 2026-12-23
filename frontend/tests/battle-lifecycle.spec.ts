@@ -173,6 +173,7 @@ async function openAuthenticatedPage(
       }
     });
   });
+  let disposing = false;
   await page.route("**/api/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const headers = await route.request().allHeaders();
@@ -189,10 +190,15 @@ async function openAuthenticatedPage(
       await route.fulfill({ response });
     } catch (error) {
       const request = route.request();
-      const cancelled = page.isClosed() || /ABORTED|CANCELLED/i.test(request.failure()?.errorText ?? "");
-      if (request.method() !== "GET" || !cancelled || !(error instanceof Error)
+      if (request.method() !== "GET" || !(error instanceof Error)
           || !error.message.includes("Route is already handled")) throw error;
-      diagnostics.push("Browser cancelled an in-flight read during navigation");
+      // The route may close before requestfailed arrives. Wait for the
+      // browser's terminal event before deciding whether this is a cancellation.
+      if (!disposing && !page.isClosed() && !request.failure()) {
+        await page.waitForEvent("requestfailed", {predicate: failed => failed === request, timeout: 1500}).catch(() => {});
+      }
+      if (!disposing && !page.isClosed() && !/ABORTED|CANCELLED/i.test(request.failure()?.errorText ?? "")) throw error;
+      diagnostics.push("Browser cancelled an in-flight read during navigation or teardown");
     }
   });
   const authenticatedUserResponsePromise = page.waitForResponse((response) =>
@@ -214,6 +220,7 @@ async function openAuthenticatedPage(
     diagnostics,
     socketEvents,
     close: async () => {
+      disposing = true;
       // Finish in-flight room polls and auth refreshes before disposing their responses.
       await page.unrouteAll({ behavior: "wait" });
       await context.unrouteAll({ behavior: "wait" });
