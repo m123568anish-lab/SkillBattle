@@ -937,6 +937,8 @@ test("reconnecting multiplayer client receives state sync and restores persisted
         await socket.close({ code: 1000, reason: "exercise reconnect flow" });
         return;
       }
+      // Simulate a half-open connection that never sends the first state snapshot.
+      if (connectionAttempts === 2) return;
       socket.connectToServer();
     }),
   );
@@ -950,7 +952,7 @@ test("reconnecting multiplayer client receives state sync and restores persisted
 
   await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => connectionAttempts).toBeGreaterThanOrEqual(2);
+  await expect.poll(() => connectionAttempts).toBeGreaterThanOrEqual(3);
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },
   });

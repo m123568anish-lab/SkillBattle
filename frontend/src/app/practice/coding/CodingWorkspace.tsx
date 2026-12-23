@@ -26,7 +26,8 @@ const SOURCE_EXTENSIONS: Record<string, string> = {
   java: "java",
 };
 
-function BrowserSample({code, samples, customInput}: {
+function BrowserSample({code, samples, customInput, language}: {
+  language: "javascript" | "python";
   code: string;
   samples: ReadonlyArray<{input: string; output: string}>;
   customInput?: string;
@@ -51,7 +52,9 @@ function BrowserSample({code, samples, customInput}: {
       return;
     }
     try {
-      const worker = new Worker(new URL("./sample.worker.ts", import.meta.url), { type: "module" });
+      const worker = language === "python"
+        ? new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" })
+        : new Worker(new URL("./sample.worker.ts", import.meta.url), { type: "module" });
       running.current = worker;
       setPending(true);
       setReport("");
@@ -63,9 +66,14 @@ function BrowserSample({code, samples, customInput}: {
         setPending(false);
         setReport(message);
       };
-      const timer = window.setTimeout(() => finish("Browser runner timed out."), 9000);
+      let timer = window.setTimeout(() => finish("Browser runner timed out."), language === "python" ? 60000 : 9000);
       worker.onerror = () => finish("This browser could not load the runner.");
       worker.onmessage = ({data}) => {
+        if (data.started) {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => finish("Python time limit reached."), 2500);
+          return;
+        }
         if (data.error) return finish(data.error);
         const output = String(data.output);
         const normalize = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
@@ -93,7 +101,13 @@ function BrowserSample({code, samples, customInput}: {
     <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
       {pending ? "Running…" : expected === undefined ? "Run custom input locally" : `Run example ${chosen + 1} locally`}
     </button>
-    QuickJS · synchronous JavaScript · no XP
+    {language === "python" ? "Python 3.12 · 12 MB first download" : "QuickJS · synchronous JavaScript"} · no XP
+    {pending && <button type="button" className="ml-3 min-h-11 underline" onClick={() => {
+      running.current?.terminate();
+      running.current = null;
+      setPending(false);
+      setReport("Stopped.");
+    }}>Stop</button>}
     <pre role="status" className="max-h-28 overflow-auto whitespace-pre-wrap break-all">{report}</pre>
   </div>;
 }
@@ -1190,8 +1204,8 @@ function AccountEditorSession({
           <div ref={consoleBox} className="shrink-0">
             <div className="mb-2 rounded-xl border border-white/10 bg-[#111b2b] p-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
               <span aria-live="polite">{draft.info}</span>
-              {selected.can_solve && language === "javascript" && (
-                <BrowserSample key={selected.id} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
+              {selected.can_solve && (language === "javascript" || language === "python") && (
+                <BrowserSample key={selected.id + ":" + language} language={language} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
               )}
               {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
