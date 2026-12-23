@@ -4,6 +4,7 @@ import { useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import api from "@/services/api";
 import { Bot, Send, Sparkles, Code2, Lightbulb, BookOpen, ChevronRight, RefreshCw } from "lucide-react";
+import { MobileCard, MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 interface Message {
   role: "user" | "coach";
@@ -63,7 +64,7 @@ export default function CoachPage() {
 
   return (
     <DashboardLayout>
-      <div className="mb-6">
+      <div className="mb-6 hidden lg:block">
         <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-violet-500 tracking-tight">
           🤖 AI Coach
         </h1>
@@ -72,7 +73,57 @@ export default function CoachPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-4">
+      <div className="lg:hidden">
+        <MobilePageHeader eyebrow="Personal mentor" title="AI Coach" description="Ask for guidance, feedback, or a focused next step." />
+        <div className="-mx-3 mt-4 overflow-x-auto px-3 pb-2">
+          <div className="flex w-max gap-2">
+            {QUICK_TOPICS.slice(0, 5).map((topic) => (
+              <button
+                key={topic.label}
+                type="button"
+                onClick={() => void sendMessage(topic.prompt)}
+                className="min-h-11 rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-bold text-[var(--text-secondary)] active:scale-[0.98]"
+              >
+                {topic.icon} {topic.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <MobileCard className="mt-2 flex h-[calc(100dvh-17rem)] min-h-[28rem] flex-col p-0">
+          <div className="flex min-h-14 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--accent)]/15 text-[var(--accent-strong)]"><Bot size={17} /></span>
+              <div>
+                <p className="text-xs font-black text-[var(--text-primary)]">BattleAI Coach</p>
+                <p className="text-[10px] text-[var(--text-muted)]">{loading ? "Thinking…" : "Ready"}</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => setMessages([{ role: "coach", content: "Session cleared! Ready for a fresh start. What would you like to learn?" }])} aria-label="Start new coach session" className="grid h-10 w-10 place-items-center rounded-xl border border-[var(--border-default)] text-[var(--text-secondary)]">
+              <RefreshCw size={15} />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4">
+            {messages.map((msg, index) => (
+              <div key={index} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[86%] rounded-2xl px-3.5 py-3 text-[13px] leading-relaxed ${msg.role === "coach" ? "rounded-tl-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)]" : "rounded-tr-md bg-[var(--accent)] text-[var(--text-on-accent)]"}`}>
+                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                </div>
+              </div>
+            ))}
+            {loading ? <div className="w-fit rounded-2xl rounded-tl-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-3 text-xs text-[var(--text-muted)]">Thinking…</div> : null}
+          </div>
+          <div className="border-t border-[var(--border-subtle)] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <div className="flex items-end gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2">
+              <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(input); } }} rows={1} placeholder="Ask your coach…" className="min-h-11 flex-1 resize-none bg-transparent px-2 py-2.5 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]" />
+              <button type="button" onClick={() => void sendMessage(input)} disabled={!input.trim() || loading} aria-label="Send message" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)] disabled:opacity-40">
+                <Send size={17} />
+              </button>
+            </div>
+          </div>
+        </MobileCard>
+      </div>
+
+      <div className="hidden gap-6 lg:grid lg:grid-cols-4">
         {/* Left Panel: Quick Topics */}
         <div className="space-y-4">
           <div className="rounded-2xl border border-white/10 bg-slate-900/40 p-4 backdrop-blur-xl space-y-2">
@@ -186,7 +237,7 @@ export default function CoachPage() {
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-2 text-center text-[10px] text-slate-600">Press Enter to send · Ctrl+K for quick commands</p>
+            <p className="mt-2 text-center text-[10px] text-slate-600">Press Enter to send</p>
           </div>
         </div>
       </div>

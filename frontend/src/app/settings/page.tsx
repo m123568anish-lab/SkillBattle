@@ -3,12 +3,14 @@
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import SettingsPage from "@/components/settings/SettingsPage";
 import { Sliders } from "lucide-react";
+import { MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 export default function SettingsRoutePage() {
   return (
     <DashboardLayout>
       <section className="space-y-6">
-        <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default,#202022)] bg-[var(--surface-card,#0D0D0D)] p-6 sm:p-8 text-[var(--text-primary,#F5F5F5)] shadow-2xl">
+        <div className="lg:hidden"><MobilePageHeader eyebrow="Control center" title="Settings" description="Manage account, security, notifications, and appearance." /></div>
+        <div className="relative hidden overflow-hidden rounded-3xl border border-[var(--border-default,#202022)] bg-[var(--surface-card,#0D0D0D)] p-6 sm:p-8 text-[var(--text-primary,#F5F5F5)] shadow-2xl lg:block">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl opacity-15"

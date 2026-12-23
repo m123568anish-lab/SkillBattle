@@ -13,6 +13,7 @@ import AdminVerificationPanel from "@/components/admin/AdminVerificationPanel";
 import PlacementIntelligencePanel from "@/components/admin/PlacementIntelligencePanel";
 import SeoGrowthCenter from "@/components/admin/seo/SeoGrowthCenter";
 import SecurityTrustCenter from "@/components/admin/security/SecurityTrustCenter";
+import { MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 const copy: Record<string, { title: string; description: string }> = {
   overview: { title: "Command center", description: "A verified view of Qubira platform activity, dependencies, and operational signals." },
@@ -33,7 +34,8 @@ function AdminPageContent() {
   const active = copy[tab] || copy.overview;
 
   return <div className="mx-auto max-w-[1600px] space-y-8">
-    <section className="flex flex-col justify-between gap-5 border-b border-white/[0.07] pb-7 xl:flex-row xl:items-end">
+    <div className="lg:hidden"><MobilePageHeader eyebrow="Platform operations" title={active.title} description={active.description} /></div>
+    <section className="hidden flex-col justify-between gap-5 border-b border-white/[0.07] pb-7 xl:flex-row xl:items-end lg:flex">
       <div><div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-lime-300"><span className="h-1.5 w-1.5 rounded-full bg-lime-300" /> Platform operations</div><h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">{active.title}</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">{active.description}</p></div>
       <div className="flex items-center gap-3 text-xs text-slate-500"><Clock3 className="h-4 w-4" /> Data is loaded from protected admin endpoints</div>
     </section>

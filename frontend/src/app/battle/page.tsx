@@ -6,6 +6,9 @@ import BattleArenaCommandCenter from "@/components/battle/BattleArenaCommandCent
 import { BattleNav } from "@/components/arena";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
 import { dashboardService } from "@/services/dashboard.service";
+import Link from "next/link";
+import { Swords, Users, CalendarDays, Trophy, History, Zap } from "lucide-react";
+import { MobileCard, MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 export default function BattlePage() {
   const [loading, setLoading] = useState(true);
@@ -98,9 +101,42 @@ export default function BattlePage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-7xl mx-auto p-4 sm:p-7">
-        <BattleNav />
-        <BattleArenaCommandCenter
+      <div className="mx-auto max-w-7xl space-y-4 lg:space-y-6 lg:p-7">
+        <div className="lg:hidden">
+          <MobilePageHeader eyebrow="Battle Arena" title="Choose your match" description="Compete, improve, and climb the rankings." />
+          <section className="mt-4 grid grid-cols-2 gap-2.5">
+            <Link href="/battle/solo/mcq?count=10&difficulty=medium" className="flex min-h-28 flex-col justify-between rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4">
+              <Swords size={22} className="text-[var(--accent-strong)]" />
+              <div><p className="text-sm font-black text-[var(--text-primary)]">Quick MCQ</p><p className="mt-1 text-[10px] text-[var(--text-muted)]">10 questions</p></div>
+            </Link>
+            <Link href="/battle/solo/coding" className="flex min-h-28 flex-col justify-between rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.08] p-4">
+              <Zap size={22} className="text-emerald-400" />
+              <div><p className="text-sm font-black text-[var(--text-primary)]">Solo coding</p><p className="mt-1 text-[10px] text-[var(--text-muted)]">Timed challenge</p></div>
+            </Link>
+            <Link href="/battle/lobby" className="flex min-h-24 items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
+              <Users size={18} className="text-cyan-400" /><span className="text-xs font-black">Multiplayer</span>
+            </Link>
+            <Link href="/battle/placement-prep" className="flex min-h-24 items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
+              <CalendarDays size={18} className="text-amber-400" /><span className="text-xs font-black">Daily challenge</span>
+            </Link>
+          </section>
+          <MobileCard className="mt-3">
+            <div className="flex items-center justify-between">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">Your standing</p><p className="mt-1 text-xl font-black text-[var(--text-primary)]">{userStats.rating ?? "—"} rating</p></div>
+              <Trophy size={22} className="text-amber-400" />
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="rounded-xl bg-[var(--surface-elevated)] p-2 text-center"><p className="text-[10px] text-[var(--text-muted)]">Battles</p><p className="mt-1 text-sm font-black">{userStats.battles_count ?? "—"}</p></div>
+              <div className="rounded-xl bg-[var(--surface-elevated)] p-2 text-center"><p className="text-[10px] text-[var(--text-muted)]">Level</p><p className="mt-1 text-sm font-black">{userStats.level ?? "—"}</p></div>
+              <div className="rounded-xl bg-[var(--surface-elevated)] p-2 text-center"><p className="text-[10px] text-[var(--text-muted)]">XP</p><p className="mt-1 text-sm font-black">{userStats.total_xp ?? "—"}</p></div>
+            </div>
+          </MobileCard>
+          <Link href="/battle/history" className="mt-3 flex min-h-12 items-center justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 text-xs font-black">
+            <span className="flex items-center gap-2"><History size={16} className="text-[var(--accent-strong)]" />Recent results</span><span className="text-[var(--text-muted)]">{history.length}</span>
+          </Link>
+        </div>
+        <div className="hidden lg:block"><BattleNav /></div>
+        <div className="hidden lg:block"><BattleArenaCommandCenter
           skillList={skillList}
           averageSkill={averageSkill}
           weakSkills={weakSkills}
@@ -110,7 +146,7 @@ export default function BattlePage() {
           userStats={userStats}
           history={history}
           onRetry={() => setReloadKey((key) => key + 1)}
-        />
+        /></div>
       </div>
     </DashboardLayout>
   );

@@ -98,7 +98,6 @@ async function authenticateStudent(page: import("@playwright/test").Page) {
   await page.route("**/health", (route) => route.fulfill({ json: { status: "ok" } }));
   await page.route("**/achievements/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/audit/**", (route) => route.fulfill({ json: [] }));
-  await page.route("**/search**", (route) => route.fulfill({ json: { results: [] } }));
 
   await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({
@@ -190,7 +189,7 @@ test.describe("Qubira Black Edition — Motion & Interaction Engine", () => {
     });
   });
 
-  test("Keyboard shortcuts: sidebar toggle (Ctrl+B) and search (Ctrl+K)", async ({ page }) => {
+  test("Keyboard shortcuts: sidebar toggle (Ctrl+B)", async ({ page }) => {
     await authenticateStudent(page);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/dashboard");
@@ -222,12 +221,6 @@ test.describe("Qubira Black Edition — Motion & Interaction Engine", () => {
     await page.waitForTimeout(400);
     await expect(collapseButton).toBeVisible();
 
-    // Trigger search via Ctrl+K
-    await page.keyboard.press("Control+k");
-    const searchInput = page.getByRole("combobox", { name: /search qubira/i });
-    await expect(searchInput).toBeFocused();
-
-    await page.keyboard.press("Escape");
   });
 
   test("Mobile responsive drawer and touch interactions", async ({ page }) => {

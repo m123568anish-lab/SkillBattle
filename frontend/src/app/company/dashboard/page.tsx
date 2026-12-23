@@ -13,6 +13,7 @@ import {
   DiscoverableCandidate,
   organizationDashboardService,
 } from "@/services/organization-dashboard.service";
+import { MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 const inputClass = "h-11 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/15";
 const buttonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--text-on-accent)] transition hover:bg-[var(--accent-strong)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
@@ -199,7 +200,8 @@ function CompanyDashboardPageContent() {
   return (
     <DashboardLayout>
       <main className="space-y-6 pb-8">
-        <header className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="lg:hidden"><MobilePageHeader eyebrow="Company" title={heading.title} description={heading.subtitle} /></div>
+        <header className="hidden flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between lg:flex">
           <div>
             <p className="text-xs font-semibold uppercase text-violet-300">Company hiring</p>
             <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">{heading.title}</h1>

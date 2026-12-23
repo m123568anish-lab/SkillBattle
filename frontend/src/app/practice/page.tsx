@@ -25,7 +25,9 @@ import {
   Play,
   RotateCcw,
   Clock,
+  Code2,
 } from "lucide-react";
+import { MobileCard, MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
@@ -102,16 +104,39 @@ function PracticeHomeContent() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 pb-12">
+      <div className="space-y-4 pb-12 lg:space-y-8">
+        <div className="lg:hidden">
+          <MobilePageHeader eyebrow="Practice" title="Learn" description="Build skill through focused problem solving." />
+          <div className="-mx-3 mt-4 grid grid-cols-2 gap-2 px-3">
+            <Link href="/practice/coding" className="flex min-h-20 flex-col justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
+              <Code2 size={18} className="text-emerald-400" />
+              <span className="mt-3 text-xs font-black text-[var(--text-primary)]">Coding practice</span>
+            </Link>
+            <Link href="/practice/topics" className="flex min-h-20 flex-col justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3.5">
+              <Layers size={18} className="text-[var(--accent-strong)]" />
+              <span className="mt-3 text-xs font-black text-[var(--text-primary)]">Explore topics</span>
+            </Link>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <MobileCard className="p-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">Solved</p>
+              <p className="mt-1 text-xl font-black text-[var(--text-primary)]">{loading ? "—" : stats.solved}</p>
+            </MobileCard>
+            <MobileCard className="p-3">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">Streak</p>
+              <p className="mt-1 text-xl font-black text-amber-300">{loading ? "—" : `${stats.streak} days`}</p>
+            </MobileCard>
+          </div>
+        </div>
         {/* Practice Header & Sub Navigation */}
-        <PageHeader
+        <div className="hidden lg:block"><PageHeader
           title="Qubira Learn"
           subtitle="A focused, calm, distraction-free environment to master core software concepts and prepare for technical interviews."
           theme="practice"
           breadcrumbs={[{ label: "Qubira Learn", href: "/practice", current: true }]}
-        />
+        /></div>
 
-        <PracticeNav />
+        <div className="hidden lg:block"><PracticeNav /></div>
 
         {loadError && (
           <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">

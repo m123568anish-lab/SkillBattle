@@ -22,7 +22,8 @@ import DailyFocus from "@/components/dashboard/DailyFocus";
 import LearningRoadmap from "@/components/dashboard/LearningRoadmap";
 import StatsGrid from "@/components/dashboard/StatsGrid";
 import { useDashboard } from "@/hooks/use-dashboard";
-import type { DashboardStats, WeeklyActivity } from "@/types/dashboard";
+import type { DashboardResponse, DashboardStats, WeeklyActivity } from "@/types/dashboard";
+import { MobileCard, MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 function DashboardPlaceholder({ minHeight }: { minHeight: string }) {
   return (
@@ -73,7 +74,15 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-[1440px] space-y-6 pb-6 sm:space-y-8">
+      {dashboard ? (
+        <MobileDashboardView dashboard={dashboard} />
+      ) : loading ? (
+        <div className="lg:hidden">
+          <MobilePageHeader eyebrow="Today" title="Loading your workspace" />
+          <div className="mt-4 h-44 animate-pulse rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)]" />
+        </div>
+      ) : null}
+      <div className="mx-auto hidden max-w-[1440px] space-y-6 pb-6 sm:space-y-8 lg:block">
         {error && (
           <div
             role="alert"
@@ -195,6 +204,122 @@ export default function DashboardPage() {
         )}
       </div>
     </DashboardLayout>
+  );
+}
+
+function MobileDashboardView({ dashboard }: { dashboard: DashboardResponse }) {
+  const firstName = dashboard.user.full_name?.split(/\s+/)[0] || dashboard.user.username || "Learner";
+  const nextAction = dashboard.command_center?.next_best_action;
+  const roadmap = dashboard.command_center?.roadmap;
+  const dailyActions = dashboard.command_center?.daily_actions?.slice(0, 3) ?? [];
+  const recentActivity = dashboard.recent_activity?.slice(0, 4) ?? [];
+
+  return (
+    <div className="mx-auto max-w-[40rem] space-y-4 pb-2 lg:hidden">
+      <MobilePageHeader
+        eyebrow="Daily workspace"
+        title={`Welcome back, ${firstName}.`}
+        description="Keep your momentum moving."
+      />
+
+      <MobileCard className="relative overflow-hidden border-[var(--accent)]/25 bg-[linear-gradient(135deg,var(--surface-card),color-mix(in_srgb,var(--accent)_12%,var(--surface-card)))]">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent-strong)]">Level {dashboard.stats.level}</p>
+            <p className="mt-1 text-2xl font-black text-[var(--text-primary)]">{dashboard.stats.xp.toLocaleString()} XP</p>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/10 px-2.5 py-1 text-xs font-black text-amber-300">
+            <Flame size={14} className="fill-amber-400/20" /> {dashboard.stats.streak} day
+          </div>
+        </div>
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+          <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${dashboard.stats.level_progress_percent}%` }} />
+        </div>
+        <p className="mt-2 text-[11px] text-[var(--text-muted)]">{dashboard.stats.xp_to_next_level.toLocaleString()} XP to the next level</p>
+      </MobileCard>
+
+      <section aria-label="Quick actions" className="grid grid-cols-2 gap-2.5">
+        <Link href="/battle/solo" className="flex min-h-[92px] flex-col justify-between rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent)]/10 p-4 text-[var(--text-primary)]">
+          <Trophy size={20} className="text-[var(--accent-strong)]" />
+          <span className="mt-3 text-sm font-black">Quick battle</span>
+        </Link>
+        <Link href="/practice/coding" className="flex min-h-[92px] flex-col justify-between rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 text-[var(--text-primary)]">
+          <Code2 size={20} className="text-emerald-400" />
+          <span className="mt-3 text-sm font-black">Continue practice</span>
+        </Link>
+      </section>
+
+      <MobileCard>
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">Today</p>
+            <h2 className="mt-1 text-base font-black text-[var(--text-primary)]">Today&apos;s tasks</h2>
+          </div>
+          <Link href="/tasks" className="text-xs font-bold text-[var(--accent-strong)]">View all</Link>
+        </div>
+        <div className="mt-3 divide-y divide-[var(--border-subtle)]">
+          {dailyActions.length ? dailyActions.map((action, index) => (
+            <Link key={`${action.title}-${index}`} href={action.type === "battle" ? "/battle" : action.type === "practice" ? "/practice" : "/tasks"} className="flex min-h-14 items-center gap-3 py-2.5">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--accent-strong)]">
+                {index === 0 ? <Target size={16} /> : <CheckCircle2 size={16} />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-xs font-bold text-[var(--text-primary)]">{action.title}</span>
+                <span className="mt-0.5 block truncate text-[10px] text-[var(--text-muted)]">{action.description}</span>
+              </span>
+              <ArrowRight size={14} className="text-[var(--text-muted)]" />
+            </Link>
+          )) : (
+            <p className="py-5 text-xs text-[var(--text-muted)]">No tasks scheduled for today.</p>
+          )}
+        </div>
+      </MobileCard>
+
+      {roadmap ? (
+        <MobileCard>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">Continue learning</p>
+              <h2 className="mt-1 truncate text-sm font-black text-[var(--text-primary)]">{roadmap.title}</h2>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">{roadmap.milestone}</p>
+            </div>
+            <Link href="/career/roadmap" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--text-on-accent)]">
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+            <div className="h-full rounded-full bg-[var(--accent-secondary)]" style={{ width: `${roadmap.progress}%` }} />
+          </div>
+        </MobileCard>
+      ) : null}
+
+      {nextAction ? (
+        <MobileCard className="border-cyan-400/20">
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300"><Sparkles size={17} /></span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">Recommended next</p>
+              <h2 className="mt-1 text-sm font-black text-[var(--text-primary)]">{nextAction.title}</h2>
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{nextAction.why}</p>
+            </div>
+          </div>
+        </MobileCard>
+      ) : null}
+
+      {recentActivity.length ? (
+        <MobileCard>
+          <h2 className="text-sm font-black text-[var(--text-primary)]">Recent activity</h2>
+          <div className="mt-3 space-y-2">
+            {recentActivity.map((activity, index) => (
+              <div key={`${activity.activity_type}-${activity.activity_date}-${index}`} className="flex min-h-11 items-center justify-between rounded-xl bg-[var(--surface-elevated)] px-3">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">{activity.activity_type.replace(/_/g, " ")}</span>
+                <span className="text-xs font-black text-[var(--accent-strong)]">+{activity.xp_earned} XP</span>
+              </div>
+            ))}
+          </div>
+        </MobileCard>
+      ) : null}
+    </div>
   );
 }
 

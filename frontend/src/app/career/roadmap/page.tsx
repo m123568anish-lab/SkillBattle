@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { careerService, Roadmap } from "@/services/career.service";
 import { CheckCircle2, Circle, Clock, Award, Target, Plus, Sparkles, ChevronRight, Layers } from "lucide-react";
+import { MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 export default function CareerRoadmapPage() {
   const [roadmaps, setRoadmaps] = useState<Roadmap[]>([]);
@@ -67,7 +68,8 @@ export default function CareerRoadmapPage() {
 
   return (
     <DashboardLayout>
-      <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="lg:hidden"><MobilePageHeader eyebrow="Career" title="Preparation roadmap" description="Plan and complete focused career milestones." action={<button type="button" onClick={() => setShowCreateModal(true)} aria-label="Create roadmap" className="grid h-11 w-11 place-items-center rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)]"><Plus size={18} /></button>} /></div>
+      <div className="mb-8 hidden flex-col md:flex-row items-start md:items-center justify-between gap-4 lg:flex">
         <div>
           <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-violet-500 tracking-tight">
             🗺️ Career Preparation Roadmap

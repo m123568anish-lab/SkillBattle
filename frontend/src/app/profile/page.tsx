@@ -4,13 +4,15 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import ProfileForm from "@/components/profile/ProfileForm";
 import { ArrowUpRight, Shield, UserRound } from "lucide-react";
 import Link from "next/link";
+import { MobilePageHeader } from "@/components/mobile/MobileComponents";
 
 export default function ProfilePage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-[1200px] space-y-6 pb-8 sm:space-y-8">
         {/* Profile Command Header */}
-        <header className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="lg:hidden"><MobilePageHeader eyebrow="Engineering portfolio" title="Profile" description="Your credentials and career visibility." action={<Link href="/settings" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-xs font-bold text-[var(--text-primary)]" aria-label="Account settings"><ArrowUpRight size={17} /><span>Settings</span></Link>} /></div>
+        <header className="hidden flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between lg:flex">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
