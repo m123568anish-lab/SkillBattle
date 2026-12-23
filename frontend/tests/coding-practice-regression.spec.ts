@@ -748,3 +748,28 @@ test("incomplete catalogue rows require opt-in and the choice survives reload", 
   await page.getByRole("button",{name:"Show ready problems only"}).click();
   expect(await ready).toBe("true");
 });
+
+test("local Python batch runs both public examples without a judge or submission", async ({page}) => {
+  await page.goto("/practice/coding?problem=42");
+  await page.getByRole("button", {name:"Check all 2 examples"}).click();
+  await expect(page.getByText(/Example 1 matches[\s\S]*Example 2 differs/)).toBeVisible({timeout:45000});
+  expect([calls.sample,calls.custom,calls.submit]).toEqual([0,0,0]);
+  await expect(page.getByRole("link", {name:/Ask Coach for a hint/})).toHaveAttribute("href","/coach?problem=42");
+});
+
+test("coach prompts are editable and exclude the editor draft", async ({page}) => {
+  const requests: string[] = [];
+  await page.route("**/coach/chat", async route => {
+    requests.push(route.request().postDataJSON().message);
+    await route.fulfill({json:{reply:"Start with the inputs."}});
+  });
+  await page.goto("/coach?problem=42");
+  await page.getByRole("button",{name:"Suggest two edge cases"}).click();
+  const input = page.getByLabel("Message AI Coach");
+  await expect(input).toHaveValue(/Sum of two integers/);
+  expect(requests).toHaveLength(0);
+  await page.getByRole("button",{name:"Send question"}).click();
+  await expect(page.getByText("Start with the inputs.")).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).not.toContain("print(8)");
+});
