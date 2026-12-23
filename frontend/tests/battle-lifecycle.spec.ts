@@ -209,27 +209,12 @@ async function captureBattleCreate(
   page: Page,
   account: BattleAccount,
 ): Promise<{ status: number; battle: Record<string, unknown> }> {
-  let resolveCreate!: (result: { status: number; battle: Record<string, unknown> }) => void;
-  const createPromise = new Promise<{ status: number; battle: Record<string, unknown> }>((resolveCreatePromise) => {
-    resolveCreate = resolveCreatePromise;
-  });
-  await page.route("**/api/v1/battle/create", async (route) => {
-    const requestUrl = new URL(route.request().url());
-    const headers = await route.request().allHeaders();
-    headers.authorization = `Bearer ${account.token}`;
-    const response = await route.fetch({
-      url: `${API_ORIGIN}${requestUrl.pathname}${requestUrl.search}`,
-      headers,
-    });
-    const body = await response.text();
-    const parsed: unknown = JSON.parse(body);
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw new Error("Battle creation returned a non-object response.");
-    }
-    await route.fulfill({ response, body });
-    resolveCreate({ status: response.status(), battle: parsed as Record<string, unknown> });
-  });
-  return createPromise;
+  // The shared route already authenticates this request with the account token.
+  expect(account.token.length > 0).toBe(true);
+  const response = await page.waitForResponse(r =>
+    r.request().method() === "POST" && new URL(r.url()).pathname === "/api/v1/battle/create",
+    {timeout: 30000});
+  return { status: response.status(), battle: await response.json() };
 }
 
 async function attachDiagnostics(
@@ -624,6 +609,7 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   page.setDefaultTimeout(35_000);
   await page.goto("/battle/solo?mode=coding", {waitUntil:"domcontentloaded"});
   await page.getByRole("button", { name: "Java", exact: true }).click();
+  await expect(page.getByRole("button", {name:"Java", exact:true})).toHaveAttribute("aria-pressed", "true");
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
   const createResponse = await createResponsePromise;
@@ -928,39 +914,39 @@ test("two users complete a multiplayer coding room with independent judged submi
 test("reconnecting multiplayer client receives state sync and restores persisted room state", async ({ browser, request }) => {
   const hostAccount = await createAccount(request, "reconnect_host");
   const peerAccount = await createAccount(request, "reconnect_peer");
-  let connectionAttempts = 0;
-  let firstConnectionClosed = false;
-  const forwarded: string[] = [];
-  const host = await openAuthenticatedPage(browser, hostAccount, (context) =>
-    context.routeWebSocket(/\/battle\/ws\//, async (socket) => {
-      connectionAttempts += 1;
-      if (connectionAttempts === 1) {
-        firstConnectionClosed = true;
-        await socket.close({ code: 1000, reason: "exercise reconnect flow" });
-        return;
-      }
-      // Simulate a half-open connection that never sends the first state snapshot.
-      if (connectionAttempts === 2) {
-        socket.onMessage(() => { /* deliberately no snapshot */ });
-        return;
-      }
-      const server = socket.connectToServer();
-      server.onMessage(frame => {
-        socket.send(frame);
-        if (typeof frame === "string") forwarded.push(JSON.parse(frame).event);
+  // Simulate a clean close and a stalled handshake. All subsequent attempts
+  // use Chromium's native WebSocket, including its local TLS configuration.
+  const host = await openAuthenticatedPage(browser, hostAccount, context =>
+    context.addInitScript(() => {
+      let attempts = 0;
+      const Native = window.WebSocket;
+      window.WebSocket = new Proxy(Native, {
+        construct(target, args) {
+          if (!String(args[0]).includes("/battle/ws/")) return Reflect.construct(target, args);
+          document.documentElement.dataset.socketAttempts = String(++attempts);
+          if (attempts > 2) return Reflect.construct(target, args);
+          const stub = {
+            readyState: Native.CONNECTING,
+            onclose: null as null | (() => void),
+            close() { this.onclose?.(); },
+          };
+          if (attempts === 1) setTimeout(() => stub.close(), 50);
+          return stub;
+        },
       });
     }),
   );
+  const attempts = () => host.page.evaluate(() => Number(document.documentElement.dataset.socketAttempts || 0));
   const peer = await openAuthenticatedPage(browser, peerAccount);
 
   const battleId = await createInviteRoom(host.page, "mcq", host.diagnostics);
   await enterInviteRoom(host.page, battleId);
   await expect(host.page.getByText("1 / 2 Players")).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => firstConnectionClosed, { timeout: 30_000 }).toBe(true);
+  await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
   await joinInviteRoom(peer.page, battleId, peer.diagnostics);
 
-  await expect.poll(() => connectionAttempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
-  await expect.poll(() => forwarded, { timeout: 30_000 }).toContain("state_sync");
+  await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+  await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },

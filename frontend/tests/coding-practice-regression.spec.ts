@@ -219,7 +219,12 @@ test.beforeEach(async ({ page, baseURL }) => {
 test("filters survive opening and closing one problem", async ({ page }) => {
   await page.goto("/practice/coding");
   await page.getByLabel("Category", { exact: true }).selectOption("Math");
+  const filtered = page.waitForResponse(r => {
+    const url = new URL(r.url());
+    return url.pathname.endsWith("/practice/problems") && url.searchParams.get("q") === "sum";
+  });
   await page.getByLabel("Search coding problems").fill("sum");
+  await filtered;
   await page.getByRole("button", { name: "Solve", exact: true }).click();
   await page.getByRole("button", { name: "Exit assessment" }).click();
   await expect(page.getByRole("button", { name: "Solve", exact: true })).toBeVisible();
