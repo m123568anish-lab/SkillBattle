@@ -412,7 +412,7 @@ async function enterInviteRoom(page: Page, battleId: string) {
   const expectedRoomPath = `/battle/${encodeURIComponent(battleId)}`;
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(expectedRoomPath);
   expect(new URL(page.url()).pathname).toBe(expectedRoomPath);
-  await expect(page.getByText("Live Duel Room", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Qubira · Duel room", { exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 async function joinInviteRoom(page: Page, battleId: string, diagnostics?: string[]) {
@@ -446,7 +446,7 @@ async function joinInviteRoom(page: Page, battleId: string, diagnostics?: string
   const expectedRoomPath = `/battle/${encodeURIComponent(battleId)}`;
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30_000 }).toBe(expectedRoomPath);
   expect(new URL(page.url()).pathname).toBe(expectedRoomPath);
-  await expect(page.getByText("Live Duel Room", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Qubira · Duel room", { exact: true })).toBeVisible({ timeout: 30_000 });
 }
 
 test("solo MCQ completes from assigned database questions through persisted results", async ({ browser, request }, testInfo) => {
@@ -622,7 +622,7 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   const account = await createAccount(request, "solo_coding");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   await page.goto("/battle/solo?mode=coding");
-  await page.getByRole("button", { name: "Java 17" }).click();
+  await page.getByRole("button", { name: "Java", exact: true }).click();
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
   const createResponse = await createResponsePromise;
@@ -937,6 +937,8 @@ test("reconnecting multiplayer client receives state sync and restores persisted
         await socket.close({ code: 1000, reason: "exercise reconnect flow" });
         return;
       }
+      // Simulate a half-open connection that never sends the first state snapshot.
+      if (connectionAttempts === 2) return;
       socket.connectToServer();
     }),
   );
@@ -950,7 +952,7 @@ test("reconnecting multiplayer client receives state sync and restores persisted
 
   await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => connectionAttempts).toBeGreaterThanOrEqual(2);
+  await expect.poll(() => connectionAttempts).toBeGreaterThanOrEqual(3);
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },
   });
@@ -999,9 +1001,20 @@ test("mobile users can navigate the arena and complete a solo MCQ battle", async
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/battle");
+  const dock = page.getByRole("navigation", { name: "Primary mobile navigation" });
+  await expect(dock).toBeVisible();
+  expect(await dock.evaluate(el => el.getBoundingClientRect().bottom < innerHeight)).toBeTruthy();
+  const inventory = page.waitForResponse(r => r.url().endsWith("/battle/solo/mcq/availability"));
   await page.getByRole("link", { name: "Solo Challenges" }).click();
   await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible();
+  const counts = await (await inventory).json();
+  expect(counts.Algorithms).toBeGreaterThanOrEqual(5);
   await page.locator("select").nth(1).selectOption("5");
+  if (counts["System Design"] < 5) {
+    await page.locator("select").first().selectOption("System Design & Caching");
+    await expect(page.getByRole("button", { name: /Start MCQ Practice/ })).toBeDisabled();
+    await page.getByRole("button", { name: "Switch to Algorithms" }).click();
+  }
 
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Start MCQ Practice/ }).click();

@@ -9,6 +9,21 @@ function captureConsoleErrors(page: import("@playwright/test").Page) {
   return errors;
 }
 
+test("cached auth state hydrates without Sidebar, TopNavbar, or Practice markup mismatches", async ({ page }) => {
+  const consoleErrors = captureConsoleErrors(page);
+  await authenticateStudent(page);
+  await page.goto("/profile");
+
+  const accountMenu = page.getByRole("button", { name: "User account menu" });
+  await expect(accountMenu).toContainText(testStudent.full_name);
+  await page.goto("/practice/coding");
+  await expect(page.getByRole("link", { name: "Go to your Qubira dashboard" }).first())
+    .toHaveAttribute("href", "/dashboard");
+  await page.goto("/practice");
+  await expect(page.getByRole("heading", {
+    name: new RegExp(`^(Good morning|Good afternoon|Good evening), ${testStudent.full_name.split(" ")[0]}!$`),
+  })).toBeVisible();
+  expect(consoleErrors).toEqual([]);
 test("cached portal profile does not cause a coding workspace hydration mismatch", async ({ page }) => {
   const hydrationErrors: string[] = [];
   page.on("console", (message) => {
@@ -96,11 +111,11 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
 
   await page.setViewportSize({ width: 1440, height: 900 });
   const sidebar = page.getByRole("navigation", { name: "Main Navigation" });
-  await expect(sidebar.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "page");
+  await expect(sidebar.getByRole("link", { name: "Coding Practice" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: /Collapse sidebar/ }).click();
   await expect(page.getByRole("button", { name: /Expand sidebar/ })).toBeVisible();
-  await sidebar.getByRole("link", { name: "Learn" }).focus();
-  await expect(page.getByRole("tooltip")).toContainText("Learn");
+  await sidebar.getByRole("link", { name: "AI Coach" }).focus();
+  await expect(page.getByRole("tooltip")).toContainText("AI Coach");
   await page.getByRole("button", { name: /Expand sidebar/ }).click();
   expect(consoleErrors).toEqual([]);
 });

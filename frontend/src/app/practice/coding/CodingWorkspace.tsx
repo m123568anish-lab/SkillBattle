@@ -19,6 +19,178 @@ import {
   type PublicCase,
 } from "@/services/practice.service";
 
+const SOURCE_EXTENSIONS: Record<string, string> = {
+  python: "py",
+  javascript: "js",
+  cpp: "cpp",
+  java: "java",
+};
+
+function BrowserSample({code, samples, customInput, language}: {
+  language: "javascript" | "python";
+  code: string;
+  samples: ReadonlyArray<{input: string; output: string}>;
+  customInput?: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const chosen = samples[index] ? index : 0;
+  const input = customInput ?? samples[chosen]?.input ?? "";
+  const expected = customInput === undefined ? samples[chosen]?.output : undefined;
+  const [pending, setPending] = useState(false);
+  const [report, setReport] = useState("");
+  const running = useRef<Worker | null>(null);
+  useEffect(() => {
+    setReport("");
+    setPending(false);
+    return () => { running.current?.terminate(); running.current = null; };
+  }, [code, input, expected, chosen]);
+
+  function runSample() {
+    if (running.current) return;
+    if (input.length > 65536 || code.length > 65536) {
+      setReport("Use up to 65,536 characters each for code and input.");
+      return;
+    }
+    try {
+      const worker = language === "python"
+        ? new Worker(new URL("./python.worker.ts", import.meta.url), { type: "module" })
+        : new Worker(new URL("./sample.worker.ts", import.meta.url), { type: "module" });
+      running.current = worker;
+      setPending(true);
+      setReport("");
+      const finish = (message: string) => {
+        window.clearTimeout(timer);
+        if (running.current !== worker) return;
+        worker.terminate();
+        running.current = null;
+        setPending(false);
+        setReport(message);
+      };
+      let timer = window.setTimeout(() => finish("Browser runner timed out."), language === "python" ? 60000 : 9000);
+      worker.onerror = () => finish("This browser could not load the runner.");
+      worker.onmessage = ({data}) => {
+        if (data.started) {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => finish("Python time limit reached."), 2500);
+          return;
+        }
+        if (data.error) return finish(data.error);
+        const output = String(data.output);
+        const normalize = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
+        const title = expected === undefined ? "Custom output" :
+          normalize(output) === normalize(expected) ? `Example ${chosen + 1} matches` : `Example ${chosen + 1} differs`;
+        finish(title + "\n" + (output || "(no output)") +
+          (expected !== undefined && normalize(output) !== normalize(expected) ? "\nExpected: " + expected.slice(0, 16384) : ""));
+      };
+      worker.postMessage({ code, input });
+    } catch {
+      running.current?.terminate();
+      running.current = null;
+      setPending(false);
+      setReport("Browser runner unavailable.");
+    }
+  }
+  return <div className="border-t border-white/10 bg-[#121a2c] px-4 py-2 text-xs text-[#c4d5f6]">
+    {expected !== undefined && samples.length > 1 && (
+      <select aria-label="Local practice example" disabled={pending} value={chosen}
+        onChange={e => setIndex(Number(e.target.value))}
+        className="mr-3 min-h-11 rounded-lg bg-[#202e49] px-3 text-white">
+        {samples.map((_, i) => <option key={i} value={i}>Example {i + 1}</option>)}
+      </select>
+    )}
+    <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
+      {pending ? "Running…" : expected === undefined ? "Run custom input locally" : `Run example ${chosen + 1} locally`}
+    </button>
+    {language === "python" ? "Python 3.12 · 12 MB first download" : "QuickJS · synchronous JavaScript"} · no XP
+    {pending && <button type="button" className="ml-3 min-h-11 underline" onClick={() => {
+      running.current?.terminate();
+      running.current = null;
+      setPending(false);
+      setReport("Stopped.");
+    }}>Stop</button>}
+    <pre role="status" className="max-h-28 overflow-auto whitespace-pre-wrap break-all">{report}</pre>
+  </div>;
+}
+
+function RunnerTools({ language, code }: { language: string; code: string }) {
+  const [revision, setRevision] = useState(0);
+  const [state, setState] = useState<"checking" | "ready" | "offline" | "unknown">("checking");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function probe() {
+      try {
+        const response = await fetch("/api/v1/compiler/health", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const health = await response.json();
+        if (controller.signal.aborted) return;
+        const available = health?.languages?.[language]?.available;
+        if (response.ok && available === true) setState("ready");
+        else if ((response.ok || response.status === 503) && available === false) setState("offline");
+        else setState("unknown");
+      } catch {
+        if (!controller.signal.aborted) setState("unknown");
+      }
+    }
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setState("unknown");
+    }, 8000);
+    void probe().finally(() => window.clearTimeout(timeout));
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [language, revision]);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Main." + SOURCE_EXTENSIONS[language];
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span
+        aria-live="polite"
+        className={state === "ready" ? "text-emerald-300" : state === "offline" ? "text-amber-200" : ""}
+      >
+        {state === "checking"
+          ? "Checking runner…"
+          : state === "ready"
+            ? "Runner ready"
+            : state === "offline"
+              ? "Runner offline · keep editing or download"
+              : "Runner status unknown"}
+      </span>
+      <button
+        type="button"
+        disabled={state === "checking"}
+        className="text-cyan-300 underline disabled:opacity-50"
+        onClick={() => {
+          setState("checking");
+          setRevision((v) => v + 1);
+        }}
+      >
+        Check again
+      </button>
+      <button
+        type="button"
+        disabled={!code.trim()}
+        onClick={download}
+        className="text-slate-200 underline disabled:opacity-50"
+      >
+        Download code
+      </button>
+    </div>
+  );
+}
+
 const DEFAULT_STARTER_CODES: Record<string, string> = {
   python: `def solution():\n    # Read input from stdin\n    # line = input()\n    pass\n\nif __name__ == "__main__":\n    solution()\n`,
   javascript: `const fs = require("fs");\n\nfunction solution() {\n    const input = fs.readFileSync(0, "utf-8").trim();\n    // Parse input and print result\n}\nsolution();\n`,
@@ -42,7 +214,8 @@ function messageFor(error: unknown, action: "open" | "run" | "submit") {
     return "Check the problem, language, and input before retrying.";
   }
   if (action === "open") return "Could not load this problem.";
-  if (action === "submit") return "Submission could not be confirmed. Check your progress before retrying.";
+  if (action === "submit")
+    return "Submission could not be confirmed. Check your progress before retrying.";
   return "Could not run your code. Check the connection and try again.";
 }
 
@@ -81,9 +254,7 @@ export default function CodingWorkspace({ id, onBack }: { id: number; onBack: ()
           );
         }
         const samples = (Array.isArray(problem.samples) ? problem.samples : [])
-          .filter(
-            (sample) => typeof sample?.input === "string" && typeof sample.output === "string",
-          )
+          .filter((sample) => typeof sample?.input === "string" && typeof sample.output === "string")
           .map((sample) => ({
             ...sample,
             explanation: typeof sample.explanation === "string" ? sample.explanation : "",
@@ -180,8 +351,7 @@ function useCodingDraft(problem: PracticeProblemDetail, accountId: string) {
         typeof storageRead(legacyBase + ":" + name) === "string" &&
         typeof storageRead(base + ":" + name) !== "string",
     );
-    const legacySingleDraft =
-      typeof storageRead(legacyBase) === "string" && typeof saved !== "string";
+    const legacySingleDraft = typeof storageRead(legacyBase) === "string" && typeof saved !== "string";
     return {
       language,
       code: typeof saved === "string" ? saved : starter(problem, language),
@@ -349,12 +519,13 @@ function examples(problem: PracticeProblemDetail): TestCaseResult[] {
 }
 
 function EditorSession({ selected, onBack }: { selected: PracticeProblemDetail; onBack: () => void }) {
-  const accountId = useAuthStore((state) =>
-    state.isAuthenticated ? state.user?.id ?? null : null,
-  );
+  const accountId = useAuthStore((state) => (state.isAuthenticated ? (state.user?.id ?? null) : null));
   if (!accountId) {
     return (
-      <div role="status" className="grid min-h-dvh place-content-center gap-4 bg-[#070A0F] px-6 text-center text-sm text-slate-200">
+      <div
+        role="status"
+        className="grid min-h-dvh place-content-center gap-4 bg-[#070A0F] px-6 text-center text-sm text-slate-200"
+      >
         <p>Verifying your account before opening saved drafts…</p>
         <button type="button" onClick={onBack} className="text-slate-300 underline">
           Back to problems
@@ -362,7 +533,14 @@ function EditorSession({ selected, onBack }: { selected: PracticeProblemDetail; 
       </div>
     );
   }
-  return <AccountEditorSession key={`${selected.id}:${accountId}`} selected={selected} onBack={onBack} accountId={accountId} />;
+  return (
+    <AccountEditorSession
+      key={`${selected.id}:${accountId}`}
+      selected={selected}
+      onBack={onBack}
+      accountId={accountId}
+    />
+  );
 }
 
 function AccountEditorSession({
@@ -388,6 +566,10 @@ function AccountEditorSession({
   const [activeMobileView, setActiveMobileView] = useState<"problem" | "editor">("editor");
   const [copiedCaseIdx, setCopiedCaseIdx] = useState<number | null>(null);
   const [consoleKey, setConsoleKey] = useState(0);
+  const [layout, setLayout] = useState<"split" | "read" | "focus">("split");
+  const statementBox = useRef<HTMLElement>(null);
+  const exampleBox = useRef<HTMLHeadingElement>(null);
+  const editorBox = useRef<HTMLElement>(null);
   const consoleBox = useRef<HTMLDivElement>(null);
   const current = useRef<AbortController | null>(null);
   const copyTimer = useRef<number | undefined>(undefined);
@@ -452,7 +634,7 @@ function AccountEditorSession({
     setTab(next);
     if (next !== "terminal") setCustom(nextCustom);
   }
-  function applyExample(input: string) {
+  function applyExampleInput(input: string) {
     setCustomInput(input);
     selectTab("custom_input");
     setActiveMobileView("editor");
@@ -480,7 +662,8 @@ function AccountEditorSession({
         passed: row.passed,
         runtimeMs: row.execution_time,
         error:
-          row.error || (row.status !== "Success" && row.status !== "Wrong Answer" ? row.status : undefined),
+          row.error ||
+          (row.status !== "Success" && row.status !== "Wrong Answer" ? row.status : undefined),
       };
     });
     const passed = rows.filter((tc) => tc.passed).length;
@@ -693,12 +876,77 @@ function AccountEditorSession({
               </button>
             )}
           </div>
-          <button onClick={() => setBannerMessage("")} className="text-xs opacity-70 hover:opacity-100 ml-4">
+          <button
+            onClick={() => setBannerMessage("")}
+            className="text-xs opacity-70 hover:opacity-100 ml-4"
+          >
             Dismiss
           </button>
         </div>
       )}
 
+      <nav
+        aria-label="Workspace layout"
+        className="hidden shrink-0 items-center justify-between gap-3 border-y border-white/10 bg-[#101827] px-4 py-2 text-xs text-slate-200 lg:flex"
+      >
+        <div className="flex items-center gap-2">
+          <span className="mr-2 font-mono font-bold uppercase tracking-widest text-teal-300">
+            Coding lab
+          </span>
+          {(["read", "split", "focus"] as const).map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={layout === mode}
+              onClick={() => setLayout(mode)}
+              className={
+                "rounded-lg px-4 py-2 font-semibold " +
+                (layout === mode ? "bg-teal-200 text-slate-950" : "hover:bg-white/10")
+              }
+            >
+              {mode === "read" ? "Wide statement" : mode === "focus" ? "Focus editor" : "Split view"}
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            className="py-2 hover:text-teal-200"
+            onClick={() => {
+              if (layout === "focus") setLayout("split");
+              statementBox.current?.scrollTo({ top: 0 });
+            }}
+          >
+            Statement
+          </button>
+          {!!selected.samples.length && (
+            <button
+              type="button"
+              className="hover:text-teal-200"
+              onClick={() => {
+                if (layout === "focus") setLayout("split");
+                requestAnimationFrame(() => exampleBox.current?.scrollIntoView({ block: "start" }));
+              }}
+            >
+              Examples ({selected.samples.length})
+            </button>
+          )}
+          <button
+            type="button"
+            className="hover:text-teal-200"
+            onClick={() => editorBox.current?.scrollTo({ top: 0 })}
+          >
+            Editor
+          </button>
+          <button
+            type="button"
+            className="hover:text-teal-200"
+            onClick={() => consoleBox.current?.scrollIntoView({ block: "nearest" })}
+          >
+            Console ↓
+          </button>
+        </div>
+      </nav>
       {/* Mobile View Toggle */}
       <div className="flex shrink-0 border-b border-white/[0.08] bg-[#0E1524] p-1.5 lg:hidden">
         <button
@@ -731,11 +979,13 @@ function AccountEditorSession({
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* Left: Problem Details Panel */}
         <aside
-          className={`w-full lg:w-[40%] lg:min-w-[360px] lg:max-w-xl [overflow-wrap:anywhere] flex-col border-r border-white/[0.08] bg-[#0A0E18] overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/10 ${
-            activeMobileView === "problem" ? "flex" : "hidden lg:flex"
+          ref={statementBox}
+          className={`w-full ${layout === "read" ? "lg:w-[54%]" : "lg:w-[40%]"} lg:min-w-[360px] [overflow-wrap:anywhere] flex-col border-r border-white/[0.08] bg-[#0A0E18] overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/10 ${
+            (activeMobileView === "problem" ? "flex" : "hidden") +
+            (layout === "focus" ? " lg:hidden" : " lg:flex")
           }`}
         >
-          <div className="space-y-3 pb-5 border-b border-white/[0.08]">
+          <div className="space-y-3 rounded-2xl border border-teal-300/20 bg-gradient-to-br from-teal-300/10 to-indigo-300/5 p-5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
                 {selected.category}
@@ -786,13 +1036,16 @@ function AccountEditorSession({
               role="status"
               className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200"
             >
-              No hidden grading tests are configured. You can run public examples, but submissions are unavailable.
+              No hidden grading tests are configured. You can run public examples, but submissions are
+              unavailable.
             </div>
           )}
 
           <div className="space-y-6 pt-5">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Description</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Description
+              </h3>
               <div className="prose prose-invert prose-sm max-w-none text-slate-300 leading-relaxed whitespace-pre-wrap">
                 {selected.description}
               </div>
@@ -802,13 +1055,17 @@ function AccountEditorSession({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {selected.input_format && (
                   <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
-                    <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Input Format</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      Input Format
+                    </div>
                     <p className="text-xs text-slate-300">{selected.input_format}</p>
                   </div>
                 )}
                 {selected.output_format && (
                   <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
-                    <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Output Format</div>
+                    <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
+                      Output Format
+                    </div>
                     <p className="text-xs text-slate-300">{selected.output_format}</p>
                   </div>
                 )}
@@ -826,7 +1083,12 @@ function AccountEditorSession({
 
             {selected.samples && selected.samples.length > 0 && (
               <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Examples</h3>
+                <h3
+                  ref={exampleBox}
+                  className="scroll-mt-4 text-xs font-bold uppercase tracking-wider text-teal-200"
+                >
+                  Examples
+                </h3>
                 {selected.samples.map((ex, idx) => (
                   <div
                     key={idx}
@@ -839,7 +1101,7 @@ function AccountEditorSession({
                           type="button"
                           disabled={!selected.can_solve || !!job}
                           className="text-[11px] font-semibold text-cyan-300 hover:underline disabled:opacity-50"
-                          onClick={() => applyExample(ex.input)}
+                          onClick={() => applyExampleInput(ex.input)}
                         >
                           Use as input
                         </button>
@@ -891,7 +1153,7 @@ function AccountEditorSession({
               <Link href="/practice" prefetch={false} className="hover:underline">
                 Practice Hub
               </Link>
-              <Link href="/battle/solo/coding" prefetch={false} className="hover:underline">
+              <Link href="/battle/solo?mode=coding" prefetch={false} className="hover:underline">
                 Solo coding battle
               </Link>
               <Link href="/battle" prefetch={false} className="hover:underline">
@@ -906,10 +1168,21 @@ function AccountEditorSession({
 
         {/* Right: Code Editor & Console */}
         <main
+          ref={editorBox}
           className={`min-w-0 flex-1 flex-col overflow-y-auto bg-[#070A0F] p-2 sm:p-4 gap-2 ${
             activeMobileView === "editor" ? "flex" : "hidden lg:flex"
           }`}
         >
+          <div className="flex shrink-0 items-center justify-between gap-3 rounded-t-xl border-b border-teal-200/20 bg-[#111b2b] px-4 py-2 text-xs">
+            <span className="font-mono text-teal-200">Main.{SOURCE_EXTENSIONS[language]}</span>
+            <span className="text-slate-300">
+              {job
+                ? "Judge request in progress"
+                : selected.can_solve
+                  ? "Practice workspace"
+                  : "Read only"}
+            </span>
+          </div>
           <div className="flex-1 min-h-[375px]">
             <AssessmentCodeEditor
               value={code}
@@ -929,16 +1202,17 @@ function AccountEditorSession({
           </div>
 
           <div ref={consoleBox} className="shrink-0">
-            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
+            <div className="mb-2 rounded-xl border border-white/10 bg-[#111b2b] p-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
               <span aria-live="polite">{draft.info}</span>
+              {selected.can_solve && (language === "javascript" || language === "python") && (
+                <BrowserSample key={selected.id + ":" + language} language={language} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
+              )}
+              {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
                 <span className="flex flex-wrap items-center gap-2 text-amber-200" role="status">
-                  Older drafts on this browser are not linked to an account. Import only if they belong to you.
-                  <button
-                    type="button"
-                    className="font-semibold underline"
-                    onClick={draft.importLegacy}
-                  >
+                  Older drafts on this browser are not linked to an account. Import only if they belong
+                  to you.
+                  <button type="button" className="font-semibold underline" onClick={draft.importLegacy}>
                     Import previous drafts for this account
                   </button>
                 </span>

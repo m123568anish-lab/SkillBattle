@@ -53,7 +53,7 @@ export default function SocialLogin({ mode = "login", accountType, className = "
         onClick={() => handleSocialSignIn("google")}
         disabled={loadingProvider !== null || (mode === "register" && !accountType)}
         aria-label={`${actionText} Google`}
-        className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)]/50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)]/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loadingProvider === "google" ? (
           <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted,#999999)]" />
@@ -86,7 +86,7 @@ export default function SocialLogin({ mode = "login", accountType, className = "
         onClick={() => handleSocialSignIn("github")}
         disabled={loadingProvider !== null || (mode === "register" && !accountType)}
         aria-label={`${actionText} GitHub`}
-        className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)]/50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="group relative flex h-13 w-full items-center justify-center gap-3 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-semibold text-[var(--text-primary,#F5F5F5)] transition-all duration-150 hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)]/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loadingProvider === "github" ? (
           <Loader2 className="h-4 w-4 animate-spin text-[var(--text-muted,#999999)]" />

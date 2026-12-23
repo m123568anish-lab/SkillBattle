@@ -69,9 +69,25 @@ The worker host should:
 3. Keep the Docker Engine control socket inaccessible to the API and public
    internet.
 4. Pin image digests, preload, and verify all language images before
-   production. The current registry uses mutable tags `python:3.12-slim`,
-   `node:22`, `gcc:13`, and `eclipse-temurin:21`; execution uses
-   `--pull=never`.
+   production. The worker reads `backend/app/modules/compiler/docker/worker-images.json`
+   for both readiness and execution. The development-only local provider
+   retains the language registry tags. Execution uses `--pull=never`.
+
+   On the dedicated host, from the backend directory with dependencies installed:
+
+   ```bash
+   python - <<'PY'
+   import subprocess
+   from app.modules.compiler.worker_app import worker_images
+   for ref in worker_images().values():
+       subprocess.run(["docker", "pull", ref], check=True)
+   PY
+   ```
+
+   Update the four digests only after reviewing the image sources and testing
+   the replacement versions. The compiler smoke workflow uses a disposable
+   HTTPS listener on loopback, a short-lived test certificate, and a separate
+   worker process. CI has no production endpoint or long-lived credentials.
 5. Restrict worker concurrency and scale only after resource and queueing
    behavior is measured.
 

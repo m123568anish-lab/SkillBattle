@@ -84,7 +84,9 @@
     ".next-playwright-32763/dev/types/**/*.ts",
     ".next-playwright-32763/dev/dev/types/**/*.ts",
     ".next-playwright-32764/dev/types/**/*.ts",
-    ".next-playwright-32764/dev/dev/types/**/*.ts"
+    ".next-playwright-32764/dev/dev/types/**/*.ts",
+    ".next-playwright-hydration/dev/types/**/*.ts",
+    ".next-playwright-hydration/dev/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

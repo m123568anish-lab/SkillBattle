@@ -52,6 +52,7 @@ export function useBattleSocket({
   const connectGeneration = useRef(0);
   const retryCount = useRef(0);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handshake = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [connected, setConnected] = useState(false);
   const [lastMessage, setLastMessage] = useState<BattleSocketMessage | null>(null);
 
@@ -69,6 +70,24 @@ export function useBattleSocket({
     const generation = ++connectGeneration.current;
     setConnected(false);
 
+    function retry() {
+      if (generation !== connectGeneration.current) return;
+      if (handshake.current) clearTimeout(handshake.current);
+      ++connectGeneration.current;
+      setConnected(false);
+      if (wsRef.current) {
+        wsRef.current.onclose = null;
+        wsRef.current.close();
+        wsRef.current = null;
+      }
+      if (retryCount.current >= maxRetries) return;
+      const delay = Math.min(1000 * 2 ** retryCount.current, 30000);
+      retryCount.current += 1;
+      retryTimer.current = setTimeout(connect, delay);
+    }
+    // Cover both token acquisition and a socket that opens without a snapshot.
+    handshake.current = setTimeout(retry, 10000);
+
     // Close existing socket if any
     if (wsRef.current) {
       wsRef.current.onclose = null;
@@ -79,17 +98,16 @@ export function useBattleSocket({
     try {
       token = await getWebSocketAuthToken();
     } catch {
-      setConnected(false);
-      return;
+      return retry();
     }
-    if (generation !== connectGeneration.current || !token) return;
+    if (generation !== connectGeneration.current) return;
+    if (!token) return retry();
 
     let ws: WebSocket;
     try {
       ws = new WebSocket(buildWsUrl(battleId));
     } catch {
-      setConnected(false);
-      return;
+      return retry();
     }
 
     wsRef.current = ws;
@@ -100,9 +118,11 @@ export function useBattleSocket({
     };
 
     ws.onmessage = (ev) => {
+      if (generation !== connectGeneration.current) return;
       try {
         const msg: BattleSocketMessage = JSON.parse(ev.data);
         if (msg.event === "state_sync") {
+          if (handshake.current) clearTimeout(handshake.current);
           retryCount.current = 0;
           setConnected(true);
         }
@@ -113,16 +133,7 @@ export function useBattleSocket({
       }
     };
 
-    ws.onclose = () => {
-      setConnected(false);
-      wsRef.current = null;
-
-      if (retryCount.current < maxRetries) {
-        const delay = Math.min(1000 * 2 ** retryCount.current, 30_000);
-        retryCount.current += 1;
-        retryTimer.current = setTimeout(connect, delay);
-      }
-    };
+    ws.onclose = retry;
 
     ws.onerror = () => {
       // onerror is followed by onclose, so reconnection is handled there
@@ -130,10 +141,13 @@ export function useBattleSocket({
   }, [battleId, isAuthenticated, user?.id, maxRetries]);
 
   useEffect(() => {
+    retryCount.current = 0;
+    setLastMessage(null);
     void connect();
     return () => {
       connectGeneration.current += 1;
       setConnected(false);
+      if (handshake.current) clearTimeout(handshake.current);
       if (retryTimer.current) clearTimeout(retryTimer.current);
       if (wsRef.current) {
         wsRef.current.onclose = null;

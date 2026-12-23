@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Camera,
@@ -195,23 +196,25 @@ export default function ProfilePhotoChooser({
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
         {/* Main Avatar Ring */}
         <div className="relative group shrink-0">
-          <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[var(--border-focus,#444444)] bg-[var(--surface-input,#141414)] shadow-2xl transition-all duration-200 group-hover:border-[var(--accent,#8B7CFF)]/70 group-hover:shadow-[0_0_24px_rgba(139,124,255,0.25)]">
+          <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[var(--border-focus,#444444)] bg-[var(--surface-input,#141414)] shadow-2xl transition-all duration-200 group-hover:border-[var(--accent,#D8FF3E)]/70 group-hover:shadow-[0_0_24px_rgba(216,255,62,0.25)]">
             {activeAvatar ? (
-              <img
+              <Image
                 src={activeAvatar}
                 alt={fullName}
+                fill
+                unoptimized
                 onError={() => setAvatarError(true)}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[var(--accent,#8B7CFF)]/10 text-2xl font-black text-[var(--accent-strong,#8B7CFF)]">
+              <div className="flex h-full w-full items-center justify-center bg-[var(--accent,#D8FF3E)]/10 text-2xl font-black text-[var(--accent-strong,#D8FF3E)]">
                 {getInitials(fullName)}
               </div>
             )}
 
             {uploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-                <Loader2 className="h-6 w-6 animate-spin text-[var(--accent,#8B7CFF)]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--accent,#D8FF3E)]" />
               </div>
             )}
           </div>
@@ -220,7 +223,7 @@ export default function ProfilePhotoChooser({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-default,#292929)] bg-[var(--surface-canvas,#050505)] text-[var(--accent-strong,#8B7CFF)] shadow-lg transition-transform duration-150 hover:scale-110 active:scale-95 disabled:opacity-50"
+            className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-default,#292929)] bg-[var(--surface-canvas,#050505)] text-[var(--accent-strong,#D8FF3E)] shadow-lg transition-transform duration-150 hover:scale-110 active:scale-95 disabled:opacity-50"
             title="Upload photo from device"
             aria-label="Upload photo from device"
           >
@@ -235,7 +238,7 @@ export default function ProfilePhotoChooser({
               Profile Picture
             </h4>
             {isOAuthMatch && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-strong,#8B7CFF)]">
+              <span className="inline-flex items-center gap-1 rounded-md border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/10 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-strong,#D8FF3E)]">
                 <Globe className="h-3 w-3" /> OAuth Synced
               </span>
             )}
@@ -252,7 +255,7 @@ export default function ProfilePhotoChooser({
                 type="button"
                 onClick={handleUpload}
                 disabled={uploading}
-                className="inline-flex h-9 items-center gap-2 rounded-xl bg-[var(--accent,#8B7CFF)] px-4 text-xs font-bold text-black transition hover:brightness-105 active:scale-95 disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-[var(--accent,#D8FF3E)] px-4 text-xs font-bold text-black transition hover:brightness-105 active:scale-95 disabled:opacity-50"
               >
                 {uploading ? (
                   <>
@@ -282,9 +285,9 @@ export default function ProfilePhotoChooser({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex h-9 items-center gap-2 rounded-xl bg-[var(--surface-input,#141414)] border border-[var(--border-default,#292929)] px-3.5 text-xs font-semibold text-[var(--text-primary,#F5F5F5)] transition hover:border-[var(--accent,#8B7CFF)]/40 hover:bg-[var(--surface-card,#18181a)]"
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-[var(--surface-input,#141414)] border border-[var(--border-default,#292929)] px-3.5 text-xs font-semibold text-[var(--text-primary,#F5F5F5)] transition hover:border-[var(--accent,#D8FF3E)]/40 hover:bg-[var(--surface-card,#18181a)]"
               >
-                <Upload className="h-3.5 w-3.5 text-[var(--accent,#8B7CFF)]" />
+                <Upload className="h-3.5 w-3.5 text-[var(--accent,#D8FF3E)]" />
                 <span>Upload Photo</span>
               </button>
 
@@ -294,7 +297,7 @@ export default function ProfilePhotoChooser({
                   type="button"
                   onClick={handleApplyOAuthAvatar}
                   disabled={uploading}
-                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--accent,#8B7CFF)]/30 bg-[var(--accent,#8B7CFF)]/10 px-3.5 text-xs font-bold text-[var(--accent-strong,#8B7CFF)] transition hover:bg-[var(--accent,#8B7CFF)]/20 active:scale-95 disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--accent,#D8FF3E)]/30 bg-[var(--accent,#D8FF3E)]/10 px-3.5 text-xs font-bold text-[var(--accent-strong,#D8FF3E)] transition hover:bg-[var(--accent,#D8FF3E)]/20 active:scale-95 disabled:opacity-50"
                   title="Use avatar from your Google or GitHub account"
                 >
                   <Globe className="h-3.5 w-3.5" />
@@ -361,19 +364,21 @@ export default function ProfilePhotoChooser({
                     disabled={uploading}
                     className={`group relative flex flex-col items-center gap-1.5 rounded-2xl border p-2 transition-all ${
                       isSelected
-                        ? "border-[var(--accent,#8B7CFF)] bg-[var(--accent,#8B7CFF)]/10 ring-2 ring-[var(--accent,#8B7CFF)]/25"
+                        ? "border-[var(--accent,#D8FF3E)] bg-[var(--accent,#D8FF3E)]/10 ring-2 ring-[var(--accent,#D8FF3E)]/25"
                         : "border-[var(--border-default,#202022)] bg-[var(--surface-input,#141414)] hover:border-[var(--border-focus,#444444)] hover:bg-[#1a1a1c]"
                     }`}
                   >
                     <div className="relative h-12 w-12 overflow-hidden rounded-full border border-white/10 bg-black/40">
-                      <img
+                      <Image
                         src={avatar.url}
                         alt={avatar.name}
+                        fill
+                        unoptimized
                         className="h-full w-full object-cover transition-transform group-hover:scale-110"
                         loading="lazy"
                       />
                       {isSelected && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-[var(--accent,#8B7CFF)]">
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-[var(--accent,#D8FF3E)]">
                           <Check className="h-4 w-4" />
                         </div>
                       )}

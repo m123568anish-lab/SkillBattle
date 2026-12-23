@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
   Trophy,
@@ -38,8 +39,14 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
 
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
+  const [hasHydrated, setHasHydrated] = useState(false);
 
-  const portal = getUserPortalKind(user, pathname);
+  useEffect(() => {
+    setHasHydrated(true);
+  }, []);
+
+  const displayUser = hasHydrated ? user : null;
+  const portal = getUserPortalKind(displayUser, pathname);
   const portalCategories = getPortalCategories(portal);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -157,7 +164,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     }
   };
 
-  const displayName = user?.full_name || user?.username || "Account";
+  const displayName = displayUser?.full_name || displayUser?.username || "Account";
   const userInitials = displayName
     .split(/\s+/)
     .filter(Boolean)
@@ -165,7 +172,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     .map((p) => p[0]?.toUpperCase())
     .join("") || "QB";
 
-  const avatarUrl = user?.avatar_url || (user as any)?.avatar || null;
+  const avatarUrl = displayUser?.avatar_url || displayUser?.avatar || null;
   const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
@@ -288,7 +295,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                 <QubiraIcon size={27} />
               </button>
               <Link
-                href={user ? getDashboardPath(user) : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
+                href={displayUser ? getDashboardPath(displayUser) ?? "/support" : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
                 onClick={onCloseMobile}
                 aria-label="Go to your Qubira dashboard"
                 className="truncate rounded px-1 py-2 text-sm font-black tracking-[0.12em] text-[var(--text-primary)] transition-colors hover:text-[var(--accent-strong)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
@@ -298,7 +305,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
             </div>
           ) : (
             <Link
-              href={user ? getDashboardPath(user) : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
+              href={displayUser ? getDashboardPath(displayUser) ?? "/support" : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
               aria-label="Qubira home"
               className={`flex items-center gap-2.5 transition-opacity hover:opacity-90 ${effectiveCollapsed ? "mx-auto" : ""}`}
               title="Qubira — Learn. Build. Compete."
@@ -364,9 +371,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
             {/* Avatar with subtle lime hover ring */}
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-xs font-bold text-[var(--accent-strong)]">
               {avatarUrl && !avatarError ? (
-                <img
+                <Image
                   src={avatarUrl}
                   alt={displayName}
+                  fill
+                  unoptimized
                   onError={() => setAvatarError(true)}
                   className="h-full w-full object-cover"
                 />
@@ -416,9 +425,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                 <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-2.5 py-2">
                   <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent-strong)]">
                     {avatarUrl && !avatarError ? (
-                      <img
+                      <Image
                         src={avatarUrl}
                         alt=""
+                        fill
+                        unoptimized
                         onError={() => setAvatarError(true)}
                         className="h-full w-full object-cover"
                       />
@@ -428,7 +439,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-bold text-[var(--text-primary)]">{displayName}</p>
-                    <p className="truncate text-[10px] text-[var(--text-muted)]">{user?.email || "Signed In"}</p>
+                    <p className="truncate text-[10px] text-[var(--text-muted)]">{displayUser?.email || "Signed In"}</p>
                   </div>
                 </div>
 

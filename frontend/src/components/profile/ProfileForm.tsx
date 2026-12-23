@@ -221,7 +221,7 @@ export default function ProfileForm() {
           {/* Subtle grid pattern & glow */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(#8B7CFF_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
+            className="absolute inset-0 bg-[radial-gradient(#D8FF3E_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
           />
           <div
             aria-hidden="true"
@@ -277,7 +277,7 @@ export default function ProfileForm() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center bg-[linear-gradient(135deg,rgba(139,124,255,0.15)_0%,rgba(16,16,16,1)_100%)] font-mono text-3xl font-black text-[var(--accent-strong)]">
+                  <div className="grid h-full w-full place-items-center bg-[linear-gradient(135deg,rgba(216,255,62,0.15)_0%,rgba(16,16,16,1)_100%)] font-mono text-3xl font-black text-[var(--accent-strong)]">
                     {initials}
                   </div>
                 )}
@@ -459,7 +459,7 @@ export default function ProfileForm() {
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-1.5 text-xs font-bold text-[var(--text-on-accent)] shadow-[0_0_12px_rgba(139,124,255,0.3)] transition hover:bg-[var(--accent-strong)] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-1.5 text-xs font-bold text-[var(--text-on-accent)] shadow-[0_0_12px_rgba(216,255,62,0.3)] transition hover:bg-[var(--accent-strong)] disabled:opacity-50"
               >
                 {saving ? (
                   <>
@@ -560,10 +560,11 @@ export default function ProfileForm() {
               <div className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label htmlFor="profile-college" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       College / University
                     </label>
                     <input
+                      id="profile-college"
                       type="text"
                       placeholder="e.g., IIT Bombay, NIT Surathkal, VIT"
                       value={profile.college ?? ""}
@@ -573,10 +574,11 @@ export default function ProfileForm() {
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <label htmlFor="profile-branch" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       Branch / Department
                     </label>
                     <input
+                      id="profile-branch"
                       type="text"
                       placeholder="e.g., Computer Science & Engineering"
                       value={profile.branch ?? ""}
@@ -587,10 +589,11 @@ export default function ProfileForm() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label htmlFor="profile-graduation-year" className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Graduation Year
                   </label>
                   <input
+                    id="profile-graduation-year"
                     type="number"
                     min={2023}
                     max={2032}
@@ -701,7 +704,7 @@ export default function ProfileForm() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 font-bold text-[var(--text-on-accent)] shadow-[0_0_20px_rgba(139,124,255,0.3)] transition hover:bg-[var(--accent-strong)] disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 font-bold text-[var(--text-on-accent)] shadow-[0_0_20px_rgba(216,255,62,0.3)] transition hover:bg-[var(--accent-strong)] disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -925,7 +928,7 @@ export default function ProfileForm() {
                         </div>
                         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
                           <div
-                            className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(139,124,255,0.3)] transition-all duration-300"
+                            className="h-full rounded-full bg-[var(--accent)] shadow-[0_0_8px_rgba(216,255,62,0.3)] transition-all duration-300"
                             style={{ width: `${Math.min(100, Math.max(0, skill.accuracy_percent))}%` }}
                           />
                         </div>

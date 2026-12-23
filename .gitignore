@@ -89,17 +89,34 @@ htmlcov/
 dist/
 build/
 coverage/
-*.tsbuildinfo
 
 backups/
 .neon
-.vercel/
-
-# Private keys and local certificate material
-*.pem
-*.key
-*.p12
-*.pfx
 
 .next-playwright*/
 test-results/
+
+*.tsbuildinfo
+.tsupgrader/
+test-results/
+coverage/
+*.zip
+Qubira-Private-Fixture.zip
+Qubira-Activate-*.py
+Qubira-Neon-Check.py
+schema.sql
+provenance.json
+catalog.sql
+verify_restore.py
+
+# Private fixture and activation material
+Qubira-Private-Fixture.zip
+Qubira-Activate-*.py
+Qubira-Neon-Check.py
+schema.sql
+provenance.json
+catalog.sql
+verify_restore.py
+*.dump
+*.sql.gz
+*.sql.zip

@@ -1,0 +1,519 @@
+name: Synthetic staging owner review
+# Public CI has no credentials. The private jobs require explicit opt-in and
+# separate, release-only environments. Never use these for production.
+on:
+  push:
+    branches: [release/qubira-coding-staging]
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: qubira-staging-database-migration
+  cancel-in-progress: false
+
+jobs:
+  authorize-release:
+    name: Verify immutable release tip
+    if: github.repository == 'm123568anish-lab/SkillBattle' && github.event.deleted == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RELEASE_COMMIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Verify trusted branch and exact remote commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" != "refs/heads/release/qubira-coding-staging" ]]; then
+            echo "::error::Staging migration dispatch is restricted to the release branch."
+            exit 1
+          fi
+          if [[ "$RELEASE_COMMIT_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::error::The approved release SHA must equal the workflow commit SHA."
+            exit 1
+          fi
+          if [[ ! "$RELEASE_COMMIT_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::The release commit SHA is not a full 40-character SHA."
+            exit 1
+          fi
+          git fetch --no-tags origin \
+            refs/heads/release/qubira-coding-staging:refs/remotes/origin/release/qubira-coding-staging
+          remote_tip="$(git rev-parse refs/remotes/origin/release/qubira-coding-staging)"
+          if [[ "$RELEASE_COMMIT_SHA" != "$remote_tip" ]]; then
+            echo "::error::The approved SHA is not the exact trusted release branch tip."
+            exit 1
+          fi
+          if [[ "$(git rev-parse HEAD)" != "$RELEASE_COMMIT_SHA" ]]; then
+            echo "::error::The checked-out source does not match the approved release SHA."
+            exit 1
+          fi
+
+  validate:
+    name: Validate (PostgreSQL ${{ matrix.postgres_version }})
+    needs:
+      - authorize-release
+    if: >-
+      ${{
+        needs.authorize-release.result == 'success' &&
+        github.ref == 'refs/heads/release/qubira-coding-staging'
+      }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres_version: ["16", "18.6"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres_version }}
+        env:
+          POSTGRES_USER: qubira_test
+          POSTGRES_DB: qubira_test_staging
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qubira_test -d qubira_test_staging"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: sqlite:////tmp/qubira-ci-ambient.sqlite3
+      ASYNC_DATABASE_URL: sqlite+aiosqlite:////tmp/qubira-ci-ambient.sqlite3
+      DATABASE_TYPE: sqlite
+      ENVIRONMENT: test
+      QUBIRA_TEST_MODE: "1"
+      QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_staging
+      QUBIRA_TEST_POSTGRESQL_CI_SERVICE: "1"
+      PYTHONPATH: ${{ github.workspace }}/backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+
+      - name: Install backend requirements
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+
+      - name: Create isolated application test database
+        working-directory: backend
+        run: >-
+          python -c "from sqlalchemy import create_engine, text; engine=create_engine('postgresql+psycopg://qubira_test@127.0.0.1:5432/postgres'); connection=engine.connect().execution_options(isolation_level='AUTOCOMMIT'); connection.execute(text('CREATE DATABASE qubira_test_application')); connection.close(); engine.dispose()"
+
+      - name: Verify migration and Coding Practice regressions
+        working-directory: backend
+        run: >-
+          python -m pytest -q
+          tests/test_staging_migration.py
+          tests/test_database_isolation.py
+          tests/test_migration_placement_question_kind.py
+          tests/test_migration_preflight.py
+          tests/test_migration_state.py
+          tests/migration_infrastructure/test_migration_coordinator.py
+          tests/migration_infrastructure/test_phase32n_reconciliation_postgresql.py
+          tests/migration_infrastructure/test_placement_migration_postgresql.py
+          tests/migration_infrastructure/test_postgresql_migration_coordinator.py
+          tests/migration_infrastructure/test_postgresql_compatibility_harness.py
+          tests/api/test_health.py
+          tests/api/test_database_health.py
+          tests/api/test_practice.py
+          tests/api/test_xp.py
+          tests/modules/test_coding_practice_repair.py
+          tests/modules/test_execution_provider.py
+          tests/modules/test_xp_repository.py
+
+      - name: Verify practice submissions and XP on PostgreSQL
+        working-directory: backend
+        env:
+          DATABASE_TYPE: postgresql
+          QUBIRA_TEST_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_application
+          QUBIRA_TEST_ASYNC_DATABASE_URL: postgresql+asyncpg://qubira_test@127.0.0.1:5432/qubira_test_application
+        run: >-
+          python -m pytest -q
+          tests/api/test_practice.py
+          tests/api/test_xp.py
+
+  legacy-upgrade:
+    name: Synthetic staging prerequisite on disposable PostgreSQL
+    needs: validate
+    if: vars.QUBIRA_SYNTHETIC_STAGING_ENABLED == 'true' && vars.QUBIRA_SYNTHETIC_APPROVED_SHA == github.sha && github.actor == 'm123568anish-lab' && github.triggering_actor == github.actor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: qubira-synthetic-fixture
+    services:
+      postgres16:
+        image: postgres:16.16
+        env:
+          POSTGRES_USER: qubira_test
+          POSTGRES_DB: qubira_test_legacy
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qubira_test -d qubira_test_legacy"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ENVIRONMENT: test
+      QUBIRA_TEST_MODE: "1"
+      PYTHONPATH: ${{ github.workspace }}/backend
+      EXPECTED_FIXTURE_SCHEMA_SHA256: cc335f8bcb2f9257830e0512459b0017f6a70417df077256847cf9bb2a565adb
+      EXPECTED_SOURCE_EVIDENCE_SHA256: 64caa6922b1557c949e2a27781628a79c82166534ee7483a0bf7d3529e61aad8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+
+      - name: Install backend requirements
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+
+      - name: Check owner approval policy and release tip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_ENV: qubira-synthetic-fixture
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = m123568anish-lab/SkillBattle
+          test "$GITHUB_REF" = refs/heads/release/qubira-coding-staging
+          test "$GITHUB_EVENT_NAME" = push
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/release%2Fqubira-coding-staging" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$repo/environments/$STAGE_ENV" | jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]?;
+              .type == "required_reviewers" and
+              .prevent_self_review == false and
+              (.reviewers | length) == 1 and
+              .reviewers[0].type == "User" and
+              .reviewers[0].reviewer.login == "m123568anish-lab")
+          ' >/dev/null
+          gh api "$repo/environments/$STAGE_ENV/deployment-branch-policies" | jq -e '
+            .total_count == 1 and .branch_policies[0].type == "branch" and
+            .branch_policies[0].name == "release/qubira-coding-staging"
+          ' >/dev/null
+          echo "Owner-gated $STAGE_ENV at $GITHUB_SHA (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Download approved private fixture without printing contents
+        env:
+          QUBIRA_LEGACY_FIXTURE_URL: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_URL }}
+          QUBIRA_LEGACY_FIXTURE_TOKEN: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_TOKEN }}
+          QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64: ${{ secrets.QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture_dir="$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          umask 077
+
+          if [[ -n "$QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64" ]]; then
+            if [[ "${#QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64}" -gt 49152 ]]; then
+              echo "::error::Base64 fixture secret exceeds the 48 KiB GitHub secret limit."
+              exit 1
+            fi
+            python backend/scripts/extract_private_fixture_zip.py \
+              --output-dir "$fixture_dir" \
+              --base64-env QUBIRA_SYNTHETIC_FIXTURE_ZIP_B64
+          elif [[ -n "$QUBIRA_LEGACY_FIXTURE_URL" && -n "$QUBIRA_LEGACY_FIXTURE_TOKEN" ]]; then
+            install -d -m 700 "$fixture_dir"
+            base_url="${QUBIRA_LEGACY_FIXTURE_URL%/}"
+            for fixture_file in schema.sql provenance.json; do
+              curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
+                --max-time 60 --max-filesize 50000000 \
+                --header "Authorization: Bearer $QUBIRA_LEGACY_FIXTURE_TOKEN" \
+                --output "$fixture_dir/$fixture_file" \
+                "$base_url/$fixture_file"
+            done
+            printf '%s  %s\n' "$EXPECTED_FIXTURE_SCHEMA_SHA256" "$fixture_dir/schema.sql" \
+              | sha256sum --check --status
+            printf '%s  %s\n' "$EXPECTED_SOURCE_EVIDENCE_SHA256" "$fixture_dir/provenance.json" \
+              | sha256sum --check --status
+          else
+            echo "::error::Protected legacy fixture storage is not configured: provide the ZIP secret or both private URL secrets."
+            exit 1
+          fi
+          echo "Original private evidence and schema integrity checks passed."
+
+      - name: Create isolated preparation database
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c "from sqlalchemy import create_engine, text; engine=create_engine('postgresql+psycopg://qubira_test@127.0.0.1:5432/postgres'); connection=engine.connect().execution_options(isolation_level='AUTOCOMMIT'); connection.execute(text('CREATE DATABASE qubira_test_fixture_prepare')); connection.close(); engine.dispose()"
+
+      - name: Prepare validation package from verified source evidence
+        id: prepare
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_fixture_prepare
+        run: >-
+          python scripts/prepare_legacy_schema_fixture.py
+          --schema-file "$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/schema.sql"
+          --evidence-file "$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/provenance.json"
+          --output-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-target-host 127.0.0.1
+          --expected-target-port 5432
+          --expected-target-database qubira_test_fixture_prepare
+          --expected-target-user qubira_test
+
+      - name: Restore verified schema to disposable PostgreSQL
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
+        run: >-
+          python scripts/legacy_schema_fixture.py restore
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "${{ steps.prepare.outputs.provenance_sha256 }}"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
+          --expected-target-host 127.0.0.1
+          --expected-target-port 5432
+          --expected-target-database qubira_test_legacy
+          --expected-target-user qubira_test
+
+      - name: Verify 44 reviewed changes, preservation, and idempotency
+        working-directory: backend
+        env:
+          DATABASE_TYPE: postgresql
+          DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
+          MIGRATION_DATABASE_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
+          ENVIRONMENT: test
+          QUBIRA_TEST_MODE: "1"
+          QUBIRA_TEST_POSTGRESQL_URL: postgresql+psycopg://qubira_test@127.0.0.1:5432/qubira_test_legacy
+        run: >-
+          python scripts/validate_legacy_schema_fixture.py
+          --fixture-dir "$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --expected-provenance-sha256 "${{ steps.prepare.outputs.provenance_sha256 }}"
+          --expected-schema-sha256 "$EXPECTED_FIXTURE_SCHEMA_SHA256"
+          --expected-source-evidence-sha256 "$EXPECTED_SOURCE_EVIDENCE_SHA256"
+          --expected-target-port 5432
+
+      - name: Remove private fixture material
+        if: always()
+        shell: bash
+        run: |
+          source_dir="$RUNNER_TEMP/qubira-legacy-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          prepared_dir="$RUNNER_TEMP/qubira-legacy-prepared-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ -d "$source_dir" ]]; then rm -rf -- "$source_dir"; fi
+          if [[ -d "$prepared_dir" ]]; then rm -rf -- "$prepared_dir"; fi
+
+  preflight:
+    needs: legacy-upgrade
+    outputs:
+      proof_hash: ${{ steps.recovery.outputs.proof_hash }}
+      role_hash: ${{ steps.recovery.outputs.role_hash }}
+    if: github.actor == 'm123568anish-lab' && github.triggering_actor == github.actor && vars.QUBIRA_SYNTHETIC_STAGING_ENABLED == 'true' && vars.QUBIRA_SYNTHETIC_APPROVED_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: qubira-synthetic-preflight
+    env:
+      ENVIRONMENT: staging
+      EXPECTED_NEON_PROJECT_ID: wispy-field-11678505
+      EXPECTED_NEON_BRANCH_ID: br-winter-recipe-bdarkwvr
+      EXPECTED_DATABASE_NAME: neondb
+      EXPECTED_DATABASE_ROLE: ${{ vars.QUBIRA_SYNTHETIC_PREFLIGHT_ROLE }}
+      EXPECTED_CURRENT_MIGRATION_REVISION: d1f5a8e7c2b4
+      TARGET_MIGRATION_REVISION: f9a1b2c3d4e5
+      APPROVED_SHA: ${{ vars.QUBIRA_SYNTHETIC_APPROVED_SHA }}
+      PROOF: ${{ vars.QUBIRA_SYNTHETIC_RECOVERY_PROOF }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Install backend requirements
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+      - name: Check owner approval policy and release tip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_ENV: qubira-synthetic-preflight
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = m123568anish-lab/SkillBattle
+          test "$GITHUB_REF" = refs/heads/release/qubira-coding-staging
+          test "$GITHUB_EVENT_NAME" = push
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/release%2Fqubira-coding-staging" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$repo/environments/$STAGE_ENV" | jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]?;
+              .type == "required_reviewers" and
+              .prevent_self_review == false and
+              (.reviewers | length) == 1 and
+              .reviewers[0].type == "User" and
+              .reviewers[0].reviewer.login == "m123568anish-lab")
+          ' >/dev/null
+          gh api "$repo/environments/$STAGE_ENV/deployment-branch-policies" | jq -e '
+            .total_count == 1 and .branch_policies[0].type == "branch" and
+            .branch_policies[0].name == "release/qubira-coding-staging"
+          ' >/dev/null
+          echo "Owner-gated $STAGE_ENV at $GITHUB_SHA (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)" >> "$GITHUB_STEP_SUMMARY"
+
+      - id: recovery
+        name: Require an owner-reviewed recovery rehearsal tied to this release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          [[ "$EXPECTED_DATABASE_ROLE" =~ ^[A-Za-z_][A-Za-z0-9_]+$ ]]
+          test "$EXPECTED_DATABASE_ROLE" != neondb_owner
+          echo "proof_hash=$(printf %s "$PROOF" | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          echo "role_hash=$(printf %s "$EXPECTED_DATABASE_ROLE" | sha256sum | cut -c1-64)" >> "$GITHUB_OUTPUT"
+          # Proof format is SHA:backup-child-id:verified-recovery-report-sha256.
+          [[ "$PROOF" =~ ^${GITHUB_SHA}:(br-[a-z0-9-]+):([a-f0-9]{64})$ ]]
+          echo "Recovery report digest ${BASH_REMATCH[2]} approved by environment reviewer" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify recovery branch lineage and availability
+        shell: bash
+        env:
+          NEON_API_KEY: ${{ secrets.QUBIRA_SYNTHETIC_NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY"
+          IFS=: read -r sha backup digest <<< "$PROOF"
+          curl --fail --silent --show-error --max-time 25 \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            "https://console.neon.tech/api/v2/projects/$EXPECTED_NEON_PROJECT_ID/branches/$backup" |
+            jq -e --arg id "$backup" --arg parent "$EXPECTED_NEON_BRANCH_ID" --arg project "$EXPECTED_NEON_PROJECT_ID" '
+              .branch | .id == $id and .parent_id == $parent and .project_id == $project
+              and .current_state == "ready" and .default == false and .init_source == "parent-data"
+              and .expires_at == null and .parent_lsn != null
+            ' >/dev/null
+      - name: Read-only synthetic preflight
+        working-directory: backend
+        env:
+          NEON_API_KEY: ${{ secrets.QUBIRA_SYNTHETIC_NEON_API_KEY }}
+          DATABASE_URL: ${{ secrets.QUBIRA_SYNTHETIC_PREFLIGHT_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.QUBIRA_SYNTHETIC_PREFLIGHT_URL }}
+          STAGING_MIGRATION_APPROVED: "false"
+        run: python run_migrations.py --staging-preflight
+
+  migrate:
+    needs: preflight
+    if: github.actor == 'm123568anish-lab' && github.triggering_actor == github.actor && vars.QUBIRA_SYNTHETIC_STAGING_ENABLED == 'true' && vars.QUBIRA_SYNTHETIC_APPROVED_SHA == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: qubira-synthetic-migrate
+    env:
+      ENVIRONMENT: staging
+      EXPECTED_NEON_PROJECT_ID: wispy-field-11678505
+      EXPECTED_NEON_BRANCH_ID: br-winter-recipe-bdarkwvr
+      EXPECTED_DATABASE_NAME: neondb
+      EXPECTED_DATABASE_ROLE: ${{ vars.QUBIRA_SYNTHETIC_MIGRATION_ROLE }}
+      EXPECTED_CURRENT_MIGRATION_REVISION: d1f5a8e7c2b4
+      TARGET_MIGRATION_REVISION: f9a1b2c3d4e5
+      APPROVED_SHA: ${{ vars.QUBIRA_SYNTHETIC_APPROVED_SHA }}
+      PROOF: ${{ vars.QUBIRA_SYNTHETIC_RECOVERY_PROOF }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+      - name: Install backend requirements
+        working-directory: backend
+        run: python -m pip install -r requirements.txt
+      - name: Check owner approval policy and release tip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE_ENV: qubira-synthetic-migrate
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = m123568anish-lab/SkillBattle
+          test "$GITHUB_REF" = refs/heads/release/qubira-coding-staging
+          test "$GITHUB_EVENT_NAME" = push
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/release%2Fqubira-coding-staging" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$repo/environments/$STAGE_ENV" | jq -e '
+            .can_admins_bypass == false and
+            .deployment_branch_policy.custom_branch_policies == true and
+            any(.protection_rules[]?;
+              .type == "required_reviewers" and
+              .prevent_self_review == false and
+              (.reviewers | length) == 1 and
+              .reviewers[0].type == "User" and
+              .reviewers[0].reviewer.login == "m123568anish-lab")
+          ' >/dev/null
+          gh api "$repo/environments/$STAGE_ENV/deployment-branch-policies" | jq -e '
+            .total_count == 1 and .branch_policies[0].type == "branch" and
+            .branch_policies[0].name == "release/qubira-coding-staging"
+          ' >/dev/null
+          echo "Owner-gated $STAGE_ENV at $GITHUB_SHA (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require an owner-reviewed recovery rehearsal tied to this release
+        env:
+          PRIOR_PROOF: ${{ needs.preflight.outputs.proof_hash }}
+          PRIOR_ROLE: ${{ needs.preflight.outputs.role_hash }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          [[ "$EXPECTED_DATABASE_ROLE" =~ ^[A-Za-z_][A-Za-z0-9_]+$ ]]
+          test "$EXPECTED_DATABASE_ROLE" != neondb_owner
+          test "$PRIOR_PROOF" = "$(printf %s "$PROOF" | sha256sum | cut -c1-64)"
+          test -n "$PRIOR_ROLE"
+          test "$PRIOR_ROLE" != "$(printf %s "$EXPECTED_DATABASE_ROLE" | sha256sum | cut -c1-64)"
+          # Proof format is SHA:backup-child-id:verified-recovery-report-sha256.
+          [[ "$PROOF" =~ ^${GITHUB_SHA}:(br-[a-z0-9-]+):([a-f0-9]{64})$ ]]
+          echo "Recovery report digest ${BASH_REMATCH[2]} approved by environment reviewer" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify recovery branch lineage and availability
+        shell: bash
+        env:
+          NEON_API_KEY: ${{ secrets.QUBIRA_SYNTHETIC_NEON_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY"
+          IFS=: read -r sha backup digest <<< "$PROOF"
+          curl --fail --silent --show-error --max-time 25 \
+            -H "Authorization: Bearer $NEON_API_KEY" \
+            "https://console.neon.tech/api/v2/projects/$EXPECTED_NEON_PROJECT_ID/branches/$backup" |
+            jq -e --arg id "$backup" --arg parent "$EXPECTED_NEON_BRANCH_ID" --arg project "$EXPECTED_NEON_PROJECT_ID" '
+              .branch | .id == $id and .parent_id == $parent and .project_id == $project
+              and .current_state == "ready" and .default == false and .init_source == "parent-data"
+              and .expires_at == null and .parent_lsn != null
+            ' >/dev/null
+      - name: Run reviewed synthetic migration with postflight
+        working-directory: backend
+        env:
+          NEON_API_KEY: ${{ secrets.QUBIRA_SYNTHETIC_NEON_API_KEY }}
+          DATABASE_URL: ${{ secrets.QUBIRA_SYNTHETIC_MIGRATION_URL }}
+          MIGRATION_DATABASE_URL: ${{ secrets.QUBIRA_SYNTHETIC_MIGRATION_URL }}
+          STAGING_MIGRATION_APPROVED: "true"
+        run: python run_migrations.py --staging-execute

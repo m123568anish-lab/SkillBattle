@@ -49,6 +49,7 @@ function SoloBattleMCQContent() {
 
   useEffect(() => {
     let active = true;
+    setError(null);
 
     async function createBattle() {
       try {
@@ -97,12 +98,16 @@ function SoloBattleMCQContent() {
   }, [difficulty, requestedCount, router, skillCategory]);
 
   if (error) {
+    const shortage = /not enough validated mcq questions/i.test(error);
     return (
       <main className="mx-auto flex min-h-[100svh] max-w-3xl items-center justify-center px-4 py-8">
         <div className="w-full max-w-lg rounded-[24px] border border-[#F08A7A]/25 bg-[#101010] p-6 text-center text-[#F5F5F5]">
           <XCircle className="mx-auto h-8 w-8 text-[#F08A7A]" />
-          <h1 className="mt-4 text-2xl font-black">Battle unavailable</h1>
-          <p role="alert" className="mt-2 text-sm text-[#A1A1AA]">{error}</p>
+          <h1 className="mt-4 text-2xl font-black">{shortage ? "Choose another round" : "Battle unavailable"}</h1>
+          <p role="alert" className="mt-2 text-sm text-[#A1A1AA]">{shortage ? "There aren’t enough verified questions for this selection yet." : error}</p>
+          {shortage && skillCategory !== "Algorithms" && (
+            <Link className="mx-auto mt-5 flex min-h-12 w-fit items-center rounded-full bg-[#adbeff] px-5 font-bold text-[#10162a]" href={`/battle/solo/mcq?topic=Algorithms&difficulty=${difficulty}&count=10`}>Play 10 Algorithms questions</Link>
+          )}
           <Link href="/battle/solo" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[#101010]">
             Return to solo battles
           </Link>

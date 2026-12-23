@@ -74,7 +74,7 @@ export function getUserPortalKind(
   user: AuthUser | null | undefined,
   pathname: string,
 ): PortalKind {
-  return getPortalKind(user ? getDashboardPath(user) : pathname);
+  return getPortalKind(user ? getDashboardPath(user) ?? pathname : pathname);
 }
 
 function toPortalItem(item: SidebarItem): PortalNavItem {
@@ -227,6 +227,15 @@ export const sidebarCategories: SidebarCategory[] = [
     items: [
       { title: "Settings", href: "/settings", icon: Settings, category: "account" },
       { title: "Help & Support", href: "/support", icon: HelpCircle, category: "account" },
+    ],
+  },
+  {
+    id: "account-profile",
+    label: "Account",
+    items: [
+      { title: "Profile", href: "/profile", icon: User, category: "account" },
+      { title: "Settings", href: "/settings", icon: Settings, category: "account" },
+      { title: "Support", href: "/support", icon: HelpCircle, category: "account" },
     ],
   },
 ];

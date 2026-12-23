@@ -1,4 +1,53 @@
 import { expect, test } from "@playwright/test";
+import { authenticateStudent, testStudent } from "./fixtures/authenticated-student";
+
+async function mockLegacyBackendResponse(page: import("@playwright/test").Page) {
+  await authenticateStudent(page);
+  let profileRequests = 0;
+  const { id, email, username, full_name, role, account_type, is_verified, onboarding_completed } = testStudent;
+  await page.route("**/api/v1/auth/me", (route) => {
+    profileRequests += 1;
+    return route.fulfill({
+      json: {
+        id,
+        email,
+        username,
+        full_name,
+        role,
+        account_type,
+        status: "ACTIVE",
+        is_verified,
+        onboarding_completed,
+      },
+    });
+  });
+  return () => profileRequests;
+}
+
+test("legacy backend response without resolved_role stays on login and retries explicitly", async ({ page }) => {
+  const profileRequests = await mockLegacyBackendResponse(page);
+
+  await page.goto("/login");
+
+  await expect(page.getByRole("heading", { name: "Qubira could not verify your account role" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(profileRequests()).toBe(1);
+
+  await page.getByRole("button", { name: "Retry role check" }).click();
+  await expect.poll(profileRequests).toBe(2);
+  await expect(page.getByRole("heading", { name: "Qubira could not verify your account role" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("legacy backend response without resolved_role cannot enter or redirect from dashboard", async ({ page }) => {
+  const profileRequests = await mockLegacyBackendResponse(page);
+
+  await page.goto("/dashboard");
+
+  await expect(page.getByRole("heading", { name: "Qubira could not verify your account role" })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  expect(profileRequests()).toBe(1);
+});
 
 test("Auth route uses the local fixture for anonymous and authenticated sessions", async ({ request }) => {
   const anonymousResponse = await request.get("/api/auth/get-session");
@@ -42,4 +91,12 @@ test("public information pages and generated assets are accessible while signed 
   expect(manifest.status()).toBe(200);
   expect(manifest.headers()["content-type"]).toContain("json");
   expect((await manifest.json()).name).toContain("Qubira");
+});
+
+test("Python practice can load the compressed WASI module without credentials", async ({ request }) => {
+  const response = await request.get("/qubira-python/312-v1.bin", {maxRedirects:0});
+  expect(response.status()).toBe(200);
+  const {gunzipSync} = await import("node:zlib");
+  const bytes = gunzipSync(await response.body());
+  expect(WebAssembly.validate(Uint8Array.from(bytes))).toBe(true);
 });

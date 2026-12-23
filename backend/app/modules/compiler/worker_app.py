@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import json
 import os
+import re
+from pathlib import Path
 from dataclasses import asdict
 
 from fastapi import Depends, FastAPI, Header, HTTPException, status
@@ -18,7 +21,21 @@ from app.modules.compiler.executor.worker_protocol import (
     WorkerExecutionResponse,
 )
 
-worker_execution_manager = ExecutionManager(provider=DockerExecutionProvider())
+def worker_images() -> dict[str, str]:
+    path = Path(__file__).parent / "docker" / "worker-images.json"
+    images = json.loads(path.read_text(encoding="utf-8"))
+    repos = {"python": "python", "javascript": "node", "cpp": "gcc", "java": "eclipse-temurin"}
+    if set(images) != set(repos) or not all(
+        re.fullmatch(re.escape(repo) + r"@sha256:[a-f0-9]{64}", images[lang])
+        for lang, repo in repos.items()
+    ):
+        raise RuntimeError("Invalid worker image lock")
+    return images
+
+
+worker_execution_manager = ExecutionManager(
+    provider=DockerExecutionProvider(images=worker_images())
+)
 app = FastAPI(
     title="Qubira Isolated Execution Worker",
     docs_url=None,

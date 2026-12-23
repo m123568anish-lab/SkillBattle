@@ -106,7 +106,8 @@ export default function OTPForm() {
       toast.success("Email verified successfully 🎉");
 
       setTimeout(() => {
-        router.push(user ? getPostLoginPath(user) : "/login");
+        const destination = user ? getPostLoginPath(user) : "/login";
+        if (destination) router.push(destination);
       }, 2000);
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Invalid or expired verification code.";
@@ -163,7 +164,7 @@ export default function OTPForm() {
               onChange={(e) => handleChange(e.target.value, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
               aria-label={`Digit ${index + 1} of 6`}
-              className="h-14 w-12 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] text-center font-mono text-2xl font-black text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#555555)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/25 disabled:opacity-50 sm:h-16 sm:w-14"
+              className="h-14 w-12 rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] text-center font-mono text-2xl font-black text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#555555)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#D8FF3E)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#D8FF3E)]/25 disabled:opacity-50 sm:h-16 sm:w-14"
             />
           ))}
         </div>
@@ -181,7 +182,7 @@ export default function OTPForm() {
         type="button"
         onClick={handleVerify}
         disabled={loading || otp.includes("")}
-        className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#8B7CFF)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
+        className="group relative flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent,#D8FF3E)] px-6 text-sm font-bold text-black transition-all duration-150 hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#D8FF3E)] focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? (
           <>
@@ -215,7 +216,7 @@ export default function OTPForm() {
             type="button"
             onClick={handleResend}
             disabled={resending}
-            className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-strong,#8B7CFF)] transition hover:underline disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-strong,#D8FF3E)] transition hover:underline disabled:opacity-50"
           >
             {resending ? <RefreshCw size={12} className="animate-spin" /> : null}
             Resend security code

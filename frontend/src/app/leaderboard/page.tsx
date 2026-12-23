@@ -2,19 +2,14 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { PageHeader } from "@/components/arena";
+import Link from "next/link";
 import {
   leaderboardService,
   type LeaderboardEntry as ApiLeaderboardEntry,
   type MyRankResponse,
 } from "@/services/leaderboard.service";
 import { useAuthStore } from "@/store/authStore";
-import {
-  Trophy,
-  Medal,
-  Crown,
-  Search,
-} from "lucide-react";
+import { Trophy, Medal, Crown, Search } from "lucide-react";
 
 type LeaderboardEntry = ApiLeaderboardEntry & { is_current_user: boolean };
 
@@ -25,23 +20,29 @@ export default function LeaderboardPage() {
   const [myRank, setMyRank] = useState<MyRankResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [rankFailed, setRankFailed] = useState(false);
+  const [sort, setSort] = useState<"rank" | "xp" | "wins">("rank");
   const [searchQuery, setSearchQuery] = useState("");
 
   const loadLeaderboard = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setRankFailed(false);
+    setMyRank(null);
+    setBoard([]);
     try {
       const [leaderboardResponse, rankResponse] = await Promise.all([
         leaderboardService.getLeaderboard(),
-        leaderboardService.getMyRank(),
+        leaderboardService.getMyRank().catch(() => null),
       ]);
       const entries = leaderboardResponse.leaderboard.map((item, index) => ({
         ...item,
-        rank: index + 1,
+        rank: item.rank > 0 ? item.rank : index + 1,
         is_current_user: item.user_id === currentUser?.id,
       }));
       setBoard(entries);
       setMyRank(rankResponse);
+      setRankFailed(!rankResponse);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Could not load the leaderboard.");
     } finally {
@@ -54,12 +55,15 @@ export default function LeaderboardPage() {
   }, [loadLeaderboard]);
 
   const filteredBoard = useMemo(() => {
-    const query = searchQuery.toLowerCase();
-    return board.filter((entry) =>
-      entry.username.toLowerCase().includes(query)
-      || (entry.full_name?.toLowerCase().includes(query) ?? false),
-    );
-  }, [board, searchQuery]);
+    const query = searchQuery.trim().toLowerCase();
+    return board
+      .filter(
+        (entry) =>
+          entry.username.toLowerCase().includes(query) ||
+          (entry.full_name?.toLowerCase().includes(query) ?? false),
+      )
+      .sort((a, b) => (sort === "rank" ? a.rank - b.rank : b[sort] - a[sort] || a.rank - b.rank));
+  }, [board, searchQuery, sort]);
 
   const getRankBadge = (rank: number) => {
     if (rank === 1) return <Crown className="h-5 w-5 text-amber-400 fill-amber-400/20" />;
@@ -71,68 +75,63 @@ export default function LeaderboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 pb-12">
-        <PageHeader
-          title="Qubira Rankings"
-          subtitle="Real-time ratings, competitive records, and verified achievements of Qubira engineers."
-          theme="battle"
-          breadcrumbs={[
-            { label: "Qubira Arena", href: "/battle" },
-            { label: "Rankings", href: "/leaderboard", current: true },
-          ]}
-        />
-
-        {/* Top 3 Podium Highlights */}
-        {filteredBoard.length >= 3 && !searchQuery && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            {/* Rank 2 */}
-            <div className="order-2 md:order-1 rounded-2xl border border-slate-700/50 bg-slate-900/60 p-5 text-center space-y-2 backdrop-blur-sm">
-              <div className="flex justify-center">
-                <Medal className="h-7 w-7 text-slate-300" />
-              </div>
-              <div className="h-12 w-12 rounded-full border-2 border-slate-400 bg-slate-800 flex items-center justify-center font-bold text-slate-200 mx-auto">
-                2
-              </div>
-              <h4 className="font-bold text-white text-sm truncate">{filteredBoard[1].full_name || filteredBoard[1].username}</h4>
-              <div className="font-mono text-sm font-extrabold text-slate-300">
-                {filteredBoard[1].xp.toLocaleString()} XP
-              </div>
-              <span className="text-[11px] text-slate-400">{filteredBoard[1].wins} Wins ({filteredBoard[1].win_rate}%)</span>
+        <header className="relative isolate overflow-hidden rounded-[28px] border border-amber-300/20 bg-gradient-to-br from-[#36243c] via-[#191b32] to-[#101529] p-5 text-white sm:p-8">
+          <Trophy
+            aria-hidden="true"
+            size={185}
+            className="absolute -right-4 -top-6 -z-10 -rotate-12 text-amber-200/10"
+          />
+          <Link href="/battle" className="text-xs font-bold uppercase tracking-widest text-amber-200">
+            ← Qubira Arena
+          </Link>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">Qubira Rankings</h1>
+          <Link
+            href="/achievements"
+            className="mt-4 inline-block text-sm text-slate-200 underline underline-offset-4"
+          >
+            View achievements →
+          </Link>
+          {filteredBoard.length >= 3 && !searchQuery && sort === "rank" && (
+            <div aria-label="Top competitors" className="mt-6 grid items-end gap-3 sm:grid-cols-3">
+              {filteredBoard.slice(0, 3).map((player, i) => (
+                <div
+                  key={player.user_id}
+                  className={
+                    "min-w-0 rounded-2xl border p-4 " +
+                    (i === 0
+                      ? "border-amber-200/50 bg-amber-300/10 sm:col-start-2 sm:row-start-1 sm:py-8"
+                      : i === 1
+                        ? "border-slate-300/25 bg-white/5 sm:col-start-1 sm:row-start-1"
+                        : "border-orange-300/25 bg-orange-300/5")
+                  }
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2 font-bold">
+                      {getRankBadge(player.rank)} #{player.rank}
+                    </span>
+                    <span className="text-sm font-bold text-amber-100">
+                      {player.xp.toLocaleString()} XP
+                    </span>
+                  </div>
+                  <h2 className="mt-3 break-words text-lg font-bold">
+                    {player.full_name || player.username}
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300">
+                    {player.wins} wins · {player.win_rate}% win rate · {player.streak} day streak
+                  </p>
+                </div>
+              ))}
             </div>
-
-            {/* Rank 1 (Crown Champion) */}
-            <div className="order-1 md:order-2 rounded-2xl border border-amber-500/40 bg-gradient-to-b from-amber-950/30 to-slate-900/80 p-6 text-center space-y-2 backdrop-blur-md shadow-2xl scale-[1.02]">
-              <div className="flex justify-center">
-                <Crown className="h-8 w-8 text-amber-400 fill-amber-400/30 animate-pulse" />
-              </div>
-              <div className="h-14 w-14 rounded-full border-2 border-amber-400 bg-amber-500/20 flex items-center justify-center font-black text-amber-300 text-lg mx-auto shadow-lg shadow-amber-500/20">
-                1
-              </div>
-              <h4 className="font-black text-white text-base truncate">{filteredBoard[0].full_name || filteredBoard[0].username}</h4>
-              <div className="font-mono text-base font-black text-amber-400">
-                {filteredBoard[0].xp.toLocaleString()} XP
-              </div>
-              <span className="text-xs font-semibold text-amber-300/80">
-                {filteredBoard[0].wins} Wins • {filteredBoard[0].streak}x Streak
-              </span>
-            </div>
-
-            {/* Rank 3 */}
-            <div className="order-3 rounded-2xl border border-amber-700/50 bg-slate-900/60 p-5 text-center space-y-2 backdrop-blur-sm">
-              <div className="flex justify-center">
-                <Medal className="h-7 w-7 text-amber-600" />
-              </div>
-              <div className="h-12 w-12 rounded-full border-2 border-amber-600 bg-slate-800 flex items-center justify-center font-bold text-amber-500 mx-auto">
-                3
-              </div>
-              <h4 className="font-bold text-white text-sm truncate">{filteredBoard[2].full_name || filteredBoard[2].username}</h4>
-              <div className="font-mono text-sm font-extrabold text-amber-500">
-                {filteredBoard[2].xp.toLocaleString()} XP
-              </div>
-              <span className="text-[11px] text-slate-400">{filteredBoard[2].wins} Wins ({filteredBoard[2].win_rate}%)</span>
-            </div>
-          </div>
+          )}
+        </header>
+        {rankFailed && (
+          <p role="status" className="text-sm text-amber-200">
+            Personal rank unavailable.{" "}
+            <button className="underline" onClick={() => void loadLeaderboard()}>
+              Retry
+            </button>
+          </p>
         )}
-
         {/* Current User Rank Pinned Banner */}
         {myRank?.rank !== null && myRank && (
           <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent)]/[0.06] p-4 sm:flex-row sm:p-5">
@@ -141,16 +140,22 @@ export default function LeaderboardPage() {
                 #{myRank.rank}
               </div>
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-strong)]">Your Current Standing</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-strong)]">
+                  Your Current Standing
+                </span>
                 <h4 className="text-base font-bold text-white">
                   {currentUser?.full_name || currentUser?.username || "Your account"}
                 </h4>
-                <span className="text-xs text-slate-400">Among {myRank.total_users.toLocaleString()} eligible students</span>
+                <span className="text-xs text-slate-400">
+                  Among {myRank.total_users.toLocaleString()} eligible students
+                </span>
               </div>
             </div>
             <div className="flex items-center gap-6 text-right">
               <div>
-                <div className="font-mono text-base font-black text-white">{myRank.xp.toLocaleString()} XP</div>
+                <div className="font-mono text-base font-black text-white">
+                  {myRank.xp.toLocaleString()} XP
+                </div>
                 <span className="text-[11px] text-slate-400">Persisted XP</span>
               </div>
               <div>
@@ -164,7 +169,22 @@ export default function LeaderboardPage() {
         {/* Search & Scope Filters Bar */}
         <div className="space-y-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            {/* Search Input */}
+            <div className="flex flex-wrap gap-2" aria-label="Sort standings">
+              {(["rank", "xp", "wins"] as const).map((key) => (
+                <button
+                  type="button"
+                  key={key}
+                  aria-pressed={sort === key}
+                  onClick={() => setSort(key)}
+                  className={
+                    "rounded-xl px-4 py-3 text-sm font-semibold " +
+                    (sort === key ? "bg-amber-200 text-slate-950" : "bg-white/5 text-slate-200")
+                  }
+                >
+                  {key === "rank" ? "Rank" : key === "xp" ? "Most XP" : "Most wins"}
+                </button>
+              ))}
+            </div>
             <div className="relative w-full md:w-80">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
@@ -176,15 +196,21 @@ export default function LeaderboardPage() {
                 className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] py-2 pl-10 pr-4 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/20"
               />
             </div>
-
           </div>
         </div>
 
         {/* Main Ranking Table */}
         {error && (
-          <div role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-4 text-rose-200">
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-4 text-rose-200"
+          >
             <p>{error}</p>
-            <button type="button" onClick={() => void loadLeaderboard()} className="mt-3 rounded-lg bg-white/10 px-4 py-2 font-semibold hover:bg-white/15">
+            <button
+              type="button"
+              onClick={() => void loadLeaderboard()}
+              className="mt-3 rounded-lg bg-white/10 px-4 py-2 font-semibold hover:bg-white/15"
+            >
               Retry
             </button>
           </div>
@@ -194,10 +220,14 @@ export default function LeaderboardPage() {
             {loading ? (
               <p className="p-6 text-center text-sm text-[var(--text-muted)]">Loading rankings…</p>
             ) : error ? (
-              <p className="p-6 text-center text-sm text-[var(--text-muted)]">Leaderboard data is unavailable.</p>
+              <p className="p-6 text-center text-sm text-[var(--text-muted)]">
+                Leaderboard data is unavailable.
+              </p>
             ) : filteredBoard.length === 0 ? (
               <p className="p-6 text-center text-sm text-[var(--text-muted)]">
-                {searchQuery ? `No students found matching "${searchQuery}".` : "No eligible student records are available yet."}
+                {searchQuery
+                  ? `No students found matching "${searchQuery}".`
+                  : "No eligible student records are available yet."}
               </p>
             ) : (
               filteredBoard.map((entry) => (
@@ -213,25 +243,37 @@ export default function LeaderboardPage() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                           {entry.full_name || entry.username}
-                          {entry.is_current_user && <span className="ml-2 text-xs font-medium text-[var(--accent-strong)]">You</span>}
+                          {entry.is_current_user && (
+                            <span className="ml-2 text-xs font-medium text-[var(--accent-strong)]">
+                              You
+                            </span>
+                          )}
                         </p>
                         <p className="truncate text-xs text-[var(--text-muted)]">@{entry.username}</p>
                       </div>
                     </div>
-                    <span className="shrink-0 font-mono text-sm font-bold text-[var(--accent-strong)]">{entry.rating}</span>
+                    <span className="shrink-0 font-mono text-sm font-bold text-[var(--accent-strong)]">
+                      {entry.rating}
+                    </span>
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2 pl-12 text-xs">
                     <div>
                       <span className="block text-[var(--text-muted)]">XP</span>
-                      <span className="font-mono font-semibold text-[var(--text-primary)]">{entry.xp.toLocaleString()}</span>
+                      <span className="font-mono font-semibold text-[var(--text-primary)]">
+                        {entry.xp.toLocaleString()}
+                      </span>
                     </div>
                     <div>
                       <span className="block text-[var(--text-muted)]">Record</span>
-                      <span className="font-mono font-semibold text-[var(--text-primary)]">{entry.wins}W / {entry.losses}L</span>
+                      <span className="font-mono font-semibold text-[var(--text-primary)]">
+                        {entry.wins}W / {entry.losses}L
+                      </span>
                     </div>
                     <div>
                       <span className="block text-[var(--text-muted)]">Win rate</span>
-                      <span className="font-mono font-semibold text-[var(--status-success)]">{entry.win_rate}%</span>
+                      <span className="font-mono font-semibold text-[var(--status-success)]">
+                        {entry.win_rate}%
+                      </span>
                     </div>
                   </div>
                 </article>
@@ -258,11 +300,17 @@ export default function LeaderboardPage() {
                     </td>
                   </tr>
                 ) : error ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-rose-300">Leaderboard data is unavailable.</td></tr>
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-rose-300">
+                      Leaderboard data is unavailable.
+                    </td>
+                  </tr>
                 ) : filteredBoard.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="p-8 text-center text-slate-400">
-                      {searchQuery ? `No students found matching "${searchQuery}".` : "No eligible student records are available yet."}
+                      {searchQuery
+                        ? `No students found matching "${searchQuery}".`
+                        : "No eligible student records are available yet."}
                     </td>
                   </tr>
                 ) : (

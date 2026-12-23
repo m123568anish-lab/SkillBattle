@@ -67,8 +67,9 @@ Runs on workflow dispatch or when docker-compose.yml changes.
 ### 5. **Staging Database Migration (staging-database-migration.yml)**
 Manual-only workflow for the reviewed `d1f5a8e7c2b4` to `f9a1b2c3d4e5`
 staging migration. It runs focused regressions against disposable SQLite and
-PostgreSQL first, performs a read-only staging preflight, and requires a
-protected GitHub Environment before migration execution.
+PostgreSQL, requires the protected legacy fixture acceptance workflow to pass,
+performs a read-only staging preflight, and requires a protected GitHub
+Environment before migration execution.
 
 The workflow has no push trigger and does not deploy Render services. Before
 use, configure the `qubira-staging-preflight` and
@@ -82,21 +83,57 @@ credentials. The approval rule itself is configured in GitHub settings, not
 by workflow YAML alone.
 
 ### 6. **PostgreSQL Compatibility Validation (postgresql-compatibility.yml)**
-Manual-only validation of the legacy migration, Coding Practice, and
-PostgreSQL-backed submission/XP tests against disposable PostgreSQL 16 and
-18.6 service containers. It has read-only repository permissions and does not
-use staging/production credentials, contact external databases, deploy, or
-approve a staging migration.
+Runs on pushes to `release/qubira-coding-staging` and manual dispatch. The
+application test database and PostgreSQL migration harness use separate
+disposable databases. PostgreSQL compatibility jobs retain PostgreSQL 16 and
+18.6 coverage.
+
+The `legacy-upgrade-acceptance` job calls
+`legacy-migration-acceptance.yml`. It is not a PR-triggered workflow and gets
+the fixture only after the `qubira-legacy-fixture` GitHub Environment passes
+its required-reviewer gate. Configure that Environment with required
+reviewers, prevent self-review, administrator bypass disabled, and deployment
+branch policies containing exactly `main` and `release/qubira-coding-staging`.
+Configure only these environment secrets:
+
+- `QUBIRA_LEGACY_FIXTURE_URL`: private HTTPS object base URL; the workflow
+  downloads `schema.sql` and `provenance.json` from that base.
+- `QUBIRA_LEGACY_FIXTURE_TOKEN`: read-only bearer token for those two objects.
+
+Here, remote `provenance.json` is the byte-preserved
+`Qubira-Step29-Source-Evidence.json`, not the generated provenance schema used
+by the restore helper. The workflow pins its original evidence and schema
+SHA-256 digests. `prepare_legacy_schema_fixture.py` verifies both, restores the
+schema into an empty disposable PostgreSQL 16.16 preparation database, and
+builds a normalized package with a locally reconstructed manifest and database
+identity. The original source evidence is copied unchanged into that private
+temporary package. Source host, port, and role are absent from the source
+evidence and are not invented; the preparation and acceptance database
+identities are checked independently. The generated provenance digest is
+computed and checked between steps in the same run; it does not replace either
+pinned source digest.
+
+The workflow rejects redirects, never prints fixture contents, restores the
+verified package to a separate disposable loopback PostgreSQL 16.16 database,
+and removes both download and package directories in an always-run cleanup
+step. It verifies the 44-change allowlist, zero unexpected post-migration
+schema differences, synthetic data preservation, and repeat-run idempotency.
+Missing storage configuration or failed checks remain blocking; no skip or
+continue-on-error path represents acceptance.
+
+The reusable workflow is also a dependency of the staging migration
+preflight. Repository rules must separately require the resulting acceptance
+check before approving a release; workflow YAML cannot create branch
+protection or Environment reviewers.
 
 ---
 
-## Why Tests Continue on Error
+## Failure handling
 
-The workflows are configured with `continue-on-error: true` to:
-- Prevent blocking PRs due to test failures
-- Provide continuous feedback
-- Allow manual review of failures
-- Support deployment pipelines that need to proceed
+The workflow files do not use `continue-on-error`. Required checks fail closed;
+in particular, a missing protected fixture, failed legacy acceptance, or
+failed migration preflight is not represented as a pass. Keep advisory checks
+explicitly separate from required release and migration gates.
 
 ## Requirements Met
 

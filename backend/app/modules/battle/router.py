@@ -43,6 +43,7 @@ from app.modules.battle.repository import battle_repository
 from app.modules.xp.service import xp_service
 from app.modules.company.service import company_service
 from app.modules.college.service import college_service
+from app.modules.compiler.executor.execution_manager import RunnerUnavailable
 
 router = APIRouter(
     prefix="/battle",
@@ -81,6 +82,29 @@ def battle_to_response(battle, *, submitted_question_ids: list[int] | None = Non
         created_at=battle.created_at,
         submitted_question_ids=submitted_question_ids or [],
     )
+
+@router.get("/solo/mcq/availability")
+async def solo_mcq_availability(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Count playable questions using the same rules as battle creation."""
+    from app.models.question import Question
+    from app.modules.battle.question_engine import question_engine
+
+    counts = dict.fromkeys(("Algorithms", "System Design", "SQL", "JavaScript"), 0)
+    rows = await db.scalars(select(Question).where(
+        Question.question_type == "mcq",
+        Question.is_active.is_(True),
+        Question.is_validated.is_(True),
+    ))
+    for row in rows:
+        if question_engine._is_adaptively_eligible(row):
+            for topic in counts:
+                if question_engine.category_matches(topic, row.skill_category):
+                    counts[topic] += 1
+    return counts
+
 
 @router.get("/health")
 async def health():
@@ -366,6 +390,11 @@ async def submit_answer(
 ):
     try:
         return await battle_service.submit_answer(db, current_user, request)
+    except RunnerUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The code runner is unavailable. Please try again later.",
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/authStore";
 import { getDashboardPath, getPostLoginPath } from "@/lib/auth-routing";
@@ -34,12 +35,15 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const user = useAuthStore((s) => s.user);
   const status = useAuthStore((s) => s.status);
   const authError = useAuthStore((s) => s.authError);
+  const logout = useAuthStore((s) => s.logout);
+  const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const retryAuthentication = () => {
     window.dispatchEvent(new Event("skillbattle:retry-auth"));
   };
 
   useEffect(() => {
     if (loading || status === "unavailable" || status === "forbidden") return;
+    if (isAuthenticated && user && !getDashboardPath(user)) return;
 
     if (!isAuthenticated && isProtectedRoute(pathname)) {
       router.replace("/login");
@@ -63,21 +67,21 @@ export function AuthGuard({ children }: AuthGuardProps) {
 
     if (isAuthenticated && user && user.onboarding_completed === true && pathname === "/onboarding") {
       const destination = getDashboardPath(user);
-      if (destination !== "/") router.replace(destination);
+      if (destination) router.replace(destination);
       return;
     }
 
     if (isAuthenticated && pathname === "/login") {
       if (user) {
         const destination = getPostLoginPath(user);
-        if (destination !== "/login") router.replace(destination);
+        if (destination && destination !== "/login") router.replace(destination);
       }
       return;
     }
 
     if (isAuthenticated && user && isDashboardRoute(pathname)) {
       const destination = getDashboardPath(user);
-      if (destination !== "/" && pathname !== destination) {
+      if (destination && pathname !== destination) {
         router.replace(destination);
       }
       return;
@@ -85,6 +89,47 @@ export function AuthGuard({ children }: AuthGuardProps) {
   }, [loading, status, isAuthenticated, pathname, router, user]);
 
   const isProtected = isProtectedRoute(pathname);
+  const unresolvedRole = Boolean(isAuthenticated && user && !getDashboardPath(user));
+
+  if (unresolvedRole) {
+    return (
+      <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-6 text-center text-[var(--text-secondary)]">
+        <div className="max-w-lg space-y-4">
+          <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+            Qubira could not verify your account role
+          </h1>
+          <p>
+            Your session is valid, but access is paused until your account role can be verified.
+            No dashboard access has been granted.
+          </p>
+          {recoveryError && <p role="status">{recoveryError}</p>}
+          <div className="flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={retryAuthentication} className="rounded-md bg-[var(--accent)] px-4 py-2 font-semibold text-[var(--text-on-accent)]">
+              Retry role check
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setRecoveryError(null);
+                try {
+                  await logout();
+                  router.replace("/login");
+                } catch {
+                  setRecoveryError("Sign out could not be completed. Please try again.");
+                }
+              }}
+              className="rounded-md border border-[var(--border-default)] px-4 py-2 font-semibold"
+            >
+              Sign out
+            </button>
+            <Link href="/support" className="rounded-md px-4 py-2 font-semibold underline">
+              Contact support
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Public routes (landing page, login, register, docs, etc.) must render immediately
   // without blocking the user on background authentication checks or cold starts.
@@ -125,27 +170,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return null;
   }
 
-  if (
-    isProtected &&
-    !["student", "college", "company", "admin"].includes(user.resolved_role ?? "")
-  ) {
-    return (
-      <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] text-center text-[var(--text-secondary)]">
-        Your account role is missing or invalid. Contact support for assistance.
-      </div>
-    );
-  }
-
   if (isDashboardRoute(pathname)) {
     const destination = getDashboardPath(user);
-    if (destination === "/") {
-      return (
-        <div role="alert" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] text-center text-[var(--text-secondary)]">
-          Your account role is missing or invalid. Contact support for assistance.
-        </div>
-      );
-    }
-    if (pathname !== destination) return null;
+    if (!destination || pathname !== destination) return null;
   }
 
   return <>{children}</>;
