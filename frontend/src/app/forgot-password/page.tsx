@@ -7,7 +7,6 @@ import AuthLayout from "@/components/auth/AuthLayout";
 import { authClient } from "@/lib/auth/client";
 import { toast } from "react-hot-toast";
 import AuthField from "@/components/auth/AuthField";
-import AuthField from "@/components/auth/AuthField";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
