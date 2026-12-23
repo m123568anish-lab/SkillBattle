@@ -637,10 +637,17 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   await page.getByRole("button", { name: "Java", exact: true }).click();
   await expect(page.getByRole("button", {name:"Java", exact:true})).toHaveAttribute("aria-pressed", "true");
   const createResponsePromise = captureBattleCreate(page, account);
+  let probes = 0;
+  await page.route("**/compiler/health", route => {
+    probes++;
+    if (probes > 1) return route.fallback();
+    return route.fulfill({status:503,json:{provider:"remote_worker",languages:{java:{available:false,reason:"worker_unavailable"}}}});
+  });
   const judgeCheck = page.waitForResponse(r => r.url().endsWith("/compiler/health"), {timeout: 20000});
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
   const health = await judgeCheck;
-  console.info("Solo judge readiness", health.status(), (await health.json()).languages?.java?.available);
+  expect(health.status()).toBe(503);
+  await expect.poll(() => probes).toBeGreaterThan(1);
   const createResponse = await createResponsePromise;
   expect(createResponse.status).toBe(200);
   expect(typeof createResponse.battle.id).toBe("string");
@@ -867,7 +874,11 @@ test("two users complete a multiplayer coding room with independent judged submi
   const peerAccount = await createAccount(request, "duo_code_peer");
   const host = await openAuthenticatedPage(browser, hostAccount);
   const peer = await openAuthenticatedPage(browser, peerAccount);
+  let checks = 0;
+  await host.page.route("**/compiler/health", route => ++checks === 1 ?
+    route.fulfill({status:503,json:{languages:{python:{available:false,reason:"worker_unavailable"}}}}) : route.fallback());
   const battleId = await createInviteRoom(host.page, "coding", host.diagnostics);
+  expect(checks).toBeGreaterThan(1);
   host.diagnostics.push(`Battle create HTTP 200: ${battleId}`);
   await enterInviteRoom(host.page, battleId);
   try {
@@ -1061,4 +1072,72 @@ test("mobile users can navigate the arena and complete a solo MCQ battle", async
   await expect(page.getByText("Battle results are saved.")).toBeVisible();
   await attachDiagnostics(testInfo, "mobile-solo-mcq-browser-diagnostics", diagnostics);
   await close();
+});
+
+test("unsupported languages and cancelled cold starts create no solo battle", async ({browser,request}) => {
+  const account = await createAccount(request, "cold_check");
+  const {page,close} = await openAuthenticatedPage(browser, account);
+  try {
+    await page.goto("/battle/solo?mode=coding");
+    let probes = 0;
+    let writes = 0;
+    page.on("request", req => { if (req.url().endsWith("/battle/create")) writes++; });
+    await page.route("**/compiler/health", route => {
+      probes++;
+      return route.fulfill({status:probes===1?200:503,json:{languages:{
+        java:{available:false,reason:"unsupported"},
+        python:{available:probes===1,reason:probes===1?null:"worker_unavailable"}
+      }}});
+    });
+    const launch = page.getByRole("button",{name:/Launch Coding IDE/});
+    await page.getByRole("button",{name:"Java",exact:true}).click();
+    await launch.click();
+    await expect(page.getByText(/Choose Python to start/)).toBeVisible();
+    expect(probes).toBe(1);
+    await page.getByRole("button",{name:"Python 3",exact:true}).click();
+    await launch.click();
+    await expect.poll(()=>probes).toBe(2);
+    await page.getByRole("button",{name:"Cancel check"}).click();
+    await expect(launch).toBeEnabled();
+    expect(writes).toBe(0);
+  } finally { await close(); }
+});
+
+test("late match status cannot reopen a cancelled queue", async ({browser,request}) => {
+  const account = await createAccount(request,"late_poll");
+  const {page,close} = await openAuthenticatedPage(browser,account);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let polls = 0;
+  let joins = 0;
+  let leaves = 0;
+  try {
+    await page.route("**/battle/queue/join", route => {
+      joins++;
+      return route.fulfill({json:{status:"queued",queue_size:1}});
+    });
+    await page.route("**/battle/queue/leave", route => {
+      leaves++;
+      return route.fulfill({json:{status:"left"}});
+    });
+    await page.route("**/battle/queue/status", async route => {
+      if (++polls === 1) {
+        await held;
+        await route.fulfill({json:{matched:true,battle_id:"stale-match",queue_size:0}});
+      } else await route.fulfill({json:{matched:false,queue_size:0}});
+    });
+    const find = page.getByRole("button",{name:"Find Opponent Now"});
+    await find.click();
+    await expect.poll(()=>polls,{timeout:10000}).toBe(1);
+    await page.getByRole("button",{name:"Cancel Search"}).click();
+    await expect(find).toBeEnabled();
+    await expect.poll(()=>polls).toBe(2);
+    const late = page.waitForResponse(async r=>r.url().endsWith("/battle/queue/status") && (await r.json()).battle_id === "stale-match");
+    release();
+    await (await late).finished();
+    const redirected = await page.waitForURL("**/battle/stale-match",{timeout:1500,waitUntil:"commit"}).then(()=>true,()=>false);
+    expect(redirected).toBe(false);
+    await expect(page).toHaveURL(/battle\/lobby/);
+    expect([joins,leaves]).toEqual([1,1]);
+  } finally { release(); await close(); }
 });
