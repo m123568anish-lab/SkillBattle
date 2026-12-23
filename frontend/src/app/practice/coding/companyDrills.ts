@@ -1,0 +1,198 @@
+import type { PracticeProblemDetail } from "@/services/practice.service";
+
+type Drill = [
+  number,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  [number[], number][],
+];
+// Stable negative IDs are used only for local drafts. Never submit a drill ID.
+const rows: Drill[] = [
+  [
+    -6401,
+    "TCS",
+    "Easy",
+    "Peak shift count",
+    "Counting",
+    "Each entry is the number of tickets handled in one shift. Count how many shifts reached the maximum ticket count.",
+    "Find the maximum, then count all its occurrences.",
+    [
+      [[4, 9, 2, 9], 2],
+      [[0], 1],
+      [[3, 3, 3], 3],
+      [[0, 8, 5, 8, 8], 3],
+    ],
+  ],
+  [
+    -6402,
+    "TCS",
+    "Medium",
+    "Balanced handover",
+    "Prefix sums",
+    "Find the first position where the sum strictly before it equals the sum strictly after it. Print the 1-based position, or -1 if none exists. An empty side has sum zero.",
+    "Keep the total and a running sum of earlier entries.",
+    [
+      [[2, 4, 2], 2],
+      [[9], 1],
+      [[0, 0, 0], 1],
+      [[2, 3, 1, 6], -1],
+    ],
+  ],
+  [
+    -6403,
+    "TCS",
+    "Hard",
+    "Fair shift pairs",
+    "Merge sort",
+    "Count pairs of indices i < j where the earlier workload is more than twice the later workload. Equal to twice does not qualify.",
+    "Count cross-half pairs before merging two sorted halves. Use a 64-bit counter.",
+    [
+      [[8, 4, 3], 1],
+      [[0], 0],
+      [[2, 2, 2], 0],
+      [[10, 0, 5, 1], 3],
+    ],
+  ],
+  [
+    -6404,
+    "Amazon",
+    "Easy",
+    "Warehouse records",
+    "Scanning",
+    "Count days whose shipment count strictly exceeds every earlier day. The first day always counts.",
+    "Remember the greatest shipment count observed so far.",
+    [
+      [[4, 5, 5, 7], 3],
+      [[0], 1],
+      [[8, 8, 8], 1],
+      [[7, 3, 7, 9, 12], 3],
+    ],
+  ],
+  [
+    -6405,
+    "Amazon",
+    "Medium",
+    "Distinct parcel window",
+    "Sliding window",
+    "Each integer identifies a parcel type. Print the length of the longest contiguous segment containing no repeated type.",
+    "Store the last index of each type and move the left edge forward when a type repeats.",
+    [
+      [[1, 2, 1, 3], 3],
+      [[0], 1],
+      [[1, 1, 1], 1],
+      [[1, 2, 3, 2, 4, 1], 4],
+    ],
+  ],
+  [
+    -6406,
+    "Amazon",
+    "Hard",
+    "Loading bay skyline",
+    "Monotonic stack",
+    "Adjacent loading bays each have width one and the given clearance heights. Find the maximum rectangle area that fits under consecutive bays. Its height is the minimum clearance within the chosen segment.",
+    "Maintain a stack of increasing heights and the earliest index supporting each height. Flush at the end.",
+    [
+      [[2, 1, 5, 6, 2, 3], 10],
+      [[0], 0],
+      [[3, 3, 3], 9],
+      [[4, 3, 2, 1], 6],
+    ],
+  ],
+  [
+    -6407,
+    "Infosys",
+    "Easy",
+    "Inspection passes",
+    "Parity",
+    "A component passes when its reading is even, including zero. Print the count of passing components.",
+    "Check each value modulo two.",
+    [
+      [[4, 0, 5], 2],
+      [[7], 0],
+      [[2, 2, 2], 3],
+      [[0, 1, 3, 6, 8], 3],
+    ],
+  ],
+  [
+    -6408,
+    "Infosys",
+    "Medium",
+    "Non-adjacent rewards",
+    "Dynamic programming",
+    "Each task offers the listed reward. Choose any subset with no two neighbouring tasks and print the largest total reward.",
+    "Track the best totals with and without the current task.",
+    [
+      [[4, 5, 4], 8],
+      [[0], 0],
+      [[2, 2, 2], 4],
+      [[2, 7, 9, 3, 1], 12],
+    ],
+  ],
+  [
+    -6409,
+    "Infosys",
+    "Hard",
+    "Longest growing plan",
+    "Binary search",
+    "Print the length of the longest strictly increasing subsequence of task weights. You may skip tasks but may not reorder them. The solution must handle 100000 entries.",
+    "Track the smallest possible end value for each length. Replace the first end value greater than or equal to each new weight.",
+    [
+      [[3, 1, 2, 2, 4], 3],
+      [[0], 1],
+      [[2, 2, 2], 1],
+      [[6, 5, 4, 3, 2, 1], 1],
+    ],
+  ],
+];
+
+export const drills: PracticeProblemDetail[] = rows.map(
+  ([
+    id,
+    company,
+    difficulty,
+    title,
+    category,
+    description,
+    explanation,
+    outputs,
+  ]) => ({
+    id,
+    title,
+    difficulty,
+    category,
+    description,
+    explanation,
+    slug: title.toLowerCase().replaceAll(" ", "-"),
+    tags: [company + " prep", "Original drill"],
+    xp_reward: 0,
+    status: "unsolved",
+    can_solve: true,
+    metadata_status: "ready",
+    metadata_warnings: [],
+    has_hidden_tests: false,
+    input_format:
+      "Line 1 contains N. Line 2 contains N space-separated non-negative integers.",
+    output_format: "Print one integer.",
+    constraints:
+      "1 ≤ N ≤ 100000. Each value is at most 100000. Use 64-bit arithmetic where needed.",
+    time_limit: 2,
+    memory_limit: 64,
+    starter_codes: {
+      python:
+        "n = int(input())\na = list(map(int, input().split()))\n# Print your answer below\n",
+      javascript:
+        "const [n, ...a] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n// Print your answer below\n",
+    },
+    samples: outputs.map(([values, answer], i) => ({
+      input: values.length + "\n" + values.join(" "),
+      output: String(answer),
+      explanation: ["Walkthrough", "Single entry", "All equal", "Extra check"][
+        i
+      ],
+    })),
+  }),
+);

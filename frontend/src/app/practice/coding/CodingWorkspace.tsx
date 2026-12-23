@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { drills } from "./companyDrills";
 import Link from "next/link";
 import { isAxiosError } from "axios";
 import { AlertCircle, Check, CheckCircle2, Copy } from "lucide-react";
@@ -125,13 +126,14 @@ function BrowserSample({code, samples, customInput, language}: {
   </div>;
 }
 
-function RunnerTools({ language, code }: { language: string; code: string }) {
+function RunnerTools({ language, code, block }: { language: string; code: string; block: (value: string) => void }) {
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<"checking" | "ready" | "offline" | "unknown">("checking");
+  const [state, setState] = useState<"checking" | "ready" | "offline" | "unsupported" | "unknown">("checking");
 
   useEffect(() => {
     const controller = new AbortController();
-    async function probe() {
+    let retry: number | undefined;
+    async function probe(attempt = 0) {
       try {
         const response = await fetch("/api/v1/compiler/health", {
           cache: "no-store",
@@ -140,7 +142,16 @@ function RunnerTools({ language, code }: { language: string; code: string }) {
         const health = await response.json();
         if (controller.signal.aborted) return;
         const available = health?.languages?.[language]?.available;
-        if (response.ok && available === true) setState("ready");
+        if ((response.ok || response.status === 503) && health?.languages?.[language]?.reason === "unsupported") {
+          block(language);
+          setState("unsupported");
+          return;
+        }
+        if (response.status === 503 && health?.languages?.[language]?.reason === "worker_unavailable" && attempt < 3) {
+          retry = window.setTimeout(() => void probe(attempt + 1), [3000, 8000, 16000][attempt]);
+          return;
+        }
+        if (response.ok && available === true) { block(""); setState("ready"); }
         else if ((response.ok || response.status === 503) && available === false) setState("offline");
         else setState("unknown");
       } catch {
@@ -149,14 +160,15 @@ function RunnerTools({ language, code }: { language: string; code: string }) {
     }
     const timeout = window.setTimeout(() => {
       controller.abort();
-      setState("unknown");
-    }, 8000);
-    void probe().finally(() => window.clearTimeout(timeout));
+      setState(old => old === "checking" ? "unknown" : old);
+    }, 65000);
+    void probe();
     return () => {
       controller.abort();
       window.clearTimeout(timeout);
+      window.clearTimeout(retry);
     };
-  }, [language, revision]);
+  }, [language, revision, block]);
 
   function download() {
     const url = URL.createObjectURL(new Blob([code], { type: "text/plain;charset=utf-8" }));
@@ -176,7 +188,8 @@ function RunnerTools({ language, code }: { language: string; code: string }) {
         {state === "checking"
           ? "Checking runner…"
           : state === "ready"
-            ? "Runner ready"
+            ? language === "javascript" ? "Runner ready · synchronous JS with stdin" : "Runner ready"
+            : state === "unsupported" ? language === "javascript" ? "Local examples only · no server grading" : "Editor only · server grading unsupported"
             : state === "offline"
               ? "Runner offline · keep editing or download"
               : "Runner status unknown"}
@@ -245,8 +258,7 @@ export default function CodingWorkspace({ id, onBack }: { id: number; onBack: ()
 
   useEffect(() => {
     const controller = new AbortController();
-    void practiceService
-      .get(id, controller.signal)
+    void (id < 0 ? Promise.resolve(drills.find(d => d.id === id)) : practiceService.get(id, controller.signal))
       .then((problem) => {
         if (controller.signal.aborted) return;
         if (!problem || problem.id !== id) throw new Error("Problem mismatch.");
@@ -589,7 +601,8 @@ function AccountEditorSession({
   const revision = useRef(0);
   const running = job === "run";
   const submitting = job === "submit";
-  const canExecute = selected.can_solve && !!code.trim() && !job;
+  const [blockedLanguage, setBlockedLanguage] = useState("");
+  const canExecute = blockedLanguage !== language && selected.can_solve && !!code.trim() && !job;
 
   useEffect(
     () => () => {
@@ -737,7 +750,7 @@ function AccountEditorSession({
   }
 
   async function execute(kind: "run" | "submit") {
-    if (!canExecute || current.current) return;
+    if (!canExecute || current.current || (kind === "submit" && (selected.has_hidden_tests === false || selected.id < 0 || submissionUncertain))) return;
     const controller = new AbortController();
     current.current = controller;
     const { signal } = controller;
@@ -1011,11 +1024,11 @@ function AccountEditorSession({
               {selected.title ?? "Metadata repair required"}
             </h2>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-slate-400">Problem ID #{selected.id}</p>
-              <Link href={`/coach?problem=${selected.id}`} target="_blank" rel="noopener noreferrer"
+              <p className="text-xs text-slate-400">{selected.id < 0 ? "Practice drill · no XP" : "Problem ID #" + selected.id}</p>
+              {selected.id > 0 && <Link href={`/coach?problem=${selected.id}`} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center rounded-xl border border-sky-300/30 bg-sky-300/10 px-4 text-sm font-semibold text-sky-200">
                 Ask Coach for a hint ↗
-              </Link>
+              </Link>}
             </div>
             {selected.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
@@ -1226,7 +1239,7 @@ function AccountEditorSession({
               {selected.can_solve && (language === "javascript" || language === "python") && (
                 <BrowserSample key={selected.id + ":" + language} language={language} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
               )}
-              {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
+              {selected.can_solve && <RunnerTools block={setBlockedLanguage} key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
                 <span className="flex flex-wrap items-center gap-2 text-amber-200" role="status">
                   Older drafts on this browser are not linked to an account. Import only if they belong
@@ -1253,6 +1266,7 @@ function AccountEditorSession({
                 onTabChange: selectTab,
                 summary: result.summary,
                 submission: result.submission,
+                reuseInput: job ? undefined : applyExampleInput,
               }}
               testCases={result.cases ?? examples(selected)}
               customInput={customInput}
@@ -1279,7 +1293,7 @@ function AccountEditorSession({
         isRunningTests={running}
         isSubmitting={submitting}
         runLabel={custom ? "Run Input" : "Run Tests"}
-        submitLabel="Submit Solution"
+        submitLabel={selected.id < 0 ? "Practice only" : "Submit Solution"}
         canRunTests={canExecute}
         canSubmit={canExecute && !submissionUncertain && selected.has_hidden_tests !== false}
       />
