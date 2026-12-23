@@ -47,6 +47,7 @@ function catalogPath(values: URLSearchParams) {
 }
 
 type CatalogState = {
+  includeIncomplete: boolean;
   query: string;
   difficulty: string;
   category: string;
@@ -59,6 +60,7 @@ type CatalogState = {
 function catalogStateFromParams(params: URLSearchParams): CatalogState {
   const status = params.get("status");
   return {
+    includeIncomplete: params.get("incomplete") === "1",
     query: params.get("q") ?? "",
     difficulty: params.get("difficulty") ?? "",
     category: params.get("category") ?? "",
@@ -73,6 +75,7 @@ function paramsForCatalogState(current: URLSearchParams, state: CatalogState) {
   const next = new URLSearchParams(current);
   next.delete("problem");
   const values: Record<string, string> = {
+    incomplete: state.includeIncomplete ? "1" : "",
     q: state.query,
     difficulty: state.difficulty,
     category: state.category,
@@ -164,6 +167,7 @@ function Catalog({
   });
 
   const [initialState] = useState(() => catalogStateFromParams(new URLSearchParams(params.toString())));
+  const [includeIncomplete, setIncludeIncomplete] = useState(initialState.includeIncomplete);
   const [query, setQuery] = useState(initialState.query);
   const [difficulty, setDifficulty] = useState(initialState.difficulty);
   const [category, setCategory] = useState(initialState.category);
@@ -180,12 +184,13 @@ function Catalog({
   const [summaryLoaded, setSummaryLoaded] = useState(false);
 
   const hasFilters = Boolean(
-    query || difficulty || category || topic || status !== "all" || sortBy !== "problem_id",
+    includeIncomplete || query || difficulty || category || topic || status !== "all" || sortBy !== "problem_id",
   );
 
   useEffect(() => {
     const restoreFromHistory = () => {
       const state = catalogStateFromParams(new URLSearchParams(window.location.search));
+      setIncludeIncomplete(state.includeIncomplete);
       setQuery(state.query);
       setDifficulty(state.difficulty);
       setCategory(state.category);
@@ -199,6 +204,7 @@ function Catalog({
   }, []);
 
   const clearFilters = () => {
+    setIncludeIncomplete(false);
     setQuery("");
     setDifficulty("");
     setCategory("");
@@ -207,6 +213,7 @@ function Catalog({
     setSortBy("problem_id");
     setPage(1);
     replaceCatalogUrl({
+      includeIncomplete: false,
       query: "",
       difficulty: "",
       category: "",
@@ -219,6 +226,7 @@ function Catalog({
 
   const openProblem = (id: number) => {
     const state = {
+      includeIncomplete,
       query,
       difficulty,
       category,
@@ -243,6 +251,7 @@ function Catalog({
       void practiceService
         .list(
           {
+            ready_only: includeIncomplete ? undefined : "true",
             q: query || undefined,
             difficulty: difficulty || undefined,
             category: category || undefined,
@@ -299,7 +308,7 @@ function Catalog({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [query, difficulty, category, topic, sortBy, status, page, catalogRevision]);
+  }, [includeIncomplete, query, difficulty, category, topic, sortBy, status, page, catalogRevision]);
 
   useEffect(() => {
     let active = true;
@@ -592,7 +601,7 @@ function Catalog({
           </div>
         </div>
 
-        {needsRepairTotal > 0 && (
+        {(needsRepairTotal > 0 || includeIncomplete) && (
           <div
             role="status"
             className="flex items-start gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-3 text-xs text-amber-200"
@@ -600,7 +609,11 @@ function Catalog({
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               {needsRepairTotal} {needsRepairTotal === 1 ? "problem needs" : "problems need"} updated details.
-              You can review these entries. Solving resumes when the missing information is restored.
+              <button type="button" className="ml-2 min-h-11 font-semibold underline underline-offset-4" onClick={() => {
+                setIncludeIncomplete(!includeIncomplete);
+                setPage(1);
+                replaceCatalogUrl({includeIncomplete: !includeIncomplete, page: 1});
+              }}>{includeIncomplete ? "Show ready problems only" : "Include incomplete entries"}</button>
             </p>
           </div>
         )}

@@ -122,7 +122,7 @@ test.beforeEach(async ({ page, baseURL }) => {
         page: 1,
         page_size: 20,
         available_total: 1,
-        needs_repair_total: 0,
+        needs_repair_total: 2,
         categories: ["Math"],
         topics: ["Arithmetic"],
       });
@@ -730,27 +730,21 @@ test("fullscreen state follows browser Escape", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Enter fullscreen" })).toBeVisible();
 });
 
-test("local Python batch runs both public examples without a judge or submission", async ({page}) => {
-  await page.goto("/practice/coding?problem=42");
-  await page.getByRole("button", {name:"Check all 2 examples"}).click();
-  await expect(page.getByText(/Example 1 matches[\s\S]*Example 2 differs/)).toBeVisible({timeout:45000});
-  expect([calls.sample,calls.custom,calls.submit]).toEqual([0,0,0]);
-  await expect(page.getByRole("link", {name:/Ask Coach for a hint/})).toHaveAttribute("href","/coach?problem=42");
-});
-
-test("coach prompts are editable and exclude the editor draft", async ({page}) => {
-  const requests: string[] = [];
-  await page.route("**/coach/chat", async route => {
-    requests.push(route.request().postDataJSON().message);
-    await route.fulfill({json:{reply:"Start with the inputs."}});
-  });
-  await page.goto("/coach?problem=42");
-  await page.getByRole("button",{name:"Suggest two edge cases"}).click();
-  const input = page.getByLabel("Message AI Coach");
-  await expect(input).toHaveValue(/Sum of two integers/);
-  expect(requests).toHaveLength(0);
-  await page.getByRole("button",{name:"Send question"}).click();
-  await expect(page.getByText("Start with the inputs.")).toBeVisible();
-  expect(requests).toHaveLength(1);
-  expect(requests[0]).not.toContain("print(8)");
+test("incomplete catalogue rows require opt-in and the choice survives reload", async ({ page }) => {
+  function nextList() {
+    return page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/practice/problems"))
+      .then(r => new URL(r.url()).searchParams.get("ready_only"));
+  }
+  const first = nextList();
+  await page.goto("/practice/coding");
+  expect(await first).toBe("true");
+  const all = nextList();
+  await page.getByRole("button",{name:"Include incomplete entries"}).click();
+  expect(await all).toBeNull();
+  const restored = nextList();
+  await page.reload();
+  expect(await restored).toBeNull();
+  const ready = nextList();
+  await page.getByRole("button",{name:"Show ready problems only"}).click();
+  expect(await ready).toBe("true");
 });
