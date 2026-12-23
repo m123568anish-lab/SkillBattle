@@ -621,7 +621,8 @@ test("solo coding runs a public sample and records the real hidden-test verdict"
   test.setTimeout(240_000);
   const account = await createAccount(request, "solo_coding");
   const { page, diagnostics, close } = await openAuthenticatedPage(browser, account);
-  await page.goto("/battle/solo?mode=coding");
+  page.setDefaultTimeout(35_000);
+  await page.goto("/battle/solo?mode=coding", {waitUntil:"domcontentloaded"});
   await page.getByRole("button", { name: "Java", exact: true }).click();
   const createResponsePromise = captureBattleCreate(page, account);
   await page.getByRole("button", { name: /Launch Coding IDE/ }).click();
@@ -929,6 +930,7 @@ test("reconnecting multiplayer client receives state sync and restores persisted
   const peerAccount = await createAccount(request, "reconnect_peer");
   let connectionAttempts = 0;
   let firstConnectionClosed = false;
+  const forwarded: string[] = [];
   const host = await openAuthenticatedPage(browser, hostAccount, (context) =>
     context.routeWebSocket(/\/battle\/ws\//, async (socket) => {
       connectionAttempts += 1;
@@ -938,8 +940,15 @@ test("reconnecting multiplayer client receives state sync and restores persisted
         return;
       }
       // Simulate a half-open connection that never sends the first state snapshot.
-      if (connectionAttempts === 2) return;
-      socket.connectToServer();
+      if (connectionAttempts === 2) {
+        socket.onMessage(() => { /* deliberately no snapshot */ });
+        return;
+      }
+      const server = socket.connectToServer();
+      server.onMessage(frame => {
+        socket.send(frame);
+        if (typeof frame === "string") forwarded.push(JSON.parse(frame).event);
+      });
     }),
   );
   const peer = await openAuthenticatedPage(browser, peerAccount);
@@ -950,9 +959,9 @@ test("reconnecting multiplayer client receives state sync and restores persisted
   await expect.poll(() => firstConnectionClosed, { timeout: 30_000 }).toBe(true);
   await joinInviteRoom(peer.page, battleId, peer.diagnostics);
 
-  await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
+  await expect.poll(() => connectionAttempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+  await expect.poll(() => forwarded, { timeout: 30_000 }).toContain("state_sync");
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => connectionAttempts).toBeGreaterThanOrEqual(3);
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },
   });

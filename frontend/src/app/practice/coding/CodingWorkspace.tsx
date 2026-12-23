@@ -99,7 +99,7 @@ function BrowserSample({code, samples, customInput, language}: {
       </select>
     )}
     <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
-      {pending ? "Running…" : expected === undefined ? "Run custom input locally" : `Run example ${chosen + 1} locally`}
+      {pending ? "Running…" : expected === undefined ? "Run locally with stdin" : `Run example ${chosen + 1} locally`}
     </button>
     {language === "python" ? "Python 3.12 · 12 MB first download" : "QuickJS · synchronous JavaScript"} · no XP
     {pending && <button type="button" className="ml-3 min-h-11 underline" onClick={() => {

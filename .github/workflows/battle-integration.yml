@@ -1,7 +1,7 @@
 name: Disposable battle integration
 on:
   push:
-    branches: [release/qubira-coding-staging, feature/qubira-v4-redesign]
+    branches: [release/qubira-coding-staging, feature/qubira-v4-redesign, feature/qubira-step61]
     paths:
       - .github/workflows/battle-integration.yml
       - frontend/playwright.config.ts
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   battle:
-    if: github.repository == 'm123568anish-lab/SkillBattle' && (github.ref == 'refs/heads/release/qubira-coding-staging' || github.ref == 'refs/heads/feature/qubira-v4-redesign')
+    if: github.repository == 'm123568anish-lab/SkillBattle' && (github.ref == 'refs/heads/release/qubira-coding-staging' || github.ref == 'refs/heads/feature/qubira-v4-redesign' || github.ref == 'refs/heads/feature/qubira-step61')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
