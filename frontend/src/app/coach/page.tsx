@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { practiceService } from "@/services/practice.service";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import api from "@/services/api";
-import { Bot, Send, Sparkles, Code2, Lightbulb, BookOpen, ChevronRight, RefreshCw } from "lucide-react";
+import { Bot, Send, Sparkles, Lightbulb, BookOpen, ChevronRight, RefreshCw } from "lucide-react";
 
 interface Message {
   role: "user" | "coach";
@@ -37,27 +39,52 @@ export default function CoachPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [problem, setProblem] = useState<{id:number; title:string; statement:string} | null>(null);
+  const [retry, setRetry] = useState("");
+  const [contextError, setContextError] = useState(false);
+  const pane = useRef<HTMLDivElement>(null);
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("problem"));
+    const request = new AbortController();
+    if (Number.isSafeInteger(id) && id > 0) {
+      practiceService.get(id, request.signal).then(item => {
+        if (!request.signal.aborted) setProblem({id, title: item.title || "Practice problem", statement: (item.description || "").slice(0,600)});
+      }).catch(() => { if (!request.signal.aborted) setContextError(true); });
+    }
+    return () => { request.abort(); active.current?.abort(); };
+  }, []);
+  useEffect(() => {
+    if (pane.current) pane.current.scrollTop = pane.current.scrollHeight;
+  }, [messages, loading]);
+
   const sendMessage = async (text: string) => {
-    if (!text.trim() || loading) return;
+    if (!text.trim() || active.current) return;
+    const request = new AbortController();
+    active.current = request;
+    setRetry("");
 
     const userMsg: Message = { role: "user", content: text };
     setMessages((prev) => [...prev, userMsg]);
-    setInput("");
+    if (text === input) setInput("");
     setLoading(true);
 
     try {
-      const res = await api.post("/coach/chat", { message: text });
+      const res = await api.post("/coach/chat", { message: text }, {signal:request.signal, timeout:30000});
+      if (request.signal.aborted) return;
       const reply = res.data?.reply || res.data?.message;
       if (typeof reply !== "string" || !reply.trim()) {
         throw new Error("The AI Coach returned an empty response.");
       }
       setMessages((prev) => [...prev, { role: "coach", content: reply }]);
-    } catch (error: any) {
-      const detail = error?.response?.data?.detail;
+    } catch (error: unknown) {
+      if (request.signal.aborted) return;
+      setRetry(text);
+      const detail = (error as {response?: {data?: {detail?: unknown}}})?.response?.data?.detail;
       const unavailable = typeof detail === "string" ? detail : "AI Coach is unavailable right now. Please try again later.";
       setMessages((prev) => [...prev, { role: "coach", content: unavailable }]);
     } finally {
-      setLoading(false);
+      if (active.current === request) { active.current = null; setLoading(false); }
     }
   };
 
@@ -72,6 +99,15 @@ export default function CoachPage() {
         </p>
       </div>
 
+      {contextError && <p role="alert">Problem details unavailable. You can still ask a question below.</p>}
+      {problem && <section className="mb-5 rounded-2xl border border-sky-300/20 bg-[#13223a] p-5 text-white">
+        <Link href={`/practice/coding?problem=${problem.id}`} className="text-sm text-sky-200 underline">Return to practice</Link>
+        <h2 className="mt-2 text-xl font-bold">{problem.title}</h2>
+        <p className="my-2 text-sm text-slate-300">Choose a prompt to edit before sending. Your editor code stays private.</p>
+        <div className="flex flex-wrap gap-2">{["Give one hint without solving it", "Suggest two edge cases", "Explain the target complexity"].map(goal =>
+          <button key={goal} type="button" className="min-h-11 rounded-xl bg-sky-200 px-4 py-2 text-sm font-semibold text-slate-950"
+            onClick={() => { setInput(goal + " for " + problem.title + ". " + problem.statement); document.getElementById("coach-input")?.focus(); }}>{goal}</button>)}</div>
+      </section>}
       <div className="grid gap-6 lg:grid-cols-4">
         {/* Left Panel: Quick Topics */}
         <div className="space-y-4">
@@ -122,7 +158,7 @@ export default function CoachPage() {
               </div>
             </div>
             <button
-              onClick={() => setMessages([{ role: "coach", content: "Session cleared! Ready for a fresh start. What would you like to learn?" }])}
+              onClick={() => {active.current?.abort(); active.current = null; setRetry(""); setInput(""); setLoading(false); setMessages([{ role: "coach", content: "Session cleared! Ready for a fresh start. What would you like to learn?" }]); }}
               className="flex items-center gap-1.5 rounded-lg bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-400 hover:bg-white/10 hover:text-white transition"
             >
               <RefreshCw className="h-3.5 w-3.5" /> New Session
@@ -130,7 +166,7 @@ export default function CoachPage() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+          <div ref={pane} role="log" aria-label="Coach messages" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 space-y-4">
             {messages.map((msg, i) => (
               <div key={i} className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
                 {msg.role === "coach" && (
@@ -166,27 +202,27 @@ export default function CoachPage() {
             )}
           </div>
 
+          {retry && <button type="button" className="min-h-11 text-sky-200 underline" onClick={() => sendMessage(retry)}>Retry last question</button>}
           {/* Input */}
           <div className="border-t border-white/10 px-4 py-4">
             <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-slate-800/60 px-4 py-2.5">
               <Sparkles className="h-4 w-4 flex-shrink-0 text-violet-400" />
-              <input
-                type="text"
+              <textarea id="coach-input" rows={2} aria-label="Message AI Coach"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage(input)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {e.preventDefault(); void sendMessage(input);} }}
                 placeholder="Ask anything — algorithms, complexity, system design..."
-                className="flex-1 bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none"
               />
               <button
                 onClick={() => sendMessage(input)}
-                disabled={!input.trim() || loading}
+                aria-label="Send question" disabled={!input.trim() || loading}
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 to-violet-600 text-white hover:opacity-90 transition disabled:opacity-30"
               >
                 <Send className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-2 text-center text-[10px] text-slate-600">Press Enter to send · Ctrl+K for quick commands</p>
+            <p className="mt-2 text-center text-[10px] text-slate-600">Enter to send · Shift + Enter for a new line</p>
           </div>
         </div>
       </div>
