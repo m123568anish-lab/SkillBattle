@@ -609,6 +609,7 @@ function Studio({ storageKey }: { storageKey: string }) {
               <label key={s}>
                 {s}
                 <textarea
+                  aria-label={s}
                   rows={3}
                   className={field}
                   value={book.notes[prompt][i]}

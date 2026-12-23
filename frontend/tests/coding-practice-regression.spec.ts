@@ -798,6 +798,7 @@ test("mobile placement tools persist progress and distinguish JavaScript from Ja
   await expect(page.getByText(/Review · [0-5]\/5/)).toBeVisible();
   await button("Interview").click();
   await page.getByLabel("Situation",{exact:true}).fill("Campus project");
+  await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.reload();
   await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
