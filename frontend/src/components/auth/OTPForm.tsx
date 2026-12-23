@@ -10,6 +10,7 @@ import VerificationSuccess from "./VerificationSuccess";
 import { useAuthStore } from "@/store/authStore";
 import { getPostLoginPath } from "@/lib/auth-routing";
 import { verifyOTP, resendOTP } from "@/services/otp.service";
+import { authClient } from "@/lib/auth/client";
 
 const OTP_LENGTH = 6;
 
@@ -21,12 +22,17 @@ export default function OTPForm() {
   const [verified, setVerified] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [seconds, setSeconds] = useState(60);
+  const [email, setEmail] = useState("");
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   // Focus first input on mount
   useEffect(() => {
     inputRefs.current[0]?.focus();
+    void authClient.getSession().then((session) => {
+      const sessionEmail = session.data?.user?.email;
+      if (typeof sessionEmail === "string") setEmail(sessionEmail);
+    });
   }, []);
 
   // Countdown Timer
@@ -98,7 +104,8 @@ export default function OTPForm() {
     try {
       setLoading(true);
       setErrorMessage("");
-      await verifyOTP(code);
+      if (!email) throw new Error("Your verification email could not be identified. Please sign in again.");
+      await verifyOTP(email, code);
       await useAuthStore.getState().loadUser();
       const user = useAuthStore.getState().user;
 
@@ -120,10 +127,14 @@ export default function OTPForm() {
 
   async function handleResend() {
     if (seconds > 0 || resending) return;
+    if (!email) {
+      setErrorMessage("Your verification email could not be identified. Please sign in again.");
+      return;
+    }
     try {
       setResending(true);
       setErrorMessage("");
-      await resendOTP();
+      await resendOTP(email);
       toast.success("A new verification code has been dispatched.");
       setSeconds(60);
       setOtp(Array(OTP_LENGTH).fill(""));

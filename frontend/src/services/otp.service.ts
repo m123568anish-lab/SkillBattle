@@ -1,15 +1,16 @@
-import { api } from "@/lib/api";
+import { authClient } from "@/lib/auth/client";
 
-export async function verifyOTP(code: string) {
-  const response = await api.post("/auth/verify-email", {
-    code,
-  });
-
-  return response.data;
+export async function verifyOTP(email: string, code: string) {
+  const result = await authClient.emailOtp.verifyEmail({ email, otp: code });
+  if (result.error) throw new Error(result.error.message || "Invalid or expired verification code.");
+  return result.data;
 }
 
-export async function resendOTP() {
-  const response = await api.post("/auth/resend-otp");
-
-  return response.data;
+export async function resendOTP(email: string) {
+  const result = await authClient.emailOtp.sendVerificationOtp({
+    email,
+    type: "email-verification",
+  });
+  if (result.error) throw new Error(result.error.message || "Failed to resend verification code.");
+  return result.data;
 }

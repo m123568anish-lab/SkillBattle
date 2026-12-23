@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/auth/AuthLayout";
 import PasswordStrength from "@/components/auth/PasswordStrength";
+import AuthField from "@/components/auth/AuthField";
 import { authClient } from "@/lib/auth/client";
 
 export default function ResetPasswordPage() {
@@ -25,13 +26,17 @@ export default function ResetPasswordPage() {
     event.preventDefault();
     setError("");
 
+    if (!token) {
+      setError("This reset link is invalid or missing its secure token.");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Password must be at least 8 characters long.");
       return;
     }
 
     if (password !== confirmation) {
-      setError("Passwords do not match.");
       return;
     }
 
@@ -97,68 +102,55 @@ export default function ResetPasswordPage() {
             <form onSubmit={submit} className="space-y-4" noValidate>
               {/* New Password */}
               <div>
-                <label
-                  htmlFor="new-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary,#999999)]"
-                >
-                  New password
-                </label>
-                <div className="relative">
-                  <input
-                    id="new-password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    disabled={loading}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 8 characters"
-                    className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] pl-4 pr-12 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-muted,#777777)] transition hover:text-[var(--text-primary,#F5F5F5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)]"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+                <AuthField
+                  id="new-password"
+                  label="New password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  disabled={loading}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Minimum 8 characters"
+                  trailing={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="grid h-10 w-10 place-items-center rounded-xl text-[var(--text-muted)] transition hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  }
+                />
                 <PasswordStrength password={password} />
               </div>
 
               {/* Confirm Password */}
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary,#999999)]"
-                >
-                  Confirm password
-                </label>
-                <div className="relative">
-                  <input
-                    id="confirm-password"
-                    type={showConfirmation ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    disabled={loading}
-                    value={confirmation}
-                    onChange={(e) => setConfirmation(e.target.value)}
-                    placeholder="Re-enter your new password"
-                    className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] pl-4 pr-12 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
-                  />
+              <AuthField
+                id="confirm-password"
+                label="Confirm password"
+                type={showConfirmation ? "text" : "password"}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                disabled={loading}
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+                placeholder="Re-enter your new password"
+                error={confirmation && confirmation !== password ? "Passwords do not match." : ""}
+                trailing={
                   <button
                     type="button"
                     onClick={() => setShowConfirmation((prev) => !prev)}
                     aria-label={showConfirmation ? "Hide password" : "Show password"}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-muted,#777777)] transition hover:text-[var(--text-primary,#F5F5F5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent,#8B7CFF)]"
+                    className="grid h-10 w-10 place-items-center rounded-xl text-[var(--text-muted)] transition hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
                     {showConfirmation ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-                </div>
-              </div>
+                }
+              />
 
               {error && (
                 <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs font-medium text-rose-300">

@@ -6,14 +6,28 @@ import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, Loader2, Mail } from "lu
 import AuthLayout from "@/components/auth/AuthLayout";
 import { authClient } from "@/lib/auth/client";
 import { toast } from "react-hot-toast";
+import AuthField from "@/components/auth/AuthField";
+import AuthField from "@/components/auth/AuthField";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setEmailError("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError("Enter a valid email address.");
+      return;
+    }
+    setEmailError("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setEmailError("Enter a valid email address.");
+      return;
+    }
     setLoading(true);
     try {
       const result = await authClient.requestPasswordReset({
@@ -25,7 +39,9 @@ export default function ForgotPasswordPage() {
       }
       setSent(true);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Unable to request a password reset.");
+      const message = error instanceof Error ? error.message : "Unable to request a password reset.";
+      setEmailError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -74,27 +90,21 @@ export default function ForgotPasswordPage() {
             </div>
 
             <form onSubmit={submit} className="space-y-4" noValidate>
-              <div>
-                <label
-                  htmlFor="reset-email"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary,#999999)]"
-                >
-                  Email address
-                </label>
-                <div className="relative">
-                  <input
-                    id="reset-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    disabled={loading}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="engineer@qubira.com"
-                    className="h-14 w-full rounded-2xl border border-[var(--border-default,#292929)] bg-[var(--surface-input,#141414)] px-4 text-sm font-medium text-[var(--text-primary,#F5F5F5)] transition-all placeholder:text-[var(--text-muted,#666666)] hover:border-[var(--border-focus,#444444)] focus:border-[var(--accent,#8B7CFF)] focus:bg-[#18181a] focus:outline-none focus:ring-2 focus:ring-[var(--accent,#8B7CFF)]/20 disabled:cursor-not-allowed disabled:opacity-50"
-                  />
-                </div>
-              </div>
+              <AuthField
+                id="reset-email"
+                label="Email address"
+                type="email"
+                required
+                autoComplete="email"
+                disabled={loading}
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (emailError) setEmailError("");
+                }}
+                placeholder="engineer@qubira.com"
+                error={emailError}
+              />
 
               <div className="pt-2">
                 <button
