@@ -26,7 +26,15 @@ const SOURCE_EXTENSIONS: Record<string, string> = {
   java: "java",
 };
 
-function BrowserSample({code, input, expected}: {code: string; input: string; expected?: string}) {
+function BrowserSample({code, samples, customInput}: {
+  code: string;
+  samples: ReadonlyArray<{input: string; output: string}>;
+  customInput?: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const chosen = samples[index] ? index : 0;
+  const input = customInput ?? samples[chosen]?.input ?? "";
+  const expected = customInput === undefined ? samples[chosen]?.output : undefined;
   const [pending, setPending] = useState(false);
   const [report, setReport] = useState("");
   const running = useRef<Worker | null>(null);
@@ -34,7 +42,7 @@ function BrowserSample({code, input, expected}: {code: string; input: string; ex
     setReport("");
     setPending(false);
     return () => { running.current?.terminate(); running.current = null; };
-  }, [code, input, expected]);
+  }, [code, input, expected, chosen]);
 
   function runSample() {
     if (running.current) return;
@@ -62,8 +70,9 @@ function BrowserSample({code, input, expected}: {code: string; input: string; ex
         const output = String(data.output);
         const normalize = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
         const title = expected === undefined ? "Custom output" :
-          normalize(output) === normalize(expected) ? "Example 1 matches" : "Example 1 differs";
-        finish(title + "\n" + (output || "(no output)"));
+          normalize(output) === normalize(expected) ? `Example ${chosen + 1} matches` : `Example ${chosen + 1} differs`;
+        finish(title + "\n" + (output || "(no output)") +
+          (expected !== undefined && normalize(output) !== normalize(expected) ? "\nExpected: " + expected.slice(0, 16384) : ""));
       };
       worker.postMessage({ code, input });
     } catch {
@@ -74,8 +83,15 @@ function BrowserSample({code, input, expected}: {code: string; input: string; ex
     }
   }
   return <div className="border-t border-white/10 bg-[#121a2c] px-4 py-2 text-xs text-[#c4d5f6]">
+    {expected !== undefined && samples.length > 1 && (
+      <select aria-label="Local practice example" disabled={pending} value={chosen}
+        onChange={e => setIndex(Number(e.target.value))}
+        className="mr-3 min-h-11 rounded-lg bg-[#202e49] px-3 text-white">
+        {samples.map((_, i) => <option key={i} value={i}>Example {i + 1}</option>)}
+      </select>
+    )}
     <button type="button" disabled={pending} onClick={runSample} className="mr-3 min-h-11 font-bold text-[#a9cdff] underline underline-offset-4">
-      {pending ? "Running…" : expected === undefined ? "Run custom input locally" : "Run example 1 locally"}
+      {pending ? "Running…" : expected === undefined ? "Run custom input locally" : `Run example ${chosen + 1} locally`}
     </button>
     QuickJS · synchronous JavaScript · no XP
     <pre role="status" className="max-h-28 overflow-auto whitespace-pre-wrap break-all">{report}</pre>
@@ -1175,8 +1191,7 @@ function AccountEditorSession({
             <div className="mb-2 rounded-xl border border-white/10 bg-[#111b2b] p-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-slate-400">
               <span aria-live="polite">{draft.info}</span>
               {selected.can_solve && language === "javascript" && (
-                <BrowserSample code={code} input={custom ? customInput : selected.samples[0]?.input ?? ""}
-                  expected={custom ? undefined : selected.samples[0]?.output} />
+                <BrowserSample key={selected.id} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
               )}
               {selected.can_solve && <RunnerTools key={language} language={language} code={code} />}
               {draft.legacyAvailable && (
