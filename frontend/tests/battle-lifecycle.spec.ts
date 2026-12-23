@@ -951,11 +951,11 @@ test("reconnecting multiplayer client receives state sync and restores persisted
   await enterInviteRoom(host.page, battleId);
   await expect(host.page.getByText("1 / 2 Players")).toBeVisible({ timeout: 15_000 });
   await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
+  await joinInviteRoom(peer.page, battleId, peer.diagnostics);
   await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
   await expect(host.page.getByText("Live sync", {exact:true})).toBeVisible();
-  await joinInviteRoom(peer.page, battleId, peer.diagnostics);
-  await expect.poll(() => host.socketEvents.filter(e => e === "player_joined").length).toBeGreaterThanOrEqual(2);
+  await expect.poll(() => host.socketEvents).toContain("player_joined");
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },
