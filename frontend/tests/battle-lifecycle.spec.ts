@@ -177,12 +177,23 @@ async function openAuthenticatedPage(
     const url = new URL(route.request().url());
     const headers = await route.request().allHeaders();
     headers.authorization = `Bearer ${account.token}`;
-    // Hand the request to the browser once. A cancelled poll during navigation
-    // must not leave a pending fetch that tries to fulfil a finished route.
-    await route.continue({
+    const fetchOptions = {
       url: `${API_ORIGIN}${url.pathname}${url.search}`,
       headers,
-    });
+      ...(route.request().method() === "GET" ? { maxRetries: 1 } : {}),
+    };
+    // Keep the HTTPS-to-loopback test bridge. Chromium may cancel a read
+    // while a route change is in progress. Never suppress a write or live failure.
+    const response = await route.fetch(fetchOptions);
+    try {
+      await route.fulfill({ response });
+    } catch (error) {
+      const request = route.request();
+      const cancelled = page.isClosed() || /ABORTED|CANCELLED/i.test(request.failure()?.errorText ?? "");
+      if (request.method() !== "GET" || !cancelled || !(error instanceof Error)
+          || !error.message.includes("Route is already handled")) throw error;
+      diagnostics.push("Browser cancelled an in-flight read during navigation");
+    }
   });
   const authenticatedUserResponsePromise = page.waitForResponse((response) =>
     response.request().method() === "GET" && response.url().endsWith("/api/v1/auth/me"),
