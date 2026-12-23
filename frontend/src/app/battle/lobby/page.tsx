@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -47,8 +47,25 @@ export default function BattleLobbyPage() {
     }
   }, [requestedQuestionType]);
 
+  const queueEpoch = useRef(0);
+  const reading = useRef<number | null>(null);
+  const changing = useRef(false);
+  const [queueBusy, setQueueBusy] = useState(false);
+
   const loadQueueStatus = useCallback(async () => {
-    const response = await api.get<LobbyState>("/battle/queue/status");
+    const epoch = queueEpoch.current;
+    if (changing.current || reading.current === epoch) return;
+    reading.current = epoch;
+    let response;
+    try {
+      response = await api.get<LobbyState>("/battle/queue/status");
+    } catch (error) {
+      if (epoch !== queueEpoch.current) return;
+      throw error;
+    } finally {
+      if (reading.current === epoch) reading.current = null;
+    }
+    if (epoch !== queueEpoch.current) return;
     const status = response.data;
     setLobbyState((previous) => ({ ...previous, ...status }));
     setQueueError(null);
@@ -63,6 +80,7 @@ export default function BattleLobbyPage() {
     void loadQueueStatus()
       .catch(() => setQueueError("Unable to load live matchmaking status."))
       .finally(() => setQueueLoading(false));
+    return () => { queueEpoch.current++; };
   }, [loadQueueStatus]);
 
   useEffect(() => {
@@ -84,6 +102,10 @@ export default function BattleLobbyPage() {
   }, [isSearching, loadQueueStatus]);
 
   const handleStartSearch = async () => {
+    if (changing.current || roomActionLoading) return;
+    changing.current = true;
+    setQueueBusy(true);
+    const epoch = ++queueEpoch.current;
     setIsSearching(true);
     setSearchSeconds(0);
     setQueueError(null);
@@ -94,6 +116,7 @@ export default function BattleLobbyPage() {
         battle_type: "general",
         mode: "global",
       });
+      if (epoch !== queueEpoch.current) return;
       setLobbyState((previous) => ({ ...previous, ...data }));
       if ((data.status === "matched" || data.status === "already_in_battle") && data.battle_id) {
         setIsSearching(false);
@@ -107,20 +130,32 @@ export default function BattleLobbyPage() {
       } catch {
         setQueueError("Matchmaking failed, and the server could not confirm that you left the queue.");
       }
+    } finally {
+      changing.current = false;
+      setQueueBusy(false);
     }
   };
 
   const handleCancelSearch = async () => {
+    if (changing.current) return;
+    changing.current = true;
+    setQueueBusy(true);
+    const epoch = ++queueEpoch.current;
     try {
       await api.post("/battle/queue/leave");
       setIsSearching(false);
       setSearchSeconds(0);
       setQueueError(null);
+      if (epoch !== queueEpoch.current) return;
+      changing.current = false;
       void loadQueueStatus().catch(() => setQueueError("Unable to refresh matchmaking status."));
       toast("Matchmaking cancelled", { icon: "🛑" });
     } catch {
       setQueueError("Unable to leave the matchmaking queue. Please retry.");
       toast.error("Unable to cancel matchmaking.");
+    } finally {
+      changing.current = false;
+      setQueueBusy(false);
     }
   };
 
@@ -265,6 +300,7 @@ export default function BattleLobbyPage() {
 
             <button
               type="button"
+              disabled={queueBusy}
               onClick={handleCancelSearch}
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-6 py-2.5 text-xs font-bold text-slate-300 hover:text-rose-400 hover:border-rose-500/40 transition-all cursor-pointer"
             >
@@ -313,6 +349,7 @@ export default function BattleLobbyPage() {
 
               <button
                 type="button"
+                disabled={queueBusy || roomActionLoading}
                 onClick={handleStartSearch}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-purple-600/30 hover:bg-purple-500 transition-all cursor-pointer"
               >
@@ -409,7 +446,7 @@ export default function BattleLobbyPage() {
                 <button
                   type="button"
                   onClick={handleCreateRoom}
-                  disabled={roomActionLoading}
+                  disabled={roomActionLoading || queueBusy}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400 transition-all cursor-pointer"
                 >
                   <Lock className="h-4 w-4" />
@@ -455,7 +492,7 @@ export default function BattleLobbyPage() {
               <button
                 type="button"
                 onClick={handleJoinRoom}
-                disabled={roomActionLoading}
+                disabled={roomActionLoading || queueBusy}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-3 text-xs font-bold text-white hover:bg-white/[0.1] hover:border-white/30 transition-all cursor-pointer"
               >
                 <span>{roomActionLoading ? "Joining..." : "Join Room"}</span>

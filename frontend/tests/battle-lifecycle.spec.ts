@@ -1100,3 +1100,42 @@ test("unsupported languages and cancelled cold starts create no solo battle", as
     expect(writes).toBe(0);
   } finally { await close(); }
 });
+
+test("late match status cannot reopen a cancelled queue", async ({browser,request}) => {
+  const account = await createAccount(request,"late_poll");
+  const {page,close} = await openAuthenticatedPage(browser,account);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let polls = 0;
+  let joins = 0;
+  let leaves = 0;
+  try {
+    await page.route("**/battle/queue/join", route => {
+      joins++;
+      return route.fulfill({json:{status:"queued",queue_size:1}});
+    });
+    await page.route("**/battle/queue/leave", route => {
+      leaves++;
+      return route.fulfill({json:{status:"left"}});
+    });
+    await page.route("**/battle/queue/status", async route => {
+      if (++polls === 1) {
+        await held;
+        await route.fulfill({json:{matched:true,battle_id:"stale-match",queue_size:0}});
+      } else await route.fulfill({json:{matched:false,queue_size:0}});
+    });
+    const find = page.getByRole("button",{name:"Find Opponent Now"});
+    await find.click();
+    await expect.poll(()=>polls,{timeout:10000}).toBe(1);
+    await page.getByRole("button",{name:"Cancel Search"}).click();
+    await expect(find).toBeEnabled();
+    await expect.poll(()=>polls).toBe(2);
+    const late = page.waitForResponse(async r=>r.url().endsWith("/battle/queue/status") && (await r.json()).battle_id === "stale-match");
+    release();
+    await (await late).finished();
+    const redirected = await page.waitForURL("**/battle/stale-match",{timeout:1500,waitUntil:"commit"}).then(()=>true,()=>false);
+    expect(redirected).toBe(false);
+    await expect(page).toHaveURL(/battle\/lobby/);
+    expect([joins,leaves]).toEqual([1,1]);
+  } finally { release(); await close(); }
+});
