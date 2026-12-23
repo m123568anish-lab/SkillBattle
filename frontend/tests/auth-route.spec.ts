@@ -92,3 +92,11 @@ test("public information pages and generated assets are accessible while signed 
   expect(manifest.headers()["content-type"]).toContain("json");
   expect((await manifest.json()).name).toContain("Qubira");
 });
+
+test("Python practice can load the compressed WASI module without credentials", async ({ request }) => {
+  const response = await request.get("/qubira-python/312-v1.bin", {maxRedirects:0});
+  expect(response.status()).toBe(200);
+  const {gunzipSync} = await import("node:zlib");
+  const bytes = gunzipSync(await response.body());
+  expect(WebAssembly.validate(Uint8Array.from(bytes))).toBe(true);
+});

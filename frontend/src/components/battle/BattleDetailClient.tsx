@@ -294,6 +294,10 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
   if (battle.status !== "running") {
     return (
       <div role="status" className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-4 text-sm text-[var(--text-secondary)]">
+        <span className="mb-2 flex items-center gap-2 text-xs font-semibold">
+          {connected ? <Wifi size={15} aria-hidden /> : <WifiOff size={15} aria-hidden />}
+          {connected ? "Live sync" : "Refreshing room"}
+        </span>
         {battle.status === "ready" ? "The host can start the battle now." : "Gameplay will appear when the host starts the battle."}
       </div>
     );

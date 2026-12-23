@@ -525,7 +525,8 @@ async def _authenticate_battle_websocket(
     if battle is None or participant is None:
         await websocket.close(code=4403)
         return None
-    if battle.status not in {"waiting", "running"}:
+    # Joining the last seat moves a room to ready while clients may be reconnecting.
+    if battle.status not in {"waiting", "ready", "running"}:
         await websocket.close(code=4403)
         return None
 
