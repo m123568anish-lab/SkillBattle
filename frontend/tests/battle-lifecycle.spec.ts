@@ -177,12 +177,12 @@ async function openAuthenticatedPage(
     const url = new URL(route.request().url());
     const headers = await route.request().allHeaders();
     headers.authorization = `Bearer ${account.token}`;
-    const fetchOptions = {
+    // Hand the request to the browser once. A cancelled poll during navigation
+    // must not leave a pending fetch that tries to fulfil a finished route.
+    await route.continue({
       url: `${API_ORIGIN}${url.pathname}${url.search}`,
       headers,
-      ...(route.request().method() === "GET" ? { maxRetries: 1 } : {}),
-    };
-    await route.fetch(fetchOptions).then((response) => route.fulfill({ response }));
+    });
   });
   const authenticatedUserResponsePromise = page.waitForResponse((response) =>
     response.request().method() === "GET" && response.url().endsWith("/api/v1/auth/me"),
