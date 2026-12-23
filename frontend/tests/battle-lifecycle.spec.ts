@@ -203,6 +203,9 @@ async function openAuthenticatedPage(
     diagnostics,
     socketEvents,
     close: async () => {
+      // Finish in-flight room polls and auth refreshes before disposing their responses.
+      await page.unrouteAll({ behavior: "wait" });
+      await context.unrouteAll({ behavior: "wait" });
       await context.close();
     },
   };
