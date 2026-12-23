@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useJudgeReadiness } from "../useJudgeReadiness";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { PageHeader, StatCard, BattleNav } from "@/components/arena";
 import { api } from "@/lib/api";
@@ -123,41 +124,13 @@ export default function BattleLobbyPage() {
     }
   };
 
+  const judge = useJudgeReadiness(selectedQuestionType + selectedDifficulty);
   const handleCreateRoom = async () => {
     if (roomActionLoading) return;
     setRoomActionLoading(true);
     setRoomWarning("");
     try {
-      if (selectedQuestionType === "coding") {
-        const controller = new AbortController();
-        const timeout = window.setTimeout(() => controller.abort(), 8000);
-        try {
-          const response = await fetch("/api/v1/compiler/health", {
-            signal: controller.signal,
-            cache: "no-store",
-          });
-          const info = await response.json();
-          if (
-            !(
-              (response.ok || response.status === 503) &&
-              ["python", "javascript", "cpp", "java"].some(
-                (lang) => info?.languages?.[lang]?.available === true,
-              )
-            ) &&
-            !(response.ok && !info?.languages && info?.status === "healthy")
-          ) {
-            setRoomWarning(
-              "No coding judge is ready. Try an MCQ room or retry when a language is available.",
-            );
-            return;
-          }
-        } catch {
-          setRoomWarning("Could not check the coding judge. Retry or choose an MCQ room.");
-          return;
-        } finally {
-          window.clearTimeout(timeout);
-        }
-      }
+      if (selectedQuestionType === "coding" && !(await judge.check(setRoomWarning))) return;
       const request = {
         title: "Invite battle",
         difficulty: selectedDifficulty,
@@ -390,6 +363,7 @@ export default function BattleLobbyPage() {
                   ))}
                 </div>
 
+                {judge.status}
                 {roomWarning && (
                   <p role="alert" className="rounded-xl bg-amber-300/10 p-3 text-sm text-amber-100">
                     {roomWarning}
@@ -439,7 +413,7 @@ export default function BattleLobbyPage() {
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400 transition-all cursor-pointer"
                 >
                   <Lock className="h-4 w-4" />
-                  <span>{roomActionLoading ? "Creating..." : "Create Battle Room"}</span>
+                  <span>{judge.checking ? "Checking judge..." : roomActionLoading ? "Creating..." : "Create Battle Room"}</span>
                 </button>
               )}
             </div>

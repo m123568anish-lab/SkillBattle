@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useJudgeReadiness } from "../useJudgeReadiness";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { PageHeader, BattleNav } from "@/components/arena";
 import { BookOpen, Code2, ShieldAlert, Play } from "lucide-react";
@@ -80,38 +81,13 @@ function SoloBattleSelectionContent() {
     router.push(`/battle/solo/mcq?${params.toString()}`);
   };
 
+  const judge = useJudgeReadiness(activeMode + codingLanguage + codingDifficulty);
   const handleStartCoding = async () => {
     if (creatingBattle) return;
     setCreatingBattle(true);
     setJudgeWarning("");
     try {
-      let ready = false;
-      let reached = false;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 8000);
-        try {
-          const response = await fetch("/api/v1/compiler/health", {
-            cache: "no-store", signal: controller.signal,
-          });
-          const health = await response.json();
-          reached = true;
-          ready = health?.languages?.[codingLanguage]?.available === true ||
-            (response.ok && !health?.languages && health?.status === "healthy");
-          if (ready || response.status === 401 || response.status === 403 ||
-              (health?.provider === "remote_worker" && health?.languages?.[codingLanguage]?.available === false)) break;
-        } catch {
-          // Only retry the read-only readiness check. Never replay a submission.
-        } finally {
-          window.clearTimeout(timer);
-        }
-        if (!attempt) await new Promise(resolve => window.setTimeout(resolve, 500));
-      }
-      if (!ready) {
-        setJudgeWarning(reached ? "The judge is unavailable for this language. No match was created." : "Could not reach the judge. No match was created.");
-        return;
-      }
-
+      if (!(await judge.check(setJudgeWarning, codingLanguage))) return;
       const request = {
         title: "Solo coding challenge",
         difficulty: codingDifficulty.toLowerCase(),
@@ -355,6 +331,7 @@ function SoloBattleSelectionContent() {
                       <button
                         key={d}
                         type="button"
+                        disabled={creatingBattle}
                         aria-pressed={codingDifficulty === d}
                         onClick={() => setCodingDifficulty(d)}
                         className={`min-h-11 flex-1 rounded-lg border text-xs font-bold transition-colors ${
@@ -371,6 +348,7 @@ function SoloBattleSelectionContent() {
               </div>
             </div>
 
+            {judge.status}
             {judgeWarning && (
               <div role="alert" className="rounded-xl bg-amber-300/10 p-4 text-sm text-amber-200">
                 <p>{judgeWarning} Retry below or choose another activity.</p>
@@ -391,7 +369,7 @@ function SoloBattleSelectionContent() {
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
-                  {creatingBattle ? "Creating battle..." : `Launch Coding IDE (${codingDifficulty})`}
+                  {judge.checking ? "Checking judge..." : creatingBattle ? "Creating battle..." : `Launch Coding IDE (${codingDifficulty})`}
                 </span>
               </button>
             </div>
