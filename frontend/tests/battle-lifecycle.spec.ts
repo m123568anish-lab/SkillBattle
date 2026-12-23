@@ -221,6 +221,8 @@ async function openAuthenticatedPage(
     socketEvents,
     close: async () => {
       disposing = true;
+      // Stop the room's polling timers and reconnect loop before draining routes.
+      if (!page.isClosed()) await page.goto("about:blank", {waitUntil:"commit", timeout:10000});
       // Finish in-flight room polls and auth refreshes before disposing their responses.
       await page.unrouteAll({ behavior: "wait" });
       await context.unrouteAll({ behavior: "wait" });

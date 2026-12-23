@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import { drills } from "./companyDrills";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -102,11 +103,12 @@ function CodingPracticeInner() {
   const router = useRouter();
   const openedFromCatalog = useRef(false);
   const raw = params.get("problem");
-  const requested = positiveId(raw);
+  const requested = raw === null ? (drills.find(d => d.slug === params.get("drill"))?.id ?? null) : positiveId(raw);
 
   const closeProblem = () => {
     const next = new URLSearchParams(params.toString());
     next.delete("problem");
+    next.delete("drill");
     if (openedFromCatalog.current) {
       openedFromCatalog.current = false;
       router.back();
@@ -442,6 +444,30 @@ function Catalog({
             </div>
           </div>
         </section>
+
+        <details className="rounded-2xl border border-sky-300/25 bg-gradient-to-br from-[#14233f] to-[#102629] px-5 py-4 text-white">
+          <summary className="cursor-pointer text-base font-semibold">
+            Company practice · 9 coding drills
+            <span className="mt-1 block text-sm font-normal text-sky-100">TCS, Amazon and Infosys preparation · Easy to Hard</span>
+          </summary>
+          <p className="my-4 text-sm text-slate-300">Original exercises for interview practice. No employer affiliation or past-paper claims. Each includes four public examples and a hint. No XP or graded submissions.</p>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {["TCS","Amazon","Infosys"].map(company => (
+              <section key={company} className="rounded-xl border border-white/10 bg-black/15 p-3">
+                <h2 className="mb-2 px-2 font-bold">{company} prep</h2>
+                {drills.filter(d => d.tags[0] === company+" prep").map(d => {
+                  const query = new URLSearchParams(params.toString());
+                  query.delete("problem");
+                  query.set("drill",d.slug);
+                  return <Link key={d.id} href={catalogPath(query)} prefetch={false}
+                    className="flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 text-sm hover:bg-white/10 focus-visible:ring-2">
+                    <span>{d.title}</span><span className={d.difficulty === "Easy" ? "text-emerald-300" : d.difficulty === "Medium" ? "text-amber-200" : "text-rose-300"}>{d.difficulty}</span>
+                  </Link>;
+                })}
+              </section>
+            ))}
+          </div>
+        </details>
 
         {/* Filters */}
         <div className="space-y-3 rounded-xl border border-white/10 bg-[#0B0D10] p-3 sm:p-4">

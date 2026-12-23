@@ -825,3 +825,46 @@ test("sidebar search and mobile shortcuts preserve student navigation", async ({
   await expect(drawer).toBeHidden();
   await expect(page).toHaveURL(/practice\/coding/);
 });
+
+test("company drills keep graded submissions and catalogue records separate", async ({page}) => {
+  await page.goto("/practice/coding");
+  await page.getByText("Company practice · 9 coding drills",{exact:false}).first().click();
+  await expect(page.locator('a[href*="drill="]')).toHaveCount(9);
+  await page.getByRole("link",{name:/Peak shift count/}).click();
+  await expect(page.getByRole("button",{name:"Practice only"})).toBeDisabled();
+  await page.getByRole("button",{name:"Run Tests"}).click();
+  await expect(page.getByText("1/4 examples passed")).toBeVisible();
+  expect(calls.sampleBodies[0].samples).toEqual([
+    {input:"4\n4 9 2 9",output:"2"}, {input:"1\n0",output:"1"},
+    {input:"3\n3 3 3",output:"3"}, {input:"5\n0 8 5 8 8",output:"3"},
+  ]);
+  await page.reload();
+  await expect(page.getByRole("button",{name:"Practice only"})).toBeDisabled();
+  expect([calls.detail,calls.submit]).toEqual([0,0]);
+});
+
+test("show first differing character and reuse only public input", async ({page}) => {
+  currentProblem = {...problem,samples:[{input:"3 5",output:"8"},{input:"2 4",output:"6"}]};
+  sampleResponseOverride = samples => ({
+    status:"Wrong Answer", stdout:"",stderr:"",execution_time:1,memory_measured:false,
+    test_cases:samples.map((s,i)=>({input:s.input, expected_output:s.output,actual_output:i ? "7" : "8",passed:!i,status:i?"Wrong Answer":"Success",execution_time:1}))
+  });
+  await page.goto("/practice/coding?problem=42");
+  await page.getByRole("button",{name:"Run Tests"}).click();
+  await page.getByRole("button",{name:/First failure/}).click();
+  await expect(page.getByText(/First difference · line 1, column 1/)).toBeVisible();
+  await page.getByRole("button",{name:"Edit this input"}).click();
+  await page.getByRole("button",{name:"Run Input"}).click();
+  await expect.poll(()=>calls.customBodies[0]?.stdin).toBe("2 4");
+  expect(calls.submit).toBe(0);
+});
+
+test("a sleeping judge recovers without replaying a run or submit", async ({page}) => {
+  let checks=0;
+  await page.route("**/compiler/health", route => ++checks===1 ?
+    route.fulfill({status:503,json:{languages:{python:{available:false,reason:"worker_unavailable"}}}}) :
+    route.fulfill({json:{languages:{python:{available:true}}}}));
+  await page.goto("/practice/coding?problem=42");
+  await expect(page.getByText("Runner ready",{exact:true})).toBeVisible({timeout:15000});
+  expect([checks,calls.sample,calls.submit]).toEqual([2,0,0]);
+});

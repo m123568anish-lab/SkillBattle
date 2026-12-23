@@ -22,6 +22,7 @@ export interface AssessmentConsoleProps {
     onTabChange: (tab: ConsoleTab) => void;
     summary?: string;
     submission?: boolean;
+    reuseInput?: (input: string) => void;
   };
   testCases?: TestCaseResult[];
   customInput: string;
@@ -34,6 +35,20 @@ export interface AssessmentConsoleProps {
   memoryMb?: number | null;
   className?: string;
   defaultExpanded?: boolean;
+}
+
+function difference(example: TestCaseResult) {
+  if (example.passed !== false || example.actualOutput === undefined || example.error) return null;
+  const clean = (s: string) => s.replace(/\r\n/g, "\n").trimEnd();
+  const wanted = clean(example.expectedOutput);
+  const got = clean(example.actualOutput);
+  if (wanted === got) return null;
+  let index = 0;
+  while (wanted[index] === got[index]) index++;
+  const before = wanted.slice(0, index).split("\n");
+  const describe = (s: string) => index === s.length ? "end of output" : JSON.stringify(String.fromCodePoint(s.codePointAt(index)!));
+  return "First difference · line " + before.length + ", column " + (before[before.length-1].length+1)
+    + " · expected " + describe(wanted) + ", got " + describe(got);
 }
 
 export function AssessmentConsole({
@@ -57,6 +72,9 @@ export function AssessmentConsole({
   const selectedCaseIdx = index < testCases.length ? index : 0;
   const ran = testCases.some((tc) => typeof tc.passed === "boolean");
 
+  const firstFailure = testCases.findIndex(tc => tc.passed === false);
+  const active = testCases[selectedCaseIdx];
+  const mismatch = practice && !practice.submission && active ? difference(active) : null;
   const passedCount = testCases.filter((tc) => tc.passed).length;
   const totalCount = testCases.length;
 
@@ -280,6 +298,14 @@ export function AssessmentConsole({
                     ))}
                   </div>
 
+                  {practice && active && (
+                    <div className="flex flex-wrap items-center gap-2 font-sans">
+                      {firstFailure >= 0 && firstFailure !== selectedCaseIdx &&
+                        <button type="button" onClick={() => setSelectedCaseIdx(firstFailure)} className="min-h-11 rounded-lg bg-rose-400/10 px-3 text-rose-200">First failure · #{firstFailure + 1}</button>}
+                      {practice.reuseInput && <button type="button" className="min-h-11 rounded-lg bg-sky-400/10 px-3 text-sky-200" onClick={() => practice.reuseInput?.(active.input)}>Edit this input</button>}
+                      {mismatch && <p role="status" className="w-full break-words text-amber-200">{mismatch}</p>}
+                    </div>
+                  )}
                   {/* Selected Case Detail */}
                   {testCases[selectedCaseIdx] && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
