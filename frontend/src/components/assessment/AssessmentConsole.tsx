@@ -301,7 +301,7 @@ export function AssessmentConsole({
                   {practice && active && (
                     <div className="flex flex-wrap items-center gap-2 font-sans">
                       {firstFailure >= 0 && firstFailure !== selectedCaseIdx &&
-                        <button type="button" onClick={() => setSelectedCaseIdx(firstFailure)} className="min-h-11 rounded-lg bg-rose-400/10 px-3 text-rose-200">First failure · Case {firstFailure + 1}</button>}
+                        <button type="button" onClick={() => setSelectedCaseIdx(firstFailure)} className="min-h-11 rounded-lg bg-rose-400/10 px-3 text-rose-200">First failure · #{firstFailure + 1}</button>}
                       {practice.reuseInput && <button type="button" className="min-h-11 rounded-lg bg-sky-400/10 px-3 text-sky-200" onClick={() => practice.reuseInput?.(active.input)}>Edit this input</button>}
                       {mismatch && <p role="status" className="w-full break-words text-amber-200">{mismatch}</p>}
                     </div>

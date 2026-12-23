@@ -833,7 +833,11 @@ test("company drills keep graded submissions and catalogue records separate", as
   await page.getByRole("link",{name:/Peak shift count/}).click();
   await expect(page.getByRole("button",{name:"Practice only"})).toBeDisabled();
   await page.getByRole("button",{name:"Run Tests"}).click();
-  await expect(page.getByText("4/4 examples passed")).toBeVisible();
+  await expect(page.getByText("1/4 examples passed")).toBeVisible();
+  expect(calls.sampleBodies[0].samples).toEqual([
+    {input:"4\n4 9 2 9",output:"2"}, {input:"1\n0",output:"1"},
+    {input:"3\n3 3 3",output:"3"}, {input:"5\n0 8 5 8 8",output:"2"},
+  ]);
   await page.reload();
   await expect(page.getByRole("button",{name:"Practice only"})).toBeDisabled();
   expect([calls.detail,calls.submit]).toEqual([0,0]);
