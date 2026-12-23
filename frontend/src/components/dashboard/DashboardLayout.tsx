@@ -180,7 +180,7 @@ function DashboardLayoutInner({ children }: Props) {
               aria-label="Navigation menu"
               id="mobile-navigation-drawer"
               tabIndex={-1}
-              className="relative z-10 h-full w-[min(86vw,22rem)] shadow-2xl shadow-black"
+              className="relative z-10 h-full w-[min(91vw,23rem)] shadow-2xl shadow-black"
             >
               <Sidebar isMobile onCloseMobile={() => setMobileDrawerOpen(false)} />
             </motion.div>

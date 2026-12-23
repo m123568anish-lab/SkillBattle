@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
+  Search, X, Code2, Swords, GraduationCap,
   Trophy,
   ChevronLeft,
   ChevronRight,
@@ -50,6 +51,13 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
   const portalCategories = getPortalCategories(portal);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
+  const filter = isMobile || !isCollapsed ? query.trim().toLowerCase() : "";
+  const matches = portalCategories.flatMap(category => category.items)
+    .filter(item => item.available)
+    .flatMap(item => [item, ...(item.children ?? [])])
+    .filter(item => item.available && item.href && item.title.toLowerCase().includes(filter))
+    .filter((item, i, all) => all.findIndex(other => other.href === item.href) === i);
   const [profileOpen, setProfileOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [activeTooltip, setActiveTooltip] = useState<{ title: string; badge?: string; top: number } | null>(null);
@@ -204,7 +212,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     const content = (
       <>
         {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
-        <Icon size={18} className={`relative z-10 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"}`} />
+        <Icon size={20} className={`relative z-10 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"}`} />
         <motion.span aria-hidden={effectiveCollapsed} initial={false} animate={{ width: effectiveCollapsed ? 0 : "auto", opacity: effectiveCollapsed ? 0 : 1, x: effectiveCollapsed ? -4 : 0 }} className="relative z-10 min-w-0 flex-1 truncate text-xs">
           {item.title}
         </motion.span>
@@ -214,11 +222,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     );
 
     const parent = children.length > 0 ? item.href ? (
-      <div className={`group relative flex h-11 w-full items-center rounded-lg text-xs font-semibold transition-colors ${active ? "bg-[var(--accent)]/[0.07] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <div className={`group relative flex h-12 w-full items-center rounded-2xl text-sm font-semibold transition-colors ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
         <Link
           href={item.href}
-          onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }}
+          onClick={() => { setQuery(""); setActiveTooltip(null); onCloseMobile?.(); }}
           onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
           onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
           onMouseLeave={() => setActiveTooltip(null)}
@@ -228,7 +236,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
           aria-current={isActive(item.href) ? "page" : undefined}
           className={`relative flex h-full min-w-0 flex-1 items-center gap-3 rounded-lg px-2.5 ${effectiveCollapsed ? "justify-center" : ""}`}
         >
-          <Icon size={18} className={`relative z-10 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"}`} />
+          <Icon size={20} className={`relative z-10 shrink-0 ${active ? "text-[var(--accent-strong)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"}`} />
           <motion.span aria-hidden={effectiveCollapsed} initial={false} animate={{ width: effectiveCollapsed ? 0 : "auto", opacity: effectiveCollapsed ? 0 : 1, x: effectiveCollapsed ? -4 : 0 }} className="relative z-10 min-w-0 flex-1 truncate text-xs">
             {item.title}
           </motion.span>
@@ -239,18 +247,18 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
             aria-label={`${expanded ? "Collapse" : "Expand"} ${item.title} submenu`}
             aria-expanded={expanded}
             onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))}
-            className="mr-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+            className="mr-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
           >
             <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
           </button>
         )}
       </div>
     ) : (
-      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.07] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </button>
     ) : item.href ? (
-      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-11 items-center gap-3 rounded-lg px-2.5 text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.07] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <Link href={item.href} onClick={() => { setQuery(""); setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </Link>
     ) : null;
@@ -266,16 +274,16 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
       <motion.aside
         suppressHydrationWarning
         initial={false}
-        animate={{ width: isMobile ? "100%" : effectiveCollapsed ? 76 : 248 }}
+        animate={{ width: isMobile ? "100%" : effectiveCollapsed ? 76 : 278 }}
         transition={
           shouldReduceMotion
             ? { duration: 0 }
             : { duration: 0.22, ease: MOTION_EASINGS.command }
         }
-        className={`flex flex-col select-none relative ${
+        className={`shrink-0 flex-col select-none relative ${
           isMobile
-            ? "h-full w-full rounded-r-2xl border-r border-[var(--border-default)] bg-[var(--surface-sidebar,var(--surface-card))] pt-[env(safe-area-inset-top)] text-[var(--text-primary)]"
-            : "hidden lg:flex m-0 rounded-none border-0 border-r border-[var(--border-default)] bg-[var(--surface-sidebar,var(--surface-card))] text-[var(--text-primary)] shadow-[8px_0_24px_rgba(0,0,0,0.12)] overflow-hidden"
+            ? "flex h-full w-full rounded-r-[28px] border-r border-[var(--border-default)] bg-[var(--surface-sidebar,var(--surface-card))] pt-[env(safe-area-inset-top)] text-[var(--text-primary)]"
+            : "hidden lg:flex my-3 ml-3 rounded-[26px] border border-[var(--border-default)] bg-[var(--surface-sidebar,var(--surface-card))] text-[var(--text-primary)] shadow-[8px_0_24px_rgba(0,0,0,0.12)] overflow-hidden"
         }`}
       >
         {/* Top Header / Branding */}
@@ -325,7 +333,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
               onClick={toggleCollapsed}
               aria-label={effectiveCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
               title={effectiveCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-strong)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-strong)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95"
             >
               {effectiveCollapsed ? <ChevronRight size={13} /> : <ChevronLeft size={13} />}
             </button>
@@ -334,10 +342,35 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         </div>
 
         {/* Scrollable Navigation Body */}
+        {!effectiveCollapsed && (
+          <div className="shrink-0 px-4 pt-4">
+            <div className="flex h-12 items-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-canvas)] pl-3 focus-within:ring-2 focus-within:ring-[var(--accent)]">
+              <Search size={17} aria-hidden="true" />
+              <input aria-label="Find a page" className="min-w-0 flex-1 bg-transparent text-base outline-none lg:text-sm" placeholder="Find a page" value={query}
+                onChange={event => setQuery(event.target.value)}
+                onKeyDown={event => { if (event.key === "Escape" && query) { event.stopPropagation(); setQuery(""); } }} />
+              {query && <button type="button" className="grid size-11 place-items-center" aria-label="Clear page search" onClick={() => setQuery("")}><X size={16}/></button>}
+            </div>
+          </div>
+        )}
         <nav
           aria-label="Main Navigation"
-          className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-5 scrollbar-thin scrollbar-thumb-white/10"
+          className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-4 overscroll-contain scrollbar-thin scrollbar-thumb-white/10"
         >
+          {filter ? (
+            <div className="space-y-1">
+              <p role="status" className="px-3 py-2 text-sm">{matches.length ? matches.length + (matches.length === 1 ? " page" : " pages") : "No pages found. Try another name."}</p>
+              {matches.map(item => renderNavItem({...item, children: []}))}
+            </div>
+          ) : <>
+          {!effectiveCollapsed && portal === "student" && (
+            <div className="grid grid-cols-3 gap-1 rounded-[20px] bg-gradient-to-br from-[#182747] to-[#102031] p-2 text-white">
+              {([["Code", "/practice/coding", Code2, "#83e7dc"], ["Compete", "/battle", Swords, "#c7baff"], ["Prepare", "/placement-studio", GraduationCap, "#ffce88"]] as const).map(([label, href, Icon, color]) =>
+                <Link key={href} href={href} onClick={onCloseMobile} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-white/5 text-[11px] font-semibold text-white hover:bg-white/15 focus-visible:ring-2">
+                  <Icon size={21} color={color} aria-hidden="true"/>{label}
+                </Link>)}
+            </div>
+          )}
           {portalCategories.map((category) => {
             return (
               <div key={category.id} className="space-y-1">
@@ -354,10 +387,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
               </div>
             );
           })}
+          </>}
         </nav>
 
         {/* Footer: User Profile Block with Account Menu */}
-        <div ref={profileRef} className="relative border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        <div ref={profileRef} className="relative mx-2 mb-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => setProfileOpen((prev) => !prev)}
