@@ -836,7 +836,7 @@ test("company drills keep graded submissions and catalogue records separate", as
   await expect(page.getByText("1/4 examples passed")).toBeVisible();
   expect(calls.sampleBodies[0].samples).toEqual([
     {input:"4\n4 9 2 9",output:"2"}, {input:"1\n0",output:"1"},
-    {input:"3\n3 3 3",output:"3"}, {input:"5\n0 8 5 8 8",output:"2"},
+    {input:"3\n3 3 3",output:"3"}, {input:"5\n0 8 5 8 8",output:"3"},
   ]);
   await page.reload();
   await expect(page.getByRole("button",{name:"Practice only"})).toBeDisabled();
