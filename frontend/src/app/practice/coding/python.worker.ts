@@ -3,7 +3,7 @@ import { WASI, ConsoleStdout, File, OpenFile } from "@bjorn3/browser_wasi_shim";
 self.onmessage = async ({data}: MessageEvent<{code:string;input:string}>) => {
   let overflow = false;
   try {
-    const res = await fetch("/qubira-python/312-v1.bin", {credentials:"omit"});
+    const res = await fetch("/qubira-python/312-v1.bin", {credentials:"omit", redirect:"error"});
     if (!res.ok || !res.body) throw new Error();
     const binary = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
     const module = await WebAssembly.compile(binary);
