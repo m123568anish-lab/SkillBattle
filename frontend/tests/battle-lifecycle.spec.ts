@@ -107,6 +107,9 @@ async function openAuthenticatedPage(
     headers["set-auth-jwt"] = account.token;
     await route.fulfill({ response, headers });
   });
+  // Token refresh must identify the same synthetic player as the initial session.
+  await context.route(/\/api\/auth\/(?:get-access-token|token)(?:\?.*)?$/, route =>
+    route.fulfill({json: {token: account.token}, headers: {"set-auth-jwt": account.token}}));
   await context.addCookies([{
     name: "__Secure-neon-auth.session_token",
     value: "e2e-cookie-session",
@@ -924,7 +927,11 @@ test("reconnecting multiplayer client receives state sync and restores persisted
         construct(target, args) {
           if (!String(args[0]).includes("/battle/ws/")) return Reflect.construct(target, args);
           document.documentElement.dataset.socketAttempts = String(++attempts);
-          if (attempts > 2) return Reflect.construct(target, args);
+          if (attempts > 2) {
+            const ws = Reflect.construct(target, args) as WebSocket;
+            ws.addEventListener("close", e => console.info("Battle test close code", e.code));
+            return ws;
+          }
           const stub = {
             readyState: Native.CONNECTING,
             onclose: null as null | (() => void),
@@ -936,6 +943,7 @@ test("reconnecting multiplayer client receives state sync and restores persisted
       });
     }),
   );
+  host.page.on("console", m => { if (m.text().startsWith("Battle test close code")) console.log(m.text()); });
   const attempts = () => host.page.evaluate(() => Number(document.documentElement.dataset.socketAttempts || 0));
   const peer = await openAuthenticatedPage(browser, peerAccount);
 
@@ -943,10 +951,11 @@ test("reconnecting multiplayer client receives state sync and restores persisted
   await enterInviteRoom(host.page, battleId);
   await expect(host.page.getByText("1 / 2 Players")).toBeVisible({ timeout: 15_000 });
   await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
-  await joinInviteRoom(peer.page, battleId, peer.diagnostics);
-
   await expect.poll(attempts, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   await expect.poll(() => host.socketEvents, { timeout: 30_000 }).toContain("state_sync");
+  await expect(host.page.getByText("Live sync", {exact:true})).toBeVisible();
+  await joinInviteRoom(peer.page, battleId, peer.diagnostics);
+  await expect.poll(() => host.socketEvents.filter(e => e === "player_joined").length).toBeGreaterThanOrEqual(2);
   await expect(host.page.getByText("2 / 2 Players")).toBeVisible({ timeout: 15_000 });
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${hostAccount.token}` },
