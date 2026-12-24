@@ -118,7 +118,7 @@ test.beforeEach(async ({ page, baseURL }) => {
     if (path.endsWith("/practice/problems"))
       return reply({
         items: [problem],
-        total: 1,
+        total: new URL(req.url()).searchParams.get("category") === "Math" ? (new URL(req.url()).searchParams.get("status") === "solved" ? 2 : 5) : 1,
         page: 1,
         page_size: 20,
         available_total: 1,
@@ -867,4 +867,18 @@ test("a sleeping judge recovers without replaying a run or submit", async ({page
   await page.goto("/practice/coding?problem=42");
   await expect(page.getByText("Runner ready",{exact:true})).toBeVisible({timeout:15000});
   expect([checks,calls.sample,calls.submit]).toEqual([2,0,0]);
+});
+
+test("mobile learning path uses real filters, switches tracks and opens revision", async ({page}) => {
+  await page.setViewportSize({width: 375, height: 812});
+  await page.goto("/practice");
+  const path = page.getByRole("region", {name:"Personal study path"});
+  await expect(path.getByText("2 of 5 ready problems solved")).toBeVisible({timeout:30000});
+  await expect(path.getByRole("link",{name:"Practise Math"})).toHaveAttribute("href","/practice/coding?problem=42");
+  await path.getByRole("button",{name:"Amazon"}).click();
+  await expect(path.getByRole("link",{name:/Warehouse records/})).toHaveAttribute("href","/practice/coding?drill=warehouse-records");
+  expect(await path.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBeTruthy();
+  await path.getByRole("link",{name:/Revision queue/}).click();
+  await expect(page.getByRole("heading",{name:"Revision queue"})).toBeVisible({timeout:30000});
+  expect(calls.submit + calls.battlePosts + calls.queuePosts).toBe(0);
 });

@@ -219,6 +219,7 @@ function Studio({ storageKey }: { storageKey: string }) {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     try {
+      if (new URLSearchParams(window.location.search).get("view") === "revision") setTab(4);
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);

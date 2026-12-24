@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
+import StudyPath from "./StudyPath";
 import Horizon, { primary, secondary } from "@/components/student/Horizon";
 import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
 import Warmup from "@/components/student/Warmup";
@@ -80,7 +81,7 @@ function PracticeHomeContent() {
     return () => {
       active = false;
     };
-  }, [retry]);
+  }, [retry, user?.id]);
   const metricValue = (value: string | number, key = "progress") =>
     loading || missing.includes(key) ? "—" : value;
   const next =
@@ -125,7 +126,7 @@ function PracticeHomeContent() {
             </button>
           </div>
         )}
-        <LaunchDeck mode="learn" />
+        <StudyPath key={String(user?.id)} id={String(user?.id ?? "")} categories={categories} />
         <section
           aria-label="Practice progress"
           className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-4"
@@ -158,6 +159,7 @@ function PracticeHomeContent() {
             </div>
           ))}
         </section>
+        <LaunchDeck mode="learn" />
         <JudgePanel />
         <Warmup />
         {/* Continue Learning Section */}
