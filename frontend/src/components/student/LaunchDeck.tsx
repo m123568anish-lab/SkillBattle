@@ -115,7 +115,7 @@ export default function LaunchDeck({ mode }: { mode: keyof typeof decks }) {
         );
         const props = {
           className:
-            "group block min-w-0 overflow-hidden rounded-[22px] border p-3 sm:p-5 " +
+            "q-illustration group block min-w-0 overflow-hidden rounded-[22px] border p-3 sm:p-5 " +
             (url ? "hover:brightness-125 focus-visible:outline focus-visible:outline-offset-4" : ""),
           style: {
             background: "radial-gradient(ellipse at 50% 32%, " + color + "29, transparent 72%), #101727",

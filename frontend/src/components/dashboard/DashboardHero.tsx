@@ -28,7 +28,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
   const avatarUrl = user.avatar_url || user.avatar || null;
   return (
     <div className="grid min-w-0 gap-4 text-white xl:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]">
-      <section className="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#21244a] p-6 sm:p-9">
+      <section className="q-illustration relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-[#21244a] p-6 sm:p-9">
         <svg
           className="absolute inset-0 -z-10 h-full w-full opacity-30 sm:opacity-100"
           aria-hidden="true"

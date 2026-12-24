@@ -9,9 +9,9 @@ const palettes = {
 };
 
 export const primary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#a9cdff] px-5 py-3 text-sm font-bold text-[#141622] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+  "q-action-main inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#a9cdff] px-5 py-3 text-sm font-bold text-[#141622] transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 export const secondary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/20 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15";
+  "q-action-outline inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/20 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15";
 
 export default function Horizon({
   tone,
@@ -29,7 +29,7 @@ export default function Horizon({
   return (
     <section
       style={{ backgroundColor: base }}
-      className="relative isolate overflow-hidden rounded-[26px] border border-white/10 text-white"
+      className="q-illustration relative isolate overflow-hidden rounded-[26px] border border-white/10 text-white"
     >
       <svg
         aria-hidden="true"

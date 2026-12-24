@@ -3,25 +3,25 @@
 
 :root {
   color-scheme: dark;
-  --app-bg: #090B10;
+  --app-bg: #080E19;
   --app-fg: #F5F5F5;
-  --surface-canvas: #090B10;
-  --surface-sidebar: #0D111A;
-  --surface-topbar: #090B10;
-  --surface-card: #121824;
-  --surface-elevated: #192231;
-  --surface-subtle: #202A3A;
+  --surface-canvas: #080E19;
+  --surface-sidebar: #0B1424;
+  --surface-topbar: #080E19;
+  --surface-card: #111F32;
+  --surface-elevated: #192C43;
+  --surface-subtle: #203651;
   --surface-hover: var(--surface-subtle);
-  --border-default: #253044;
-  --border-subtle: #1C2535;
+  --border-default: #31465F;
+  --border-subtle: #23354B;
   --border-focus: #45D6E8;
   --text-primary: #F4F6FC;
-  --text-secondary: #A3AEC2;
-  --text-muted: #718096;
-  --accent: #8B7CFF;
-  --accent-strong: #A89FFF;
-  --text-on-accent: #090B10;
-  --accent-secondary: #5B8CFF;
+  --text-secondary: #BBCCE0;
+  --text-muted: #91A7C1;
+  --accent: #69E4CD;
+  --accent-strong: #8AF1DB;
+  --text-on-accent: #080E19;
+  --accent-secondary: #8CA5FF;
   --accent-secondary-strong: #45D6E8;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
   --status-success: #35C98A;
@@ -60,24 +60,24 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --app-bg: #F8FAFC;
-  --app-fg: #0F172A;
-  --surface-canvas: #F8FAFC;
+  --app-bg: #F0F5FA;
+  --app-fg: #11233A;
+  --surface-canvas: #F0F5FA;
   --surface-sidebar: #FFFFFF;
   --surface-topbar: #FFFFFF;
   --surface-card: #FFFFFF;
   --surface-elevated: #F1F5F9;
-  --surface-subtle: #E2E8F0;
-  --border-default: #E2E8F0;
+  --surface-subtle: #CEDBE7;
+  --border-default: #CEDBE7;
   --border-subtle: #F1F5F9;
-  --border-focus: #6C5CE7;
-  --text-primary: #0F172A;
+  --border-focus: #006B60;
+  --text-primary: #11233A;
   --text-secondary: #475569;
-  --text-muted: #64748B;
-  --accent: #6C5CE7;
-  --accent-strong: #5544C3;
+  --text-muted: #526881;
+  --accent: #006B60;
+  --accent-strong: #005F56;
   --text-on-accent: #FFFFFF;
-  --accent-secondary: #4976E7;
+  --accent-secondary: #405AC0;
   --accent-secondary-strong: #147F91;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
   --status-success: #16A34A;
@@ -105,24 +105,24 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --app-bg: #F8FAFC;
-    --app-fg: #0F172A;
-    --surface-canvas: #F8FAFC;
+    --app-bg: #F0F5FA;
+    --app-fg: #11233A;
+    --surface-canvas: #F0F5FA;
     --surface-sidebar: #FFFFFF;
     --surface-topbar: #FFFFFF;
     --surface-card: #FFFFFF;
     --surface-elevated: #F1F5F9;
-    --surface-subtle: #E2E8F0;
-    --border-default: #E2E8F0;
+    --surface-subtle: #CEDBE7;
+    --border-default: #CEDBE7;
     --border-subtle: #F1F5F9;
-    --border-focus: #6C5CE7;
-    --text-primary: #0F172A;
+    --border-focus: #006B60;
+    --text-primary: #11233A;
     --text-secondary: #475569;
-    --text-muted: #64748B;
-    --accent: #6C5CE7;
-    --accent-strong: #5544C3;
+    --text-muted: #526881;
+    --accent: #006B60;
+    --accent-strong: #005F56;
     --text-on-accent: #FFFFFF;
-    --accent-secondary: #4976E7;
+    --accent-secondary: #405AC0;
     --accent-secondary-strong: #147F91;
     --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
     --status-success: #16A34A;
@@ -633,4 +633,180 @@ select {
     background: #242b3b !important;
   }
   main nav.qb-dock svg { color: inherit !important; }
+}
+
+/* Qubira • shared surfaces and actions */
+@media screen {
+  :root {
+    --line-action: color-mix(in srgb, var(--text-primary) 48%, var(--surface-card));
+    --wash: color-mix(in srgb, var(--accent) 10%, transparent);
+    --iris: color-mix(in srgb, var(--accent-secondary) 13%, transparent);
+    --lift: 0 12px 32px -16px #030b1e66;
+  }
+  :root[data-theme="light"] { --lift: 0 14px 32px -18px #23477840; }
+  :where(main, .q-shell, #main-content)[class~="bg-[var(--surface-canvas)]"],
+  #main-content:has(> #home) {
+    background-image: radial-gradient(ellipse 65% 32rem at 85% 4rem, var(--wash), transparent),
+      radial-gradient(ellipse 55% 32rem at 8% 0, var(--iris), transparent);
+  }
+  :is(section, article, .q-panel, form)[class~="bg-[var(--surface-card)]"],
+  .q-panel, #student-Today > section, #student-Community > section {
+    box-shadow: var(--lift);
+    background-image: linear-gradient(145deg, var(--iris), transparent 45%);
+  }
+  :is(main, .q-shell) h1 { letter-spacing: -.045em; text-wrap: balance; }
+  :is(aside, nav) a[aria-current="page"] {
+    box-shadow: inset 0 -3px var(--accent);
+  }
+  aside nav a[aria-current="page"] {
+    box-shadow: inset 3px 0 var(--accent);
+    background-image: linear-gradient(90deg,var(--wash),transparent);
+  }
+  :is(a,button)[class~="bg-[var(--accent)]"] {
+    background-image: linear-gradient(112deg, transparent 25%, color-mix(in srgb,var(--accent-secondary-strong) 28%,transparent));
+    border-radius: .8rem;
+    box-shadow: 0 5px 16px var(--wash), inset 0 1px #ffffff30;
+  }
+  :is(button, a)[class~="border"]:is([class~="border-[var(--border-default)]"],[class~="border-slate-700"],[class~="border-slate-800"]),
+  #home + section a[href="#approach"],
+  :where(input:not([type="checkbox"],[type="radio"]),textarea,select)[class~="border-[var(--border-default)]"] {
+    border-color: var(--line-action) !important;
+  }
+  #home + section a[href="#approach"] {
+    border: 1px solid;
+    border-radius: .8rem;
+    color: var(--text-primary);
+    background: var(--surface-card);
+  }
+  :is(button,a,input,select,textarea,[tabindex]):focus-visible {
+    outline: 3px solid var(--accent-strong) !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--surface-canvas);
+  }
+  /* Landing page: a framed learning path alongside the headline */
+  #home + section { padding-block: clamp(2.5rem,6vw,6rem); }
+  #home + section h1 { font-weight: 730; line-height: 1.02; }
+  #home + section h1 span { font-weight: 500; }
+  #home + section > div:last-child {
+    border: 1px solid var(--border-default);
+    border-radius: 1.6rem;
+    padding: clamp(.85rem,2vw,1.5rem);
+    background: radial-gradient(ellipse at top right,var(--iris),transparent 70%),var(--surface-card);
+    box-shadow: var(--lift);
+  }
+  #home + section > div:last-child > div[aria-hidden] { display: none; }
+  #home + section > div:last-child > p { padding-left: .5rem; margin-bottom: 1rem; }
+  #home + section ol a {
+    border: 1px solid var(--border-default);
+    background: var(--surface-canvas);
+    border-radius: 1rem;
+    gap: .75rem;
+    grid-template-columns: auto minmax(0,1fr) auto;
+  }
+  #home + section li a > span:first-child {
+    background: var(--wash);
+    border-radius: .85rem;
+    font-family: var(--font-geist-mono), monospace;
+  }
+  #home + section li:nth-child(2) a > span:first-child {
+    background: var(--iris);
+    color: var(--accent-secondary);
+  }
+  #home + section li a > svg { color: var(--accent-strong); }
+  /* Keep the study path in the active theme, including progress and track controls. */
+  section[aria-label="Personal study path"] > div {
+    background: linear-gradient(130deg,var(--wash),transparent 65%),var(--surface-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--lift);
+  }
+  section[aria-label="Personal study path"] > div + div {
+    background-image: linear-gradient(130deg,var(--iris),transparent 65%);
+  }
+  [aria-label="Personal study path"] :is([class~="text-teal-200"],[class~="text-violet-200"],[class~="text-[#daff75]"]) {
+    color: var(--accent-strong);
+  }
+  [aria-label="Personal study path"] :is(select,svg.absolute) {
+    background: var(--surface-card);
+    border-color: var(--line-action);
+  }
+  [aria-label="Personal study path"] .h-2 { background-color: var(--surface-subtle); }
+  [aria-label="Personal study path"] .h-full.bg-teal-300 { background-color: var(--accent); }
+  [aria-label="Personal study path"] button[aria-pressed] {
+    background: var(--surface-card);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--line-action);
+  }
+  [aria-label="Personal study path"] button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--text-on-accent);
+    box-shadow: none;
+  }
+  @media (max-width: 480px) {
+    #home + section h1 { font-size: clamp(2.5rem,12vw,3.5rem); }
+    #home + section .mt-9 a { width: 100%; justify-content: center; }
+  }
+  @media (hover:hover) {
+    :is(a,button).border:not(:disabled):hover, #home + section ol a:hover,
+    #home + section a[href="#approach"]:hover {
+      border-color: var(--accent-strong) !important;
+      box-shadow: 0 0 0 3px var(--wash);
+    }
+  }
+}
+
+@media screen {
+  /* Illustrated panels retain a dark ink background in both themes. */
+  :root .q-illustration, :root .q-illustration .text-white {
+    color: #f6faff;
+    --text-primary: #f6faff;
+    --text-secondary: #c9d9eb;
+    --text-muted: #aabbcf;
+    --color-slate-100: #f6faff;
+    --color-slate-300: #c9d9eb;
+    --color-slate-400: #aabbcf;
+  }
+  .q-illustration {
+    box-shadow: var(--lift);
+    background-image: linear-gradient(120deg,#08182955,transparent 64%);
+  }
+  :root .q-action-main {
+    background: linear-gradient(110deg,#88f3d8,#99dcff);
+    color: #09192c;
+    box-shadow: inset 0 1px #fff8,0 5px 16px #03132320;
+  }
+  :root .q-action-outline {
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    border-color: var(--line-action);
+  }
+  :root .q-illustration .q-action-outline {
+    background: #06162670;
+    border-color: #e4f2ff99;
+    color: #fff;
+  }
+  :root .q-action-outline:hover, :root .q-action-main:hover {
+    box-shadow: 0 0 0 2px var(--surface-canvas),0 0 0 4px var(--accent-strong);
+  }
+  .q-auth {
+    background-image: radial-gradient(ellipse at 10% 20%,var(--iris),transparent 55%),
+      radial-gradient(ellipse at 88% 80%,var(--wash),transparent 48%);
+  }
+  .q-auth form :is(input,button).border {
+    border-color: var(--line-action);
+  }
+  @media (min-width: 640px) {
+    .q-auth .q-auth-form {
+      max-width: 32rem;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      background: var(--surface-card);
+      border: 1px solid var(--border-default);
+      border-radius: 1.75rem;
+      box-shadow: var(--lift);
+    }
+  }
+  @media (min-width: 1280px) {
+    .q-auth > .grid { grid-template-columns: 1fr 1fr; }
+    #student-Today { grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); }
+  }
 }

@@ -39,7 +39,7 @@ export default function AuthLayout({
   description = "One secure identity for students, campuses, and engineering teams mastering technical excellence together.",
 }: AuthLayoutProps) {
   return (
-    <main className="relative min-h-screen bg-[var(--surface-canvas,#090B10)] text-[var(--text-primary,#F4F6FC)]">
+    <main className="q-auth relative min-h-screen bg-[var(--surface-canvas,#090B10)] text-[var(--text-primary,#F4F6FC)]">
       {/* Background Subtle Technical Grid */}
       <div
         aria-hidden="true"
@@ -148,7 +148,7 @@ export default function AuthLayout({
           </div>
 
           {/* Center Form Wrapper */}
-          <div className="my-auto w-full max-w-[440px] self-center py-4">
+          <div className="q-auth-form my-auto w-full max-w-[440px] self-center py-4">
             {children}
           </div>
 
