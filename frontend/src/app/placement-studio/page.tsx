@@ -307,7 +307,7 @@ function Studio({ storageKey }: { storageKey: string }) {
   }
   return (
     <div className="mx-auto max-w-7xl space-y-5 pb-10 text-[var(--text-primary)]">
-      <header className="q-illustration rounded-3xl border border-sky-200/15 bg-gradient-to-br from-[#132044] via-[#153452] to-[#155f61] p-6 sm:p-9">
+      <header className="q-illustration rounded-3xl border border-sky-200/15 p-4 sm:p-9" style={{ backgroundImage: "linear-gradient(120deg, #132044, #153452 55%, #155f61)" }}>
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold tracking-wide text-[#b3e9ff]">
           <Link href="/dashboard">← STUDENT DASHBOARD</Link>
           <span>{storage}</span>
@@ -318,7 +318,7 @@ function Studio({ storageKey }: { storageKey: string }) {
         <p className="mb-6 mt-2 text-sm text-[#d2e6fa]">
           Track applications, practise for interviews and revisit weak topics.
         </p>
-        <div className="grid max-w-3xl grid-cols-1 min-[400px]:grid-cols-3 gap-2 sm:gap-4">
+        <div className="grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
           {[
             [open.length, "In progress", 0],
             [due, "Due today", 4],
@@ -327,16 +327,16 @@ function Studio({ storageKey }: { storageKey: string }) {
             <button
               key={label}
               onClick={() => setTab(Number(i))}
-              className="rounded-2xl border border-white/10 bg-black/15 p-2 sm:p-4 text-left hover:bg-white/10"
+              className="min-w-0 break-words rounded-xl border border-white/20 bg-black/15 p-2 sm:p-4 text-left hover:bg-black/30"
             >
               <b className="block text-2xl">{storage === "Loading…" ? "—" : v}</b>
-              <span className="text-xs text-[#d2e6fa]">{label}</span>
+              <span className="text-[11px] sm:text-xs text-[#d2e6fa]">{label}</span>
             </button>
           ))}
         </div>
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="Placement tools" className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:grid lg:grid-cols-1 lg:rounded-2xl lg:border lg:border-[var(--border-default)] lg:bg-[var(--surface-card)] lg:p-3">
+      <nav aria-label="Placement tools" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:grid lg:grid-cols-1 lg:rounded-2xl lg:border lg:border-[var(--border-default)] lg:bg-[var(--surface-card)] lg:p-3">
         {tools.map(([title, Icon], i) => (
           <button
             key={title}
@@ -346,7 +346,7 @@ function Studio({ storageKey }: { storageKey: string }) {
             }}
             aria-pressed={tab === i}
             className={
-              "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold " +
+              "flex min-h-11 items-center gap-1 sm:gap-2 rounded-xl px-2 sm:px-3 text-xs sm:text-sm font-semibold " +
               (tab === i
                 ? "bg-[var(--accent)] text-[var(--text-on-accent)]"
                 : "border border-[var(--border-default)] hover:bg-[var(--surface-elevated)]")

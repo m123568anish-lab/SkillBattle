@@ -715,17 +715,18 @@ export default function ProfileForm() {
         /* Read-Only Portfolio View with Tabs */
         <div className="space-y-6">
           {/* Tab Navigation */}
-          <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
+          <div className="grid grid-cols-3 items-stretch gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5">
             {[
-              { id: "overview", label: "Overview & Experience", icon: User },
+              { id: "overview", label: "Overview", icon: User },
               { id: "skills", label: "Skill results", icon: Layers },
-              { id: "achievements", label: "Honors & Activity", icon: Award },
+              { id: "achievements", label: "Activity", icon: Award },
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
+                aria-pressed={viewTab === id}
                 onClick={() => setViewTab(id as ViewTab)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-xs font-bold transition sm:flex-row sm:gap-2 sm:px-4 ${
                   viewTab === id
                     ? "border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent-strong)] shadow-sm"
                     : "text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
