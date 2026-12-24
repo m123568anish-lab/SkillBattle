@@ -14,16 +14,19 @@ export default function UpdateNotice() {
     let active = true;
     let busy = false;
     let last = 0;
-    const controller = new AbortController();
+    let controller: AbortController | undefined;
     try { dismissed.current = sessionStorage.getItem(preference) || ""; } catch {}
     async function check() {
       if (busy || document.hidden || !navigator.onLine || Date.now() - last < 30000) return;
       last = Date.now();
       busy = true;
+      const request = new AbortController();
+      controller = request;
+      const timeout = window.setTimeout(() => request.abort(), 10000);
       try {
         const res = await fetch("/release.json", {
           cache: "no-store", credentials: "omit", redirect: "error",
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+          signal: request.signal,
         });
         if (!res.ok) return;
         const next = (await res.json()).build;
@@ -32,7 +35,7 @@ export default function UpdateNotice() {
         }
       } catch {
         // Offline students can continue working.
-      } finally { busy = false; }
+      } finally { window.clearTimeout(timeout); busy = false; }
     }
     const timer = window.setInterval(check, 120000);
     document.addEventListener("visibilitychange", check);
@@ -41,7 +44,7 @@ export default function UpdateNotice() {
     void check();
     return () => {
       active = false;
-      controller.abort();
+      controller?.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("online", check);

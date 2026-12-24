@@ -247,7 +247,7 @@ export default function ProfileForm() {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="truncate text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                <h2 className="min-w-0 break-words text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   {displayName}
                 </h2>
                 <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--wash)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
@@ -393,7 +393,7 @@ export default function ProfileForm() {
         <section
           id="profile-editor"
           aria-label="Edit Profile Details"
-          className="q-panel scroll-mt-24 space-y-6 p-4 sm:p-6 sm:p-8"
+          className="q-panel scroll-mt-24 space-y-6 p-4 sm:p-7"
         >
           {/* Edit Navigation Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">

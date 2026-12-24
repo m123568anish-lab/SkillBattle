@@ -461,7 +461,7 @@ export default function SettingsPage() {
               className={`flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-left xl:gap-3 xl:p-3 ${
                 activeTab === id ? "border-[var(--accent)] bg-[var(--wash)]" : "border-transparent hover:bg-[var(--surface-elevated)]"
               }`}>
-              <Icon size={18} className={id === "danger" ? "shrink-0 text-[var(--status-danger)]" : "shrink-0 text-[var(--accent-strong)]"}/>
+              <Icon className={id === "danger" ? "size-5 shrink-0 text-[var(--status-danger)]" : "size-5 shrink-0 text-[var(--accent-strong)]"}/>
               <span className="min-w-0 break-words">
                 <span className="block text-xs font-semibold sm:text-sm">{label}</span>
                 <span className="mt-1 hidden text-xs leading-4 text-[var(--text-secondary)] xl:block">{description}</span>
@@ -874,7 +874,7 @@ export default function SettingsPage() {
                           <p className="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
                             Backup Recovery Codes (Save these safely):
                           </p>
-                          <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-300 bg-[var(--surface-elevated)] p-3 rounded-xl border border-[var(--border-default)]">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs text-slate-300 bg-[var(--surface-elevated)] p-3 rounded-xl border border-[var(--border-default)]">
                             {recoveryCodes.map((code) => (
                               <span key={code}>{code}</span>
                             ))}
@@ -1113,7 +1113,7 @@ export default function SettingsPage() {
                           setDeleteAccountError(null);
                           setShowDeleteModal(true);
                         }}
-                        className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-[var(--text-primary)] shadow-lg shadow-rose-600/30 transition shrink-0"
+                        className="inline-flex items-center gap-2 rounded-xl bg-[#be123c] hover:bg-[#9f1239] px-4 py-2 text-xs font-bold text-[#ffffff] shadow-lg shadow-rose-600/30 transition shrink-0"
                       >
                         <Trash2 size={13} />
                         <span>Delete Account</span>
@@ -1192,7 +1192,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleDeleteAccount}
                   disabled={deleteConfirmationInput.trim() !== "DELETE" || deletingAccount}
-                  className="flex-1 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-xs font-bold text-[var(--text-primary)] shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-xl bg-[#be123c] hover:bg-[#9f1239] disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-xs font-bold text-[#ffffff] shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>{deletingAccount ? "Deleting..." : "Permanently Delete"}</span>

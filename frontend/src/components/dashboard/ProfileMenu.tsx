@@ -111,13 +111,6 @@ export default function ProfileMenu() {
     const primaryLinks = [
       ...(portal === "student" ? [{ label: "Placement Studio", description: "Applications, aptitude and interviews", href: "/placement-studio", icon: BriefcaseBusiness, highlight: true }] : []),
       {
-        label: "Profile & Identity",
-        description: "Bio, education and goals",
-        href: "/profile",
-        icon: User,
-        highlight: false,
-      },
-      {
         label: "Learning Roadmap",
         description: "Placement readiness curriculum",
         href: "/career/roadmap",
@@ -149,12 +142,6 @@ export default function ProfileMenu() {
     ];
 
     const preferencesLinks = [
-      {
-        label: "Account Settings",
-        description: "Preferences, email & password",
-        href: "/settings",
-        icon: Settings,
-      },
       {
         label: "Notifications",
         description: "Recent alerts & activity updates",
@@ -276,8 +263,8 @@ export default function ProfileMenu() {
                 </div>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
-                <button type="button" className="min-h-11 rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)]" onClick={() => handleNavigate("/profile")}>My profile</button>
-                <button type="button" className="min-h-11 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)]" onClick={() => handleNavigate("/settings")}>Settings</button>
+                <button type="button" className="min-h-11 rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)]" onClick={() => handleNavigate("/profile")}><User className="mr-1 inline" size={15}/> My profile</button>
+                <button type="button" className="min-h-11 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)]" onClick={() => handleNavigate("/settings")}><Settings className="mr-1 inline" size={15}/> Settings</button>
               </div>
               {statsAvailable && <>
               {/* Level XP Progress Bar */}
