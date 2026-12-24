@@ -401,6 +401,7 @@ function useCodingDraft(problem: PracticeProblemDetail, accountId: string) {
         storageWrite(base + ":language", key.slice(base.length + 1));
       }
     }
+    if (unsaved.current.size) setDraft(d => ({ ...d, info: "Storage unavailable · copy your code" }));
     return !unsaved.current.size;
   }, [base]);
   useEffect(() => {
@@ -618,9 +619,15 @@ function AccountEditorSession({
     }
   }, [result, tab]);
 
+  function canLeaveWorkspace() {
+    if (draft.flush()) return true;
+    return window.confirm("Draft storage is unavailable. Copy your code before leaving. Leave without saving?");
+  }
   function closeProblem() {
-    if (!draft.flush() && !window.confirm("Draft storage is unavailable. Leave without saving?")) return;
-    onBack();
+    if (canLeaveWorkspace()) onBack();
+  }
+  function guardNavigation(event: { preventDefault: () => void }) {
+    if (!canLeaveWorkspace()) event.preventDefault();
   }
   function clearResults() {
     revision.current++;
@@ -1182,16 +1189,16 @@ function AccountEditorSession({
               aria-label="More practice"
               className="flex flex-wrap gap-4 border-t border-white/10 pt-4 text-xs text-cyan-300"
             >
-              <Link href="/practice" prefetch={false} className="hover:underline">
+              <Link href="/practice" onNavigate={guardNavigation} prefetch={false} className="hover:underline">
                 Practice Hub
               </Link>
-              <Link href="/battle/solo?mode=coding" prefetch={false} className="hover:underline">
+              <Link href="/battle/solo?mode=coding" onNavigate={guardNavigation} prefetch={false} className="hover:underline">
                 Solo coding battle
               </Link>
-              <Link href="/battle" prefetch={false} className="hover:underline">
+              <Link href="/battle" onNavigate={guardNavigation} prefetch={false} className="hover:underline">
                 Battle arena
               </Link>
-              <Link href="/dashboard" prefetch={false} className="hover:underline">
+              <Link href="/dashboard" onNavigate={guardNavigation} prefetch={false} className="hover:underline">
                 Dashboard
               </Link>
             </nav>

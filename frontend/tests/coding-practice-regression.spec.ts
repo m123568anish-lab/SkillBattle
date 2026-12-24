@@ -228,6 +228,7 @@ test("filters survive opening and closing one problem", async ({ page }) => {
   await page.getByRole("button", { name: "Solve", exact: true }).click();
   await page.getByRole("button", { name: "Exit assessment" }).click();
   await expect(page.getByRole("button", { name: "Solve", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Solve", exact: true })).toBeFocused();
   await expect(page.getByLabel("Category", { exact: true })).toHaveValue("Math");
   await expect(page.getByLabel("Search coding problems")).toHaveValue("sum");
   expect(calls.detail).toBe(1);

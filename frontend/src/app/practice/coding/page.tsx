@@ -102,6 +102,7 @@ function CodingPracticeInner() {
   const params = useSearchParams();
   const router = useRouter();
   const openedFromCatalog = useRef(false);
+  const returnTarget = useRef<string | null>(null);
   const raw = params.get("problem");
   const requested = raw === null ? (drills.find(d => d.slug === params.get("drill"))?.id ?? null) : positiveId(raw);
 
@@ -123,7 +124,9 @@ function CodingPracticeInner() {
   return (
     <Catalog
       invalidId={raw !== null}
-      onProblemOpened={() => {
+      returnTarget={returnTarget}
+      onProblemOpened={(target) => {
+        returnTarget.current = target;
         openedFromCatalog.current = true;
       }}
     />
@@ -146,9 +149,11 @@ function practicePick(items: PracticeProblem[]) {
 function Catalog({
   invalidId,
   onProblemOpened,
+  returnTarget,
 }: {
   invalidId: boolean;
-  onProblemOpened: () => void;
+  onProblemOpened: (target: string) => void;
+  returnTarget: { current: string | null };
 }) {
   const params = useSearchParams();
   const router = useRouter();
@@ -227,7 +232,23 @@ function Catalog({
     });
   };
 
-  const openProblem = (id: number) => {
+  // Wait for the refreshed list before restoring the keyboard and scroll position.
+  useEffect(() => {
+    if (loadingList || catalogError || !returnTarget.current) return;
+    const target = returnTarget.current;
+    const frame = window.requestAnimationFrame(() => {
+      returnTarget.current = null;
+      // A student may already be typing or navigating while the list loads.
+      if (document.activeElement !== document.body) return;
+      const button = document.getElementById(target);
+      const destination = button ?? document.getElementById("coding-catalog-heading");
+      destination?.focus({ preventScroll: true });
+      destination?.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loadingList, catalogError, returnTarget]);
+
+  const openProblem = (id: number, target: string) => {
     const state = {
       includeIncomplete,
       query,
@@ -241,7 +262,7 @@ function Catalog({
     const listParams = paramsForCatalogState(new URLSearchParams(window.location.search), state);
     window.history.replaceState(null, "", catalogPath(listParams));
     listParams.set("problem", String(id));
-    onProblemOpened();
+    onProblemOpened(target);
     router.push(catalogPath(listParams));
   };
 
@@ -385,7 +406,7 @@ function Catalog({
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-400">
                 Problem library
               </p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              <h1 id="coding-catalog-heading" tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Coding Practice
               </h1>
               <p className="mt-2 text-sm text-slate-400">
@@ -689,7 +710,8 @@ function Catalog({
             </div>
             <button
               type="button"
-              onClick={() => openProblem(pick.id)}
+              id={`coding-pick-${pick.id}`}
+              onClick={event => openProblem(pick.id, event.currentTarget.id)}
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-lime-300 px-4 text-sm font-semibold text-black hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
             >
               <Play aria-hidden="true" className="h-4 w-4" />
@@ -810,7 +832,8 @@ function Catalog({
                         <td className="col-start-2 row-start-1 text-right md:px-4 md:py-3.5">
                           <button
                             type="button"
-                            onClick={() => openProblem(prob.id)}
+                            id={`coding-row-${prob.id}`}
+                            onClick={event => openProblem(prob.id, event.currentTarget.id)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-lime-400/25 bg-lime-400/[0.06] px-3 py-2 text-xs font-semibold text-lime-200 transition hover:bg-lime-400/15"
                           >
                             {prob.can_solve ? (
