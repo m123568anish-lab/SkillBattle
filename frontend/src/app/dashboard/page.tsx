@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
+  BriefcaseBusiness, Clock, ListChecks, RotateCcw,
   Bot,
   Calendar,
   CheckCircle2,
@@ -60,6 +61,31 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-[1440px] space-y-6 pb-6 sm:space-y-8">
+        <section aria-labelledby="placement-start" className="q-panel overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7">
+            <div>
+              <p className="q-kicker">Placement preparation</p>
+              <h1 id="placement-start" className="mt-2 text-2xl font-bold sm:text-3xl">What do you want to work on?</h1>
+            </div>
+            <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)]">Placement Studio <ArrowRight size={16}/></Link>
+          </div>
+          <nav aria-label="Placement shortcuts" className="grid grid-cols-2 gap-2 px-3 pb-4 sm:grid-cols-3 sm:px-6 sm:pb-6 2xl:grid-cols-6">
+            {[
+              { title: "Track applications", note: "Companies and deadlines", path: "/placement-studio", icon: BriefcaseBusiness },
+              { title: "Check skills", note: "Compare a job description", path: "/placement-studio?view=skills", icon: ListChecks },
+              { title: "Aptitude", note: "Timed practice", path: "/placement-studio?view=aptitude", icon: Clock },
+              { title: "Coding", note: "Problems and drafts", path: "/practice/coding", icon: Code2 },
+              { title: "Interview", note: "Rehearse an answer", path: "/placement-studio?view=interview", icon: Mic },
+              { title: "Revision", note: "Review flashcards", path: "/placement-studio?view=revision", icon: RotateCcw },
+            ].map(({title,note,path,icon:Icon}) => (
+              <Link key={path} href={path} className="group min-w-0 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-canvas)] p-3 hover:border-[var(--accent)] sm:p-4">
+                <span className="flex items-center justify-between text-[var(--accent-strong)]"><Icon size={21}/><ArrowRight size={15}/></span>
+                <strong className="mt-4 block break-words text-sm">{title}</strong>
+                <span className="mt-1 block text-xs leading-5 text-[var(--text-secondary)]">{note}</span>
+              </Link>
+            ))}
+          </nav>
+        </section>
         {error && (
           <div
             role="alert"
@@ -94,11 +120,7 @@ export default function DashboardPage() {
               nextAction={dashboard.command_center?.next_best_action?.title}
             />
 
-            <Link href="/placement-studio" className="flex items-center justify-between gap-3 rounded-2xl border border-sky-300/30 bg-[#102641] p-4 text-white">
-              <span><strong>Placement Studio</strong><span className="block text-sm text-sky-100">Track applications, check skills and rehearse interviews</span></span>
-              <ArrowRight size={20} />
-            </Link>
-            <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
+                <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
               {["Today", "Activity", "Compete", "Community", "Coach"].map((label) => (
                 <a
                   key={label}

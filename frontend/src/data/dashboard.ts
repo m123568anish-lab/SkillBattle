@@ -173,7 +173,7 @@ export function getMobileNavigation(portal: PortalKind): PortalNavItem[] {
     { title: "Home", href: "/dashboard", icon: Home, category: "mobile", available: true },
     { title: "Learn", href: "/practice", icon: BookOpen, category: "mobile", available: true },
     { title: "Arena", href: "/battle", icon: Sword, category: "mobile", available: true },
-    { title: "Rankings", href: "/leaderboard", icon: Trophy, category: "mobile", available: true },
+    { title: "Placement", href: "/placement-studio", icon: BriefcaseBusiness, category: "mobile", available: true },
     { title: "Profile", href: "/profile", icon: User, category: "mobile", available: true },
   ];
 }
@@ -185,6 +185,7 @@ export const sidebarCategories: SidebarCategory[] = [
     label: "Main",
     items: [
       { title: "Overview", href: "/dashboard", icon: Home, category: "main" },
+      { title: "Placement Studio", href: "/placement-studio", icon: BriefcaseBusiness, category: "main" },
       { title: "Learn", href: "/practice", icon: BookOpen, category: "main", children: [
         { title: "Daily Challenge", href: "/challenge", icon: Flame, category: "main" },
         { title: "Learning Campaign", href: "/campaign", icon: Trophy, category: "main" },
@@ -206,9 +207,8 @@ export const sidebarCategories: SidebarCategory[] = [
     label: "Growth",
     items: [
       { title: "Career Hub", href: "/career/roadmap", icon: BriefcaseBusiness, category: "career", children: [
-        { title: "Placement Studio", href: "/placement-studio", icon: BriefcaseBusiness, category: "career" },
         { title: "AI Roadmap", href: "/career/roadmap", icon: Map, category: "career" },
-        { title: "Company Prep", href: "/opportunities", icon: BriefcaseBusiness, category: "career" },
+        { title: "Opportunities", href: "/opportunities", icon: BriefcaseBusiness, category: "career" },
       ] },
       { title: "My Progress", href: "/practice/progress", icon: BarChart3, category: "career", children: [
         { title: "Analytics", href: "/analytics", icon: BarChart3, category: "career" },

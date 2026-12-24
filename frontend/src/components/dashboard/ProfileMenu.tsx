@@ -24,32 +24,34 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { useDashboardStore } from "@/store/dashboardStore";
-import { getPortalKind } from "@/data/dashboard";
+import { getUserPortalKind } from "@/data/dashboard";
 import { formatDashboardNumber } from "@/lib/dashboard-data.mjs";
 
 export default function ProfileMenu() {
   const router = useRouter();
   const pathname = usePathname();
-  const portal = getPortalKind(pathname);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
 
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
+  const portal = getUserPortalKind(user, pathname);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
 
   const storedDashboard = useDashboardStore((s) => s.dashboard);
-  const dashboard = user?.resolved_role === "student" ? storedDashboard : null;
+  const dashboard = user?.resolved_role === "student" && storedDashboard?.user?.id === user.id ? storedDashboard : null;
   const dashboardLoading = useDashboardStore((s) => s.loading);
   const loadDashboard = useDashboardStore((s) => s.loadDashboard);
 
-  // Reconcile dashboard telemetry if not yet loaded in store
+  const requested = useRef(false);
+  useEffect(() => { requested.current = false; }, [user?.id]);
   useEffect(() => {
-    if (user?.resolved_role === "student" && user.id && !dashboard && !dashboardLoading) {
+    if (isMenuOpen && user?.resolved_role === "student" && user.id && !dashboard && !dashboardLoading && !requested.current) {
+      requested.current = true;
       void loadDashboard(user.id);
     }
-  }, [user?.id, user?.resolved_role, dashboard, dashboardLoading, loadDashboard]);
+  }, [user?.id, user?.resolved_role, dashboard, dashboardLoading, loadDashboard, isMenuOpen]);
 
   const dashboardStats = dashboard?.stats;
   const statsAvailable = Boolean(dashboardStats);
@@ -67,7 +69,7 @@ export default function ProfileMenu() {
   const avatarUrl = user?.avatar_url || user?.avatar || null;
 
   // Real backend metrics (no fake fallbacks)
-  const level = dashboardStats?.level ?? user?.level ?? 1;
+  const level = dashboardStats?.level ?? user?.level;
   const xp = dashboardStats?.xp;
   const xpToNext = dashboardStats?.xp_to_next_level;
   const progressPercent = dashboardStats?.level_progress_percent;
@@ -107,9 +109,10 @@ export default function ProfileMenu() {
     const isCompany = user?.resolved_role === "company";
 
     const primaryLinks = [
+      ...(portal === "student" ? [{ label: "Placement Studio", description: "Applications, aptitude and interviews", href: "/placement-studio", icon: BriefcaseBusiness, highlight: true }] : []),
       {
         label: "Profile & Identity",
-        description: "Public portfolio, bio & education",
+        description: "Bio, education and goals",
         href: "/profile",
         icon: User,
         highlight: false,
@@ -198,7 +201,7 @@ export default function ProfileMenu() {
       preferencesLinks,
       adminLinks,
     };
-  }, [user]);
+  }, [user, portal]);
 
   async function handleLogout() {
     setIsMenuOpen(false);
@@ -226,53 +229,19 @@ export default function ProfileMenu() {
         aria-expanded={isMenuOpen}
         aria-haspopup="dialog"
         onClick={() => setIsMenuOpen((open) => !open)}
-        className={`group relative flex h-11 shrink-0 items-center gap-2.5 rounded-xl border px-2 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] max-[359px]:h-9 max-[359px]:w-9 max-[359px]:px-1 sm:h-10 sm:px-2.5 md:px-3.5 ${
+        className={`group relative flex h-11 shrink-0 items-center gap-2 rounded-full border px-1.5 md:pr-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] max-[359px]:h-9 max-[359px]:w-9 max-[359px]:px-1 sm:h-10 sm:px-2.5 md:px-3.5 ${
           isMenuOpen
             ? "border-[var(--accent)] bg-[var(--surface-elevated)] shadow-[0_0_16px_rgba(139,124,255,0.2)]"
             : "border-[var(--border-default)] bg-[var(--surface-card)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-elevated)]"
         }`}
       >
-        {/* Avatar with Status Dot */}
-        <div className="relative shrink-0">
-          {avatarUrl && !avatarError ? (
-            <Image
-              src={avatarUrl}
-              alt={`${displayName} avatar`}
-              width={34}
-              height={34}
-              unoptimized
-              onError={() => setAvatarError(true)}
-              className="relative h-7 w-7 rounded-lg border border-[var(--accent)]/30 object-cover sm:h-8 sm:w-8"
-            />
-          ) : (
-            <div className="relative grid h-7 w-7 place-items-center rounded-lg border border-[var(--accent)]/20 bg-[var(--surface-elevated)] font-mono text-[11px] font-black text-[var(--accent-strong)] sm:h-8 sm:w-8 sm:text-xs">
-              {initials}
-            </div>
-          )}
-          {/* Active Status Pill */}
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface-card)] bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]"
-          />
-        </div>
-
-        {/* User Info (hidden on compact mobile) */}
-        <div className="hidden text-left md:block">
-          <div className="flex items-center gap-1.5">
-            <p className="max-w-[120px] truncate text-xs font-bold leading-tight text-[var(--text-primary)]">
-              {displayName}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <span className="inline-flex items-center rounded px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[var(--accent-strong)] bg-[var(--accent)]/10 border border-[var(--accent)]/20">
-              Lvl {level}
-            </span>
-            <span className="truncate text-[10px] text-[var(--text-muted)] font-medium">
-              {portal === "student" ? "Student" : portal === "college" ? "College" : portal === "company" ? "Company" : "Admin"}
-            </span>
-          </div>
-        </div>
-
+          <span className="relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--wash)] text-xs font-bold text-[var(--accent-strong)] ring-1 ring-[var(--accent)]">
+            {avatarUrl && !avatarError ? <Image src={avatarUrl} alt="" width={32} height={32} unoptimized onError={() => setAvatarError(true)} className="size-8 object-cover"/> : initials}
+          </span>
+          <span className="hidden min-w-0 md:block">
+            <strong className="block max-w-28 truncate text-xs">{displayName}</strong>
+            <span className="block text-[11px] text-[var(--text-secondary)]">My account</span>
+          </span>
         <ChevronDown
           size={14}
           aria-hidden="true"
@@ -293,55 +262,24 @@ export default function ProfileMenu() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -6 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-[min(22.5rem,calc(100vw-1.5rem))] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+            className="absolute right-0 top-[calc(100%+0.6rem)] z-50 max-h-[calc(100dvh-10rem-env(safe-area-inset-top))] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-2xl"
           >
-            {/* Identity Hero Header */}
-            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[linear-gradient(135deg,rgba(139,124,255,0.08)_0%,transparent_60%)] p-4 sm:p-5">
-              <div className="flex items-start gap-3.5">
-                <div className="relative shrink-0">
-                  {avatarUrl && !avatarError ? (
-                    <Image
-                      src={avatarUrl}
-                      alt={`${displayName} profile photo`}
-                      width={48}
-                      height={48}
-                      unoptimized
-                      onError={() => setAvatarError(true)}
-                      className="h-12 w-12 rounded-xl border border-[var(--accent)]/40 object-cover shadow-md"
-                    />
-                  ) : (
-                    <div className="grid h-12 w-12 place-items-center rounded-xl border border-[var(--accent)]/30 bg-[var(--surface-elevated)] font-mono text-base font-black text-[var(--accent-strong)] shadow-md">
-                      {initials}
-                    </div>
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-black font-black text-[9px] shadow-sm"
-                  >
-                    ★
-                  </span>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-bold text-[var(--text-primary)]">
-                      {displayName}
-                    </p>
-                    <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[var(--accent-strong)]">
-                      Level {level}
-                    </span>
-                  </div>
-                  <p className="truncate text-xs font-mono text-[var(--text-muted)] mt-0.5">
-                    {username}
-                  </p>
-                  {email && (
-                    <p className="truncate text-[11px] text-[var(--text-secondary)] mt-0.5">
-                      {email}
-                    </p>
-                  )}
+            <div className="border-b border-[var(--border-default)] bg-[var(--wash)] p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface-card)] font-bold text-[var(--accent-strong)] ring-1 ring-[var(--accent)]">
+                  {avatarUrl && !avatarError ? <Image src={avatarUrl} width={48} height={48} unoptimized alt="" className="size-12 object-cover" onError={()=>setAvatarError(true)}/> : initials}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-bold">{displayName}</p>
+                  <p className="truncate text-xs text-[var(--text-secondary)]">{username}</p>
+                  {email && username !== email && <p className="truncate text-xs text-[var(--text-secondary)]">{email}</p>}
                 </div>
               </div>
-
+              <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
+                <button type="button" className="min-h-11 rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)]" onClick={() => handleNavigate("/profile")}>My profile</button>
+                <button type="button" className="min-h-11 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)]" onClick={() => handleNavigate("/settings")}>Settings</button>
+              </div>
+              {statsAvailable && <>
               {/* Level XP Progress Bar */}
               <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2.5">
                 <div className="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-[var(--text-muted)]">
@@ -368,12 +306,12 @@ export default function ProfileMenu() {
                   <span>
                     {xp !== undefined
                       ? `${formatDashboardNumber(xp)} XP total`
-                      : "XP loading..."}
+                      : "XP unavailable"}
                   </span>
                   <span>
-                    {xpToNext !== undefined
+                    {xpToNext != null && level != null
                       ? `${formatDashboardNumber(xpToNext)} XP to Lvl ${level + 1}`
-                      : `Tier ${level}`}
+                      : level != null ? `Level ${level}` : "—"}
                   </span>
                 </div>
               </div>
@@ -400,10 +338,9 @@ export default function ProfileMenu() {
                   </div>
                 </div>
               </div>
+              </>}
             </div>
-
-            {/* Menu Links */}
-            <div className="max-h-[min(24rem,calc(100dvh-16rem))] overflow-y-auto p-2 divide-y divide-[var(--border-subtle)]">
+            <div className="divide-y divide-[var(--border-subtle)] p-2">
               {/* Primary Section */}
               <div className="space-y-0.5 pb-2">
                 <p className="px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
@@ -418,7 +355,7 @@ export default function ProfileMenu() {
                   >
                     <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border transition ${
                       highlight
-                        ? "border-[var(--accent)]/30 bg-[var(--accent)]/15 text-[var(--accent-strong)]"
+                        ? "border-[var(--accent)]/30 bg-[var(--wash)] text-[var(--accent-strong)]"
                         : "border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] group-hover:border-[var(--accent)]/30 group-hover:text-[var(--accent-strong)]"
                     }`}>
                       <Icon size={15} />

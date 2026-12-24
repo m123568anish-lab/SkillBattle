@@ -5,6 +5,9 @@ import { API_ORIGIN } from "./src/lib/api-origin.mjs";
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   compress: true,
+  env: {
+    NEXT_PUBLIC_QUBIRA_BUILD: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL || process.env.VERCEL_GIT_COMMIT_SHA || "",
+  },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   images: {

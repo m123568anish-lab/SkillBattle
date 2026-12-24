@@ -52,7 +52,12 @@ const audiences = [
 
 const experiences = [
   {
-    number: "A",
+    number: "01", label: "Placement Studio", title: "Choose a role and check your skills.",
+    text: "Compare a job description with your skills and plan what to practise.",
+    href: "/placement-studio", icon: BriefcaseBusiness,
+  },
+  {
+    number: "02",
     label: "Practice",
     title: "Make the fundamentals stick.",
     text: "Work through coding tasks and focused challenges at your own pace.",
@@ -60,7 +65,7 @@ const experiences = [
     icon: Code2,
   },
   {
-    number: "B",
+    number: "03",
     label: "Compete",
     title: "Think clearly under pressure.",
     text: "Enter coding battles and test your problem-solving in a live arena.",
@@ -68,7 +73,7 @@ const experiences = [
     icon: Swords,
   },
   {
-    number: "C",
+    number: "04",
     label: "Reflect",
     title: "Turn effort into direction.",
     text: "Use your profile and coaching tools to decide what to strengthen next.",
@@ -140,17 +145,17 @@ export default function Home() {
         <div>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent-strong)]">
             <span className="h-px w-8 bg-[var(--accent-strong)]" />
-            A skill platform for what comes next
+            Campus placement preparation
           </p>
-          <h1 className="mt-7 max-w-3xl font-semibold leading-[0.98] tracking-[-0.055em] text-[clamp(3.2rem,8vw,6.8rem)]">
-            Make your next move <span className="font-serif italic text-[var(--accent-strong)]">count.</span>
+          <h1 className="mt-7 max-w-3xl font-semibold leading-[0.98] tracking-[-0.055em] break-words text-[clamp(2rem,5.8vw,5.6rem)]">
+            Prepare for <span className="font-serif italic text-[min(1em,10vw)] text-[var(--accent-strong)]">placements.</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg sm:leading-8">
-            Build technical ability through practice, sharpen it in competition, and make your progress visible when opportunity arrives.
+            Practise aptitude and coding, rehearse interviews and track every application in one place.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95">
-              Start building <ArrowRight size={17} aria-hidden="true" />
+              Start preparing <ArrowRight size={17} aria-hidden="true" />
             </Link>
             <a href="#approach" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]">
               See how it works <ArrowDownRight size={17} aria-hidden="true" />
@@ -165,7 +170,7 @@ export default function Home() {
 
         <div className="relative min-w-0 border-y border-[var(--border-default)] py-5 sm:py-7">
           <div aria-hidden="true" className="absolute inset-y-0 left-[2.4rem] w-px bg-[var(--border-default)] sm:left-[3.1rem]" />
-          <p className="mb-6 pl-[4.5rem] text-xs font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] sm:pl-20">The Qubira loop</p>
+          <p className="mb-6 pl-[4.5rem] text-xs font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] sm:pl-20">Your preparation plan</p>
           <ol className="space-y-2">
             {experiences.map(({ number, label, title, text, href, icon: Icon }) => (
               <li key={number}>

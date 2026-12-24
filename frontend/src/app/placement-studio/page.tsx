@@ -14,6 +14,7 @@ import {
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { useAuthStore } from "@/store/authStore";
 
+const views = ["applications", "skills", "aptitude", "interview", "revision"];
 const tools = [
   ["Applications", BriefcaseBusiness],
   ["Skill check", ScanSearch],
@@ -206,6 +207,20 @@ export default function PlacementStudio() {
 
 function Studio({ storageKey }: { storageKey: string }) {
   const [tab, setTab] = useState(0);
+  useEffect(() => {
+    const sync = () => setTab(Math.max(0, views.indexOf(new URLSearchParams(window.location.search).get("view") || "")));
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function chooseTool(index: number) {
+    const url = new URL(window.location.href);
+    if (index) url.searchParams.set("view", views[index]);
+    else url.searchParams.delete("view");
+    if (url.href !== window.location.href) window.history.pushState(null, "", url);
+    setTab(index);
+    setNotice("");
+  }
   const [book, setBook] = useState<RecordBook>(blank);
   const [storage, setStorage] = useState("Loading…");
   const [role, setRole] = useState("");
@@ -219,7 +234,7 @@ function Studio({ storageKey }: { storageKey: string }) {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     try {
-      if (new URLSearchParams(window.location.search).get("view") === "revision") setTab(4);
+
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -316,7 +331,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           Placement Studio
         </h1>
         <p className="mb-6 mt-2 text-sm text-[#d2e6fa]">
-          Track applications, practise for interviews and revisit weak topics.
+          Start with a job description, practise for each round and track your applications.
         </p>
         <div className="grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
           {[
@@ -326,7 +341,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           ].map(([v, label, i]) => (
             <button
               key={label}
-              onClick={() => setTab(Number(i))}
+              onClick={() => chooseTool(Number(i))}
               className="min-w-0 break-words rounded-xl border border-white/20 bg-black/15 p-2 sm:p-4 text-left hover:bg-black/30"
             >
               <b className="block text-2xl">{storage === "Loading…" ? "—" : v}</b>
@@ -335,13 +350,17 @@ function Studio({ storageKey }: { storageKey: string }) {
           ))}
         </div>
       </header>
+      <nav aria-label="More placement resources" className="flex flex-wrap gap-2">
+        {[["Coding practice", "/practice/coding"], ["Find opportunities", "/opportunities"], ["Career roadmap", "/career/roadmap"], ["Update profile", "/profile"]].map(([title, href]) =>
+          <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm font-semibold">{title}<ArrowUpRight size={15}/></Link>)}
+      </nav>
       <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
       <nav aria-label="Placement tools" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:grid lg:grid-cols-1 lg:rounded-2xl lg:border lg:border-[var(--border-default)] lg:bg-[var(--surface-card)] lg:p-3">
         {tools.map(([title, Icon], i) => (
           <button
             key={title}
             onClick={() => {
-              setTab(i);
+              chooseTool(i);
               setNotice("");
             }}
             aria-pressed={tab === i}

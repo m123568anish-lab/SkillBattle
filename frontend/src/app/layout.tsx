@@ -1,3 +1,4 @@
+import UpdateNotice from "@/components/common/UpdateNotice";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
@@ -84,6 +85,7 @@ export default function RootLayout({
               <PageMetadata />
               <AuthGuard>{children}</AuthGuard>
               <PageEnhancements />
+              <UpdateNotice />
             </div>
           </AuthProvider>
           <Toaster

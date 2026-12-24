@@ -215,7 +215,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     );
 
     const parent = children.length > 0 ? item.href ? (
-      <div className={`group relative flex h-12 w-full items-center rounded-2xl text-sm font-semibold transition-colors ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <div className={`group relative flex h-12 w-full items-center rounded-2xl text-sm font-semibold transition-colors ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
         <Link
           href={item.href}
@@ -247,11 +247,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         )}
       </div>
     ) : (
-      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </button>
     ) : item.href ? (
-      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </Link>
     ) : null;
@@ -340,9 +340,9 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
           className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-4 overscroll-contain scrollbar-thin scrollbar-thumb-white/10"
         >
           {!effectiveCollapsed && portal === "student" && (
-            <div className="q-illustration grid grid-cols-3 gap-1 rounded-[20px] bg-gradient-to-br from-[#182747] to-[#102031] p-2 text-white">
-              {([["Code", "/practice/coding", Code2, "#83e7dc"], ["Compete", "/battle", Swords, "#c7baff"], ["Prepare", "/placement-studio", GraduationCap, "#ffce88"]] as const).map(([label, href, Icon, color]) =>
-                <Link key={href} href={href} onClick={onCloseMobile} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-white/5 text-[11px] font-semibold text-white hover:bg-white/15 focus-visible:ring-2">
+            <div className="grid grid-cols-3 gap-1 rounded-[20px] bg-[linear-gradient(135deg,#182747,#102031)] p-2 text-[#f6faff]">
+              {([["Prepare", "/placement-studio", GraduationCap, "#ffce88"], ["Code", "/practice/coding", Code2, "#83e7dc"], ["Compete", "/battle", Swords, "#c7baff"]] as const).map(([label, href, Icon, color]) =>
+                <Link key={href} href={href} onClick={onCloseMobile} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#ffffff0d] text-[11px] font-semibold text-[#f6faff] hover:bg-[#ffffff26] focus-visible:ring-2">
                   <Icon size={21} color={color} aria-hidden="true"/>{label}
                 </Link>)}
             </div>
@@ -366,7 +366,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         </nav>
 
         {/* Footer: User Profile Block with Account Menu */}
-        <div ref={profileRef} className="relative mx-2 mb-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+        <div ref={profileRef} className="relative mx-2 mb-2 rounded-2xl border border-[var(--border-default)] bg-[var(--wash)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={() => setProfileOpen((prev) => !prev)}
@@ -378,7 +378,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
             }`}
           >
             {/* Avatar with subtle lime hover ring */}
-            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] text-xs font-bold text-[var(--accent-strong)]">
+            <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-[var(--accent)] border border-[var(--border-default)] bg-[var(--surface-card)] text-xs font-bold text-[var(--accent-strong)]">
               {avatarUrl && !avatarError ? (
                 <Image
                   src={avatarUrl}
@@ -391,7 +391,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
               ) : (
                 userInitials
               )}
-              <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--status-success)] ring-2 ring-[var(--surface-card)]" />
+
             </div>
 
             {!effectiveCollapsed && (
@@ -400,7 +400,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                   {displayName}
                 </p>
                 <p className="truncate text-[10px] text-[var(--text-muted)]">
-                  {roleDisplay}
+                  {roleDisplay} · My account
                 </p>
               </div>
             )}
@@ -425,14 +425,14 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                 transition={{ duration: MOTION_DURATIONS.fast, ease: MOTION_EASINGS.command }}
                 role="menu"
                 aria-label="User navigation"
-                className={`absolute z-50 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-1.5 shadow-2xl shadow-black/70 backdrop-blur-md ${
+                className={`absolute z-50 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-1.5 shadow-2xl shadow-black/70 backdrop-blur-md ${
                   effectiveCollapsed
-                    ? "bottom-2 left-[76px] w-52"
-                    : "bottom-full left-2 right-2 mb-2"
+                    ? "bottom-2 left-[76px] w-60"
+                    : "bottom-full inset-x-0 mb-2"
                 }`}
               >
                 <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-2.5 py-2">
-                  <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent-strong)]">
+                  <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--wash)] border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent-strong)]">
                     {avatarUrl && !avatarError ? (
                       <Image
                         src={avatarUrl}
@@ -452,7 +452,8 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                   </div>
                 </div>
 
-                <div className="py-1 text-xs font-medium space-y-0.5">
+                <div className="space-y-1 py-2 text-sm font-medium [&>a]:min-h-11">
+                  {portal === "student" && <Link href="/placement-studio" role="menuitem" onClick={() => { setProfileOpen(false); onCloseMobile?.(); }} className="flex items-center gap-2 rounded-xl bg-[var(--wash)] px-3 text-[var(--accent-strong)]"><BriefcaseBusiness size={16}/>Placement Studio</Link>}
                   <Link
                     href="/profile"
                     onClick={() => {
@@ -522,7 +523,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
           >
             <span>{activeTooltip.title}</span>
             {activeTooltip.badge && (
-              <span className="rounded-md bg-[var(--accent)]/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--accent-strong)]">
+              <span className="rounded-md bg-[var(--wash)] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[var(--accent-strong)]">
                 {activeTooltip.badge}
               </span>
             )}

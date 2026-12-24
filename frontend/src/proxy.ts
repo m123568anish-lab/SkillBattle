@@ -27,6 +27,7 @@ export default function proxy(request: NextRequest) {
       "/qubira-python/312-v1.bin",
       "/qubira-python/LICENSE.txt",
       "/qubira-python/NOTICE.txt",
+      "/release.json",
       "/manifest.webmanifest",
       "/llms.txt",
       "/opengraph-image",

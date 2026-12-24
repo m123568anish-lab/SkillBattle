@@ -169,10 +169,12 @@ export default function ProfileForm() {
     }
   }
 
-  const handleCopyProfileLink = () => {
+  const handleCopyProfileLink = async () => {
     if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      toast.success("Profile link copied to clipboard!");
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast.success("Account link copied. Sign-in is required.");
+      } catch { toast.error("Could not copy the link."); }
     }
   };
 
@@ -207,64 +209,27 @@ export default function ProfileForm() {
   const fieldClassName =
     "min-h-12 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/30";
 
+  const profileSteps = [
+    { id: "personal", title: "Introduction", complete: Boolean(profile.full_name?.trim() && profile.bio?.trim()) },
+    { id: "education", title: "Education", complete: Boolean(profile.college && profile.branch && profile.graduation_year) },
+    { id: "career", title: "Target company", complete: Boolean(profile.target_company?.trim()) },
+    { id: "social", title: "Portfolio links", complete: Boolean(profile.linkedin?.trim() || profile.github?.trim()) },
+  ];
+  const completed = profileSteps.filter(step => step.complete).length;
+  function openEditor(section: EditSection) {
+    setEditing(true);
+    setEditSection(section);
+    requestAnimationFrame(() => document.getElementById("profile-editor")?.scrollIntoView({ block: "start" }));
+  }
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* 1. Developer Profile Showcase Hero */}
-      <section
-        aria-label="Profile identity header"
-        className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-2xl transition-all"
-      >
-        {/* Background Geometric Cover Graphic */}
-        <div className="relative h-36 w-full overflow-hidden bg-[linear-gradient(120deg,#0d2142,#135364_60%,#176a60)] sm:h-52">
-          {/* Subtle grid pattern & glow */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(#97ffee_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-[var(--accent)]/15 blur-[90px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute left-1/3 -bottom-10 h-56 w-56 rounded-full bg-cyan-500/15 blur-[80px]"
-          />
-
-          {/* Action pills inside banner */}
-          <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
-            <button
-              type="button"
-              onClick={handleCopyProfileLink}
-              title="Copy Profile Link"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-black/40 px-3 text-xs font-semibold text-white/80 backdrop-blur-md transition hover:bg-black/60 hover:text-white"
-            >
-              <Copy size={13} />
-              <span className="hidden sm:inline">Share</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (editing) setProfile(savedProfile);
-                setEditing((prev) => !prev);
-              }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition shadow-md backdrop-blur-md ${
-                editing
-                  ? "border border-amber-500/40 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
-                  : "border border-[var(--accent)]/40 bg-[var(--accent)]/20 text-[var(--accent-strong)] hover:bg-[var(--accent)]/30"
-              }`}
-            >
-              <Pencil size={13} />
-              <span>{editing ? "Cancel Editing" : "Edit Profile"}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Profile Avatar & Details Row */}
-        <div className="relative px-5 pb-6 pt-0 sm:px-8 sm:pb-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
-            {/* Avatar with photo update button */}
-            <div className="group relative -mt-16 sm:-mt-20 shrink-0">
-              <div className="relative h-28 w-28 overflow-hidden rounded-2xl border-4 border-[var(--surface-card)] bg-[var(--surface-elevated)] shadow-2xl sm:h-32 sm:w-32">
+    <div className="space-y-5">
+      <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
+        <section aria-label="Profile identity header" className="q-panel relative flex min-w-0 flex-col justify-between gap-6 overflow-hidden p-5 sm:p-7">
+          <div aria-hidden="true" className="absolute -right-20 -top-32 size-72 rounded-full border-[36px] border-[var(--wash)]" />
+          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="group relative w-fit shrink-0">
+              <div className="relative size-24 overflow-hidden rounded-full border-4 border-[var(--surface-elevated)] ring-2 ring-[var(--accent)]">
                 {profile.avatar ? (
                   <Image
                     src={profile.avatar}
@@ -275,33 +240,17 @@ export default function ProfileForm() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center bg-[linear-gradient(135deg,rgba(216,255,62,0.15)_0%,rgba(16,16,16,1)_100%)] font-mono text-3xl font-black text-[var(--accent-strong)]">
-                    {initials}
-                  </div>
-                )}
+                <div className="grid h-full w-full place-items-center bg-[var(--wash)] text-3xl font-bold text-[var(--accent-strong)]">{initials}</div>
+              )}
               </div>
-
-              {/* Edit Avatar Trigger */}
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(true);
-                  setEditSection("personal");
-                }}
-                title="Change Profile Photo"
-                className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-xl border border-[var(--border-default)] bg-[var(--surface-canvas)] text-[var(--accent-strong)] shadow-lg transition hover:scale-110 active:scale-95"
-              >
-                <Pencil size={13} />
-              </button>
+              <button type="button" title="Change Profile Photo" onClick={() => openEditor("personal")} className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--accent-strong)]"><Pencil size={16}/></button>
             </div>
-
-            {/* Profile Identity Details */}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="truncate text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   {displayName}
                 </h2>
-                <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
+                <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--wash)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
                   Level {level ?? "—"}
                 </span>
               </div>
@@ -330,7 +279,7 @@ export default function ProfileForm() {
                   </span>
                 )}
                 {profile.target_company && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/20 bg-[var(--accent)]/5 px-2.5 py-1 text-xs font-bold text-[var(--accent-strong)]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/20 bg-[var(--wash)] px-2.5 py-1 text-xs font-bold text-[var(--accent-strong)]">
                     <Target className="h-3.5 w-3.5" />
                     <span>Target: {profile.target_company}</span>
                   </span>
@@ -343,9 +292,29 @@ export default function ProfileForm() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
+          <div className="relative flex flex-wrap items-center gap-2">
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)]"
+              onClick={() => { if (editing) { setProfile(savedProfile); setEditing(false); } else openEditor("personal"); }}>
+              <Pencil size={15}/>{editing ? "Cancel Editing" : "Edit Profile"}
+            </button>
+            <button type="button" onClick={handleCopyProfileLink} title="Copy Profile Link" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] px-3 text-sm font-semibold"><Copy size={15}/>Copy link</button>
+          </div>
+        </section>
+        <section className="q-panel min-w-0 p-5 sm:p-6" aria-label="Profile checklist">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">Profile checklist</h2>
+            <span className="text-sm font-bold text-[var(--accent-strong)]">{completed} / 4</span>
+          </div>
+          <div aria-hidden="true" className="my-3 flex gap-1.5">{profileSteps.map((step,i)=><span key={step.id} className={`h-1.5 flex-1 rounded-full ${i < completed ? "bg-[var(--accent)]" : "bg-[var(--surface-subtle)]"}`}/>)}</div>
+          {profileSteps.map(step => (
+            <button key={step.id} type="button" onClick={() => openEditor(step.id as EditSection)} className="flex min-h-11 w-full items-center gap-3 border-b border-[var(--border-subtle)] text-left text-sm last:border-0">
+              <span className="flex-1">{step.title}</span>
+              <span className="text-xs font-semibold text-[var(--accent-strong)]">{step.complete ? "Added" : "Add"}</span>
+              <ChevronRight size={14}/>
+            </button>
+          ))}
+        </section>
+      </div>
       {/* 2. Key Verified Performance Metrics */}
       <section
         aria-label="Profile metrics overview"
@@ -424,10 +393,10 @@ export default function ProfileForm() {
         <section
           id="profile-editor"
           aria-label="Edit Profile Details"
-          className="space-y-6 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6 shadow-2xl sm:p-8"
+          className="q-panel scroll-mt-24 space-y-6 p-4 sm:p-6 sm:p-8"
         >
           {/* Edit Navigation Tabs */}
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
             <div>
               <h3 className="text-lg font-bold text-[var(--text-primary)]">
                 Edit Profile Information
@@ -482,7 +451,7 @@ export default function ProfileForm() {
                 onClick={() => setEditSection(id as EditSection)}
                 className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition ${
                   editSection === id
-                    ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent-strong)]"
+                    ? "border-[var(--accent)] bg-[var(--wash)] text-[var(--accent-strong)]"
                     : "border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--text-secondary)] hover:border-[var(--accent)]/30"
                 }`}
               >
@@ -728,7 +697,7 @@ export default function ProfileForm() {
                 onClick={() => setViewTab(id as ViewTab)}
                 className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-xs font-bold transition sm:flex-row sm:gap-2 sm:px-4 ${
                   viewTab === id
-                    ? "border border-[var(--accent)]/30 bg-[var(--accent)]/10 text-[var(--accent-strong)] shadow-sm"
+                    ? "border border-[var(--accent)]/30 bg-[var(--wash)] text-[var(--accent-strong)] shadow-sm"
                     : "text-[var(--text-muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -740,7 +709,7 @@ export default function ProfileForm() {
 
           {/* Tab 1: Overview & Experience */}
           {viewTab === "overview" && (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)]">
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)]">
               {/* Left Column: Bio & Academic Credentials */}
               <div className="space-y-6">
                 {/* Professional Bio */}
@@ -889,7 +858,7 @@ export default function ProfileForm() {
                   </div>
                   <Link
                     href="/practice"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)]/15 px-3 py-1.5 font-mono text-xs font-bold text-[var(--accent-strong)] hover:bg-[var(--accent)]/25"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--wash)] px-3 py-1.5 font-mono text-xs font-bold text-[var(--accent-strong)] hover:bg-[var(--wash)]"
                   >
                     <span>Practice More</span>
                     <ChevronRight size={13} />

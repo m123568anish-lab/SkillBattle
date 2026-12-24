@@ -52,7 +52,7 @@ interface TabConfig {
 }
 
 const TABS: TabConfig[] = [
-  { id: "profile", label: "Profile Photo & Avatar", icon: Camera, description: "Avatar, photo upload, and OAuth sync" },
+  { id: "profile", label: "Profile photo", icon: Camera, description: "Avatar, photo upload, and OAuth sync" },
   { id: "appearance", label: "Appearance", icon: Palette, description: "Color theme and visual system" },
   { id: "notifications", label: "Notifications", icon: Bell, description: "Match, streak, and alert preferences" },
   { id: "privacy", label: "Privacy & Access", icon: Shield, description: "Recruiter discovery & data sharing" },
@@ -447,56 +447,44 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Settings Navigation Header */}
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        {/* Settings Sidebar Tabs */}
-        <aside className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-3 shadow-2xl shadow-black/50 self-start">
-          <div className="p-3 mb-2 border-b border-white/[0.06]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#D8FF3E)]">Settings Center</p>
-            <h2 className="text-lg font-black text-white">Preferences</h2>
-          </div>
-          <nav className="space-y-1">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left transition-all duration-150 ${
-                    active
-                      ? "bg-[var(--accent,#D8FF3E)]/10 border border-[var(--accent,#D8FF3E)]/30 text-[var(--accent,#D8FF3E)] font-bold shadow-md shadow-[var(--accent,#D8FF3E)]/5"
-                      : "text-slate-400 border border-transparent hover:bg-white/[0.04] hover:text-slate-200"
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[var(--accent,#D8FF3E)]" : "text-slate-500"}`} />
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold tracking-wide truncate">{tab.label}</span>
-                  </div>
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent,#D8FF3E)]" />}
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* Tab Content Panel */}
-        <main className="min-w-0">
-          <AnimatePresence mode="wait">
+    <div>
+    <div className="grid items-start gap-5 xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside className="q-panel p-2 xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:overflow-auto">
+        <nav aria-label="Settings sections" className="grid grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-1">
+          {TABS.map(({id,label,description,icon:Icon}) => (
+            <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.set("tab", id);
+              window.history.replaceState(null, "", url);
+              setActiveTab(id);
+            }}
+              className={`flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2 py-2 text-left xl:gap-3 xl:p-3 ${
+                activeTab === id ? "border-[var(--accent)] bg-[var(--wash)]" : "border-transparent hover:bg-[var(--surface-elevated)]"
+              }`}>
+              <Icon size={18} className={id === "danger" ? "shrink-0 text-[var(--status-danger)]" : "shrink-0 text-[var(--accent-strong)]"}/>
+              <span className="min-w-0 break-words">
+                <span className="block text-xs font-semibold sm:text-sm">{label}</span>
+                <span className="mt-1 hidden text-xs leading-4 text-[var(--text-secondary)] xl:block">{description}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
+      </aside>
+      <main className="min-w-0 break-words">
+          <AnimatePresence initial={false}>
                         {/* 0. Profile Photo & Avatar Tab */}
             {activeTab === "profile" && (
               <motion.section
                 key="profile"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
                 <div className="rounded-3xl border border-[var(--border-default,#202022)] bg-[var(--surface-card,#0D0D0D)] p-6 sm:p-8 text-[var(--text-primary,#F5F5F5)] shadow-2xl space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Profile Photo & Identity</h3>
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Profile Photo & Identity</h3>
                     <p className="text-xs text-[var(--text-secondary,#999999)] mt-1">
                       Set a customized picture for your account. You can upload an image from your device, sync your Google or GitHub profile photo, or select from curated technical avatars.
                     </p>
@@ -514,51 +502,56 @@ export default function SettingsPage() {
             {activeTab === "appearance" && (
               <motion.section
                 key="appearance"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Interface Theme</h3>
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Interface Theme</h3>
                     <p className="text-xs text-slate-400 mt-1">
-                      Choose how Qubira is rendered. Changes persist to your account profile.
+                      Choose a look or match your device.
                     </p>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-3 md:grid-cols-3">
                     {[
-                      { id: "dark" as const, title: "Ink & Lime", desc: "Layered charcoal with a clear lime accent", icon: Moon },
-                      { id: "light" as const, title: "Paper & Ink", desc: "Warm paper, dark type, restrained lime", icon: Sun },
-                      { id: "system" as const, title: "Follow system", desc: "Use your operating system preference", icon: Laptop },
+                      { id: "dark" as const, title: "Dark", desc: "Midnight blue and mint", icon: Moon },
+                      { id: "light" as const, title: "Light", desc: "Soft white and deep teal", icon: Sun },
+                      { id: "system" as const, title: "System", desc: "Use your operating system preference", icon: Laptop },
                     ].map((option) => {
                       const Icon = option.icon;
                       const selected = theme === option.id;
                       return (
                         <button
                           key={option.id}
+                          aria-pressed={selected}
                           type="button"
                           onClick={() => handleThemeChange(option.id)}
                           disabled={themeSaving}
-                          className={`flex flex-col items-start rounded-2xl border p-5 text-left transition-all ${
+                          className={`flex min-w-0 flex-col items-start rounded-2xl border p-4 text-left transition-all ${
                             selected
-                              ? "border-cyan-400 bg-cyan-500/10 shadow-lg shadow-cyan-500/10 text-white"
-                              : "border-white/[0.08] bg-[#060913]/60 text-slate-300 hover:border-white/20"
+                              ? "border-cyan-400 bg-cyan-500/10 shadow-lg shadow-cyan-500/10 text-[var(--text-primary)]"
+                              : "border-[var(--border-default)] bg-[var(--surface-elevated)]/60 text-slate-300 hover:border-white/20"
                           }`}
                         >
-                          <div className="flex w-full items-center justify-between mb-3">
+                          <span aria-hidden="true" className="mb-4 block w-full rounded-xl border border-[var(--border-default)] p-3" style={{background:option.id === "dark" ? "#0b1424" : option.id === "light" ? "#f0f5fa" : "linear-gradient(115deg,#0b1424 50%,#f0f5fa 50%)"}}>
+                          <span className="block h-2 w-2/5 rounded-full" style={{background:option.id === "light" ? "#006b60" : "#69e4cd"}}/>
+                          <span className="mt-3 grid grid-cols-3 gap-1">{[1,2,3].map(i => <span key={i} className="h-6 rounded bg-[#7795b4]/35"/>)}</span>
+                        </span>
+                        <div className="flex w-full items-center justify-between mb-3">
                             <div className={`p-2 rounded-xl ${selected ? "bg-cyan-500/20 text-cyan-300" : "bg-white/[0.04] text-slate-400"}`}>
                               <Icon className="h-5 w-5" />
                             </div>
                             {selected && (
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-cyan-500 text-slate-950">
+                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--text-on-accent)]">
                                 <Check size={12} strokeWidth={3} />
                               </span>
                             )}
                           </div>
-                          <p className="font-bold text-sm text-white">{option.title}</p>
+                          <p className="font-bold text-sm text-[var(--text-primary)]">{option.title}</p>
                           <p className="text-xs text-slate-400 mt-1 leading-snug">{option.desc}</p>
                         </button>
                       );
@@ -576,15 +569,15 @@ export default function SettingsPage() {
             {activeTab === "notifications" && (
               <motion.section
                 key="notifications"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Notification Preferences</h3>
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Notification Preferences</h3>
                     <p className="text-xs text-slate-400 mt-1">
                       Choose which events trigger email notifications and in-app battle updates.
                     </p>
@@ -623,10 +616,10 @@ export default function SettingsPage() {
                       ].map((item) => (
                         <label
                           key={item.key}
-                          className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60 p-4 cursor-pointer hover:border-white/10 transition"
+                          className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60 p-4 cursor-pointer hover:border-white/10 transition"
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="block text-sm font-bold text-white">{item.title}</span>
+                            <span className="block text-sm font-bold text-[var(--text-primary)]">{item.title}</span>
                             <span className="block text-xs text-slate-400 mt-0.5 leading-relaxed">{item.desc}</span>
                           </div>
                           <input
@@ -650,15 +643,15 @@ export default function SettingsPage() {
             {activeTab === "privacy" && (
               <motion.section
                 key="privacy"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Candidate Sharing Controls</h3>
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Candidate Sharing Controls</h3>
                     <p className="text-xs text-slate-400 mt-1">
                       Control which verified skill scores and candidate details are visible to hiring companies.
                     </p>
@@ -698,10 +691,10 @@ export default function SettingsPage() {
                       ].map((item) => (
                         <label
                           key={item.key}
-                          className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60 p-4 cursor-pointer hover:border-white/10 transition"
+                          className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60 p-4 cursor-pointer hover:border-white/10 transition"
                         >
                           <div className="min-w-0 flex-1">
-                            <span className="block text-sm font-bold text-white">{item.title}</span>
+                            <span className="block text-sm font-bold text-[var(--text-primary)]">{item.title}</span>
                             <span className="block text-xs text-slate-400 mt-0.5 leading-relaxed">{item.desc}</span>
                           </div>
                           <input
@@ -727,16 +720,16 @@ export default function SettingsPage() {
             {activeTab === "security" && (
               <motion.section
                 key="security"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
                 {/* Change Password Card */}
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Change Account Password</h3>
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Change Account Password</h3>
                     <p className="text-xs text-slate-400 mt-1">
                       Choose a strong, unique password with at least 8 characters.
                     </p>
@@ -752,7 +745,7 @@ export default function SettingsPage() {
                         value={currentPassword}
                         onChange={(e) => setCurrentPassword(e.target.value)}
                         placeholder="••••••••••••"
-                        className="w-full rounded-xl border border-white/[0.08] bg-[#060913] px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
+                        className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
                       />
                     </div>
 
@@ -766,7 +759,7 @@ export default function SettingsPage() {
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           placeholder="At least 8 chars"
-                          className="w-full rounded-xl border border-white/[0.08] bg-[#060913] px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
+                          className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
                         />
                       </div>
                       <div>
@@ -778,7 +771,7 @@ export default function SettingsPage() {
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           placeholder="Re-enter password"
-                          className="w-full rounded-xl border border-white/[0.08] bg-[#060913] px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
+                          className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-slate-600 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/40 outline-none transition"
                         />
                       </div>
                     </div>
@@ -793,7 +786,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={handlePasswordChange}
                       disabled={passwordLoading || !currentPassword || !newPassword}
-                      className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-[var(--accent,#D8FF3E)] px-5 py-2.5 text-xs font-bold text-slate-950 transition disabled:opacity-40"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent,#D8FF3E)] px-5 py-2.5 text-xs font-bold text-[var(--text-on-accent)] transition disabled:opacity-40"
                     >
                       <Lock size={14} />
                       <span>{passwordLoading ? "Updating..." : "Update Password"}</span>
@@ -802,10 +795,10 @@ export default function SettingsPage() {
                 </div>
 
                 {/* Two-Factor Authentication Card */}
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
                     <div>
-                      <h3 className="text-xl font-bold text-white">Two-Factor Authentication (2FA)</h3>
+                      <h3 className="text-xl font-bold text-[var(--text-primary)]">Two-Factor Authentication (2FA)</h3>
                       <p className="text-xs text-slate-400 mt-1">
                         Protect your account with standard TOTP authenticator apps (Google Authenticator, Authy).
                       </p>
@@ -839,13 +832,13 @@ export default function SettingsPage() {
                           value={twoFactorPassword}
                           onChange={(e) => setTwoFactorPassword(e.target.value)}
                           placeholder="Enter current password"
-                          className="flex-1 rounded-xl border border-white/[0.08] bg-[#060913] px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-cyan-400 outline-none"
+                          className="min-w-0 flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-slate-600 focus:border-cyan-400 outline-none"
                         />
                         <button
                           type="button"
                           onClick={startTwoFactorSetup}
                           disabled={twoFactorLoading || !twoFactorPassword}
-                          className="rounded-xl bg-violet-600 hover:bg-violet-500 px-4 py-2.5 text-xs font-bold text-white transition disabled:opacity-40"
+                          className="rounded-xl bg-violet-600 hover:bg-violet-500 px-4 py-2.5 text-xs font-bold text-[var(--text-primary)] transition disabled:opacity-40"
                         >
                           {twoFactorLoading ? "Generating..." : "Begin Setup"}
                         </button>
@@ -855,12 +848,12 @@ export default function SettingsPage() {
 
                   {!twoFactorEnabled && twoFactorSecret && (
                     <div className="space-y-4 rounded-2xl border border-violet-500/20 bg-violet-500/[0.05] p-5">
-                      <h4 className="text-sm font-bold text-white">Step 2: Enter Key into Authenticator</h4>
+                      <h4 className="text-sm font-bold text-[var(--text-primary)]">Step 2: Enter Key into Authenticator</h4>
                       <p className="text-xs text-slate-300">
                         Add this secret key into your authenticator app (Google Authenticator, Microsoft Authenticator, or 1Password):
                       </p>
                       <div className="flex items-center gap-2">
-                        <code className="rounded-lg bg-[#060913] px-3 py-2 font-mono text-xs text-cyan-300 select-all border border-white/[0.08]">
+                        <code className="rounded-lg bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-cyan-300 select-all border border-[var(--border-default)]">
                           {twoFactorSecret}
                         </code>
                         <button
@@ -869,7 +862,7 @@ export default function SettingsPage() {
                             navigator.clipboard.writeText(twoFactorSecret);
                             toast.success("Secret copied to clipboard!");
                           }}
-                          className="p-2 rounded-lg border border-white/10 hover:bg-white/5 text-slate-400 hover:text-white"
+                          className="p-2 rounded-lg border border-white/10 hover:bg-white/5 text-slate-400 hover:text-[var(--text-primary)]"
                           title="Copy Secret"
                         >
                           <Copy size={14} />
@@ -881,7 +874,7 @@ export default function SettingsPage() {
                           <p className="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
                             Backup Recovery Codes (Save these safely):
                           </p>
-                          <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-300 bg-[#060913] p-3 rounded-xl border border-white/[0.08]">
+                          <div className="grid grid-cols-2 gap-2 font-mono text-xs text-slate-300 bg-[var(--surface-elevated)] p-3 rounded-xl border border-[var(--border-default)]">
                             {recoveryCodes.map((code) => (
                               <span key={code}>{code}</span>
                             ))}
@@ -896,13 +889,13 @@ export default function SettingsPage() {
                           onChange={(e) => setTwoFactorCode(e.target.value)}
                           placeholder="6-digit code"
                           maxLength={6}
-                          className="w-36 rounded-xl border border-white/[0.08] bg-[#060913] px-3 py-2 text-center text-sm font-mono tracking-widest text-white outline-none focus:border-cyan-400"
+                          className="w-36 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2 text-center text-sm font-mono tracking-widest text-[var(--text-primary)] outline-none focus:border-cyan-400"
                         />
                         <button
                           type="button"
                           onClick={verifyTwoFactor}
                           disabled={twoFactorLoading || twoFactorCode.length !== 6}
-                          className="rounded-xl bg-cyan-500 hover:bg-[var(--accent,#D8FF3E)] px-4 py-2 text-xs font-bold text-slate-950 transition disabled:opacity-40"
+                          className="rounded-xl bg-[var(--accent)] hover:bg-[var(--accent,#D8FF3E)] px-4 py-2 text-xs font-bold text-[var(--text-on-accent)] transition disabled:opacity-40"
                         >
                           {twoFactorLoading ? "Verifying..." : "Confirm & Activate"}
                         </button>
@@ -923,16 +916,16 @@ export default function SettingsPage() {
             {activeTab === "sessions" && (
               <motion.section
                 key="sessions"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-5">
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
                     <div>
-                      <h3 className="text-xl font-bold text-white">Active Sessions & Devices</h3>
+                      <h3 className="text-xl font-bold text-[var(--text-primary)]">Active Sessions & Devices</h3>
                       <p className="text-xs text-slate-400 mt-1">
                         Review and revoke active sign-ins. Refresh tokens are never exposed.
                       </p>
@@ -951,7 +944,7 @@ export default function SettingsPage() {
                   {sessionsLoading ? (
                     <p className="text-xs text-slate-400 py-4">Loading active sessions...</p>
                   ) : sessions.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-white/[0.08] bg-[#060913]/40 p-6 text-center text-xs text-slate-400">
+                    <div className="rounded-2xl border border-dashed border-[var(--border-default)] bg-[var(--surface-elevated)]/40 p-6 text-center text-xs text-slate-400">
                       No additional active sessions detected.
                     </div>
                   ) : (
@@ -959,11 +952,11 @@ export default function SettingsPage() {
                       {sessions.map((session) => (
                         <div
                           key={session.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60 p-4"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60 p-4"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-white truncate">
+                              <span className="font-bold text-sm text-[var(--text-primary)] truncate">
                                 {session.device_name || session.browser || session.device_os}
                               </span>
                               {session.revoked && (
@@ -984,7 +977,7 @@ export default function SettingsPage() {
                               type="button"
                               onClick={() => revokeSession(session.id)}
                               disabled={sessionsSaving !== null}
-                              className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300 transition disabled:opacity-40"
+                              className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-white/[0.02] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300 transition disabled:opacity-40"
                             >
                               <Trash2 size={12} />
                               <span>{sessionsSaving === session.id ? "Revoking..." : "Revoke"}</span>
@@ -1002,15 +995,15 @@ export default function SettingsPage() {
             {activeTab === "accounts" && (
               <motion.section
                 key="accounts"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
-                  <div className="border-b border-white/[0.06] pb-5">
-                    <h3 className="text-xl font-bold text-white">Connected Providers & Identities</h3>
+                <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
+                  <div className="border-b border-[var(--border-subtle)] pb-5">
+                    <h3 className="text-xl font-bold text-[var(--text-primary)]">Connected Providers & Identities</h3>
                     <p className="text-xs text-slate-400 mt-1">
                       Identity providers associated with your Qubira account
                     </p>
@@ -1018,13 +1011,13 @@ export default function SettingsPage() {
 
                   <div className="space-y-3">
                     {/* Primary Email */}
-                    <div className="flex items-center justify-between p-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-[var(--accent,#D8FF3E)] font-bold">
                           @
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-white">Email & Password</p>
+                          <p className="text-sm font-bold text-[var(--text-primary)]">Email & Password</p>
                           <p className="text-xs text-slate-400">{user?.email}</p>
                         </div>
                       </div>
@@ -1034,33 +1027,33 @@ export default function SettingsPage() {
                     </div>
 
                     {/* Google OAuth */}
-                    <div className="flex items-center justify-between p-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white font-bold text-sm">
+                        <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)] font-bold text-sm">
                           G
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-white">Google Account</p>
+                          <p className="text-sm font-bold text-[var(--text-primary)]">Google Account</p>
                           <p className="text-xs text-slate-400">Email and password authentication through Neon Auth</p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-0.5 text-xs font-semibold text-slate-400">
+                      <span className="rounded-full bg-white/[0.04] border border-[var(--border-default)] px-2.5 py-0.5 text-xs font-semibold text-slate-400">
                         Available via SSO
                       </span>
                     </div>
 
                     {/* GitHub */}
-                    <div className="flex items-center justify-between p-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white font-bold text-sm">
+                        <div className="h-10 w-10 rounded-xl bg-white/[0.04] border border-[var(--border-default)] flex items-center justify-center text-[var(--text-primary)] font-bold text-sm">
                           GH
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-white">GitHub Integration</p>
+                          <p className="text-sm font-bold text-[var(--text-primary)]">GitHub Integration</p>
                           <p className="text-xs text-slate-400">For competitive portfolio verification</p>
                         </div>
                       </div>
-                      <span className="rounded-full bg-white/[0.04] border border-white/[0.08] px-2.5 py-0.5 text-xs font-semibold text-slate-400">
+                      <span className="rounded-full bg-white/[0.04] border border-[var(--border-default)] px-2.5 py-0.5 text-xs font-semibold text-slate-400">
                         Linked via Profile
                       </span>
                     </div>
@@ -1073,13 +1066,13 @@ export default function SettingsPage() {
             {activeTab === "danger" && (
               <motion.section
                 key="danger"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0.85, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
+                exit={{ opacity: 0, transition: { duration: 0 } }}
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
-                <div className="rounded-3xl border border-rose-500/20 bg-rose-500/[0.03] p-6 sm:p-8 text-white shadow-2xl shadow-rose-950/20 space-y-6">
+                <div className="rounded-3xl border border-rose-500/20 bg-rose-500/[0.03] p-6 sm:p-8 text-[var(--text-primary)] shadow-2xl shadow-rose-950/20 space-y-6">
                   <div className="border-b border-rose-500/10 pb-5">
                     <h3 className="text-xl font-bold text-rose-300">Danger Zone Controls</h3>
                     <p className="text-xs text-slate-400 mt-1">
@@ -1088,9 +1081,9 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-white/[0.06] bg-[#060913]/60">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/60">
                       <div>
-                        <h4 className="text-sm font-bold text-white">Sign Out of Current Session</h4>
+                        <h4 className="text-sm font-bold text-[var(--text-primary)]">Sign Out of Current Session</h4>
                         <p className="text-xs text-slate-400 mt-0.5">End your active authenticated session on this browser.</p>
                       </div>
                       <button
@@ -1120,7 +1113,7 @@ export default function SettingsPage() {
                           setDeleteAccountError(null);
                           setShowDeleteModal(true);
                         }}
-                        className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-600/30 transition shrink-0"
+                        className="inline-flex items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-[var(--text-primary)] shadow-lg shadow-rose-600/30 transition shrink-0"
                       >
                         <Trash2 size={13} />
                         <span>Delete Account</span>
@@ -1142,19 +1135,19 @@ export default function SettingsPage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-lg rounded-3xl border border-rose-500/40 bg-[#0a0f1d] p-6 sm:p-8 shadow-2xl text-white space-y-5 relative"
+              className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl border border-rose-500/40 bg-[var(--surface-card)] p-6 sm:p-8 shadow-2xl text-[var(--text-primary)] space-y-5 relative"
             >
               <button
                 type="button"
                 onClick={() => setShowDeleteModal(false)}
-                className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-white rounded-full transition"
+                className="absolute top-6 right-6 p-1.5 text-slate-400 hover:text-[var(--text-primary)] rounded-full transition"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <div className="flex items-center gap-3 text-rose-400">
                 <AlertTriangle className="h-6 w-6" />
-                <h3 className="text-xl font-black text-white">Permanently Delete Account</h3>
+                <h3 className="text-xl font-black text-[var(--text-primary)]">Permanently Delete Account</h3>
               </div>
 
               <div className="space-y-2 text-xs text-slate-300 leading-relaxed">
@@ -1176,7 +1169,7 @@ export default function SettingsPage() {
                     value={deleteConfirmationInput}
                     onChange={(e) => setDeleteConfirmationInput(e.target.value)}
                     placeholder="Type DELETE"
-                    className="w-full rounded-xl border border-rose-500/40 bg-[#060913] px-4 py-2.5 text-sm text-white font-mono placeholder:text-slate-600 focus:border-rose-400 outline-none"
+                    className="w-full rounded-xl border border-rose-500/40 bg-[var(--surface-elevated)] px-4 py-2.5 text-sm text-[var(--text-primary)] font-mono placeholder:text-slate-600 focus:border-rose-400 outline-none"
                   />
                 </div>
 
@@ -1191,7 +1184,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowDeleteModal(false)}
-                  className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/10 transition"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold text-slate-300 hover:bg-white/10 transition"
                 >
                   Cancel
                 </button>
@@ -1199,7 +1192,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleDeleteAccount}
                   disabled={deleteConfirmationInput.trim() !== "DELETE" || deletingAccount}
-                  className="flex-1 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-xs font-bold text-white shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed py-2.5 text-xs font-bold text-[var(--text-primary)] shadow-lg shadow-rose-600/30 transition flex items-center justify-center gap-1.5"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>{deletingAccount ? "Deleting..." : "Permanently Delete"}</span>

@@ -1,37 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import SettingsPage from "@/components/settings/SettingsPage";
-import { Sliders } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export default function SettingsRoutePage() {
   return (
     <DashboardLayout>
-      <section className="space-y-6">
-        <div className="relative overflow-hidden rounded-3xl border border-[var(--border-default,#202022)] bg-[var(--surface-card,#0D0D0D)] p-6 sm:p-8 text-[var(--text-primary,#F5F5F5)] shadow-2xl">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl opacity-15"
-            style={{
-              background: "radial-gradient(circle, var(--accent,#8B7CFF) 0%, transparent 70%)",
-            }}
-          />
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent,#8B7CFF)]/20 bg-[var(--accent,#8B7CFF)]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--accent,#8B7CFF)]">
-              <Sliders size={12} />
-              <span>Control Center</span>
-            </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl text-[var(--text-primary,#F5F5F5)]">
-              Account & System Settings
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary,#999999)]">
-              Manage your profile photo, identity credentials, notification channels, visual theme, and active security sessions.
-            </p>
+      <div className="mx-auto max-w-6xl space-y-5 pb-10">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="q-kicker">Account</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Settings</h1>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">Choose your theme, control what recruiters see and secure your account.</p>
           </div>
-        </div>
-
+          <Link href="/profile" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 text-sm font-semibold">My profile <ArrowUpRight size={16}/></Link>
+        </header>
         <SettingsPage />
-      </section>
+      </div>
     </DashboardLayout>
   );
 }

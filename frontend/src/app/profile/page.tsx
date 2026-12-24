@@ -1,48 +1,24 @@
 "use client";
 
+import Link from "next/link";
+import { Settings, Map } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import ProfileForm from "@/components/profile/ProfileForm";
-import { ArrowUpRight, UserRound } from "lucide-react";
-import Link from "next/link";
 
 export default function ProfilePage() {
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-[1200px] space-y-6 pb-8 sm:space-y-8">
-        {/* Profile Command Header */}
-        <header className="flex flex-col gap-4 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
-                <UserRound className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-                Account
-              </span>
-            </div>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Profile & Portfolio
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              Update your background and career goals, then review your progress.
-            </p>
+      <div className="mx-auto max-w-6xl space-y-5 pb-10">
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="q-kicker">My account</p>
+            <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Profile &amp; portfolio</h1>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/career/roadmap"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 text-xs font-bold text-[var(--text-secondary)] transition-all hover:border-[var(--accent)]/50 hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
-            >
-              Curriculum Roadmap
-            </Link>
-            <Link
-              href="/settings"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 text-xs font-bold text-[var(--text-primary)] shadow-sm transition-all hover:border-[var(--accent)]/50 hover:bg-[var(--surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
-            >
-              Account Settings
-              <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-strong)]" aria-hidden="true" />
-            </Link>
-          </div>
+          <nav aria-label="Profile shortcuts" className="flex flex-wrap gap-2 text-sm font-semibold">
+            <Link href="/career/roadmap" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3"><Map size={16}/>Roadmap</Link>
+            <Link href="/settings" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3"><Settings size={16}/>Settings</Link>
+          </nav>
         </header>
-
         <ProfileForm />
       </div>
     </DashboardLayout>
