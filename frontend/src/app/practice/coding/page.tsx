@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
+import DraftLinks from "./DraftLinks";
 import { drills } from "./companyDrills";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -110,6 +111,7 @@ function CodingPracticeInner() {
     const next = new URLSearchParams(params.toString());
     next.delete("problem");
     next.delete("drill");
+    next.delete("draftLanguage");
     if (openedFromCatalog.current) {
       openedFromCatalog.current = false;
       router.back();
@@ -381,6 +383,7 @@ function Catalog({
         />
 
         <PracticeNav />
+        <DraftLinks />
         {invalidId && (
           <div
             role="alert"

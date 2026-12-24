@@ -363,7 +363,10 @@ function useCodingDraft(problem: PracticeProblemDetail, accountId: string) {
   const base = `skillbattle_draft_user_${encodeURIComponent(accountId)}_task_${problem.id}`;
   const legacyBase = `skillbattle_draft_task_${problem.id}`;
   const initial = () => {
-    const last = storageRead(base + ":language") ?? "";
+    const requested = typeof window === "undefined" ? "" :
+      new URLSearchParams(window.location.search).get("draftLanguage") ?? "";
+    const last = LANGUAGES.includes(requested) && typeof storageRead(base + ":" + requested) === "string"
+      ? requested : storageRead(base + ":language") ?? "";
     const options = Object.keys(problem.starter_codes ?? {}).filter((name) => LANGUAGES.includes(name));
     const language = LANGUAGES.includes(last)
       ? last

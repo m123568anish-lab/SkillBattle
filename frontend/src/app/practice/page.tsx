@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
+import DraftLinks from "./coding/DraftLinks";
 import StudyPath from "./StudyPath";
 import Horizon, { primary, secondary } from "@/components/student/Horizon";
 import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
@@ -118,6 +119,7 @@ function PracticeHomeContent() {
           </div>
         </Horizon>
         <PracticeNav />
+        <DraftLinks />
         {loadError && (
           <div role="alert" className="text-sm text-amber-200">
             {loadError}{" "}
