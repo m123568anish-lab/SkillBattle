@@ -14,10 +14,10 @@ interface DashboardHeroProps {
 
 export default function DashboardHero({ user, stats, learningGoal, nextAction }: DashboardHeroProps) {
   const firstName = user.full_name?.trim().split(/\s+/)[0] || user.username || "Learner";
-  const level = Math.max(1, Number.isFinite(stats.level) ? stats.level : 1);
+  const level = Number.isFinite(stats.level) ? stats.level : null;
   const progress = Number.isFinite(stats.level_progress_percent)
     ? Math.min(100, Math.max(0, stats.level_progress_percent))
-    : 0;
+    : null;
 
   const initials = (user.full_name || user.username || "QB")
     .split(/\s+/)
@@ -104,7 +104,7 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">Level progress</h2>
-          <span className="text-sm text-[#a9cdff]">{formatDashboardNumber(stats.xp)} XP</span>
+          <span className="text-sm text-[var(--accent-strong)]">{Number.isFinite(stats.xp) ? formatDashboardNumber(stats.xp) : "—"} XP</span>
         </div>
         <div className="relative mx-auto grid h-36 w-36 place-items-center">
           <svg className="absolute inset-0 -rotate-90" viewBox="0 0 140 140" aria-hidden="true">
@@ -114,28 +114,28 @@ export default function DashboardHero({ user, stats, learningGoal, nextAction }:
               cy="70"
               r="60"
               fill="none"
-              stroke="#a9cdff"
+              stroke="var(--accent)"
               strokeWidth="10"
               pathLength="100"
-              strokeDasharray={progress + " 100"}
+              strokeDasharray={(progress ?? 0) + " 100"}
               strokeLinecap="round"
             />
             <circle cx="70" cy="70" r="49" fill="none" stroke="#8891ad" strokeDasharray="1 5" />
           </svg>
           <div className="text-center">
-            <b className="block text-xl">Level {level}</b>
-            <span className="text-sm text-slate-300">{Math.round(progress)}%</span>
+            <b className="block text-xl">Level {level ?? "—"}</b>
+            <span className="text-sm text-slate-300">{progress == null ? "—" : `${Math.round(progress)}%`}</span>
           </div>
         </div>
         <p className="text-center text-sm text-slate-300">
-          {formatDashboardNumber(stats.xp_to_next_level)} XP to level {level + 1}
+          {level != null && Number.isFinite(stats.xp_to_next_level) ? `${formatDashboardNumber(stats.xp_to_next_level)} XP to level ${level + 1}` : "Progress unavailable"}
         </p>
         <div className="border-t border-white/10 pt-4">
           <p className="text-xs uppercase tracking-widest text-slate-400">Current goal</p>
-          <p className="mt-1 break-words font-semibold">{learningGoal || "Build a practice habit"}</p>
+          <p className="mt-1 break-words font-semibold">{learningGoal || "No goal set"}</p>
           <p className="mt-2 text-xs text-slate-300">
-            {stats.battles_won} wins / {stats.battles_played} battles · {stats.streak} day streak · Best{" "}
-            {stats.longest_streak}
+            {stats.battles_won ?? "—"} wins / {stats.battles_played ?? "—"} battles · {stats.streak ?? "—"} day streak · Best{" "}
+            {stats.longest_streak ?? "—"}
           </p>
         </div>
       </section>

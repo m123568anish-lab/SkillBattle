@@ -347,7 +347,7 @@ function Catalog({
   // CATALOG BROWSER VIEW
   return (
     <DashboardLayout>
-      <main className="min-h-screen p-4 sm:p-7 space-y-6 max-w-7xl mx-auto">
+      <main className="min-h-screen pb-10 space-y-6 max-w-7xl mx-auto">
         <Breadcrumbs
           items={[
             { label: "Practice Hub", href: "/practice" },
@@ -375,13 +375,13 @@ function Catalog({
           </div>
         )}
 
-        <section className="rounded-2xl border border-white/10 bg-[#0B0D10] p-5 sm:p-6">
+        <section className="q-panel p-4 sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-400">
-                Qubira · Practice
+                Problem library
               </p>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Coding Practice
               </h1>
               <p className="mt-2 text-sm text-slate-400">
@@ -389,7 +389,7 @@ function Catalog({
               </p>
               <nav
                 aria-label="Related pages"
-                className="mt-4 flex flex-wrap items-center gap-4 text-xs font-semibold"
+                className="mt-5 flex flex-wrap items-center gap-3 text-sm font-semibold [&>a]:min-h-11 [&>a]:rounded-xl [&>a]:border [&>a]:border-[var(--line-action)] [&>a]:px-3"
               >
                 <Link
                   className="inline-flex items-center gap-1.5 text-lime-300 hover:underline"
@@ -416,18 +416,18 @@ function Catalog({
               </nav>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 sm:min-w-[390px]">
-              <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 sm:min-w-[390px]">
+              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Available</p>
                 <p className="mt-1 text-xl font-bold text-white">
                   {loadingList || catalogError || availableTotal === null ? "—" : availableTotal}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Solved</p>
                 <p className="mt-1 text-xl font-bold text-lime-300">                {summaryLoaded && !summaryError ? summary.solved : "—"}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Completion</p>
                 <p className="mt-1 text-xl font-bold text-white">
                   {completionPercent === null ? "—" : `${completionPercent}%`}

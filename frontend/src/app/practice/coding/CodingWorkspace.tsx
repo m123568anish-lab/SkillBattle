@@ -974,14 +974,14 @@ function AccountEditorSession({
         </div>
       </nav>
       {/* Mobile View Toggle */}
-      <div className="flex shrink-0 border-b border-white/[0.08] bg-[#0E1524] p-1.5 lg:hidden">
+      <div className="flex shrink-0 gap-2 border-b border-[var(--border-default)] bg-[var(--surface-card)] p-2 lg:hidden">
         <button
           type="button"
           aria-pressed={activeMobileView === "problem"}
           onClick={() => setActiveMobileView("problem")}
-          className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
+          className={`min-h-11 flex-1 rounded-xl border border-[var(--border-default)] py-1.5 text-xs font-bold transition ${
             activeMobileView === "problem"
-              ? "bg-white/10 text-cyan-300 shadow-sm"
+              ? "bg-[var(--accent)] text-[var(--text-on-accent)] shadow-sm"
               : "text-slate-400 hover:text-white"
           }`}
         >
@@ -991,9 +991,9 @@ function AccountEditorSession({
           type="button"
           aria-pressed={activeMobileView === "editor"}
           onClick={() => setActiveMobileView("editor")}
-          className={`flex-1 rounded-lg py-1.5 text-xs font-bold transition ${
+          className={`min-h-11 flex-1 rounded-xl border border-[var(--border-default)] py-1.5 text-xs font-bold transition ${
             activeMobileView === "editor"
-              ? "bg-white/10 text-cyan-300 shadow-sm"
+              ? "bg-[var(--accent)] text-[var(--text-on-accent)] shadow-sm"
               : "text-slate-400 hover:text-white"
           }`}
         >
@@ -1006,7 +1006,7 @@ function AccountEditorSession({
         {/* Left: Problem Details Panel */}
         <aside
           ref={statementBox}
-          className={`w-full ${layout === "read" ? "lg:w-[54%]" : "lg:w-[40%]"} lg:min-w-[360px] [overflow-wrap:anywhere] flex-col border-r border-white/[0.08] bg-[#0A0E18] overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/10 ${
+          className={`w-full ${layout === "read" ? "lg:w-[54%]" : "lg:w-[40%]"} lg:min-w-[360px] [overflow-wrap:anywhere] flex-col border-r border-[var(--border-default)] bg-[var(--surface-card)] overflow-y-auto p-4 sm:p-6 scrollbar-thin scrollbar-thumb-white/10 ${
             (activeMobileView === "problem" ? "flex" : "hidden") +
             (layout === "focus" ? " lg:hidden" : " lg:flex")
           }`}
@@ -1086,7 +1086,7 @@ function AccountEditorSession({
             {(selected.input_format || selected.output_format) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {selected.input_format && (
-                  <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
                     <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
                       Input Format
                     </div>
@@ -1094,7 +1094,7 @@ function AccountEditorSession({
                   </div>
                 )}
                 {selected.output_format && (
-                  <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
+                  <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
                     <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
                       Output Format
                     </div>
@@ -1105,7 +1105,7 @@ function AccountEditorSession({
             )}
 
             {selected.constraints && (
-              <div className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5">
+              <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
                 <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Constraints</div>
                 <pre className="text-xs font-mono text-cyan-200 whitespace-pre-wrap">
                   {selected.constraints}
@@ -1124,7 +1124,7 @@ function AccountEditorSession({
                 {selected.samples.map((ex, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-white/[0.08] bg-[#0E1524] p-3.5 space-y-2"
+                    className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-200">Example {idx + 1}</span>
@@ -1205,8 +1205,8 @@ function AccountEditorSession({
             activeMobileView === "editor" ? "flex" : "hidden lg:flex"
           }`}
         >
-          <div className="flex shrink-0 items-center justify-between gap-3 rounded-t-xl border-b border-teal-200/20 bg-[#111b2b] px-4 py-2 text-xs">
-            <span className="font-mono text-teal-200">Main.{SOURCE_EXTENSIONS[language]}</span>
+          <div className="flex shrink-0 items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-2 text-xs">
+            <span className="font-mono font-semibold text-[var(--accent-strong)]">Main.{SOURCE_EXTENSIONS[language]}</span>
             <span className="text-slate-300">
               {job
                 ? "Judge request in progress"

@@ -8,7 +8,6 @@ import {
   Award,
   Building,
   Check,
-  CheckCircle2,
   ChevronRight,
   Code2,
   Copy,
@@ -21,7 +20,6 @@ import {
   Link2,
   Loader2,
   Pencil,
-  ShieldCheck,
   Sparkles,
   Swords,
   Target,
@@ -183,13 +181,13 @@ export default function ProfileForm() {
       <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-12 text-center shadow-xl">
         <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-strong)]" />
         <p className="mt-4 text-sm font-semibold text-[var(--text-secondary)]">
-          Loading your verified developer profile...
+          Loading your profile…
         </p>
       </div>
     );
   }
 
-  const displayName = profile.full_name || authUser?.full_name || "Engineering Candidate";
+  const displayName = profile.full_name || authUser?.full_name || "Your profile";
   const username = profile.username || authUser?.username ? `@${profile.username || authUser?.username}` : profile.email || authUser?.email;
   const initials =
     displayName
@@ -201,10 +199,10 @@ export default function ProfileForm() {
 
   // Real backend metrics (differentiating 0 from unavailable)
   const totalXP = dashboardStats?.xp !== undefined ? dashboardStats.xp : (hasProfileStats ? profile.total_xp : null);
-  const level = dashboardStats?.level !== undefined ? dashboardStats.level : (hasProfileStats ? profile.level : (authUser?.level ?? 1));
+  const level = dashboardStats?.level !== undefined ? dashboardStats.level : (hasProfileStats ? profile.level : (authUser?.level ?? null));
   const streak = dashboardStats?.streak !== undefined ? dashboardStats.streak : null;
   const battlesWon = dashboardStats?.battles_won !== undefined ? dashboardStats.battles_won : null;
-  const problemsSolved = codingSummary?.solved !== undefined ? codingSummary.solved : (dashboardStats?.practice_completed !== undefined ? dashboardStats.practice_completed : null);
+  const problemsSolved = codingSummary?.solved ?? null;
 
   const fieldClassName =
     "min-h-12 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/30";
@@ -217,11 +215,11 @@ export default function ProfileForm() {
         className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-2xl transition-all"
       >
         {/* Background Geometric Cover Graphic */}
-        <div className="relative h-44 w-full overflow-hidden bg-[linear-gradient(135deg,#0d1117_0%,#161b22_50%,#090d12_100%)] sm:h-52">
+        <div className="relative h-36 w-full overflow-hidden bg-[linear-gradient(120deg,#0d2142,#135364_60%,#176a60)] sm:h-52">
           {/* Subtle grid pattern & glow */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(#D8FF3E_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
+            className="absolute inset-0 bg-[radial-gradient(#97ffee_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
           />
           <div
             aria-hidden="true"
@@ -303,14 +301,8 @@ export default function ProfileForm() {
                 <h2 className="truncate text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   {displayName}
                 </h2>
-                <span
-                  title="Verified Account"
-                  className="inline-flex items-center text-[var(--accent)]"
-                >
-                  <ShieldCheck size={18} />
-                </span>
                 <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
-                  Level {level}
+                  Level {level ?? "—"}
                 </span>
               </div>
 
@@ -357,9 +349,9 @@ export default function ProfileForm() {
       {/* 2. Key Verified Performance Metrics */}
       <section
         aria-label="Profile metrics overview"
-        className="grid grid-cols-2 gap-3.5 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
       >
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
+        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Total XP
@@ -370,11 +362,11 @@ export default function ProfileForm() {
             {totalXP !== null ? totalXP.toLocaleString() : "—"}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {totalXP !== null ? `Level ${level} Engineer Tier` : "Telemetry unavailable"}
+            {level !== null ? `Level ${level}` : "Data unavailable"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
+        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Coding Solved
@@ -387,11 +379,11 @@ export default function ProfileForm() {
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {problemsSolved !== null
               ? (codingSummary?.accuracy != null ? `${Math.round(codingSummary.accuracy)}% accuracy` : "Problems recorded")
-              : "Telemetry unavailable"}
+              : "Data unavailable"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
+        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Battles Won
@@ -402,11 +394,11 @@ export default function ProfileForm() {
             {battlesWon !== null ? battlesWon.toLocaleString() : "—"}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {battlesWon !== null ? "Arena duels conquered" : "Telemetry unavailable"}
+            {battlesWon !== null ? "Arena duels conquered" : "Data unavailable"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
+        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               Daily Streak
@@ -422,7 +414,7 @@ export default function ProfileForm() {
             )}
           </p>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {streak !== null ? "Active learning streak" : "Telemetry unavailable"}
+            {streak !== null ? "Consecutive days" : "Data unavailable"}
           </p>
         </div>
       </section>
@@ -726,7 +718,7 @@ export default function ProfileForm() {
           <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
             {[
               { id: "overview", label: "Overview & Experience", icon: User },
-              { id: "skills", label: "Verified Skills", icon: Layers },
+              { id: "skills", label: "Skill results", icon: Layers },
               { id: "achievements", label: "Honors & Activity", icon: Award },
             ].map(({ id, label, icon: Icon }) => (
               <button
@@ -798,14 +790,6 @@ export default function ProfileForm() {
                       </p>
                     </div>
 
-                    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        Account Verification
-                      </p>
-                      <p className="mt-1 flex items-center gap-1 font-bold text-xs text-emerald-400">
-                        <CheckCircle2 size={13} /> Active Student Account
-                      </p>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -824,7 +808,7 @@ export default function ProfileForm() {
                         Dream Organization
                       </p>
                       <p className="mt-1 font-bold text-base text-[var(--text-primary)]">
-                        {profile.target_company || "Open to top tech companies"}
+                        {profile.target_company || "Not specified"}
                       </p>
                     </div>
 
@@ -833,7 +817,7 @@ export default function ProfileForm() {
                         Target Package
                       </p>
                       <p className="mt-1 font-mono font-bold text-base text-emerald-400">
-                        {profile.target_package || "Competitive CTC"}
+                        {profile.target_package || "Not specified"}
                       </p>
                     </div>
                   </div>
@@ -896,7 +880,7 @@ export default function ProfileForm() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                      Verified Technical Competencies
+                      Assessment results
                     </h3>
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       Calculated from your practice submissions, battle victories, and code test-runs.
@@ -923,7 +907,7 @@ export default function ProfileForm() {
                             {skill.subject}
                           </span>
                           <span className="font-mono font-bold text-[var(--accent-strong)]">
-                            {skill.accuracy_percent}% Mastery
+                            {skill.accuracy_percent}% accuracy
                           </span>
                         </div>
                         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
@@ -939,10 +923,10 @@ export default function ProfileForm() {
                   <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-default)] p-8 text-center">
                     <Layers className="h-8 w-8 text-[var(--text-muted)]" />
                     <p className="mt-2 text-sm font-bold text-[var(--text-primary)]">
-                      No verified skill assessments yet
+                      No assessment results available
                     </p>
                     <p className="mt-1 text-xs text-[var(--text-muted)]">
-                      Solve questions in the practice catalog or compete in battles to generate verified skill progress.
+                      Solve questions in the practice catalog or compete in battles to track skill progress.
                     </p>
                   </div>
                 )}
@@ -986,7 +970,7 @@ export default function ProfileForm() {
                   </div>
                 ) : (
                   <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-default)] p-6 text-center text-xs text-[var(--text-muted)]">
-                    No achievements unlocked yet. Win your first match to claim badges!
+                    No achievements recorded yet.
                   </div>
                 )}
               </div>

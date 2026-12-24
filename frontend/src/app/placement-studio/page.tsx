@@ -181,12 +181,12 @@ function day(offset = 0) {
   ].join("-");
 }
 const field =
-  "min-h-11 min-w-0 w-full rounded-xl border border-white/20 bg-[#0c1728] px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-2 focus:outline-sky-300";
+  "min-h-11 min-w-0 w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-slate-400 focus:outline-2 focus:outline-sky-300";
 const primary =
-  "min-h-11 rounded-xl bg-[#a5d9ff] px-4 py-2 font-bold text-[#08162b] hover:bg-white disabled:opacity-60";
+  "min-h-11 rounded-xl bg-[var(--accent)] px-4 py-2 font-bold text-[var(--text-on-accent)] hover:brightness-95 disabled:opacity-60";
 const secondary =
-  "min-h-11 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold hover:bg-white/10";
-const panel = "rounded-2xl border border-white/10 bg-[#101e32] p-4 sm:p-6";
+  "min-h-11 rounded-xl border border-[var(--border-default)] px-4 py-2 text-sm font-semibold hover:bg-white/10";
+const panel = "q-panel min-w-0 break-words p-4 sm:p-6";
 function remove(label: string) {
   return window.confirm("Remove " + label + " from this device?");
 }
@@ -231,7 +231,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           throw Error();
         setBook(parsed);
       }
-      setStorage("Saved on this device");
+      setStorage(raw ? "Saved on this device" : "Local storage ready");
     } catch {
       setStorage("Session only · storage unavailable");
     }
@@ -241,6 +241,7 @@ function Studio({ storageKey }: { storageKey: string }) {
     if (storage.startsWith("Session")) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
+      setStorage("Saved on this device");
     } catch {
       setStorage("Session only · storage unavailable");
     }
@@ -305,19 +306,19 @@ function Studio({ storageKey }: { storageKey: string }) {
     setDeadline(start + 180000);
   }
   return (
-    <div className="mx-auto max-w-6xl space-y-5 rounded-3xl bg-[#091322] p-3 text-slate-100 sm:p-6">
-      <header className="rounded-3xl border border-sky-200/15 bg-gradient-to-br from-[#202d61] via-[#152847] to-[#103b47] p-6 sm:p-9">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold tracking-wide text-sky-200">
+    <div className="mx-auto max-w-7xl space-y-5 pb-10 text-[var(--text-primary)]">
+      <header className="q-illustration rounded-3xl border border-sky-200/15 bg-gradient-to-br from-[#132044] via-[#153452] to-[#155f61] p-6 sm:p-9">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold tracking-wide text-[#b3e9ff]">
           <Link href="/dashboard">← STUDENT DASHBOARD</Link>
           <span>{storage}</span>
         </div>
         <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-5xl">
           Placement Studio
         </h1>
-        <p className="mb-6 mt-2 text-sm text-slate-200">
+        <p className="mb-6 mt-2 text-sm text-[#d2e6fa]">
           Track applications, practise for interviews and revisit weak topics.
         </p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid max-w-3xl grid-cols-1 min-[400px]:grid-cols-3 gap-2 sm:gap-4">
           {[
             [open.length, "In progress", 0],
             [due, "Due today", 4],
@@ -326,15 +327,16 @@ function Studio({ storageKey }: { storageKey: string }) {
             <button
               key={label}
               onClick={() => setTab(Number(i))}
-              className="rounded-2xl border border-white/10 bg-black/15 p-3 text-left hover:bg-white/10"
+              className="rounded-2xl border border-white/10 bg-black/15 p-2 sm:p-4 text-left hover:bg-white/10"
             >
-              <b className="block text-2xl">{v}</b>
-              <span className="text-xs text-slate-200">{label}</span>
+              <b className="block text-2xl">{storage === "Loading…" ? "—" : v}</b>
+              <span className="text-xs text-[#d2e6fa]">{label}</span>
             </button>
           ))}
         </div>
       </header>
-      <nav aria-label="Placement tools" className="flex flex-wrap gap-2">
+      <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <nav aria-label="Placement tools" className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:grid lg:grid-cols-1 lg:rounded-2xl lg:border lg:border-[var(--border-default)] lg:bg-[var(--surface-card)] lg:p-3">
         {tools.map(([title, Icon], i) => (
           <button
             key={title}
@@ -346,8 +348,8 @@ function Studio({ storageKey }: { storageKey: string }) {
             className={
               "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold " +
               (tab === i
-                ? "bg-sky-200 text-[#0b1627]"
-                : "bg-white/5 hover:bg-white/10")
+                ? "bg-[var(--accent)] text-[var(--text-on-accent)]"
+                : "border border-[var(--border-default)] hover:bg-[var(--surface-elevated)]")
             }
           >
             <Icon size={17} />
@@ -355,6 +357,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           </button>
         ))}
       </nav>
+      <div className="min-w-0 space-y-4">
       {tab === 0 && (
         <section className={panel}>
           <h2 className="text-xl font-bold">Application tracker</h2>
@@ -363,7 +366,7 @@ function Studio({ storageKey }: { storageKey: string }) {
             interview.
           </p>
           <form
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4"
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -414,7 +417,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           {!book.jobs.length && (
             <p className="mt-6 text-sm">
               Start by saving a role from{" "}
-              <Link className="text-sky-200 underline" href="/opportunities">
+              <Link className="text-[var(--accent-strong)] underline" href="/opportunities">
                 Opportunities
               </Link>
               .
@@ -433,13 +436,13 @@ function Studio({ storageKey }: { storageKey: string }) {
               return (
                 <article
                   key={j.id}
-                  className="mt-4 grid items-center gap-3 border-t border-white/10 pt-4 sm:grid-cols-[1fr_145px_160px_44px]"
+                  className="mt-4 grid items-center gap-3 border-t border-white/10 pt-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_145px_160px_44px]"
                 >
                   <div className="break-words">
                     <b>{j.company}</b>
                     <p className="text-sm text-slate-300">{j.role}</p>
                     {open.includes(j) && j.date <= today && (
-                      <span className="text-sm text-amber-200">
+                      <span className="text-sm text-[var(--text-secondary)]">
                         {j.date < today ? "Overdue" : "Due today"}
                       </span>
                     )}
@@ -464,7 +467,7 @@ function Studio({ storageKey }: { storageKey: string }) {
                     }}
                   />
                   <button
-                    className="grid h-11 w-11 place-content-center text-rose-200"
+                    className="grid h-11 w-11 place-content-center text-[var(--status-danger)]"
                     aria-label={"Remove " + j.company}
                     onClick={() => {
                       if (remove(j.company))
@@ -510,7 +513,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           </div>
           {wanted.length ? (
             <>
-              <p className="my-3 text-emerald-200">
+              <p className="my-3 text-[var(--accent-strong)]">
                 Matched ·{" "}
                 {wanted.filter((x) => !missing.includes(x)).join(", ") ||
                   "None yet"}
@@ -534,7 +537,7 @@ function Studio({ storageKey }: { storageKey: string }) {
           <h2 className="text-xl font-bold">Aptitude sprint</h2>
           {deadline > 0 && current !== undefined ? (
             <>
-              <p className="my-4 text-sky-200">
+              <p className="my-4 text-[var(--accent-strong)]">
                 Question {answers.length + 1}/5 ·{" "}
                 {Math.max(0, Math.ceil((deadline - now) / 1000))} seconds left
               </p>
@@ -577,7 +580,7 @@ function Studio({ storageKey }: { storageKey: string }) {
                   <article key={id} className="border-t border-white/10 py-3">
                     <b>{q}</b>
                     <p>Your answer · {choices[answers[i]] ?? "Skipped"}</p>
-                    <p className="text-emerald-200">Correct · {choices[key]}</p>
+                    <p className="text-[var(--accent-strong)]">Correct · {choices[key]}</p>
                     <p className="text-sm text-slate-300">{why}</p>
                   </article>
                 );
@@ -697,7 +700,7 @@ function Studio({ storageKey }: { storageKey: string }) {
                 >
                   <div className="mr-auto min-w-0 break-words">
                     <b>{c.name}</b>
-                    <p className="text-sm text-sky-200">
+                    <p className="text-sm text-[var(--accent-strong)]">
                       {c.due <= today ? "Due now" : "Next review · " + c.due}
                     </p>
                   </div>
@@ -741,19 +744,21 @@ function Studio({ storageKey }: { storageKey: string }) {
             })}
           <Link
             href="/practice"
-            className="mt-5 inline-flex items-center gap-2 text-sky-200"
+            className="mt-5 inline-flex items-center gap-2 text-[var(--accent-strong)]"
           >
             Practice & Learn <ArrowUpRight size={16} />
           </Link>
         </section>
       )}
-      <p role="status" className="text-sky-200">
+      <p role="status" className="text-[var(--accent-strong)]">
         {notice}
       </p>
       <p className="text-xs text-slate-300">
         Applications, notes, revision and scores are stored in this browser for
         your account. Avoid sensitive details on shared devices.
       </p>
+      </div>
+      </div>
     </div>
   );
 }

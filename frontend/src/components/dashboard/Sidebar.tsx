@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import {
-  Search, X, Code2, Swords, GraduationCap,
+  Code2, Swords, GraduationCap,
   Trophy,
   ChevronLeft,
   ChevronRight,
@@ -51,13 +51,6 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
   const portalCategories = getPortalCategories(portal);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [query, setQuery] = useState("");
-  const filter = isMobile || !isCollapsed ? query.trim().toLowerCase() : "";
-  const matches = portalCategories.flatMap(category => category.items)
-    .filter(item => item.available)
-    .flatMap(item => [item, ...(item.children ?? [])])
-    .filter(item => item.available && item.href && item.title.toLowerCase().includes(filter))
-    .filter((item, i, all) => all.findIndex(other => other.href === item.href) === i);
   const [profileOpen, setProfileOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [activeTooltip, setActiveTooltip] = useState<{ title: string; badge?: string; top: number } | null>(null);
@@ -226,7 +219,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
         <Link
           href={item.href}
-          onClick={() => { setQuery(""); setActiveTooltip(null); onCloseMobile?.(); }}
+          onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }}
           onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
           onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)}
           onMouseLeave={() => setActiveTooltip(null)}
@@ -258,7 +251,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         {content}
       </button>
     ) : item.href ? (
-      <Link href={item.href} onClick={() => { setQuery(""); setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--accent)]/[0.15] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </Link>
     ) : null;
@@ -342,29 +335,12 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         </div>
 
         {/* Scrollable Navigation Body */}
-        {!effectiveCollapsed && (
-          <div className="shrink-0 px-4 pt-4">
-            <div className="flex h-12 items-center gap-2 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-canvas)] pl-3 focus-within:ring-2 focus-within:ring-[var(--accent)]">
-              <Search size={17} aria-hidden="true" />
-              <input aria-label="Find a page" className="min-w-0 flex-1 bg-transparent text-base outline-none lg:text-sm" placeholder="Find a page" value={query}
-                onChange={event => setQuery(event.target.value)}
-                onKeyDown={event => { if (event.key === "Escape" && query) { event.stopPropagation(); setQuery(""); } }} />
-              {query && <button type="button" className="grid size-11 place-items-center" aria-label="Clear page search" onClick={() => setQuery("")}><X size={16}/></button>}
-            </div>
-          </div>
-        )}
         <nav
           aria-label="Main Navigation"
           className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-4 overscroll-contain scrollbar-thin scrollbar-thumb-white/10"
         >
-          {filter ? (
-            <div className="space-y-1">
-              <p role="status" className="px-3 py-2 text-sm">{matches.length ? matches.length + (matches.length === 1 ? " page" : " pages") : "No pages found. Try another name."}</p>
-              {matches.map(item => renderNavItem({...item, children: []}))}
-            </div>
-          ) : <>
           {!effectiveCollapsed && portal === "student" && (
-            <div className="grid grid-cols-3 gap-1 rounded-[20px] bg-gradient-to-br from-[#182747] to-[#102031] p-2 text-white">
+            <div className="q-illustration grid grid-cols-3 gap-1 rounded-[20px] bg-gradient-to-br from-[#182747] to-[#102031] p-2 text-white">
               {([["Code", "/practice/coding", Code2, "#83e7dc"], ["Compete", "/battle", Swords, "#c7baff"], ["Prepare", "/placement-studio", GraduationCap, "#ffce88"]] as const).map(([label, href, Icon, color]) =>
                 <Link key={href} href={href} onClick={onCloseMobile} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-white/5 text-[11px] font-semibold text-white hover:bg-white/15 focus-visible:ring-2">
                   <Icon size={21} color={color} aria-hidden="true"/>{label}
@@ -387,7 +363,6 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
               </div>
             );
           })}
-          </>}
         </nav>
 
         {/* Footer: User Profile Block with Account Menu */}

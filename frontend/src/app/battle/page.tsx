@@ -51,11 +51,11 @@ export default function BattlePage() {
         const readinessMatrix = dashboardResponse.command_center?.placement_readiness?.matrix ?? {};
         const skills = Object.entries(readinessMatrix).map(([skill, value]) => ({
           skill,
-          score: Number((value as { score?: number })?.score ?? 0),
+          score: Number((value as { score?: number })?.score ?? NaN),
           attempts: Number((value as { evidence_count?: number })?.evidence_count ?? 0),
           verified: Number((value as { evidence_count?: number })?.evidence_count ?? 0) > 0,
           sources: [skill],
-        }));
+        })).filter(({ verified, score, attempts }) => verified && Number.isFinite(attempts) && Number.isFinite(score));
         const nextWeakSkills = [...skills].sort((a, b) => a.score - b.score).slice(0, 3);
         const scoreAvg = skills.length
           ? Math.round(skills.reduce((sum, skill) => sum + skill.score, 0) / skills.length)

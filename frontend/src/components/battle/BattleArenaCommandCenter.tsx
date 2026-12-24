@@ -64,7 +64,7 @@ export default function BattleArenaCommandCenter({
   };
 
   const ratingTier =
-    userStats.rating === null
+    userStats.rating == null
       ? {
           label: profileLoadFailed ? "Unavailable" : "No data",
           color: "text-slate-300 border-slate-700 bg-slate-800/50",
@@ -87,9 +87,15 @@ export default function BattleArenaCommandCenter({
           </Link>
         </div>
       </Horizon>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-bold tracking-tight">Choose a battle</h2>
+        <Link className={secondary} href="/battle/solo?mode=coding">Solo coding →</Link>
+      </div>
       <LaunchDeck mode="arena" />
-      <JudgePanel />
-      <Warmup />
+      <div className="grid min-w-0 gap-4 2xl:grid-cols-2">
+        <JudgePanel />
+        <Warmup />
+      </div>
       <div className="flex flex-wrap gap-3">
         <Link className={secondary} href="/battle/placement-prep">
           Placement Prep
@@ -99,7 +105,7 @@ export default function BattleArenaCommandCenter({
         </Link>
       </div>
       {/* ── 2. Competitive Profile Metrics ── */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section aria-label="Battle statistics" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -135,7 +141,7 @@ export default function BattleArenaCommandCenter({
         >
           <div className="flex min-h-10 flex-wrap items-start justify-between gap-2 sm:items-center">
             <span className="text-[9px] font-semibold uppercase leading-relaxed tracking-[0.1em] text-[#A1A1AA] sm:text-xs sm:tracking-[0.2em]">
-              Verified XP & Level
+              XP & Level
             </span>
             <span className="rounded-full border border-[#D8FF3E]/40 bg-[#D8FF3E]/10 px-2 py-0.5 text-[9px] font-bold text-[#D8FF3E] sm:px-2.5 sm:text-[10px]">
               Level {userStats.level ?? (profileLoadFailed ? "Unavailable" : "—")}
@@ -143,7 +149,7 @@ export default function BattleArenaCommandCenter({
           </div>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="break-all text-2xl font-black text-[#F5F5F5] sm:text-3xl">
-              {userStats.total_xp === null
+              {userStats.total_xp == null
                 ? profileLoadFailed
                   ? "Unavailable"
                   : "—"
@@ -158,7 +164,7 @@ export default function BattleArenaCommandCenter({
             />
           </div>
           <p className="mt-1 text-[10px] text-[#A1A1AA]">
-            {userStats.xp_to_next_level === null
+            {userStats.xp_to_next_level == null
               ? "Progress unavailable"
               : `${userStats.xp_to_next_level} XP to next level`}
           </p>
@@ -224,14 +230,14 @@ export default function BattleArenaCommandCenter({
           <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#D8FF3E]">
-                Verified Skill Signals
+                Assessed skills
               </p>
               <h3 className="mt-1 text-xl font-black text-white sm:text-2xl">
                 Placement Competency Matrix
               </h3>
             </div>
             <div className="rounded-full border border-[#D8FF3E]/30 bg-[#D8FF3E]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#D8FF3E]">
-              {loading ? "Syncing" : "Server Verified"}
+              {loading ? "Syncing" : profileLoadFailed ? "Unavailable" : skillList.length ? "Assessment data" : "No results"}
             </div>
           </div>
 
@@ -268,7 +274,7 @@ export default function BattleArenaCommandCenter({
                     />
                   </div>
                   <div className="mt-1.5 flex justify-between text-[11px] text-slate-400">
-                    <span>{skill.attempts} verified attempts</span>
+                    <span>{skill.attempts} records</span>
                     <span>Recorded evidence</span>
                   </div>
                 </div>
@@ -422,7 +428,7 @@ export default function BattleArenaCommandCenter({
                         {item.battle_type || "General"}
                       </span>
                     </td>
-                    <td className="py-3.5 font-bold text-white">{item.score} pts</td>
+                    <td className="py-3.5 font-bold text-white">{item.score == null ? "—" : `${item.score} pts`}</td>
                     <td className="py-3.5">
                       {item.is_winner ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
@@ -434,7 +440,7 @@ export default function BattleArenaCommandCenter({
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 font-bold text-yellow-300">+{item.xp_earned} XP</td>
+                    <td className="py-3.5 font-bold text-yellow-300">{item.xp_earned == null ? "—" : `${item.xp_earned} XP`}</td>
                     <td className="py-3.5 pr-2 text-right text-xs text-slate-400">
                       {item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}
                     </td>
