@@ -171,6 +171,7 @@ function Catalog({
   const [initialState] = useState(() => catalogStateFromParams(new URLSearchParams(params.toString())));
   const [includeIncomplete, setIncludeIncomplete] = useState(initialState.includeIncomplete);
   const [query, setQuery] = useState(initialState.query);
+  const previousQuery = useRef(initialState.query);
   const [difficulty, setDifficulty] = useState(initialState.difficulty);
   const [category, setCategory] = useState(initialState.category);
   const [topic, setTopic] = useState(initialState.topic);
@@ -247,6 +248,9 @@ function Catalog({
   useEffect(() => {
     const controller = new AbortController();
     let pageCorrectionPending = false;
+    // Only debounce typing. Initial visits, filters and pagination should start immediately.
+    const typing = query !== previousQuery.current && query.length > 0;
+    previousQuery.current = query;
     const timer = window.setTimeout(() => {
       setLoadingList(true);
       setCatalogError("");
@@ -304,7 +308,7 @@ function Catalog({
         .finally(() => {
           if (!controller.signal.aborted && !pageCorrectionPending) setLoadingList(false);
         });
-    }, 200);
+    }, typing ? 200 : 0);
 
     return () => {
       window.clearTimeout(timer);

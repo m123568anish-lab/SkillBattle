@@ -9,31 +9,9 @@ interface PageTransitionProps {
   className?: string;
 }
 
-/**
- * PageTransition — Controlled route/content reveal for Qubira Black Edition.
- * Smooth fade and slight vertical reveal without blocking navigation.
- * Full compliance with prefers-reduced-motion.
- */
-export default function PageTransition({
-  children,
-  className = "",
-}: PageTransitionProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={
-        shouldReduceMotion
-          ? { duration: 0 }
-          : { duration: MOTION_DURATIONS.normal, ease: MOTION_EASINGS.command }
-      }
-      className={`w-full min-w-0 ${className}`}
-    >
-      {children}
-    </motion.div>
-  );
+/** Keep the shared route shell visible during navigation, including before hydration. */
+export default function PageTransition({ children, className = "" }: PageTransitionProps) {
+  return <div className={`w-full min-w-0 ${className}`}>{children}</div>;
 }
 
 /**

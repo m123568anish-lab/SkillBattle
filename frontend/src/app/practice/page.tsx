@@ -29,8 +29,7 @@ function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
   const [hasHydrated, setHasHydrated] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const [pending, setPending] = useState(["progress", "attempts", "catalogue", "streak"]);
   const [stats, setStats] = useState({
     solved: 0,
     attempted: 0,
@@ -49,44 +48,45 @@ function PracticeHomeContent() {
   useEffect(() => setHasHydrated(true), []);
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setLoadError("");
-    Promise.allSettled([
-      practiceService.summary(),
-      practiceService.list({ page: 1, page_size: 3, status: "attempted" }),
-      practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }),
-      dashboardService.getDashboard(),
-    ]).then((results) => {
-      if (!active) return;
-      const [summary, unfinished, available, dashboard] = results;
-      const failures = ["progress", "attempts", "catalogue", "streak"].filter(
-        (_, i) => results[i].status === "rejected",
-      );
-      setMissing(failures);
-      if (failures.length) setLoadError("Could not load " + failures.join(", ") + ".");
-      setActiveProblems(unfinished.status === "fulfilled" ? unfinished.value.items : []);
-      const list = available.status === "fulfilled" ? available.value : null;
-      setAvailableProblems(list?.items ?? []);
-      setAvailableProblemTotal(list?.available_total ?? 0);
-      setCategories([...new Set<string>(list?.categories ?? [])]);
-      const metrics = summary.status === "fulfilled" ? summary.value : null;
-      setStats({
-        solved: metrics?.solved ?? 0,
-        attempted: metrics?.attempted ?? 0,
-        accuracy: metrics?.accuracy ?? null,
-        streak: dashboard.status === "fulfilled" ? dashboard.value.stats.streak : 0,
+    setMissing([]);
+    setPending(["progress", "attempts", "catalogue", "streak"]);
+    setActiveProblems([]);
+    setAvailableProblems([]);
+    setCategories([]);
+    function load<T>(key: string, request: Promise<T>, apply: (value: T) => void) {
+      void request.then(value => {
+        if (active) apply(value);
+      }).catch(() => {
+        if (active) setMissing(keys => [...keys, key]);
+      }).finally(() => {
+        if (active) setPending(keys => keys.filter(k => k !== key));
       });
-      setLoading(false);
+    }
+
+    load("progress", practiceService.summary(), metrics => {
+      setStats(prev => ({ ...prev, solved: metrics.solved, attempted: metrics.attempted, accuracy: metrics.accuracy }));
+    });
+    load("attempts", practiceService.list({ page: 1, page_size: 3, status: "attempted" }), list => {
+      setActiveProblems(list.items);
+    });
+    load("catalogue", practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }), list => {
+      setAvailableProblems(list.items);
+      setAvailableProblemTotal(list.available_total);
+      setCategories([...new Set<string>(list.categories ?? [])]);
+    });
+    load("streak", dashboardService.getDashboard(), dashboard => {
+      setStats(prev => ({ ...prev, streak: dashboard.stats.streak }));
     });
     return () => {
       active = false;
     };
   }, [retry, user?.id]);
+  const loadError = missing.length ? "Could not load " + missing.join(", ") + "." : "";
   const metricValue = (value: string | number, key = "progress") =>
-    loading || missing.includes(key) ? "—" : value;
+    pending.includes(key) || missing.includes(key) ? "—" : value;
   const next =
     activeProblems.find((p) => p.can_solve && p.title) ??
-    availableProblems.find((p) => p.can_solve && p.title);
+    (pending.includes("attempts") ? undefined : availableProblems.find((p) => p.can_solve && p.title));
   const name = hasHydrated && user?.full_name?.trim().split(/\s+/)[0];
   return (
     <DashboardLayout>
@@ -183,7 +183,7 @@ function PracticeHomeContent() {
             </Link>
           </div>
 
-          {loading ? (
+          {pending.includes("attempts") ? (
             <LoadingSkeleton count={3} />
           ) : !missing.includes("attempts") && activeProblems.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -256,7 +256,7 @@ function PracticeHomeContent() {
             <p role="status" className="text-sm text-[var(--text-muted)]">
               Catalog categories are unavailable right now.
             </p>
-          ) : loading && categories.length === 0 ? (
+          ) : pending.includes("catalogue") && categories.length === 0 ? (
             <LoadingSkeleton count={4} />
           ) : categories.length > 0 ? (
             <div className="flex flex-wrap gap-2">
@@ -356,7 +356,7 @@ function PracticeHomeContent() {
               ))
             ) : (
               <div className="col-span-2 text-center py-6 text-slate-400 text-xs">
-                {loading ? "Loading available problems…" : "No unsolved active problems are available."}
+                {pending.includes("catalogue") ? "Loading available problems…" : "No unsolved active problems are available."}
               </div>
             )}
           </div>

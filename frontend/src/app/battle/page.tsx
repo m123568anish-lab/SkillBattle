@@ -8,6 +8,7 @@ import { battleService, type BattleHistoryItem } from "@/services/battle.service
 import { dashboardService } from "@/services/dashboard.service";
 
 export default function BattlePage() {
+  const [historyLoading, setHistoryLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const [historyLoadFailed, setHistoryLoadFailed] = useState(false);
@@ -27,17 +28,11 @@ export default function BattlePage() {
   useEffect(() => {
     let active = true;
 
-    const loadBattleData = async () => {
+    const loadProfile = async () => {
       setLoading(true);
-      const [dashboardResult, historyResult] = await Promise.allSettled([
-        dashboardService.getDashboard(),
-        battleService.getHistory(5, 0),
-      ]);
-
-      if (!active) return;
-
-      if (dashboardResult.status === "fulfilled") {
-        const dashboardResponse = dashboardResult.value;
+      try {
+        const dashboardResponse = await dashboardService.getDashboard();
+        if (!active) return;
         const stats = dashboardResponse.stats;
         setUserStats({
           rating: stats.rating,
@@ -64,7 +59,8 @@ export default function BattlePage() {
         setWeakSkills(nextWeakSkills);
         setAverageSkill(scoreAvg);
         setProfileLoadFailed(false);
-      } else {
+      } catch {
+        if (!active) return;
         setUserStats({
           rating: null,
           total_xp: null,
@@ -77,20 +73,29 @@ export default function BattlePage() {
         setWeakSkills([]);
         setAverageSkill(0);
         setProfileLoadFailed(true);
+      } finally {
+        if (active) setLoading(false);
       }
-
-      if (historyResult.status === "fulfilled") {
-        setHistory(historyResult.value.history);
-        setHistoryLoadFailed(false);
-      } else {
-        setHistory([]);
-        setHistoryLoadFailed(true);
-      }
-
-      setLoading(false);
     };
 
-    void loadBattleData();
+    const loadHistory = async () => {
+      setHistoryLoading(true);
+      try {
+        const result = await battleService.getHistory(5, 0);
+        if (!active) return;
+        setHistory(result.history);
+        setHistoryLoadFailed(false);
+      } catch {
+        if (!active) return;
+        setHistory([]);
+        setHistoryLoadFailed(true);
+      } finally {
+        if (active) setHistoryLoading(false);
+      }
+    };
+
+    void loadProfile();
+    void loadHistory();
     return () => {
       active = false;
     };
@@ -105,6 +110,7 @@ export default function BattlePage() {
           averageSkill={averageSkill}
           weakSkills={weakSkills}
           loading={loading}
+          historyLoading={historyLoading}
           profileLoadFailed={profileLoadFailed}
           historyLoadFailed={historyLoadFailed}
           userStats={userStats}

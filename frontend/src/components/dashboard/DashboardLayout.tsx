@@ -246,8 +246,8 @@ function DashboardLayoutInner({ children }: Props) {
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 320 }}
                     />
                   )}
-                  <tab.icon aria-hidden="true" size={24} fill={active && tab.title === "Home" ? "currentColor" : "none"} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
-                  <span className="sr-only">{tab.title}</span>
+                  <tab.icon aria-hidden="true" size={portal === "student" ? 19 : 24} fill={active && tab.title === "Home" ? "currentColor" : "none"} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
+                  <span className={portal === "student" ? "relative text-[10px] font-semibold leading-none" : "sr-only"}>{tab.title}</span>
                 </Link>
               );
             })}

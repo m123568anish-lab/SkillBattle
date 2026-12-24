@@ -32,6 +32,7 @@ export default function BattleArenaCommandCenter({
   averageSkill,
   weakSkills,
   loading,
+  historyLoading = loading,
   profileLoadFailed,
   historyLoadFailed,
   userStats,
@@ -42,6 +43,7 @@ export default function BattleArenaCommandCenter({
   averageSkill: number;
   weakSkills: Skill[];
   loading: boolean;
+  historyLoading?: boolean;
   profileLoadFailed: boolean;
   historyLoadFailed: boolean;
   userStats: UserProfileStats;
@@ -211,7 +213,7 @@ export default function BattleArenaCommandCenter({
           </div>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="break-all text-2xl font-black text-[#F5F5F5] sm:text-3xl">
-              {profileLoadFailed ? "Unavailable" : skillList.length ? `${averageSkill}%` : "No evidence"}
+              {loading ? "—" : profileLoadFailed ? "Unavailable" : skillList.length ? `${averageSkill}%` : "No evidence"}
             </span>
             <span className="text-[10px] text-[#A1A1AA] sm:text-xs">Readiness</span>
           </div>
@@ -242,7 +244,7 @@ export default function BattleArenaCommandCenter({
           </div>
 
           <div className="space-y-3.5">
-            {profileLoadFailed ? (
+            {loading ? <p role="status">Loading skill results…</p> : profileLoadFailed ? (
               <div
                 role="alert"
                 className="flex items-center justify-between gap-3 text-sm text-rose-300"
@@ -308,7 +310,7 @@ export default function BattleArenaCommandCenter({
             </p>
 
             <div className="mt-4 space-y-2.5">
-              {weakSkills.length === 0 ? (
+              {loading ? <p>Checking your results…</p> : weakSkills.length === 0 ? (
                 <div className="rounded-xl border border-white/5 bg-slate-950/40 p-4 text-xs text-slate-400">
                   Complete battle challenges to diagnose your weaknesses.
                 </div>
@@ -372,7 +374,7 @@ export default function BattleArenaCommandCenter({
           </button>
         </div>
 
-        {historyLoadFailed ? (
+        {historyLoading ? <p role="status">Loading recent battles…</p> : historyLoadFailed ? (
           <div
             role="alert"
             className="rounded-2xl border border-rose-500/30 bg-rose-950/20 p-8 text-center text-rose-200"
