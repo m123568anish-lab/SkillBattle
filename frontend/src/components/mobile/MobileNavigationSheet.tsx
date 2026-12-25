@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronRight, LogOut, Settings, X } from "lucide-react";
+import { ChevronRight, LogOut, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -58,7 +58,7 @@ export default function MobileNavigationSheet({
         <div className="fixed inset-0 z-[70] lg:hidden">
           <motion.button
             type="button"
-            aria-label="Close navigation sheet"
+            aria-label="Dismiss navigation backdrop"
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
@@ -87,7 +87,8 @@ export default function MobileNavigationSheet({
                 type="button"
                 data-sheet-close
                 onClick={onClose}
-                aria-label="Close navigation sheet"
+                aria-label="Close navigation menu"
+                aria-expanded="true"
                 className="grid h-11 w-11 place-items-center rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
               >
                 <X size={19} />
@@ -123,11 +124,8 @@ export default function MobileNavigationSheet({
               ))}
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-4">
-              <Link href="/settings" onClick={onClose} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] text-xs font-bold text-[var(--text-secondary)]">
-                <Settings size={16} /> Settings
-              </Link>
-              <button type="button" onClick={() => void handleLogout()} className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 text-xs font-bold text-rose-300">
+            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+              <button type="button" onClick={() => void handleLogout()} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 text-xs font-bold text-rose-300">
                 <LogOut size={16} /> Sign out
               </button>
             </div>

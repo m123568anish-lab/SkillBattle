@@ -181,61 +181,48 @@ export function getMobileNavigation(portal: PortalKind): PortalNavItem[] {
 // ── STRUCTURED PRIMARY NAVIGATION (QUBIRA V3 BRANDED) ──
 export const sidebarCategories: SidebarCategory[] = [
   {
-    id: "main",
-    label: "Main",
+    id: "workspace",
+    label: "Workspace",
     items: [
       { title: "Overview", href: "/dashboard", icon: Home, category: "main" },
-      { title: "Learn", href: "/practice", icon: BookOpen, category: "main", children: [
-        { title: "Daily Challenge", href: "/challenge", icon: Flame, category: "main" },
-        { title: "Learning Campaign", href: "/campaign", icon: Trophy, category: "main" },
-      ] },
-      { title: "Battle Arena", href: "/battle", icon: Sword, category: "main", children: [
-        { title: "Rankings", href: "/leaderboard", icon: Trophy, category: "main" },
-        { title: "Battle History", href: "/battle/history", icon: Activity, category: "main" },
-      ] },
-      { title: "Practice", href: "/practice/coding", icon: Code2, category: "main", children: [
-        { title: "Coding Practice", href: "/practice/coding", icon: Code2, category: "main" },
-        { title: "Skill Assessment", href: "/assessments", icon: ClipboardCheck, category: "main" },
-        { title: "Saved Items", href: "/practice/saved", icon: Bookmark, category: "main" },
-      ] },
+      { title: "Learn", href: "/practice", icon: BookOpen, category: "learn" },
+      { title: "Roadmap", href: "/career/roadmap", icon: Map, category: "growth" },
       { title: "AI Coach", href: "/coach", icon: Bot, category: "main" },
     ],
   },
   {
-    id: "career",
+    id: "compete",
+    label: "Compete",
+    items: [
+      { title: "Battle Arena", href: "/battle", icon: Sword, category: "compete", children: [
+        { title: "Solo Battles", href: "/battle/solo", icon: Sword, category: "compete" },
+        { title: "Multiplayer", href: "/battle/lobby", icon: Users, category: "compete" },
+        { title: "Battle History", href: "/battle/history", icon: Activity, category: "compete" },
+      ] },
+      { title: "Coding Practice", href: "/practice/coding", icon: Code2, category: "compete" },
+      { title: "Daily Challenges", href: "/challenge", icon: Flame, category: "compete" },
+      { title: "Rankings", href: "/leaderboard", icon: Trophy, category: "compete" },
+    ],
+  },
+  {
+    id: "growth",
     label: "Growth",
     items: [
-      { title: "Career Hub", href: "/career/roadmap", icon: BriefcaseBusiness, category: "career", children: [
-        { title: "AI Roadmap", href: "/career/roadmap", icon: Map, category: "career" },
-        { title: "Company Prep", href: "/opportunities", icon: BriefcaseBusiness, category: "career" },
-      ] },
-      { title: "My Progress", href: "/practice/progress", icon: BarChart3, category: "career", children: [
-        { title: "Analytics", href: "/analytics", icon: BarChart3, category: "career" },
-        { title: "Achievements", href: "/achievements", icon: Medal, category: "career" },
-      ] },
-      { title: "More", href: "/friends", icon: HelpCircle, category: "career", children: [
-        { title: "Friends", href: "/friends", icon: Users, category: "career" },
-        { title: "Learning Campaign", href: "/campaign", icon: Trophy, category: "career" },
-        { title: "Daily Challenge", href: "/challenge", icon: Flame, category: "career" },
-        { title: "Battle History", href: "/battle/history", icon: Activity, category: "career" },
+      { title: "Career Hub", href: "/career/roadmap", icon: BriefcaseBusiness, category: "growth" },
+      { title: "My Progress", href: "/practice/progress", icon: BarChart3, category: "growth", children: [
+        { title: "Analytics", href: "/analytics", icon: BarChart3, category: "growth" },
+        { title: "Achievements", href: "/achievements", icon: Medal, category: "growth" },
       ] },
     ],
   },
   {
-    id: "account",
-    label: "Account",
+    id: "personal",
+    label: "Personal",
     items: [
-      { title: "Settings", href: "/settings", icon: Settings, category: "account" },
-      { title: "Help & Support", href: "/support", icon: HelpCircle, category: "account" },
-    ],
-  },
-  {
-    id: "account-profile",
-    label: "Account",
-    items: [
-      { title: "Profile", href: "/profile", icon: User, category: "account" },
-      { title: "Settings", href: "/settings", icon: Settings, category: "account" },
-      { title: "Support", href: "/support", icon: HelpCircle, category: "account" },
+      { title: "My Profile", href: "/profile", icon: User, category: "personal" },
+      { title: "Notifications", href: "/activity", icon: Activity, category: "personal" },
+      { title: "Settings", href: "/settings", icon: Settings, category: "personal" },
+      { title: "Help & Support", href: "/support", icon: HelpCircle, category: "personal" },
     ],
   },
 ];

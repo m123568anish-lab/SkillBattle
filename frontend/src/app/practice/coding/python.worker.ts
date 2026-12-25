@@ -6,7 +6,7 @@ self.onmessage = async ({data}: MessageEvent<{code:string;input:string}>) => {
     const res = await fetch("/qubira-python/312-v1.bin", {credentials:"omit", redirect:"error"});
     if (!res.ok || !res.body) throw new Error();
     const binary = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    const module = await WebAssembly.compile(binary);
+    const wasmModule = await WebAssembly.compile(binary);
     const output: number[] = [], errors: number[] = [];
     function sink(target: number[]) {
       return new ConsoleStdout(chunk => {
@@ -22,7 +22,7 @@ self.onmessage = async ({data}: MessageEvent<{code:string;input:string}>) => {
       new OpenFile(new File(new TextEncoder().encode(data.input), {readonly:true})),
       sink(output), sink(errors)
     ]);
-    const instance = await WebAssembly.instantiate(module, {wasi_snapshot_preview1:wasi.wasiImport});
+    const instance = await WebAssembly.instantiate(wasmModule, {wasi_snapshot_preview1:wasi.wasiImport});
     self.postMessage({started:true});
     const status = wasi.start(instance as Parameters<typeof wasi.start>[0]);
     const decode = (bytes:number[]) => new TextDecoder().decode(Uint8Array.from(bytes));

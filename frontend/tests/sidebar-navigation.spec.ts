@@ -16,14 +16,17 @@ test("cached auth state hydrates without Sidebar, TopNavbar, or Practice markup 
 
   const accountMenu = page.getByRole("button", { name: "User account menu" });
   await expect(accountMenu).toContainText(testStudent.full_name);
+  await accountMenu.click();
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.screenshot({ path: "test-results/qubira-profile-footer-menu.png", fullPage: false });
   await page.goto("/practice/coding");
   await expect(page.getByRole("link", { name: "Go to your Qubira dashboard" }).first())
     .toHaveAttribute("href", "/dashboard");
   await page.goto("/practice");
-  await expect(page.getByRole("heading", {
-    name: new RegExp(`^(Good morning|Good afternoon|Good evening), ${testStudent.full_name.split(" ")[0]}!$`),
-  })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Qubira Learn" })).toBeVisible();
   expect(consoleErrors).toEqual([]);
+});
+
 test("cached portal profile does not cause a coding workspace hydration mismatch", async ({ page }) => {
   const hydrationErrors: string[] = [];
   page.on("console", (message) => {
@@ -88,6 +91,8 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
   await authenticateStudent(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/dashboard");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.screenshot({ path: "test-results/qubira-navigation-mobile-topbar.png", fullPage: false });
 
   const menuButton = page.getByRole("button", { name: "Open navigation menu" });
   const drawer = page.getByRole("dialog", { name: "Navigation menu" });
@@ -99,21 +104,22 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await expect(drawer).toBeVisible();
-  await page.getByRole("button", { name: "Close navigation menu" }).nth(1).click();
+  await drawer.getByRole("button", { name: "Close navigation menu" }).click();
   await expect(drawer).toHaveCount(0);
 
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await drawer.getByRole("button", { name: "Expand Learn submenu" }).click();
-  await expect(drawer.getByRole("link", { name: "Daily Challenge" })).toBeVisible();
   await drawer.getByRole("link", { name: "Learn", exact: true }).click();
   await page.waitForURL(/\/practice$/);
   await expect(drawer).toHaveCount(0);
 
   await page.setViewportSize({ width: 1440, height: 900 });
   const sidebar = page.getByRole("navigation", { name: "Main Navigation" });
-  await expect(sidebar.getByRole("link", { name: "Coding Practice" })).toHaveAttribute("aria-current", "page");
+  await expect(sidebar.getByRole("link", { name: "Learn", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
+  await page.screenshot({ path: "test-results/qubira-navigation-desktop-expanded.png", fullPage: false });
   await page.getByRole("button", { name: /Collapse sidebar/ }).click();
   await expect(page.getByRole("button", { name: /Expand sidebar/ })).toBeVisible();
+  await page.screenshot({ path: "test-results/qubira-navigation-desktop-collapsed.png", fullPage: false });
   await sidebar.getByRole("link", { name: "AI Coach" }).focus();
   await expect(page.getByRole("tooltip")).toContainText("AI Coach");
   await page.getByRole("button", { name: /Expand sidebar/ }).click();

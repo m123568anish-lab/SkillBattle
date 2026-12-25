@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import Link from "next/link";
-import { ArrowUp, Check, ExternalLink, HelpCircle, Laptop, Mail, Moon, Sun, X } from "lucide-react";
+import { ArrowUp, Check, Laptop, Moon, Sun, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import api from "@/services/api";
 import { useAuthStore } from "@/store/authStore";
@@ -185,29 +184,6 @@ export function CookieConsent() {
   return null;
 }
 
-function SupportControl() {
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !open) return;
-      setOpen(false);
-      triggerRef.current?.focus();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [open]);
-
-  return <>
-    {open && <section id="support-options" role="dialog" aria-label="Support options" className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] left-4 z-40 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-4 text-[var(--text-primary)] shadow-2xl lg:bottom-20">
-      <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">Need a hand?</p><p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">Browse guidance first, or email support when you need help with your account.</p></div><button type="button" onClick={() => setOpen(false)} aria-label="Close support options" className="rounded-lg p-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"><X size={16} /></button></div>
-      <div className="mt-4 grid gap-2"><Link href="/support" onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between rounded-lg bg-[var(--accent)] px-3 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">Open support center <ExternalLink size={16} aria-hidden="true" /></Link><a href="mailto:support@qubira.io?subject=Qubira%20support" className="flex min-h-11 items-center justify-between rounded-lg border border-[var(--border-default)] px-3 text-sm font-semibold transition hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">Email support <Mail size={16} aria-hidden="true" /></a></div>
-    </section>}
-    <button ref={triggerRef} type="button" onClick={() => setOpen((current) => !current)} aria-expanded={open} aria-controls="support-options" aria-label={open ? "Close support options" : "Open support options"} className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-4 z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-elevated)] text-[var(--accent-strong)] shadow-xl transition hover:bg-[var(--surface-subtle)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:inline-flex lg:bottom-6">{open ? <X size={18} aria-hidden="true" /> : <HelpCircle size={18} aria-hidden="true" />}</button>
-  </>;
-}
-
 export function PageEnhancements() {
   const [showTop, setShowTop] = useState(false); const [progress, setProgress] = useState(0); const [longPage, setLongPage] = useState(false);
   useEffect(() => {
@@ -215,5 +191,5 @@ export function PageEnhancements() {
     const utm = new URLSearchParams(window.location.search); const kept = [...utm.entries()].filter(([key]) => key.startsWith("utm_") || key === "ref").filter(([, value]) => value.length <= 120); if (kept.length) sessionStorage.setItem("skillbattle-attribution", JSON.stringify(Object.fromEntries(kept)));
     update(); window.addEventListener("scroll", update, { passive: true }); window.addEventListener("resize", update); const handleVis = () => { if (document.hidden) document.body.classList.add("tab-hidden"); else document.body.classList.remove("tab-hidden"); }; document.addEventListener("visibilitychange", handleVis); return () => { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); document.removeEventListener("visibilitychange", handleVis); };
   }, []);
-  return <>{longPage && <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[80] h-0.5 bg-transparent"><div className="h-full bg-cyan-400 transition-[width] duration-100" style={{ width: `${progress}%` }}/></div>}{showTop && <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} className="fixed bottom-24 right-4 z-40 rounded-full border border-white/15 bg-slate-900 p-3 text-cyan-300 shadow-xl transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:bottom-6"><ArrowUp size={18}/></button>}<SupportControl /></>;
+  return <>{longPage && <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[80] h-0.5 bg-transparent"><div className="h-full bg-cyan-400 transition-[width] duration-100" style={{ width: `${progress}%` }}/></div>}{showTop && <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} className="fixed bottom-24 right-4 z-40 rounded-full border border-white/15 bg-slate-900 p-3 text-cyan-300 shadow-xl transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:bottom-6"><ArrowUp size={18}/></button>}</>;
 }

@@ -217,11 +217,11 @@ export default function ProfileForm() {
         className="relative overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] shadow-2xl transition-all"
       >
         {/* Background Geometric Cover Graphic */}
-        <div className="relative h-44 w-full overflow-hidden bg-[linear-gradient(135deg,#0d1117_0%,#161b22_50%,#090d12_100%)] sm:h-52">
+        <div className="relative h-44 w-full overflow-hidden bg-[linear-gradient(135deg,var(--surface-card)_0%,var(--surface-elevated)_55%,var(--surface-canvas)_100%)] sm:h-52">
           {/* Subtle grid pattern & glow */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(#D8FF3E_1px,transparent_1px)] [background-size:24px_24px] opacity-15"
+            className="absolute inset-0 bg-[radial-gradient(var(--accent)_1px,transparent_1px)] [background-size:24px_24px] opacity-10"
           />
           <div
             aria-hidden="true"
@@ -277,7 +277,7 @@ export default function ProfileForm() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="grid h-full w-full place-items-center bg-[linear-gradient(135deg,rgba(216,255,62,0.15)_0%,rgba(16,16,16,1)_100%)] font-mono text-3xl font-black text-[var(--accent-strong)]">
+                  <div className="grid h-full w-full place-items-center bg-[var(--surface-elevated)] font-mono text-3xl font-black text-[var(--accent-strong)]">
                     {initials}
                   </div>
                 )}
