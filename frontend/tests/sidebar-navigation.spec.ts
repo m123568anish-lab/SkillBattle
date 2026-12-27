@@ -16,6 +16,11 @@ test("cached auth state hydrates without Sidebar, TopNavbar, or Practice markup 
 
   const accountMenu = page.getByRole("complementary").getByRole("link", { name: "View profile" });
   await expect(accountMenu).toContainText(testStudent.full_name);
+  const support = page.getByRole("button", {name:"Open support options"});
+  await expect(support).toBeVisible();
+  const buttonBox = await support.boundingBox();
+  const profileBox = await accountMenu.boundingBox();
+  expect(buttonBox!.x).toBeGreaterThan(profileBox!.x + profileBox!.width);
   await page.goto("/practice/coding");
   await expect(page.getByRole("link", { name: "Go to your Qubira dashboard" }).first())
     .toHaveAttribute("href", "/dashboard");
