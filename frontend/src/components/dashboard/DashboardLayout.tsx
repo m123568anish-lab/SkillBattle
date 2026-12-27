@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, Suspense } from "react";
 import Sidebar from "./Sidebar";
 import TopNavbar from "./TopNavbar";
 import { motion, AnimatePresence } from "framer-motion";
-import { getMobileNavigation, getUserPortalKind } from "@/data/dashboard";
+import { currentDestination, getMobileNavigation, getUserPortalKind } from "@/data/dashboard";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
@@ -32,6 +32,13 @@ function DashboardLayoutInner({ children }: Props) {
   useEffect(() => {
     setMobileDrawerOpen(false);
   }, [pathname, searchParams]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMobileDrawerOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   // Lock body scroll when mobile drawer is open
   useEffect(() => {
@@ -101,39 +108,8 @@ function DashboardLayoutInner({ children }: Props) {
     };
   }, []);
 
-  const isActive = (href?: string) => {
-    if (!href) return false;
-    const [targetPath, query = ""] = href.split("?");
-    const normalizedPath = pathname || "/";
-
-    if (
-      targetPath === "/dashboard" ||
-      targetPath === "/college/dashboard" ||
-      targetPath === "/company/dashboard" ||
-      targetPath === "/admin"
-    ) {
-      if (query) {
-        if (normalizedPath !== targetPath) return false;
-        const targetParams = new URLSearchParams(query);
-        return Array.from(targetParams.entries()).every(
-          ([key, val]) => searchParams.get(key) === val
-        );
-      }
-      if (searchParams.get("view") || searchParams.get("tab")) return false;
-      return normalizedPath === targetPath;
-    }
-
-    if (query) {
-      if (normalizedPath !== targetPath) return false;
-      const targetParams = new URLSearchParams(query);
-      return Array.from(targetParams.entries()).every(
-        ([key, val]) => searchParams.get(key) === val
-      );
-    }
-
-    return normalizedPath === targetPath || normalizedPath.startsWith(`${targetPath}/`);
-  };
-
+  const activeTab = currentDestination(mobileNavigation, pathname, searchParams);
+  
   const hideDock = textEntryFocused || (portal === "student" && (
     (pathname === "/tasks" && searchParams.has("problem")) ||
     pathname === "/battle/company-speedrun" ||
@@ -213,7 +189,7 @@ function DashboardLayoutInner({ children }: Props) {
         >
           <div className="mx-auto flex h-14 max-w-[32rem] items-center justify-around gap-0.5">
             {mobileNavigation.map((tab) => {
-              const active = isActive(tab.href);
+              const active = tab === activeTab;
               if (!tab.available || !tab.href) {
                 return (
                   <button
@@ -242,7 +218,7 @@ function DashboardLayoutInner({ children }: Props) {
                   {active && (
                     <motion.span
                       layoutId="mobile-dock-active"
-                      className="absolute inset-0 rounded-full bg-white/10 pointer-events-none"
+                      className="absolute inset-0 rounded-full pointer-events-none" style={{backgroundColor: "rgba(255,255,255,0.08)"}}
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 320 }}
                     />
                   )}

@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { getDashboardPath } from "@/lib/auth-routing";
+import { Menu } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import NotificationMenu from "./NotificationMenu";
 import ActivityMenu from "./ActivityMenu";
 import ProfileMenu from "./ProfileMenu";
 import { useAuthStore } from "@/store/authStore";
-import { getDashboardPath } from "@/lib/auth-routing";
+import { getUserPortalKind, getPortalCategories, currentDestination } from "@/data/dashboard";
 import { ThemeToggle } from "@/components/common/ExperienceEnhancements";
-import QubiraLogo, { QubiraIcon } from "@/components/brand/QubiraLogo";
+
 import { MOTION_DURATIONS, MOTION_EASINGS } from "@/lib/motion";
 
 const pageTitles: Record<string, string> = {
@@ -55,13 +57,16 @@ export default function TopNavbar({
   const user = useAuthStore((s) => s.user);
   const shouldReduceMotion = useReducedMotion();
   const [hasHydrated, setHasHydrated] = useState(false);
-  const pageLabel = getPageTitle(pathname);
+  const search = useSearchParams();
+  const portal = getUserPortalKind(hasHydrated ? user : null, pathname);
+  const current = currentDestination(getPortalCategories(portal).flatMap(c => c.items), pathname, search);
+  const useMenuTitle = current?.href?.includes("?") || (current?.href === pathname && !pageTitles[pathname]);
+  const pageLabel = useMenuTitle && current ? current.title : getPageTitle(pathname);
+  const context = {student:"Student", company:"Recruitment", college:"Campus", admin:"Administration"}[portal];
 
   useEffect(() => {
     setHasHydrated(true);
   }, []);
-
-  const logoHref = hasHydrated && user ? getDashboardPath(user) ?? "/support" : "/login";
 
   return (
     <motion.header
@@ -69,9 +74,9 @@ export default function TopNavbar({
       initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: MOTION_DURATIONS.fast * 1.5, ease: MOTION_EASINGS.command }}
-      className="sticky top-0 z-40 grid h-[calc(4rem+env(safe-area-inset-top))] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-[var(--border-default)] bg-[var(--surface-topbar)]/95 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors duration-200 sm:h-[4.5rem] sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-4 sm:pt-0"
+      className="sticky top-0 z-40 -mx-4 flex min-h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--surface-topbar)]/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10"
     >
-      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         {onToggleMobileNav ? (
           <button
             type="button"
@@ -81,44 +86,28 @@ export default function TopNavbar({
             aria-controls="mobile-navigation-drawer"
             data-mobile-menu-trigger
             title={mobileNavExpanded ? "Close navigation menu" : "Open navigation menu"}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] max-[359px]:h-9 max-[359px]:w-9 sm:hidden ${
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] lg:hidden ${
               mobileNavExpanded
                 ? "border-[var(--accent)]/50 bg-[var(--accent)]/10 text-[var(--accent-strong)]"
                 : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50 hover:text-[var(--text-primary)]"
             }`}
           >
-            <QubiraIcon size={27} />
+            <Menu size={22} aria-hidden="true" />
           </button>
         ) : null}
-        <Link
-          href={logoHref}
-          aria-label="Go to your Qubira dashboard"
-          title="Dashboard"
-          className="inline-flex min-w-0 shrink-0 items-center rounded-lg px-1 py-1 text-left transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] sm:hidden"
-        >
-          <span className="text-sm font-black tracking-[0.12em] text-[var(--text-primary)]">QUBIRA</span>
-        </Link>
-        <Link
-          href={logoHref}
-          aria-label="Go to your Qubira dashboard"
-          title="Dashboard"
-          className="hidden min-w-0 shrink-0 items-center rounded-lg px-1 py-1 text-left transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] sm:inline-flex"
-        >
-          <QubiraLogo variant="full" size="sm" />
-        </Link>
+        <div className="relative flex min-h-11 min-w-0 flex-col justify-center">
+          <Link className="absolute inset-0 rounded-md focus-visible:ring-2 focus-visible:ring-[var(--accent)] lg:hidden" aria-label="Go to your Qubira dashboard" href={hasHydrated && user ? getDashboardPath(user) ?? "/support" : "/login"} />
+          <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+            <span className="lg:hidden">Qubira</span><span className="hidden lg:inline">{context}</span>
+          </span>
+          <p data-current-page title={pageLabel} className="truncate text-sm font-bold leading-5 text-[var(--text-primary)] sm:text-base">{pageLabel}</p>
+        </div>
       </div>
-
-        <div className="hidden min-w-0 border-l border-[var(--border-default)] pl-5 sm:block">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Workspace</p>
-          <p data-current-page className="mt-0.5 truncate text-sm font-semibold text-[var(--text-primary)]">{pageLabel}</p>
-        </div>
-      <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-4">
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <ThemeToggle />
-          <span className="hidden sm:block"><ActivityMenu /></span>
-          <NotificationMenu />
-          <ProfileMenu />
-        </div>
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <ThemeToggle />
+        <span className="hidden sm:block"><ActivityMenu /></span>
+        <NotificationMenu />
+        <span className="flex sm:ml-1 sm:border-l sm:border-[var(--border-default)] sm:pl-3"><ProfileMenu /></span>
       </div>
     </motion.header>
   );

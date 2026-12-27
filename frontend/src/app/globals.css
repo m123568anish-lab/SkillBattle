@@ -810,3 +810,11 @@ select {
     #student-Today { grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); }
   }
 }
+
+/* Leave the sidebar profile accessible in both rail widths. */
+@media (min-width: 1024px) {
+  body:has(.q-shell) :is([aria-controls="support-options"], #support-options) {
+    left: auto;
+    right: 1rem;
+  }
+}

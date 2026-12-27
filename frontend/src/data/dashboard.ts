@@ -163,7 +163,7 @@ export function getMobileNavigation(portal: PortalKind): PortalNavItem[] {
     return [
       { title: "Home", href: "/admin", icon: Home, category: "mobile", available: true },
       { title: "Users", href: "/admin?tab=users", icon: Users, category: "mobile", available: true },
-      { title: "Organizations", href: "/admin?tab=organizations", icon: Building2, category: "mobile", available: true },
+      { title: "Verification", href: "/admin?tab=verification", icon: ShieldCheck, category: "mobile", available: true },
       { title: "Security", href: "/admin?tab=security", icon: ShieldCheck, category: "mobile", available: true },
       { title: "More", icon: Layers3, category: "mobile", available: true },
     ];
@@ -182,7 +182,7 @@ export function getMobileNavigation(portal: PortalKind): PortalNavItem[] {
 export const sidebarCategories: SidebarCategory[] = [
   {
     id: "main",
-    label: "Main",
+    label: "Preparation",
     items: [
       { title: "Overview", href: "/dashboard", icon: Home, category: "main" },
       { title: "Placement Studio", href: "/placement-studio", icon: BriefcaseBusiness, category: "main" },
@@ -194,8 +194,7 @@ export const sidebarCategories: SidebarCategory[] = [
         { title: "Rankings", href: "/leaderboard", icon: Trophy, category: "main" },
         { title: "Battle History", href: "/battle/history", icon: Activity, category: "main" },
       ] },
-      { title: "Practice", href: "/practice/coding", icon: Code2, category: "main", children: [
-        { title: "Coding Practice", href: "/practice/coding", icon: Code2, category: "main" },
+      { title: "Coding Practice", href: "/practice/coding", icon: Code2, category: "main", children: [
         { title: "Skill Assessment", href: "/assessments", icon: ClipboardCheck, category: "main" },
         { title: "Saved Items", href: "/practice/saved", icon: Bookmark, category: "main" },
       ] },
@@ -206,39 +205,38 @@ export const sidebarCategories: SidebarCategory[] = [
     id: "career",
     label: "Growth",
     items: [
-      { title: "Career Hub", href: "/career/roadmap", icon: BriefcaseBusiness, category: "career", children: [
-        { title: "AI Roadmap", href: "/career/roadmap", icon: Map, category: "career" },
+      { title: "Friends", href: "/friends", icon: Users, category: "career" },
+      { title: "AI Roadmap", href: "/career/roadmap", icon: Map, category: "career", children: [
         { title: "Opportunities", href: "/opportunities", icon: BriefcaseBusiness, category: "career" },
       ] },
       { title: "My Progress", href: "/practice/progress", icon: BarChart3, category: "career", children: [
         { title: "Analytics", href: "/analytics", icon: BarChart3, category: "career" },
         { title: "Achievements", href: "/achievements", icon: Medal, category: "career" },
       ] },
-      { title: "More", href: "/friends", icon: HelpCircle, category: "career", children: [
-        { title: "Friends", href: "/friends", icon: Users, category: "career" },
-        { title: "Learning Campaign", href: "/campaign", icon: Trophy, category: "career" },
-        { title: "Daily Challenge", href: "/challenge", icon: Flame, category: "career" },
-        { title: "Battle History", href: "/battle/history", icon: Activity, category: "career" },
-      ] },
     ],
   },
   {
     id: "account",
-    label: "Account",
+    label: "Preferences",
     items: [
       { title: "Settings", href: "/settings", icon: Settings, category: "account" },
       { title: "Help & Support", href: "/support", icon: HelpCircle, category: "account" },
     ],
   },
-  {
-    id: "account-profile",
-    label: "Account",
-    items: [
-      { title: "Profile", href: "/profile", icon: User, category: "account" },
-      { title: "Settings", href: "/settings", icon: Settings, category: "account" },
-      { title: "Support", href: "/support", icon: HelpCircle, category: "account" },
-    ],
-  },
 ];
 
 export const sidebarItems: SidebarItem[] = sidebarCategories.flatMap((cat) => cat.items);
+
+// Prefer a specific destination over its parent for nested paths and query views.
+export function currentDestination(items: PortalNavItem[], pathname: string, search: Pick<URLSearchParams,"get">) {
+  const links = items.flatMap(item => [item, ...(item.children ?? [])]);
+  return links.filter(({href}) => {
+    if (!href) return false;
+    const [path, query] = href.split("?");
+    if (pathname !== path && !pathname.startsWith(path + "/")) return false;
+    if (!query && ["/company/dashboard","/college/dashboard","/admin"].includes(path)) {
+      return (search.get("view") || search.get("tab") || "overview") === "overview";
+    }
+    return Array.from(new URLSearchParams(query)).every(([key,value])=>search.get(key)===value);
+  }).sort((a,b)=>(b.href?.length ?? 0)-(a.href?.length ?? 0))[0];
+}
