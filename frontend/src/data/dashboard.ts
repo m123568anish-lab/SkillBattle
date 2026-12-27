@@ -163,7 +163,7 @@ export function getMobileNavigation(portal: PortalKind): PortalNavItem[] {
     return [
       { title: "Home", href: "/admin", icon: Home, category: "mobile", available: true },
       { title: "Users", href: "/admin?tab=users", icon: Users, category: "mobile", available: true },
-      { title: "Organizations", href: "/admin?tab=organizations", icon: Building2, category: "mobile", available: true },
+      { title: "Verification", href: "/admin?tab=verification", icon: ShieldCheck, category: "mobile", available: true },
       { title: "Security", href: "/admin?tab=security", icon: ShieldCheck, category: "mobile", available: true },
       { title: "More", icon: Layers3, category: "mobile", available: true },
     ];

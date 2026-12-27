@@ -71,6 +71,18 @@ export default function NeonRegisterForm() {
         </p>
       </div>
 
+      <label className="mb-4 block text-sm">Register as
+        <select className="mt-2 block w-full rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] p-3" value={accountType || ""} disabled={isPending} onChange={event => {
+          const params = new URLSearchParams(searchParams.toString());
+          params.set("account_type", event.target.value);
+          router.replace("/register?" + params.toString(), { scroll: false });
+        }}>
+          <option disabled value="">Choose account type</option>
+          <option value="STUDENT">Student</option>
+          <option value="COLLEGE">College</option>
+          <option value="COMPANY">Company</option>
+        </select>
+      </label>
       {/* Social Registration */}
       <SocialLogin mode="register" accountType={accountType} className="mb-6" />
       {accountType ? (

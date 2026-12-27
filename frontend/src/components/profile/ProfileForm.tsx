@@ -69,6 +69,7 @@ export default function ProfileForm() {
   const [skillProgress, setSkillProgress] = useState<SkillProgress[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -105,6 +106,7 @@ export default function ProfileForm() {
             email: data.email || authUser?.email || "",
             avatar: data.avatar || (authUser as any)?.avatar_url || "",
           };
+          setLoaded(true);
           setProfile(nextProfile);
           setSavedProfile(nextProfile);
 
@@ -121,7 +123,8 @@ export default function ProfileForm() {
         }
       } catch (err: any) {
         if (active)
-          setError(err?.response?.data?.detail || "Unable to load profile data.");
+          setLoaded(false); 
+        if (active) setError(err?.response?.data?.detail || "Unable to load profile data.");
       } finally {
         if (active) setLoading(false);
       }
@@ -189,6 +192,7 @@ export default function ProfileForm() {
     );
   }
 
+  if (!loaded) return <div role="alert" className="p-6">Profile unavailable. Your changes are protected. <button className="underline" onClick={() => window.location.reload()}>Retry</button></div>;
   const displayName = profile.full_name || authUser?.full_name || "Your profile";
   const username = profile.username || authUser?.username ? `@${profile.username || authUser?.username}` : profile.email || authUser?.email;
   const initials =

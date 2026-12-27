@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
               </p>
             </div>
 
-            <form onSubmit={submit} className="space-y-4" noValidate>
+            <form onSubmit={submit} className="space-y-4">
               <div>
                 <label
                   htmlFor="reset-email"

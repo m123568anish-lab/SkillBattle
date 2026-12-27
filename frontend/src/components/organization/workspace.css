@@ -1,0 +1,180 @@
+.orgSpace {
+  --brand: #2555c9;
+  --ink: #13295f;
+  --glow: #769bff;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.orgSpace.college {
+  --brand: #007467;
+  --ink: #073f44;
+  --glow: #3ddbb0;
+}
+.orgBanner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 24px;
+  background: linear-gradient(112deg, var(--ink) 25%, var(--brand));
+  color: white;
+}
+.orgBanner:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -90px;
+  top: -135px;
+  width: 460px;
+  height: 460px;
+  border-radius: 36%;
+  transform: rotate(35deg);
+  background: repeating-radial-gradient(
+    closest-side,
+    var(--glow) 0 2px,
+    transparent 3px 18px
+  );
+  opacity: 0.36;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.orgBanner > div:first-child {
+  font: 700 11px/1.6 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.orgBanner h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.14;
+  margin: 12px 0 8px;
+  color: white !important;
+}
+.orgBanner p {
+  font-size: 15px;
+  max-width: 52ch;
+  margin-bottom: 22px;
+  color: white !important;
+}
+.orgSpace .orgBanner a {
+  background: transparent !important;
+  border: 1px solid #ffffff99 !important;
+  color: white !important;
+  min-height: 44px;
+}
+.orgSpace .orgBanner a:first-child,
+.orgSpace .orgBanner a:hover {
+  background: white !important;
+  color: var(--ink) !important;
+}
+.orgHeader nav,
+.orgFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 18px;
+}
+.orgHeader nav a,
+.orgFilters button {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+  text-align: center;
+  flex: auto;
+  padding: 12px;
+  border-radius: 12px;
+}
+.orgHeader nav a:hover,
+.orgFilters button:hover {
+  background: color-mix(in srgb, var(--glow) 18%, transparent);
+}
+.orgHeader nav a[aria-current] {
+  background: var(--brand);
+  color: white;
+}
+.orgSpace section,
+.orgSpace article {
+  border-color: var(--border-default);
+  background: var(--surface-card);
+  border-radius: 20px;
+  min-width: 0;
+}
+.orgSpace section:has(h2) {
+  border-top: 4px solid var(--brand);
+  box-shadow: 0 6px 24px #00000008;
+}
+.orgSpace h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.orgFilters {
+  margin: 0 0 16px;
+  padding: 10px;
+  font-size: 13px;
+}
+.orgFilters :is(input, select) {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+  flex: 1 1 130px;
+  height: 44px;
+}
+.orgFilters input {
+  flex-basis: 220px;
+}
+.orgSpace :focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 2px;
+}
+.orgSpace form button[type="submit"] {
+  background: var(--brand);
+  color: white;
+  min-height: 44px;
+}
+.orgSpace table {
+  min-width: 0;
+}
+.orgSpace td {
+  vertical-align: top;
+}
+@media (max-width: 900px) {
+  .orgSpace table,
+  .orgSpace tbody,
+  .orgSpace tr,
+  .orgSpace td {
+    display: block;
+  }
+  .orgSpace thead {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .orgSpace tr {
+    padding: 12px 0;
+  }
+  .orgSpace td {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    gap: 10px;
+    padding: 5px 0;
+  }
+  .orgSpace td:before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+  .orgHeader nav a {
+    flex-basis: 29%;
+    padding: 12px 4px;
+    font-size: 12px;
+  }
+}

@@ -25,7 +25,7 @@ const audiences = [
     heading: "Build proof, not just plans.",
     text: "Practice technical skills, prepare for interviews, and show what you can do through real work.",
     href: "/register?account_type=STUDENT",
-    link: "Explore the student experience",
+    link: "Register as a student",
     icon: GraduationCap,
   },
   {
@@ -35,7 +35,7 @@ const audiences = [
     heading: "Bring progress into focus.",
     text: "Coordinate learning and assessments with a clearer view of student readiness.",
     href: "/register?account_type=COLLEGE",
-    link: "Explore the campus workspace",
+    link: "Register a college",
     icon: Building2,
   },
   {
@@ -45,7 +45,7 @@ const audiences = [
     heading: "Meet skills with evidence.",
     text: "Discover candidates and run structured evaluations through a workspace built for hiring teams.",
     href: "/register?account_type=COMPANY",
-    link: "Explore the hiring workspace",
+    link: "Register a company",
     icon: BriefcaseBusiness,
   },
 ];
@@ -195,7 +195,7 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-strong)]">One journey, clear stages</p>
             <h2 className="mt-4 max-w-md text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl">Learn by doing. Grow by showing.</h2>
           </div>
-          <div className="grid gap-0 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             {experiences.map((item, index) => (
               <div key={item.number} className={`py-5 sm:px-5 sm:py-1 ${index ? "border-t border-[var(--border-default)] sm:border-l sm:border-t-0" : ""}`}>
                 <span className="text-xs font-bold text-[var(--text-muted)]">{item.number}</span>
@@ -217,7 +217,7 @@ export default function Home() {
         </div>
         <div className="grid border-y border-[var(--border-default)] lg:grid-cols-3">
           {audiences.map(({ id, number, title, heading, text, href, link, icon: Icon }, index) => (
-            <article id={id} key={id} className={`flex min-h-72 flex-col py-7 sm:py-8 lg:px-7 ${index ? "border-t border-[var(--border-default)] lg:border-l lg:border-t-0" : "lg:pl-0"} ${index < audiences.length - 1 ? "lg:border-r" : ""}`}>
+            <article id={id} key={id} className={`scroll-mt-24 target:ring-2 target:ring-inset target:ring-[var(--accent)] flex min-h-72 flex-col py-7 sm:py-8 lg:px-7 ${index ? "border-t border-[var(--border-default)] lg:border-l lg:border-t-0" : "lg:pl-0"} ${index < audiences.length - 1 ? "lg:border-r" : ""}`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-[0.15em] text-[var(--text-muted)]">{number} / {title}</span>
                 <Icon className="h-5 w-5 text-[var(--accent-strong)]" aria-hidden="true" />

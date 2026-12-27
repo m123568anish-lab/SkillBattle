@@ -1,11 +1,12 @@
 "use client";
 
-import Editor from "@monaco-editor/react";
+import Editor, { loader } from "@monaco-editor/react";
 import { Maximize2, Minimize2, Play, RefreshCw, Send, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import api from "@/lib/api";
 import { useTheme } from "@/components/common/ThemeProvider";
 
+loader.config({ paths: { vs: "/qubira-editor/vs" } });
 type Language = "python" | "cpp" | "java" | "javascript";
 type Question = {
   id: number;

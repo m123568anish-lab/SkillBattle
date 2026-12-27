@@ -77,3 +77,4 @@ certificates
 !.env.*.example
 
 /public/qubira-python/
+/public/qubira-editor/

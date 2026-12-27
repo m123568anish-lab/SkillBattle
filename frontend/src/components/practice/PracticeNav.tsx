@@ -60,7 +60,7 @@ export function PracticeNav() {
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.08] pb-3 gap-3">
       <nav
         aria-label="Qubira Learn Tabs"
-        className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none py-1 min-w-max"
+        className="flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none py-1 min-w-0 max-w-full"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;

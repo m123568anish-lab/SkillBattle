@@ -26,7 +26,7 @@ export default function OTPForm() {
 
   // Focus first input on mount
   useEffect(() => {
-    inputRefs.current[0]?.focus();
+    if (document.activeElement === document.body) inputRefs.current[0]?.focus();
   }, []);
 
   // Countdown Timer

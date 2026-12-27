@@ -8,11 +8,14 @@ export default function BattleSettingsForm() {
     xp_multiplier: 1.0,
     allow_custom_battles: true,
   });
+  const [state, setState] = useState<"pending" | "ready" | "failed">("pending");
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    adminService.getSettings().then(setSettings).catch(() => {});
+    let active = true;
+    adminService.getSettings().then(data => { if (active) { setSettings(data); setState("ready"); } }).catch(() => { if (active) setState("failed"); });
+    return () => { active = false; };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -29,6 +32,8 @@ export default function BattleSettingsForm() {
     }
   };
 
+  if (state === "pending") return <p role="status">Loading settings…</p>;
+  if (state === "failed") return <p role="alert">Unable to load settings. <button onClick={() => window.location.reload()}>Retry</button></p>;
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6 backdrop-blur-xl shadow-2xl">
       <h3 className="mb-4 text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400 flex items-center gap-2">
