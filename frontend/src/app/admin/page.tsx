@@ -29,7 +29,8 @@ const copy: Record<string, { title: string; description: string }> = {
 
 function AdminPageContent() {
   const params = useSearchParams();
-  const tab = params.get("tab") || "overview";
+  const requested = params.get("tab") || "overview";
+  const tab = Object.hasOwn(copy, requested) ? requested : "overview";
   const active = copy[tab] || copy.overview;
 
   return <div className="mx-auto max-w-[1600px] space-y-8">

@@ -342,7 +342,7 @@ function CollegeDashboardPageContent() {
           <>
             {(view === "overview" || view === "analytics") && (
               <>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="orgMetrics grid gap-3 grid-cols-2 xl:grid-cols-4">
                   <Metric
                     label="Total students"
                     value={dashboard.total_students}

@@ -40,7 +40,7 @@ export default function BattleSettingsForm() {
         ⚙️ Global Battle Settings
       </h3>
       {msg && (
-        <div className="mb-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30 p-3 text-sm text-emerald-300">
+        <div role={msg.startsWith("Failed") ? "alert" : "status"} className={`mb-4 rounded-xl border p-3 text-sm ${msg.startsWith("Failed") ? "border-rose-500/40 bg-rose-500/10" : "border-emerald-500/30 bg-emerald-500/20"}`}>
           {msg}
         </div>
       )}

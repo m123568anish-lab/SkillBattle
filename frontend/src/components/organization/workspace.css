@@ -178,3 +178,16 @@
     font-size: 12px;
   }
 }
+
+@media (max-width: 540px) {
+  .orgMetrics section {
+    padding: 12px;
+  }
+  .orgMetrics section svg {
+    display: none;
+  }
+  .orgMetrics section p:first-child {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}

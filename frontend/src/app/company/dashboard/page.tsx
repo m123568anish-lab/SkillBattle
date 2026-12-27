@@ -374,7 +374,7 @@ function CompanyDashboardPageContent() {
           <div className="flex flex-wrap gap-2">
             <a
               className={buttonClass}
-              href="/company/dashboard?view=jobs&action=create"
+              href="/company/dashboard?view=jobs&action=create#job-title"
             >
               Create job <ArrowRight size={15} />
             </a>
@@ -442,7 +442,7 @@ function CompanyDashboardPageContent() {
                     {dashboard.company.status}
                   </span>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="orgMetrics grid gap-3 grid-cols-2 xl:grid-cols-4">
                   <Metric
                     label="Active jobs"
                     value={dashboard.active_jobs}
@@ -648,7 +648,10 @@ function CompanyDashboardPageContent() {
                             {interview.candidate_name} · {interview.job_title}
                           </p>
                           <p className="mt-1 text-xs text-slate-400">
-                            {new Date(interview.scheduled_at).toLocaleString()}{" "}
+                            {new Date(interview.scheduled_at).toLocaleString(
+                              undefined,
+                              { dateStyle: "medium", timeStyle: "long" },
+                            )}{" "}
                             · {interview.duration_minutes} min ·{" "}
                             {interview.status}
                           </p>
@@ -727,7 +730,10 @@ function CompanyDashboardPageContent() {
                             </a>
                             <a
                               className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400/40"
-                              href="/company/dashboard?view=assessments"
+                              href={
+                                "/company/dashboard?view=assessments&job=" +
+                                job.id
+                              }
                             >
                               Assessment
                             </a>
@@ -736,16 +742,6 @@ function CompanyDashboardPageContent() {
                             {job.assessment_config_id
                               ? "Assessment configured"
                               : "Assessment needed"}{" "}
-                            ·{" "}
-                            <a
-                              className="underline"
-                              href={
-                                "/company/dashboard?view=candidates&job=" +
-                                job.id
-                              }
-                            >
-                              Review applicants
-                            </a>
                           </p>
                         </article>
                       ))}
@@ -790,6 +786,7 @@ function CompanyDashboardPageContent() {
                     </label>
                     <input
                       id="job-title"
+                      autoFocus={searchParams.get("action") === "create"}
                       name="title"
                       required
                       minLength={2}
@@ -1038,7 +1035,8 @@ function CompanyDashboardPageContent() {
                         </select>
                       </label>
                       <label className="text-xs text-slate-400">
-                        Date and time
+                        Date and time (
+                        {Intl.DateTimeFormat().resolvedOptions().timeZone})
                         <input
                           name="scheduled_at"
                           type="datetime-local"
@@ -1063,6 +1061,7 @@ function CompanyDashboardPageContent() {
                         Meeting link
                         <input
                           name="meeting_url"
+                          maxLength={500}
                           type="url"
                           className={`${inputClass} mt-2`}
                           placeholder="https://"
@@ -1072,6 +1071,7 @@ function CompanyDashboardPageContent() {
                         Interview notes
                         <input
                           name="notes"
+                          maxLength={2000}
                           className={`${inputClass} mt-2`}
                           placeholder="Interview focus or preparation notes"
                         />
@@ -1258,140 +1258,172 @@ function CompanyDashboardPageContent() {
                   </EmptyState>
                 ) : (
                   <div className="space-y-4">
-                    {jobs.map((job) => (
-                      <details
-                        key={job.id}
-                        className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
-                      >
-                        <summary className="cursor-pointer list-none font-medium text-white">
-                          {job.title}
-                          <span className="ml-2 text-xs text-slate-400">
-                            {job.assessment_config_id
-                              ? "Assessment configured"
-                              : "Configure assessment"}
-                          </span>
-                        </summary>
-                        {job.assessment_config_id ? (
-                          <p className="mt-3 text-sm text-emerald-200">
-                            Assessment is connected to this job.
-                          </p>
-                        ) : (
-                          <form
-                            className="mt-4 grid gap-3 md:grid-cols-2"
-                            onSubmit={(event) =>
-                              void submitAction(
-                                event,
-                                (form) =>
-                                  organizationDashboardService.createJobAssessment(
-                                    job.id,
-                                    {
-                                      title: String(form.get("title") || ""),
-                                      difficulty: String(
-                                        form.get("difficulty") || "medium",
-                                      ),
-                                      duration_minutes: Number(
-                                        form.get("duration") || 30,
-                                      ),
-                                      question_count: Number(
-                                        form.get("question_count") || 5,
-                                      ),
-                                      sections: [
-                                        {
-                                          title: String(
-                                            form.get("skill") || "Core skills",
-                                          ),
-                                          question_type: "mcq",
-                                          skill_category: String(
-                                            form.get("skill") || "Core skills",
-                                          ),
-                                          question_count: Number(
-                                            form.get("question_count") || 5,
-                                          ),
-                                          weight: 1,
-                                          duration_minutes: Number(
-                                            form.get("duration") || 30,
-                                          ),
-                                        },
-                                      ],
-                                    },
-                                  ),
-                                "Assessment created for job.",
-                              )
-                            }
-                          >
-                            <div>
-                              <label className="mb-2 block text-xs text-slate-400">
-                                Assessment title
-                              </label>
-                              <input
-                                name="title"
-                                required
-                                className={inputClass}
-                                defaultValue={`${job.title} assessment`}
-                              />
-                            </div>
-                            <div>
-                              <label className="mb-2 block text-xs text-slate-400">
-                                Skill category
-                              </label>
-                              <input
-                                name="skill"
-                                className={inputClass}
-                                defaultValue={
-                                  job.required_skills
-                                    .split(/[,;]/)[0]
-                                    ?.trim() || "Core skills"
-                                }
-                              />
-                            </div>
-                            <div>
-                              <label className="mb-2 block text-xs text-slate-400">
-                                Difficulty
-                              </label>
-                              <select name="difficulty" className={inputClass}>
-                                <option value="easy">Easy</option>
-                                <option value="medium">Medium</option>
-                                <option value="hard">Hard</option>
-                              </select>
-                            </div>
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <label className="mb-2 block text-xs text-slate-400">
-                                  Duration (min)
-                                </label>
-                                <input
-                                  name="duration"
-                                  type="number"
-                                  min="1"
-                                  max="180"
-                                  defaultValue="30"
-                                  className={inputClass}
-                                />
-                              </div>
-                              <div>
-                                <label className="mb-2 block text-xs text-slate-400">
-                                  Question count
-                                </label>
-                                <input
-                                  name="question_count"
-                                  type="number"
-                                  min="1"
-                                  max="50"
-                                  defaultValue="5"
-                                  className={inputClass}
-                                />
-                              </div>
-                            </div>
-                            <button
-                              className={`${buttonClass} md:col-span-2`}
-                              disabled={submitting}
+                    {[...jobs]
+                      .sort(
+                        (a, b) =>
+                          Number(String(b.id) === candidateJobId) -
+                          Number(String(a.id) === candidateJobId),
+                      )
+                      .map((job) => (
+                        <details
+                          open={String(job.id) === candidateJobId}
+                          key={job.id}
+                          className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                        >
+                          <summary className="cursor-pointer list-none font-medium text-white">
+                            {job.title}
+                            <span className="ml-2 text-xs text-slate-400">
+                              {job.assessment_config_id
+                                ? "Assessment configured"
+                                : "Configure assessment"}
+                            </span>
+                          </summary>
+                          {job.assessment_config_id ? (
+                            <p className="mt-3 text-sm text-emerald-200">
+                              Assessment is connected to this job.
+                            </p>
+                          ) : (
+                            <form
+                              className="mt-4 grid gap-3 md:grid-cols-2"
+                              onSubmit={(event) =>
+                                void submitAction(
+                                  event,
+                                  (form) =>
+                                    organizationDashboardService.createJobAssessment(
+                                      job.id,
+                                      {
+                                        title: String(form.get("title") || ""),
+                                        difficulty: String(
+                                          form.get("difficulty") || "medium",
+                                        ),
+                                        duration_minutes: Number(
+                                          form.get("duration") || 30,
+                                        ),
+                                        question_count: Number(
+                                          form.get("question_count") || 5,
+                                        ),
+                                        sections: [
+                                          {
+                                            title: String(
+                                              form.get("skill") ||
+                                                "Core skills",
+                                            ),
+                                            question_type: "mcq",
+                                            skill_category: String(
+                                              form.get("skill") ||
+                                                "Core skills",
+                                            ),
+                                            question_count: Number(
+                                              form.get("question_count") || 5,
+                                            ),
+                                            weight: 1,
+                                            duration_minutes: Number(
+                                              form.get("duration") || 30,
+                                            ),
+                                          },
+                                        ],
+                                      },
+                                    ),
+                                  "Assessment created for job.",
+                                )
+                              }
                             >
-                              {submitting ? "Creating…" : "Create assessment"}
-                            </button>
-                          </form>
-                        )}
-                      </details>
-                    ))}
+                              <div>
+                                <label
+                                  htmlFor={"job-title-" + job.id}
+                                  className="mb-2 block text-xs text-slate-400"
+                                >
+                                  Assessment title
+                                </label>
+                                <input
+                                  id={"job-title-" + job.id}
+                                  name="title"
+                                  required
+                                  className={inputClass}
+                                  defaultValue={`${job.title} assessment`}
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor={"job-skill-" + job.id}
+                                  className="mb-2 block text-xs text-slate-400"
+                                >
+                                  Skill category
+                                </label>
+                                <input
+                                  id={"job-skill-" + job.id}
+                                  name="skill"
+                                  className={inputClass}
+                                  defaultValue={
+                                    job.required_skills
+                                      .split(/[,;]/)[0]
+                                      ?.trim() || "Core skills"
+                                  }
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor={"job-difficulty-" + job.id}
+                                  className="mb-2 block text-xs text-slate-400"
+                                >
+                                  Difficulty
+                                </label>
+                                <select
+                                  id={"job-difficulty-" + job.id}
+                                  name="difficulty"
+                                  className={inputClass}
+                                >
+                                  <option value="easy">Easy</option>
+                                  <option value="medium">Medium</option>
+                                  <option value="hard">Hard</option>
+                                </select>
+                              </div>
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label
+                                    htmlFor={"job-duration-" + job.id}
+                                    className="mb-2 block text-xs text-slate-400"
+                                  >
+                                    Duration (min)
+                                  </label>
+                                  <input
+                                    id={"job-duration-" + job.id}
+                                    name="duration"
+                                    type="number"
+                                    min="1"
+                                    max="180"
+                                    defaultValue="30"
+                                    className={inputClass}
+                                  />
+                                </div>
+                                <div>
+                                  <label
+                                    htmlFor={"job-question_count-" + job.id}
+                                    className="mb-2 block text-xs text-slate-400"
+                                  >
+                                    Question count
+                                  </label>
+                                  <input
+                                    id={"job-question_count-" + job.id}
+                                    name="question_count"
+                                    type="number"
+                                    min="1"
+                                    max="50"
+                                    defaultValue="5"
+                                    className={inputClass}
+                                  />
+                                </div>
+                              </div>
+                              <button
+                                className={`${buttonClass} md:col-span-2`}
+                                disabled={submitting}
+                              >
+                                {submitting ? "Creating…" : "Create assessment"}
+                              </button>
+                            </form>
+                          )}
+                        </details>
+                      ))}
                   </div>
                 )}
               </Panel>

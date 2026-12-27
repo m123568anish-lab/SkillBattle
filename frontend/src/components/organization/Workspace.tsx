@@ -26,7 +26,13 @@ export function Workspace({
         {children}
       </div>
       <nav aria-label="Workspace">
-        {Object.keys(pages).map((key) => (
+        {[
+          "overview",
+          ...Object.keys(pages).filter(
+            (k) => k !== "overview" && k !== "analytics",
+          ),
+          "analytics",
+        ].map((key) => (
           <Link
             key={key}
             aria-current={view === key ? "page" : undefined}

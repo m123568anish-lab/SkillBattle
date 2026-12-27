@@ -127,6 +127,7 @@ export default function SettingsPage() {
 
   // Notification Preferences state
   const [notifications, setNotifications] = useState<NotificationPreferences>(defaultNotifications);
+  const [prefsReady, setPrefsReady] = useState(false);
   const [notifLoading, setNotifLoading] = useState(true);
   const [notifSaving, setNotifSaving] = useState(false);
 
@@ -169,6 +170,8 @@ export default function SettingsPage() {
     if (activeTab !== "appearance" && activeTab !== "notifications") return;
     let active = true;
     async function loadPreferences() {
+      setPrefsReady(false);
+      setNotifLoading(true);
       try {
         const response = await api.get<{
           theme: string;
@@ -181,9 +184,11 @@ export default function SettingsPage() {
           setPreference(savedTheme);
         }
         if (response.data.notification_preferences) {
+          setPrefsReady(["dark", "light", "system"].includes(response.data.theme));
           setNotifications((prev) => ({ ...prev, ...response.data.notification_preferences }));
         }
       } catch {
+        if (!active) return;
         const localTheme = localStorage.getItem("qubira-theme");
         if (localTheme === "light" || localTheme === "dark" || localTheme === "system") {
           setTheme(localTheme);
@@ -260,6 +265,8 @@ export default function SettingsPage() {
       });
       toast.success(`Theme updated to ${newTheme} mode.`);
     } catch {
+      setTheme(theme);
+      setPreference(theme);
       toast.error("Failed to persist theme preference.");
     } finally {
       setThemeSaving(false);
@@ -498,6 +505,7 @@ export default function SettingsPage() {
               </motion.section>
             )}
 
+            {(activeTab === "appearance" || activeTab === "notifications") && !notifLoading && !prefsReady && <p role="alert">Preferences unavailable. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
             {/* Appearance Tab */}
             {activeTab === "appearance" && (
               <motion.section
@@ -530,7 +538,7 @@ export default function SettingsPage() {
                           aria-pressed={selected}
                           type="button"
                           onClick={() => handleThemeChange(option.id)}
-                          disabled={themeSaving}
+                          disabled={themeSaving || notifSaving || !prefsReady}
                           className={`flex min-w-0 flex-col items-start rounded-2xl border p-4 text-left transition-all ${
                             selected
                               ? "border-cyan-400 bg-cyan-500/10 shadow-lg shadow-cyan-500/10 text-[var(--text-primary)]"
@@ -625,7 +633,7 @@ export default function SettingsPage() {
                           <input
                             type="checkbox"
                             checked={Boolean(notifications[item.key])}
-                            disabled={notifSaving}
+                            disabled={themeSaving || notifSaving || !prefsReady}
                             onChange={() => handleNotificationToggle(item.key)}
                             className="h-5 w-5 rounded-md accent-cyan-400 cursor-pointer"
                           />

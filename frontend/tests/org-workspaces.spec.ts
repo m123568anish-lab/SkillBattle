@@ -116,3 +116,140 @@ for (const width of [360, 1440]) {
     await expect(page.getByText("Matched Person")).toHaveCount(0);
   });
 }
+for (const role of ["college", "company"] as const) {
+  test(
+    "Navigate each " + role + " panel in light and dark mode",
+    async ({ page }) => {
+      test.setTimeout(90000);
+      await authenticateStudent(page, {
+        role: role + "_admin",
+        accountType: role === "college" ? "COLLEGE" : "COMPANY",
+        resolvedRole: role,
+      });
+      await page.route("**/api/v1/company/jobs*", (r) =>
+        r.fulfill({
+          json: [
+            {
+              id: 1,
+              title: "Designer",
+              required_skills: "CSS",
+              employment_type: "full_time",
+            },
+          ],
+        }),
+      );
+      await page.route("**/api/v1/company/discover*", (r) =>
+        r.fulfill({ json: [] }),
+      );
+      const views =
+        role === "college"
+          ? [
+              "overview",
+              "students",
+              "departments",
+              "batches",
+              "assessments",
+              "results",
+              "analytics",
+            ]
+          : [
+              "overview",
+              "jobs",
+              "assessments",
+              "candidates",
+              "discover",
+              "interviews",
+              "analytics",
+            ];
+      for (const width of [360, 1366]) {
+        const theme = width === 360 ? "light" : "dark";
+        await page.setViewportSize({ width, height: 820 });
+        await page.addInitScript(
+          (t) => localStorage.setItem("qubira-theme", t),
+          theme,
+        );
+        await page.route("**/api/v1/profile/preferences", (r) =>
+          r.fulfill({ json: { theme } }),
+        );
+        for (const view of views) {
+          await page.goto(
+            "/" +
+              role +
+              "/dashboard?view=" +
+              view +
+              (role === "company" && view === "assessments" ? "&job=1" : ""),
+          );
+          await expect(page.locator(".orgSpace section").first()).toBeVisible();
+          await expect(page.locator("html")).toHaveAttribute(
+            "data-theme",
+            theme,
+          );
+          await expect(page.locator(".orgSpace [role=alert]")).toHaveCount(0);
+          if (role === "company" && view === "assessments")
+            await expect(page.getByLabel("Skill category")).toHaveValue("CSS");
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+            view,
+          ).toBeLessThanOrEqual(width);
+        }
+      }
+    },
+  );
+}
+test("Students can clear starter code and submit only their answer", async ({
+  page,
+}) => {
+  await authenticateStudent(page);
+  await page.route("**/api/v1/college/student/my-assessments", (r) =>
+    r.fulfill({
+      json: [
+        {
+          id: 4,
+          title: "Coding",
+          questions: [
+            {
+              id: 9,
+              question_type: "CODING",
+              coding_starter_code: "pass",
+              question_text: "Output one",
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  let answer = "";
+  await page.route("**/api/v1/college/student/assessment/submit", (r) => {
+    answer = r.request().postDataJSON().answers.q_9;
+    return r.fulfill({ json: { percentage: 0 } });
+  });
+  await page.goto("/assessments");
+  await page.getByText("Insert starter code").click();
+  const editor = page.getByLabel("Code answer for question 1");
+  await expect(editor).toHaveValue("pass");
+  await editor.fill("");
+  await expect(editor).toHaveValue("");
+  await editor.fill("print(1)");
+  await page.getByText("Submit assessment").click();
+  await expect.poll(() => answer).toBe("print(1)");
+});
+test("Failed admin load blocks writing default settings", async ({ page }) => {
+  await authenticateStudent(page, {
+    role: "platform_admin",
+    resolvedRole: "admin",
+    accountType: "STUDENT",
+  });
+  await page.route("**/api/v1/admin/settings", (r) =>
+    r.fulfill({ status: 403, json: {} }),
+  );
+  await page.goto("/admin?tab=settings");
+  await expect(page.getByText(/Unable to load settings/)).toBeVisible();
+  await expect(page.getByText("Save Settings")).toHaveCount(0);
+});
+
+test("Editor loader is JavaScript without session cookies", async ({request}) => {
+  const response = await request.get("/qubira-editor/vs/loader.js", {maxRedirects:0});
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("javascript");
+  expect(await response.text()).not.toContain("<!DOCTYPE html>");
+});

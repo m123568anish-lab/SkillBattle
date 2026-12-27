@@ -122,8 +122,7 @@ export default function ProfileForm() {
           }
         }
       } catch (err: any) {
-        if (active)
-          setLoaded(false); 
+        if (active) setLoaded(false);
         if (active) setError(err?.response?.data?.detail || "Unable to load profile data.");
       } finally {
         if (active) setLoading(false);
