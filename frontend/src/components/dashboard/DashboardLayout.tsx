@@ -218,7 +218,7 @@ function DashboardLayoutInner({ children }: Props) {
                   {active && (
                     <motion.span
                       layoutId="mobile-dock-active"
-                      className="absolute inset-0 rounded-full bg-white/10 pointer-events-none"
+                      className="absolute inset-0 rounded-full pointer-events-none" style={{backgroundColor: "rgba(255,255,255,0.08)"}}
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 320 }}
                     />
                   )}
