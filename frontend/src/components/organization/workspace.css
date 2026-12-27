@@ -191,3 +191,10 @@
     letter-spacing: 0;
   }
 }
+
+/* Keep the in-page switcher when the desktop rail is compact or hidden. */
+@media (min-width: 1024px) {
+  [data-sidebar="expanded"] ~ #main-content .orgHeader nav {
+    display: none;
+  }
+}

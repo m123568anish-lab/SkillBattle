@@ -640,7 +640,6 @@ test("practice run and submission return through the dashboard using local fixtu
     .click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
-  await page.getByRole("button", { name: "Expand Practice submenu" }).click();
   await page.getByRole("link", { name: "Coding Practice", exact: true }).click();
   await expect(page).toHaveURL(/\/practice\/coding$/);
   await expect(page.getByRole("heading", { name: "Coding Practice", level: 1 })).toBeVisible();
@@ -807,21 +806,16 @@ test("mobile placement tools persist progress and distinguish JavaScript from Ja
   await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
 });
 
-test("sidebar search and mobile shortcuts preserve student navigation", async ({ page }) => {
+test("sidebar and mobile links preserve student navigation", async ({ page }) => {
   await page.setViewportSize({width:1366, height:800});
   await page.goto("/practice/coding");
   const nav = page.getByRole("navigation", {name:"Main Navigation"});
-  await expect(nav.getByRole("link",{name:"Prepare",exact:true})).toHaveAttribute("href","/placement-studio");
-  const search = page.getByRole("textbox",{name:"Find a page"});
-  await search.fill("nothing-matches-this");
-  await expect(nav.getByText(/No pages found/)).toBeVisible();
-  await search.fill("studio");
+  await expect(nav.getByRole("link",{name:"Placement Studio",exact:true})).toHaveAttribute("href","/placement-studio");
   await nav.getByRole("link",{name:"Placement Studio"}).click();
   await expect(page.getByRole("heading",{name:"Placement Studio"})).toBeVisible();
   await page.setViewportSize({width:360,height:740});
   await page.getByRole("button",{name:"Open navigation menu",exact:true}).click();
   const drawer = page.getByRole("dialog",{name:"Navigation menu"});
-  await drawer.getByRole("textbox",{name:"Find a page"}).fill("coding practice");
   await drawer.getByRole("link",{name:"Coding Practice",exact:true}).click();
   await expect(drawer).toBeHidden();
   await expect(page).toHaveURL(/practice\/coding/);

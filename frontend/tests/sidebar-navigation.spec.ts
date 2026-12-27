@@ -14,16 +14,18 @@ test("cached auth state hydrates without Sidebar, TopNavbar, or Practice markup 
   await authenticateStudent(page);
   await page.goto("/profile");
 
-  const accountMenu = page.getByRole("button", { name: "User account menu" });
+  const accountMenu = page.getByRole("complementary").getByRole("link", { name: "View profile" });
   await expect(accountMenu).toContainText(testStudent.full_name);
   await page.goto("/practice/coding");
   await expect(page.getByRole("link", { name: "Go to your Qubira dashboard" }).first())
     .toHaveAttribute("href", "/dashboard");
   await page.goto("/practice");
   await expect(page.getByRole("heading", {
-    name: new RegExp(`^(Good morning|Good afternoon|Good evening), ${testStudent.full_name.split(" ")[0]}!$`),
+    name: "Practice & Learn", level: 1,
   })).toBeVisible();
   expect(consoleErrors).toEqual([]);
+});
+
 test("cached portal profile does not cause a coding workspace hydration mismatch", async ({ page }) => {
   const hydrationErrors: string[] = [];
   page.on("console", (message) => {
@@ -109,6 +111,7 @@ test("mobile drawer supports escape, outside click, route-close, and active stat
   await page.waitForURL(/\/practice$/);
   await expect(drawer).toHaveCount(0);
 
+  await page.goto("/practice/coding");
   await page.setViewportSize({ width: 1440, height: 900 });
   const sidebar = page.getByRole("navigation", { name: "Main Navigation" });
   await expect(sidebar.getByRole("link", { name: "Coding Practice" })).toHaveAttribute("aria-current", "page");
@@ -140,4 +143,30 @@ test("admin mobile drawer keeps its role route and closes on successful navigati
     page.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "User management" })
   ).toHaveAttribute("aria-current", "page");
   expect(consoleErrors).toEqual([]);
+});
+
+test("one destination per sidebar link and uninterrupted tablet access", async ({page})=>{
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await authenticateStudent(page);
+  await page.goto("/practice/coding");
+  for (const width of [320,390,640,768,1023,1024,1366]){
+    await page.setViewportSize({width,height:800});
+    const bar=page.locator("header").filter({has:page.locator("[data-current-page]")}).first();
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole("button",{name:"Open user profile menu"})).toBeVisible();
+    expect(await bar.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy();
+    if(width<1024) await bar.getByRole("button",{name:"Open navigation menu"}).click();
+    const nav=page.getByRole("navigation",{name:"Main Navigation"});
+    await expect(nav).toBeVisible();
+    const expand = nav.getByRole("button", { name: /Expand .* submenu/ });
+    while (await expand.count()) await expand.first().click();
+    const paths=await nav.locator("a").evaluateAll(links=>links.map(link=>link.getAttribute("href")));
+    expect(new Set(paths).size).toBe(paths.length);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveCount(1);
+    if(width<1024){
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog",{name:"Navigation menu"})).toHaveCount(0);
+    }
+  }
 });

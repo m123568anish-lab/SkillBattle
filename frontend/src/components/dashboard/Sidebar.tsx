@@ -1,30 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Code2, Swords, GraduationCap,
-  Trophy,
+  X,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  Shield,
-  Building2,
-  BriefcaseBusiness,
-  User,
-  Settings,
-  HelpCircle,
-  LogOut,
-  Flame,
-  Users,
 } from "lucide-react";
-import { getPortalCategories, getUserPortalKind, type PortalNavItem } from "@/data/dashboard";
+import { currentDestination, getPortalCategories, getUserPortalKind, type PortalNavItem } from "@/data/dashboard";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuthStore } from "@/store/authStore";
-import { QubiraIcon, QubiraLogo } from "@/components/brand/QubiraLogo";
-import { MOTION_DURATIONS, MOTION_EASINGS } from "@/lib/motion";
+import { QubiraLogo } from "@/components/brand/QubiraLogo";
+import { MOTION_EASINGS } from "@/lib/motion";
 import { getDashboardPath } from "@/lib/auth-routing";
 
 interface SidebarProps {
@@ -35,11 +25,9 @@ interface SidebarProps {
 export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
 
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const [hasHydrated, setHasHydrated] = useState(false);
 
   useEffect(() => {
@@ -51,11 +39,9 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
   const portalCategories = getPortalCategories(portal);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [activeTooltip, setActiveTooltip] = useState<{ title: string; badge?: string; top: number } | null>(null);
 
-  const profileRef = useRef<HTMLDivElement>(null);
 
   // LocalStorage persistence for sidebar collapsed preference
   useEffect(() => {
@@ -78,7 +64,6 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
       } catch {}
       return next;
     });
-    setProfileOpen(false);
     setActiveTooltip(null);
   };
 
@@ -86,6 +71,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
   useEffect(() => {
     if (isMobile) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!window.matchMedia("(min-width: 1024px)").matches || (e.target instanceof HTMLElement && e.target.closest("input, textarea, [contenteditable=true]"))) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         e.preventDefault();
         toggleCollapsed();
@@ -95,75 +81,8 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMobile]);
 
-  // Close profile dropdown on outside click or Escape
-  useEffect(() => {
-    if (!profileOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
-        setProfileOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setProfileOpen(false);
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [profileOpen]);
-
-  // Intelligent active route detection
-  const isActive = (href?: string) => {
-    if (!href) return false;
-    const [targetPath, query = ""] = href.split("?");
-    const normalizedPath = pathname || "/";
-
-    if (
-      targetPath === "/dashboard" ||
-      targetPath === "/college/dashboard" ||
-      targetPath === "/company/dashboard" ||
-      targetPath === "/admin"
-    ) {
-      if (query) {
-        if (normalizedPath !== targetPath) return false;
-        const targetParams = new URLSearchParams(query);
-        return Array.from(targetParams.entries()).every(
-          ([key, val]) => searchParams.get(key) === val
-        );
-      }
-      if (searchParams.get("view") || searchParams.get("tab")) return false;
-      return normalizedPath === targetPath;
-    }
-
-    if (query) {
-      if (normalizedPath !== targetPath) return false;
-      const targetParams = new URLSearchParams(query);
-      return Array.from(targetParams.entries()).every(
-        ([key, val]) => searchParams.get(key) === val
-      );
-    }
-
-    return normalizedPath === targetPath || normalizedPath.startsWith(`${targetPath}/`);
-  };
-
-  const portalBadge = (() => {
-    if (portal === "admin") return "SYSTEM";
-    if (portal === "college") return "CAMPUS";
-    if (portal === "company") return "ENTERPRISE";
-    return "STUDENT";
-  })();
-
-  const handleLogout = async () => {
-    setProfileOpen(false);
-    onCloseMobile?.();
-    try {
-      await logout();
-    } finally {
-      router.push("/login");
-    }
-  };
+  const selected = currentDestination(portalCategories.flatMap(c=>c.items), pathname, searchParams);
+  const isActive = (href?: string) => Boolean(href && href === selected?.href);
 
   const displayName = displayUser?.full_name || displayUser?.username || "Account";
   const userInitials = displayName
@@ -215,7 +134,7 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
     );
 
     const parent = children.length > 0 ? item.href ? (
-      <div className={`group relative flex h-12 w-full items-center rounded-2xl text-sm font-semibold transition-colors ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <div className={`group relative flex h-11 w-full items-center rounded-2xl text-sm font-semibold transition-colors ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {active && <span aria-hidden="true" className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-[var(--accent)]" />}
         <Link
           href={item.href}
@@ -247,11 +166,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         )}
       </div>
     ) : (
-      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <button type="button" onClick={() => setOpenGroups((current) => ({ ...current, [item.title]: !expanded }))} title={effectiveCollapsed ? item.title : undefined} aria-expanded={expanded} className={`group relative flex h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-xs font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </button>
     ) : item.href ? (
-      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-12 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
+      <Link href={item.href} onClick={() => { setActiveTooltip(null); onCloseMobile?.(); }} onMouseEnter={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onFocus={(e) => showCollapsedTooltip(item.title, item.badge, e.currentTarget)} onMouseLeave={() => setActiveTooltip(null)} onBlur={() => setActiveTooltip(null)} title={effectiveCollapsed ? item.title : undefined} aria-label={item.title} aria-current={active ? "page" : undefined} className={`group relative flex h-11 items-center gap-3 rounded-lg px-2.5 text-sm font-semibold transition-colors ${effectiveCollapsed ? "justify-center" : ""} ${active ? "bg-[var(--wash)] text-[var(--text-primary)] font-bold" : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"}`}>
         {content}
       </Link>
     ) : null;
@@ -265,9 +184,10 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
   return (
     <>
       <motion.aside
+        data-sidebar={isMobile ? "mobile" : effectiveCollapsed ? "compact" : "expanded"}
         suppressHydrationWarning
         initial={false}
-        animate={{ width: isMobile ? "100%" : effectiveCollapsed ? 76 : 278 }}
+        animate={{ width: isMobile ? "100%" : effectiveCollapsed ? 76 : 256 }}
         transition={
           shouldReduceMotion
             ? { duration: 0 }
@@ -291,9 +211,9 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                 aria-controls="mobile-navigation-drawer"
                 title="Close navigation menu"
                 data-drawer-close
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] transition-colors hover:border-[var(--accent)]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
               >
-                <QubiraIcon size={27} />
+                <X size={21} aria-hidden="true" />
               </button>
               <Link
                 href={displayUser ? getDashboardPath(displayUser) ?? "/support" : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
@@ -304,17 +224,16 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                 QUBIRA
               </Link>
             </div>
-          ) : (
+          ) : effectiveCollapsed ? null : (
             <Link
               href={displayUser ? getDashboardPath(displayUser) ?? "/support" : portal === "admin" ? "/admin" : portal === "college" ? "/college/dashboard" : portal === "company" ? "/company/dashboard" : "/dashboard"}
-              aria-label="Qubira home"
+              aria-label="Go to your Qubira dashboard"
               className={`flex items-center gap-2.5 transition-opacity hover:opacity-90 ${effectiveCollapsed ? "mx-auto" : ""}`}
               title="Qubira — Learn. Build. Compete."
             >
               <QubiraLogo
-                variant={effectiveCollapsed ? "icon" : "full"}
-                size={effectiveCollapsed ? "md" : "sm"}
-                portalBadge={portalBadge}
+                variant="full"
+                size="sm"
               />
             </Link>
           )}
@@ -337,16 +256,8 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
         {/* Scrollable Navigation Body */}
         <nav
           aria-label="Main Navigation"
-          className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-4 overscroll-contain scrollbar-thin scrollbar-thumb-white/10"
+          className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden p-3 space-y-2 overscroll-contain scrollbar-thin scrollbar-thumb-white/10"
         >
-          {!effectiveCollapsed && portal === "student" && (
-            <div className="grid grid-cols-3 gap-1 rounded-[20px] bg-[linear-gradient(135deg,#182747,#102031)] p-2 text-[#f6faff]">
-              {([["Prepare", "/placement-studio", GraduationCap, "#ffce88"], ["Code", "/practice/coding", Code2, "#83e7dc"], ["Compete", "/battle", Swords, "#c7baff"]] as const).map(([label, href, Icon, color]) =>
-                <Link key={href} href={href} onClick={onCloseMobile} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-[#ffffff0d] text-[11px] font-semibold text-[#f6faff] hover:bg-[#ffffff26] focus-visible:ring-2">
-                  <Icon size={21} color={color} aria-hidden="true"/>{label}
-                </Link>)}
-            </div>
-          )}
           {portalCategories.map((category) => {
             return (
               <div key={category.id} className="space-y-1">
@@ -365,18 +276,10 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
           })}
         </nav>
 
-        {/* Footer: User Profile Block with Account Menu */}
-        <div ref={profileRef} className="relative mx-2 mb-2 rounded-2xl border border-[var(--border-default)] bg-[var(--wash)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
-          <button
-            type="button"
-            onClick={() => setProfileOpen((prev) => !prev)}
-            aria-expanded={profileOpen}
-            aria-haspopup="menu"
-            aria-label="User account menu"
-            className={`group flex w-full items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] ${
-              effectiveCollapsed ? "justify-center" : "text-left"
-            }`}
-          >
+
+        <Link href="/profile" onClick={onCloseMobile} aria-label="View profile" aria-current={pathname==="/profile"?"page":undefined}
+          title={effectiveCollapsed ? "Profile" : undefined}
+          className="mx-2 mb-2 flex min-h-14 shrink-0 items-center justify-center gap-3 rounded-xl border border-[var(--border-default)] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] hover:bg-[var(--wash)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
             {/* Avatar with subtle lime hover ring */}
             <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-[var(--accent)] border border-[var(--border-default)] bg-[var(--surface-card)] text-xs font-bold text-[var(--accent-strong)]">
               {avatarUrl && !avatarError ? (
@@ -400,113 +303,11 @@ export default function Sidebar({ isMobile = false, onCloseMobile }: SidebarProp
                   {displayName}
                 </p>
                 <p className="truncate text-[10px] text-[var(--text-muted)]">
-                  {roleDisplay} · My account
+                  {roleDisplay} · Profile
                 </p>
               </div>
             )}
-
-            {!effectiveCollapsed && (
-              <ChevronDown
-                size={13}
-                className={`text-[var(--text-muted)] transition-transform duration-200 ${
-                  profileOpen ? "rotate-180 text-[var(--accent-strong)]" : ""
-                }`}
-              />
-            )}
-          </button>
-
-          {/* Profile Popover / Dropdown Menu */}
-          <AnimatePresence>
-            {profileOpen && (
-              <motion.div
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 6 }}
-                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 4 }}
-                transition={{ duration: MOTION_DURATIONS.fast, ease: MOTION_EASINGS.command }}
-                role="menu"
-                aria-label="User navigation"
-                className={`absolute z-50 max-h-[calc(100dvh-8rem)] overflow-y-auto rounded-2xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-1.5 shadow-2xl shadow-black/70 backdrop-blur-md ${
-                  effectiveCollapsed
-                    ? "bottom-2 left-[76px] w-60"
-                    : "bottom-full inset-x-0 mb-2"
-                }`}
-              >
-                <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-2.5 py-2">
-                  <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--wash)] border border-[var(--accent)]/30 text-xs font-bold text-[var(--accent-strong)]">
-                    {avatarUrl && !avatarError ? (
-                      <Image
-                        src={avatarUrl}
-                        alt=""
-                        fill
-                        unoptimized
-                        onError={() => setAvatarError(true)}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      userInitials
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold text-[var(--text-primary)]">{displayName}</p>
-                    <p className="truncate text-[10px] text-[var(--text-muted)]">{displayUser?.email || "Signed In"}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-1 py-2 text-sm font-medium [&>a]:min-h-11">
-                  {portal === "student" && <Link href="/placement-studio" role="menuitem" onClick={() => { setProfileOpen(false); onCloseMobile?.(); }} className="flex items-center gap-2 rounded-xl bg-[var(--wash)] px-3 text-[var(--accent-strong)]"><BriefcaseBusiness size={16}/>Placement Studio</Link>}
-                  <Link
-                    href="/profile"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      onCloseMobile?.();
-                    }}
-                    role="menuitem"
-                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] transition"
-                  >
-                    <User size={13} className="text-[var(--accent-strong)]" />
-                    <span>View Profile</span>
-                  </Link>
-                  <Link
-                    href="/settings"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      onCloseMobile?.();
-                    }}
-                    role="menuitem"
-                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] transition"
-                  >
-                    <Settings size={13} className="text-[var(--accent-secondary)]" />
-                    <span>Settings</span>
-                  </Link>
-                  <Link
-                    href="/faq"
-                    onClick={() => {
-                      setProfileOpen(false);
-                      onCloseMobile?.();
-                    }}
-                    role="menuitem"
-                    className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] transition"
-                  >
-                    <HelpCircle size={13} className="text-[var(--status-warning)]" />
-                    <span>Help & FAQ</span>
-                  </Link>
-                </div>
-
-                <div className="border-t border-[var(--border-subtle)] pt-1">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    role="menuitem"
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/10 hover:text-rose-200 transition"
-                  >
-                    <LogOut size={13} />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+        </Link>
       </motion.aside>
 
       {/* Floating Unclipped Tooltip for Collapsed Sidebar */}
