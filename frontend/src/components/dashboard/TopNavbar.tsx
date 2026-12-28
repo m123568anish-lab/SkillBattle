@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getDashboardPath } from "@/lib/auth-routing";
-import { Menu } from "lucide-react";
+import { QubiraIcon } from "@/components/brand/QubiraLogo";
 import { motion, useReducedMotion } from "framer-motion";
 import NotificationMenu from "./NotificationMenu";
 import ActivityMenu from "./ActivityMenu";
@@ -92,7 +92,7 @@ export default function TopNavbar({
                 : "border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:border-[var(--accent)]/50 hover:text-[var(--text-primary)]"
             }`}
           >
-            <Menu size={22} aria-hidden="true" />
+            <QubiraIcon size={28} />
           </button>
         ) : null}
         <div className="relative flex min-h-11 min-w-0 flex-col justify-center">
