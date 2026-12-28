@@ -271,14 +271,7 @@ function Studio({ storageKey }: { storageKey: string }) {
     if (!deadline || (now < deadline && answers.length < round.length)) return;
     setDeadline(0);
     const next = { ...book, scores: [score, ...book.scores].slice(0, 10) };
-    setBook(next);
-    if (storage.startsWith("Saved")) {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        setStorage("Session only · storage unavailable");
-      }
-    }
+    save(next);
   }, [answers, book, deadline, now, round, score, storage, storageKey]);
   useEffect(() => {
     if (practiceUntil && now >= practiceUntil) setPracticeUntil(0);

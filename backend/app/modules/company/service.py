@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from app.placement_rules import has_contact_consent, interview_started
 from datetime import datetime, timezone
 from typing import Any
 
@@ -468,7 +469,7 @@ class CompanyService:
             select(CandidatePrivacySettings).where(CandidatePrivacySettings.user_id == application.candidate_user_id)
         )
         privacy = privacy_result.scalar_one_or_none()
-        if not application.consent_to_recruiters or not privacy or not privacy.share_contact_info:
+        if not has_contact_consent(application, privacy):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Current candidate consent and shared contact information are required.")
 
         scheduled_at = payload["scheduled_at"]
@@ -541,8 +542,8 @@ class CompanyService:
                 "candidate_email": candidate.email if application.consent_to_recruiters and privacy and privacy.share_contact_info else "",
                 "scheduled_at": interview.scheduled_at.replace(tzinfo=timezone.utc).isoformat(),
                 "duration_minutes": interview.duration_minutes,
-                "meeting_url": interview.meeting_url,
-                "notes": interview.notes,
+                "meeting_url": interview.meeting_url if has_contact_consent(application, privacy) else "",
+                "notes": interview.notes if has_contact_consent(application, privacy) else "",
                 "status": interview.status,
             }
             for interview, application, candidate, job, privacy in result.all()
@@ -565,6 +566,13 @@ class CompanyService:
         if interview.status != "scheduled":
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only scheduled interviews can be completed.")
 
+        if application.status != "interview" or not interview_started(interview.scheduled_at, datetime.now(timezone.utc)):
+            raise HTTPException(status_code=409, detail="The interview must be active and have started.")
+        privacy = (await db.execute(
+            select(CandidatePrivacySettings).where(CandidatePrivacySettings.user_id == application.candidate_user_id)
+        )).scalar_one_or_none()
+        if not has_contact_consent(application, privacy):
+            raise HTTPException(status_code=403, detail="Current contact sharing consent is required.")
         interview.status = "completed"
         audit_service.enqueue(
             db,

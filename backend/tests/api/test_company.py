@@ -5,7 +5,7 @@ from uuid import uuid4
 from httpx import AsyncClient
 
 from app.database.session import AsyncSessionLocal
-from app.models.company import CandidateApplication, Company
+from app.models.company import CandidateApplication, Company, CompanyInterview
 from app.models.user import User
 
 
@@ -409,6 +409,29 @@ async def test_company_command_center_and_candidate_match(client: AsyncClient):
         json={"status": "offer"},
     )
     assert blocked_offer.status_code == 409, blocked_offer.text
+
+    early = await client.post(
+        f"/company/interviews/{interview_resp.json()['id']}/complete", headers=headers,
+    )
+    assert early.status_code == 409
+    async with AsyncSessionLocal() as db:
+        interview = await db.get(CompanyInterview, interview_resp.json()["id"])
+        interview.scheduled_at = datetime.utcnow() - timedelta(hours=1)
+        await db.commit()
+
+    for sharing in (False, True):
+        change = await client.put("/profile/sharing-settings", headers=candidate_headers, json={
+            "share_contact_info": sharing, "share_skill_profile": True,
+            "share_assessment_results": True, "allow_recruiter_search": True,
+        })
+        assert change.status_code == 200
+        if not sharing:
+            denied = await client.post(
+                f"/company/interviews/{interview_resp.json()['id']}/complete", headers=headers,
+            )
+            assert denied.status_code == 403
+            hidden = (await client.get("/company/interviews", headers=headers)).json()[0]
+            assert not hidden["candidate_email"] and not hidden["meeting_url"] and not hidden["notes"]
 
     completed_interview = await client.post(
         f"/company/interviews/{interview_resp.json()['id']}/complete",

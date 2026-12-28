@@ -134,6 +134,7 @@ async def test_college_registration_and_workflow(client: AsyncClient):
                     "question_type": "CODING",
                     "question_text": "Write a function to return maximum subarray sum.",
                     "coding_starter_code": "def max_subarray(nums):\n    pass",
+                    "test_cases": [{"input": "1 -2 4", "output": "4"}],
                     "marks": 10,
                 }
             ],
@@ -193,6 +194,32 @@ async def test_college_registration_and_workflow(client: AsyncClient):
     assert enroll_resp.json()["department_name"] == "Computer Science & Engineering"
     assert enroll_resp.json()["batch_name"] == "Batch 2023-2027"
 
+    other_email = f"second_{unique_id.lower()}@example.com"
+    other = await client.post("/api/v1/college/register", json={
+        **payload, "code": f"SECOND_{unique_id}", "name": f"Second {unique_id}",
+        "domain": "example.com", "admin_email": other_email,
+    })
+    assert other.status_code == 200, other.text
+    approved = await client.patch(
+        f"/api/v1/college/admin/colleges/{other.json()['id']}/status",
+        headers=admin_headers, json={"status": "verified"},
+    )
+    assert approved.status_code == 200
+    login = await client.post("/auth/login", json={
+        "email": other_email, "password": payload["admin_password"],
+    })
+    assert login.status_code == 200, login.text
+    transfer = await client.post(
+        "/api/v1/college/student/add",
+        headers={"Authorization": f"Bearer {login.json()['tokens']['access_token']}"},
+        json={"user_email_or_username": student_email},
+    )
+    assert transfer.status_code == 409
+    invalid_cohort = await client.post(
+        "/api/v1/college/student/add", headers=headers,
+        json={"user_email_or_username": student_email, "batch_id": 99999999},
+    )
+    assert invalid_cohort.status_code == 422
     roster_resp = await client.get("/api/v1/college/students", headers=headers)
     assert roster_resp.status_code == 200, roster_resp.text
     assert [student["email"] for student in roster_resp.json()] == [student_email]
@@ -254,6 +281,31 @@ async def test_college_registration_and_workflow(client: AsyncClient):
         json={"skills": [{"skill": "Python", "score": 100, "verified": True}]},
     )
     assert forged_profile_resp.status_code == 405
+
+    from unittest.mock import patch
+    from app.modules.compiler.executor.execution_manager import RunnerUnavailable
+    from app.modules.compiler.executor.result import ExecutionResult
+    from app.modules.compiler.judge import execution_manager
+    coding = next(q for q in assigned_assessment["questions"] if q["question_type"] == "CODING")
+    assert "test_cases" not in coding and "test_cases_json" not in coding
+
+    async def submit_code(source):
+        return await client.post(
+            "/api/v1/college/student/assessment/submit", headers=student_headers,
+            json={"assessment_id": assess_data["id"], "answers": {f"q_{coding['id']}": source}},
+        )
+
+    with patch.object(execution_manager, "execute") as runner:
+        runner.return_value = ExecutionResult(True, "0")
+        wrong = await submit_code("# padding " * 10 + "\nprint(0)")
+        assert wrong.status_code == 200 and wrong.json()["coding_score"] == 0
+        runner.return_value = ExecutionResult(True, "4")
+        right = await submit_code("print(4)")
+        assert right.status_code == 200 and right.json()["coding_score"] == 10
+        runner.side_effect = RunnerUnavailable("offline")
+        unavailable = await submit_code("print(0)")
+        assert unavailable.status_code == 503
+
 
 
 @pytest.mark.asyncio

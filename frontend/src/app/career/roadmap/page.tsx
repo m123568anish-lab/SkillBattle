@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { careerService, Roadmap } from "@/services/career.service";
 import { CheckCircle2, Circle, Clock, Award, Target, Plus, Sparkles, ChevronRight, Layers } from "lucide-react";
@@ -8,6 +9,7 @@ import { CheckCircle2, Circle, Clock, Award, Target, Plus, Sparkles, ChevronRigh
 export default function CareerRoadmapPage() {
   const [roadmaps, setRoadmaps] = useState<Roadmap[]>([]);
   const [selectedRoadmap, setSelectedRoadmap] = useState<Roadmap | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [targetCompany, setTargetCompany] = useState("");
@@ -22,13 +24,14 @@ export default function CareerRoadmapPage() {
   const fetchRoadmaps = async () => {
     try {
       setLoading(true);
+      setLoadError(false);
       const data = await careerService.getUserRoadmaps();
       setRoadmaps(data);
       if (data.length > 0) {
         setSelectedRoadmap(data[0]);
       }
-    } catch (err) {
-      console.error("Failed to load roadmaps:", err);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -42,8 +45,8 @@ export default function CareerRoadmapPage() {
       setRoadmaps([newRoadmap, ...roadmaps]);
       setSelectedRoadmap(newRoadmap);
       setShowCreateModal(false);
-    } catch (err) {
-      console.error("Error creating roadmap:", err);
+    } catch {
+      toast.error("Roadmap creation failed. Please retry.");
     } finally {
       setGenerating(false);
     }
@@ -60,8 +63,8 @@ export default function CareerRoadmapPage() {
           roadmap.id === updatedRoadmap.id ? updatedRoadmap : roadmap
         ));
       }
-    } catch (err) {
-      console.error("Failed to complete task:", err);
+    } catch {
+      toast.error("Progress could not be saved. Please retry.");
     }
   };
 
@@ -90,6 +93,8 @@ export default function CareerRoadmapPage() {
         <div className="flex h-64 items-center justify-center">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-500 border-t-transparent" />
         </div>
+      ) : loadError ? (
+        <div role="alert" className="rounded-xl border p-5">Could not load your roadmaps. <button type="button" className="underline" onClick={fetchRoadmaps}>Retry</button></div>
       ) : roadmaps.length === 0 ? (
         <div className="rounded-3xl border border-white/10 bg-slate-900/40 p-12 text-center backdrop-blur-xl">
           <Target className="mx-auto h-16 w-16 text-cyan-400 mb-4" />

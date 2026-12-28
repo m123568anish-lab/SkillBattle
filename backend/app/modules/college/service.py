@@ -4,7 +4,9 @@ SkillBattle - College Platform Service
 =========================================================
 """
 
+import asyncio
 import logging
+from app.placement_rules import can_enroll, valid_cohort, coding_marks, valid_cases
 from collections import defaultdict
 from datetime import datetime
 from typing import List, Optional, Dict, Any
@@ -180,12 +182,6 @@ class CollegeService:
                 res_c = await db.execute(stmt_c)
                 return res_c.scalar_one_or_none()
             
-            # Default to first available college if user is platform admin
-            if user.is_superuser:
-                stmt_all = select(College).limit(1)
-                res_all = await db.execute(stmt_all)
-                return res_all.scalar_one_or_none()
-
         elif role in ["user", "student"]:
             stmt_s = select(CollegeStudent).where(CollegeStudent.user_id == user.id)
             res_s = await db.execute(stmt_s)
@@ -227,12 +223,19 @@ class CollegeService:
         res = await db.execute(stmt)
         return res.scalars().all()
 
+    async def _check_cohort(self, db, college_id, department_id, batch_id=None):
+        department = await db.get(Department, department_id) if department_id is not None else None
+        batch = await db.get(Batch, batch_id) if batch_id is not None else None
+        if not valid_cohort(college_id, department_id, batch_id, department, batch):
+            raise HTTPException(status_code=422, detail="Choose a valid department and batch for this college.")
+
     async def create_batch(
         self,
         db: AsyncSession,
         college_id: int,
         payload: BatchCreateRequest,
     ) -> Batch:
+        await self._check_cohort(db, college_id, payload.department_id)
         batch = Batch(
             college_id=college_id,
             department_id=payload.department_id,
@@ -263,11 +266,14 @@ class CollegeService:
         college_id: int,
         payload: AddStudentRequest,
     ) -> CollegeStudent:
+        college = await db.get(College, college_id)
+        if not college or not college.is_verified:
+            raise HTTPException(status_code=403, detail="Verified college access required.")
         # Find user by email or username
         stmt_u = select(User).where(
             or_(User.email == payload.user_email_or_username, User.username == payload.user_email_or_username)
         )
-        res_u = await db.execute(stmt_u)
+        res_u = await db.execute(stmt_u.with_for_update())
         target_user = res_u.scalar_one_or_none()
         if not target_user:
             raise HTTPException(
@@ -280,8 +286,10 @@ class CollegeService:
         res_link = await db.execute(stmt_link)
         existing_link = res_link.scalar_one_or_none()
 
+        if not can_enroll(target_user, college_id, existing_link):
+            raise HTTPException(status_code=409, detail="This account cannot be enrolled here.")
+        await self._check_cohort(db, college_id, payload.department_id, payload.batch_id)
         if existing_link:
-            existing_link.college_id = college_id
             existing_link.department_id = payload.department_id
             existing_link.batch_id = payload.batch_id
             existing_link.roll_number = payload.roll_number or existing_link.roll_number
@@ -349,6 +357,22 @@ class CollegeService:
         college_id: int,
         payload: AssessmentCreateRequest,
     ) -> CollegeAssessment:
+        await self._check_cohort(db, college_id, payload.department_id, payload.batch_id)
+        if not payload.questions or any(q.marks <= 0 for q in payload.questions):
+            raise HTTPException(status_code=422, detail="Each assessment needs questions with positive marks.")
+        if sum(q.marks for q in payload.questions) != payload.total_marks or not 0 <= payload.pass_marks <= payload.total_marks:
+            raise HTTPException(status_code=422, detail="Check the pass mark and the sum of question marks.")
+        for question in payload.questions:
+            if question.question_type == "CODING":
+                if not valid_cases(question.test_cases):
+                    raise HTTPException(status_code=422, detail="Provide 1–20 input/output grading cases.")
+            elif question.question_type == "MCQ":
+                options = [value.strip().casefold() for value in question.options]
+                if (len(set(options)) != len(options) or len(options) < 2 or "" in options
+                        or question.correct_option.strip().casefold() not in options):
+                    raise HTTPException(status_code=422, detail="Use distinct options and a matching answer.")
+            else:
+                raise HTTPException(status_code=422, detail="Unsupported question type.")
         assessment = CollegeAssessment(
             college_id=college_id,
             department_id=payload.department_id,
@@ -398,6 +422,10 @@ class CollegeService:
         if not assessment:
             raise HTTPException(status_code=404, detail="Assessment not found")
 
+        await self._check_cohort(
+            db, college_id, payload.department_id if payload.department_id is not None else assessment.department_id,
+            payload.batch_id if payload.batch_id is not None else assessment.batch_id,
+        )
         assessment.start_time = payload.start_time
         assessment.end_time = payload.end_time
         if payload.department_id:
@@ -502,9 +530,15 @@ class CollegeService:
                 if str(ans_val).strip().lower() == str(q.correct_option).strip().lower():
                     mcq_score += float(q.marks)
             elif q.question_type == "CODING" and ans_val:
-                # Basic code length & structure check scoring
-                if len(str(ans_val).strip()) > 20:
-                    coding_score += float(q.marks)
+                from app.modules.compiler.judge import judge_engine
+                from app.modules.compiler.executor.execution_manager import RunnerUnavailable
+
+                try:
+                    coding_score += await asyncio.to_thread(coding_marks, q, ans_val, judge_engine.judge)
+                except RunnerUnavailable as exc:
+                    raise HTTPException(status_code=503, detail="Grading unavailable. Retry your submission later.") from exc
+                except ValueError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
 
         total_score = mcq_score + coding_score
         max_marks = max(1.0, float(assessment.total_marks))

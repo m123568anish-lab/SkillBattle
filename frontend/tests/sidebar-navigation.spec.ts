@@ -66,6 +66,7 @@ for (const { role, resolvedRole, accountType, href } of [
 
     const dashboardLink = page.getByRole("link", { name: "Go to your Qubira dashboard" }).first();
     const menuButton = page.locator("[data-mobile-menu-trigger]");
+    await expect(menuButton.locator('svg[viewBox="0 0 64 64"]')).toBeVisible();
     await expect(dashboardLink).toHaveAttribute("href", href);
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
 
@@ -135,6 +136,7 @@ test("admin mobile drawer keeps its role route and closes on successful navigati
   await page.goto("/admin");
 
   const menuButton = page.getByRole("button", { name: "Open navigation" });
+  await expect(menuButton.locator('svg[viewBox="0 0 64 64"]')).toBeVisible();
   await menuButton.click();
 
   const drawer = page.getByRole("navigation", { name: "Admin navigation" });

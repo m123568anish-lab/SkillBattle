@@ -109,7 +109,7 @@ export default function AssignedAssessmentsPage() {
                           <p className="text-sm leading-6 text-white">{question.question_text}</p>
                           {question.question_type === "MCQ" ? (
                             <div className="grid gap-2 sm:grid-cols-2">{question.options.map((option) => <label key={option} className="flex cursor-pointer items-start gap-2 rounded-lg border border-white/10 p-3 text-sm text-slate-300 hover:border-cyan-400/40"><input required type="radio" name={`q_${question.id}`} value={option} checked={answers[assessment.id]?.[`q_${question.id}`] === option} onChange={() => updateAnswer(assessment.id, question.id, option)} className="mt-1 accent-cyan-400" />{option}</label>)}</div>
-                          ) : <><p className="text-sm">Enter your own answer. This form does not run your code.</p>
+                          ) : <><p className="text-sm">Write a Python program that reads standard input and prints the required output. Grading requires all configured tests to pass.</p>
                           {question.coding_starter_code && <button type="button" className="underline" disabled={Boolean(answers[assessment.id]?.[`q_${question.id}`])} onClick={() => updateAnswer(assessment.id, question.id, question.coding_starter_code)}>Insert starter code</button>}
                           <textarea required rows={7} value={answers[assessment.id]?.[`q_${question.id}`] ?? ""} onChange={(event) => updateAnswer(assessment.id, question.id, event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#070B14] p-3 font-mono text-sm text-slate-200 outline-none focus:border-cyan-400" aria-label={`Code answer for question ${questionIndex + 1}`} /></>}
                         </fieldset>

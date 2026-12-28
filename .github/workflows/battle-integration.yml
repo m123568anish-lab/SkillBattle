@@ -10,6 +10,10 @@ on:
       - frontend/src/app/practice/coding/**
       - frontend/src/app/battle/**
       - frontend/src/components/battle/**
+      - backend/app/modules/college/**
+      - backend/app/modules/company/**
+      - backend/app/placement_rules.py
+      - backend/tests/modules/test_placement_*.py
       - backend/app/modules/battle/**
       - backend/app/modules/compiler/**
   workflow_dispatch:
@@ -51,7 +55,7 @@ jobs:
       - name: Exercise battle lifecycle and judge outage handling
         id: backend
         working-directory: backend
-        run: python -m pytest -q tests/api/test_battle_engine.py tests/modules/test_battle_real_lifecycle.py --tb=short
+        run: python -m pytest -q tests/api/test_battle_engine.py tests/modules/test_battle_real_lifecycle.py tests/api/test_college.py tests/api/test_company.py tests/modules/test_placement_rules.py tests/modules/test_placement_reconnect.py tests/modules/test_battle_websocket_reliability.py --tb=short
       - name: Prepare Chromium and ephemeral localhost TLS
         if: success() || steps.backend.outcome == 'failure'
         id: browser

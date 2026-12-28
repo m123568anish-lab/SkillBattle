@@ -89,3 +89,41 @@ test.describe("opportunities student flow", () => {
     await expect(page.getByText("Data Engineering Intern")).toBeVisible();
   });
 });
+
+test("External jobs require explicit confirmation", async ({page}) => {
+  await authenticateStudent(page);
+  let confirmed = 0;
+  await page.addInitScript(() => { window.open = () => null; });
+  await page.route("**/company/openings**", r => r.fulfill({json:{items:[{...opportunity, application_method:"external",application_url:"https://example.com/jobs"}],total:1,page:1,page_size:20}}));
+  await page.route("**/company/applications/external", r => {confirmed++;return r.fulfill({json:{}})});
+  await page.goto("/opportunities");
+  await page.getByText("Apply externally",{exact:true}).click();
+  await page.getByText("Not yet",{exact:true}).click();
+  expect(confirmed).toBe(0);
+  await page.getByText("Apply externally",{exact:true}).click();
+  await page.getByText("Yes, I applied").click();
+  await expect.poll(()=>confirmed).toBe(1);
+});
+
+test("First aptitude score survives reload", async ({page}) => {
+  await authenticateStudent(page);
+  await page.goto("/placement-studio?view=aptitude");
+  await page.getByText("Start sprint").click();
+  for(let i=0;i<5;i++) await page.locator("fieldset button").first().click();
+  await expect(page.getByText(/Recent scores out of five/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Recent scores out of five/)).toBeVisible();
+});
+
+test("Roadmap load failures allow retry",async({page})=>{
+  await authenticateStudent(page);
+  let recovered=false;
+  await page.route("**/career/roadmap/user",r=>r.fulfill({status:recovered?200:403,json:[]}));
+  await page.goto("/career/roadmap");
+  const retry = page.getByRole("alert").getByText("Retry");
+  await expect(retry).toBeVisible();
+  recovered=true;
+  await retry.click();
+  await expect(page.getByRole("heading",{name:"No Career Roadmaps Active"})).toBeVisible();
+  await expect(page.getByText(/Could not load your roadmaps/)).toHaveCount(0);
+});

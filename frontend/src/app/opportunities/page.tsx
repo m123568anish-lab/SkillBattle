@@ -36,6 +36,7 @@ export default function OpportunitiesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [externalJob, setExternalJob] = useState<number | null>(null);
   const [busyJobId, setBusyJobId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -98,15 +99,25 @@ export default function OpportunitiesPage() {
     }
   }
 
-  async function apply(job: Opportunity) {
+  async function apply(job: Opportunity, confirmed = false) {
     setBusyJobId(job.job_id);
     setError("");
     setNotice("");
     try {
-      if (job.application_method === "external" && job.application_url) {
-        window.open(job.application_url, "_blank", "noopener,noreferrer");
+      if (job.application_method === "external") {
+        if (!job.application_url || !/^https?:\/\//i.test(job.application_url)) {
+          setError("This listing has no valid application link.");
+          return;
+        }
+        if (!confirmed) {
+          window.open(job.application_url, "_blank", "noopener,noreferrer");
+          setExternalJob(job.job_id);
+          return;
+        }
+        if (externalJob !== job.job_id) return;
         await opportunityService.confirmExternal(job.job_id);
-        setNotice("Opened the external application. This application is self-reported, not employer-confirmed.");
+        setExternalJob(null);
+        setNotice("Saved to My Applications as self-reported.");
       } else {
         await opportunityService.apply(job.job_id);
         setNotice("Application submitted and saved to My Applications.");
@@ -239,6 +250,13 @@ export default function OpportunitiesPage() {
                     {busyJobId === job.job_id ? "Working…" : job.application_method === "external" ? "Apply externally" : "Apply now"}
                     {job.application_method === "external" && <ExternalLink aria-hidden="true" size={15} />}
                   </button>
+                  {externalJob === job.job_id && (
+                    <div className="w-full rounded-xl border border-[var(--border-default)] p-3 text-sm">
+                      <p>Did you submit the application on the employer’s website?</p>
+                      <button type="button" className="min-h-11 font-semibold underline" disabled={busyJobId !== null} onClick={() => void apply(job, true)}>Yes, I applied</button>
+                      <button type="button" className="ml-4 min-h-11" disabled={busyJobId !== null} onClick={() => setExternalJob(null)}>Not yet</button>
+                    </div>
+                  )}
                 </div>
               </div>
             </article>
