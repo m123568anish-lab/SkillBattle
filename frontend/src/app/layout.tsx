@@ -8,7 +8,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import PageMetadata from "@/components/common/PageMetadata";
 import { PageEnhancements } from "@/components/common/ExperienceEnhancements";
-import { ThemeProvider, themeBootstrapScript } from "@/components/common/ThemeProvider";
+import { ThemeProvider } from "@/components/common/ThemeProvider";
 
 
 import "./globals.css";
@@ -103,3 +103,26 @@ export default function RootLayout({
     </html>
   );
 }
+
+const themeBootstrapScript = `(() => {
+  try {
+    const keys = ["qubira-theme", "theme", "skillbattle-theme"];
+    let preference = "dark";
+    for (const key of keys) {
+      const value = localStorage.getItem(key);
+      if (value === "light" || value === "dark" || value === "system") {
+        preference = value;
+        break;
+      }
+    }
+    const resolved = preference === "system"
+      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : preference;
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.dataset.themePreference = preference;
+    document.documentElement.style.colorScheme = resolved;
+  } catch {
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.themePreference = "dark";
+  }
+})();`;

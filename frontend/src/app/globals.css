@@ -3,24 +3,24 @@
 
 :root {
   color-scheme: dark;
-  --app-bg: #080E19;
+  --app-bg: #000000;
   --app-fg: #F5F5F5;
-  --surface-canvas: #080E19;
-  --surface-sidebar: #0B1424;
-  --surface-topbar: #080E19;
-  --surface-card: #111F32;
-  --surface-elevated: #192C43;
-  --surface-subtle: #203651;
+  --surface-canvas: #000000;
+  --surface-sidebar: #000000;
+  --surface-topbar: #000000;
+  --surface-card: #0C0C0D;
+  --surface-elevated: #151516;
+  --surface-subtle: #202022;
   --surface-hover: var(--surface-subtle);
-  --border-default: #31465F;
-  --border-subtle: #23354B;
+  --border-default: #39393D;
+  --border-subtle: #262629;
   --border-focus: #45D6E8;
-  --text-primary: #F4F6FC;
-  --text-secondary: #BBCCE0;
-  --text-muted: #91A7C1;
+  --text-primary: #FAFAFA;
+  --text-secondary: #C8C8CE;
+  --text-muted: #A3A3AC;
   --accent: #69E4CD;
   --accent-strong: #8AF1DB;
-  --text-on-accent: #080E19;
+  --text-on-accent: #000000;
   --accent-secondary: #8CA5FF;
   --accent-secondary-strong: #45D6E8;
   --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
@@ -100,36 +100,6 @@
   --battle-amber: var(--status-warning);
   --battle-border: var(--border-default);
   --battle-glow: none;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --app-bg: #F0F5FA;
-    --app-fg: #11233A;
-    --surface-canvas: #F0F5FA;
-    --surface-sidebar: #FFFFFF;
-    --surface-topbar: #FFFFFF;
-    --surface-card: #FFFFFF;
-    --surface-elevated: #F1F5F9;
-    --surface-subtle: #CEDBE7;
-    --border-default: #CEDBE7;
-    --border-subtle: #F1F5F9;
-    --border-focus: #006B60;
-    --text-primary: #11233A;
-    --text-secondary: #475569;
-    --text-muted: #526881;
-    --accent: #006B60;
-    --accent-strong: #005F56;
-    --text-on-accent: #FFFFFF;
-    --accent-secondary: #405AC0;
-    --accent-secondary-strong: #147F91;
-    --accent-secondary-subtle: color-mix(in srgb, var(--accent-secondary) 10%, transparent);
-    --status-success: #16A34A;
-    --status-warning: #D97706;
-    --status-danger: #DC2626;
-    --status-info: #0284C7;
-  }
 }
 
 @theme inline {
@@ -618,19 +588,19 @@ select {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     width: min(27rem, calc(100% - 24px));
     padding: 1px 7px;
-    background: #121620 !important;
+    background: #090909 !important;
     border: 1px solid #ffffff26;
     border-radius: 999px;
     box-shadow: 0 8px 28px #05081555;
   }
   main nav.qb-dock :is(a,button) {
-    color: #d8deed !important;
+    color: #e4e4e7 !important;
     background: transparent !important;
     border-radius: 999px;
   }
   main nav.qb-dock a[aria-current="page"] {
     color: white !important;
-    background: #242b3b !important;
+    background: #282829 !important;
   }
   main nav.qb-dock svg { color: inherit !important; }
 }
@@ -816,5 +786,21 @@ select {
   body:has(.q-shell) :is([aria-controls="support-options"], #support-options) {
     left: auto;
     right: 1rem;
+  }
+}
+
+/* Keep large dark surfaces neutral and reserve colour for content and actions. */
+@media screen {
+  :root:not([data-theme="light"]) {
+    --wash: rgb(255 255 255 / 5%);
+    --iris: rgb(255 255 255 / 3%);
+    --lift: 0 10px 30px -14px rgb(0 0 0 / 80%);
+    background-color: var(--surface-canvas);
+  }
+  :root:not([data-theme="light"]) :is(.q-shell, .q-auth, #main-content:has(> #home)) {
+    background: var(--surface-canvas);
+  }
+  :root:not([data-theme="light"]) .q-shell::after {
+    content: none;
   }
 }

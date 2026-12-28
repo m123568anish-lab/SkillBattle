@@ -43,13 +43,13 @@ export default function AuthLayout({
       {/* Background Subtle Technical Grid */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 opacity-[0.035] [background-image:linear-gradient(rgba(255,255,255,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.4)_1px,transparent_1px)] [background-size:40px_40px]"
+        className="dark:hidden pointer-events-none fixed inset-0 opacity-[0.035] [background-image:linear-gradient(rgba(255,255,255,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.4)_1px,transparent_1px)] [background-size:40px_40px]"
       />
 
       {/* Subtle Ambient Radial Lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-40 right-1/4 h-[500px] w-[500px] rounded-full blur-[140px] opacity-20"
+        className="dark:hidden pointer-events-none fixed -top-40 right-1/4 h-[500px] w-[500px] rounded-full blur-[140px] opacity-20"
         style={{
           background: "radial-gradient(circle, var(--accent,#8B7CFF) 0%, transparent 70%)",
         }}

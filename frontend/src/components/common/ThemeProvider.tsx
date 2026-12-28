@@ -36,9 +36,9 @@ function readStoredPreference(): ThemePreference {
       }
     }
   } catch {
-    return "system";
+    return "dark";
   }
-  return "system";
+  return "dark";
 }
 
 function resolveTheme(preference: ThemePreference): ResolvedTheme {
@@ -57,7 +57,7 @@ function applyTheme(preference: ThemePreference): ResolvedTheme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const [preference, setPreferenceState] = useState<ThemePreference>("system");
+  const [preference, setPreferenceState] = useState<ThemePreference>("dark");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("dark");
 
   const setPreference = useCallback((next: ThemePreference) => {
@@ -128,26 +128,3 @@ export function useTheme() {
   if (!context) throw new Error("useTheme must be used within ThemeProvider.");
   return context;
 }
-
-export const themeBootstrapScript = `(() => {
-  try {
-    const keys = ["qubira-theme", "theme", "skillbattle-theme"];
-    let preference = "system";
-    for (const key of keys) {
-      const value = localStorage.getItem(key);
-      if (value === "light" || value === "dark" || value === "system") {
-        preference = value;
-        break;
-      }
-    }
-    const resolved = preference === "system"
-      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-      : preference;
-    document.documentElement.dataset.theme = resolved;
-    document.documentElement.dataset.themePreference = preference;
-    document.documentElement.style.colorScheme = resolved;
-  } catch {
-    document.documentElement.dataset.theme = "dark";
-    document.documentElement.dataset.themePreference = "system";
-  }
-})();`;
