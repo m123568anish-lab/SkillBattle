@@ -85,6 +85,7 @@ def battle_to_response(battle, *, submitted_question_ids: list[int] | None = Non
 
 @router.get("/solo/mcq/availability")
 async def solo_mcq_availability(
+    difficulty: str | None = None,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -93,17 +94,24 @@ async def solo_mcq_availability(
     from app.modules.battle.question_engine import question_engine
 
     counts = dict.fromkeys(("Algorithms", "System Design", "SQL", "JavaScript"), 0)
-    rows = await db.scalars(select(Question).where(
+    from sqlalchemy import func
+    from app.modules.mcq_rotation import fingerprint
+    unique = {topic: set() for topic in counts}
+    rows = await db.stream(select(
+        Question.title, Question.description, Question.options, Question.correct_option,
+        Question.question_type, Question.is_validated, Question.skill_category,
+    ).where(
+        *([func.lower(func.trim(Question.difficulty)) == difficulty.lower()] if difficulty else []),
         Question.question_type == "mcq",
         Question.is_active.is_(True),
         Question.is_validated.is_(True),
     ))
-    for row in rows:
+    async for row in rows:
         if question_engine._is_adaptively_eligible(row):
             for topic in counts:
                 if question_engine.category_matches(topic, row.skill_category):
-                    counts[topic] += 1
-    return counts
+                    unique[topic].add(fingerprint(row.description))
+    return {topic: len(prompts) for topic, prompts in unique.items()}
 
 
 @router.get("/health")
@@ -328,13 +336,22 @@ async def battle_details(
         )
 
     submissions_result = await db.execute(
-        select(BattleSubmission.question_id).where(
+        select(BattleSubmission.question_id, BattleSubmission.mcq_option, BattleSubmission.verdict).where(
             BattleSubmission.battle_id == battle.id,
             BattleSubmission.user_id == current_user.id,
             BattleSubmission.question_id.is_not(None),
         )
     )
-    return battle_to_response(battle, submitted_question_ids=list(submissions_result.scalars().all()))
+    saved = {qid: (answer, verdict) for qid, answer, verdict in submissions_result.all()}
+    response = battle_to_response(battle, submitted_question_ids=list(saved))
+    if battle.status in {"completed", "finished", "finalized"}:
+        for section in response.questions_data:
+            if section.get("question_type") == "mcq":
+                for question in section["questions"]:
+                    answer, verdict = saved.get(question["id"], (None, None))
+                    question["my_answer"] = answer
+                    question["my_correct"] = verdict == "Correct"
+    return response
 
 
 @router.post("/{battle_id}/start", response_model=BattleResponse)

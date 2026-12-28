@@ -213,3 +213,35 @@ async def test_mcq_list_returns_statement_and_excludes_unvalidated_questions():
         assert result["questions"][0]["question"] != verified.title
 
     await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_placement_pack_import_is_repeatable_and_reviewable():
+    from scripts.placement_mcq_pack import insert_missing
+    from app.modules.battle.question_engine import question_engine
+    from app.modules.practice.router import mcq_options, correct_index
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        async with async_sessionmaker(engine, expire_on_commit=False)() as db:
+            assert await insert_missing(db) == 25
+            assert await insert_missing(db) == 0
+            questions = (await db.scalars(select(Question))).all()
+            assert len({q.description for q in questions}) == 25
+            for q in questions:
+                assert question_engine._is_adaptively_eligible(q)
+                assert correct_index(mcq_options(q.options), q.correct_option) in range(4)
+                assert len(q.explanation) > 55
+            for topic in ("Algorithms", "SQL", "System Design", "JavaScript"):
+                sections = await question_engine.resolve_questions_for_sections(db, [
+                    {"question_type": "mcq", "question_count": 5, "skill_category": topic}
+                ])
+                assert len(sections[0]["questions"]) == 5
+    finally:
+        await engine.dispose()
+
+
+def test_numeric_answer_text_does_not_also_match_index():
+    from app.modules.practice.router import mcq_options, correct_index
+    assert correct_index(mcq_options(["2", "3", "4"]), "2") == 0

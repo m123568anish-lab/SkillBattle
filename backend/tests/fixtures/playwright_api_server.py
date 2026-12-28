@@ -30,6 +30,7 @@ async def seed_questions() -> None:
                     title=f"Playwright MCQ {suffix}-{index}",
                     slug=f"playwright-mcq-{suffix}-{index}",
                     description=f"Select the verified answer for seeded browser question {index}.",
+                    explanation="This example checks the stored option key.",
                     difficulty="medium",
                     question_type="mcq",
                     options=[

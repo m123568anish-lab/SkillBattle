@@ -55,7 +55,7 @@ async def battle_question_bank():
                 Question(
                     title=f"Test MCQ {difficulty} {suffix}-{index}",
                     slug=f"test-mcq-{difficulty}-{suffix}-{index}",
-                    description="Synthetic test question with a valid description.",
+                    description=f"Item {index}. Synthetic test question with a valid description.",
                     difficulty=difficulty,
                     question_type="mcq",
                     options=[{"key": "A", "text": "Option A"}, {"key": "B", "text": "Option B"}],

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, case, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from app.modules.mcq_rotation import fingerprint
 
 from app.core.dependencies import get_current_user
 from app.database.session import get_db
@@ -313,6 +314,34 @@ async def get_practice_recommendations(
 # ==========================================================
 
 
+def mcq_options(raw):
+    options = []
+    for index, option in enumerate(raw or []):
+        if isinstance(option, dict):
+            text = str(option.get("text") or option.get("key") or "")
+            key = str(option.get("key") or index)
+        elif isinstance(option, str):
+            text = option
+            key = chr(65 + index)
+        else:
+            continue
+        if text:
+            options.append({"key": key, "text": text})
+    return options
+
+
+def correct_index(options, answer):
+    # A numeric option text must not also award credit to a different array index.
+    value = str(answer or "").strip().casefold()
+    if not value:
+        return -1
+    for field in ("key", "text"):
+        for i, option in enumerate(options):
+            if option[field].strip().casefold() == value:
+                return i
+    return next((i for i in range(len(options)) if str(i) == value), -1)
+
+
 @router.get("/mcq/questions")
 async def list_mcq_questions(
     count: int = Query(5, ge=1, le=20),
@@ -336,25 +365,38 @@ async def list_mcq_questions(
             or_(*(func.lower(Question.skill_category).contains(term) for term in topic_terms))
         )
 
-    solved = exists(
-        select(UserSubmission.id).where(
+    # Select only quiz fields. Prefer new prompts before retrying past misses.
+    query = (
+        select(Question.id, Question.description, Question.options,
+               Question.skill_category, Question.difficulty, Question.correct_option)
+        .outerjoin(UserSubmission, and_(
             UserSubmission.user_id == current_user.id,
             UserSubmission.question_id == Question.id,
-            UserSubmission.solved.is_(True),
+        ))
+        .where(*filters)
+        .order_by(
+            case((UserSubmission.id.is_(None), 0), (UserSubmission.solved.is_(False), 1), else_=2),
+            func.coalesce(UserSubmission.total_tests, 0),
+            case((func.length(func.trim(Question.explanation)) > 0, 0), else_=1),
+            func.random(),
         )
     )
-    questions = (
-        await db.execute(
-            select(Question)
-            .where(*filters, ~solved)
-            .order_by(func.random())
-            .limit(count)
-        )
-    ).scalars().all()
-    def option_text(option: Any) -> str:
-        if isinstance(option, dict):
-            return str(option.get("text") or option.get("key") or "")
-        return str(option) if isinstance(option, str) else ""
+    questions = []
+    seen = set()
+    rows = await db.stream(query.execution_options(yield_per=50))
+    try:
+        async for row in rows:
+            key = fingerprint(row.description)
+            options = mcq_options(row.options)
+            if (not key or key in seen or key.endswith("question with a focused mcq scenario.")
+                    or len(options) < 2 or correct_index(options, row.correct_option) < 0):
+                continue
+            seen.add(key)
+            questions.append(row)
+            if len(questions) == count:
+                break
+    finally:
+        await rows.close()
 
     return {
         "questions": [
@@ -362,10 +404,7 @@ async def list_mcq_questions(
                 "id": question.id,
                 "question": question.description,
                 "code_snippet": None,
-                "options": [
-                    text for option in (question.options or [])
-                    if (text := option_text(option))
-                ],
+                "options": [option["text"] for option in mcq_options(question.options)],
                 "concept": question.skill_category,
                 "difficulty": question.difficulty,
             }
@@ -395,28 +434,14 @@ async def submit_mcq_answer(
     if question is None:
         raise HTTPException(status_code=404, detail="Practice question not found.")
 
-    options = []
-    for index, option in enumerate(question.options or []):
-        if isinstance(option, dict):
-            text = str(option.get("text") or option.get("key") or "")
-            key = str(option.get("key") or index)
-        elif isinstance(option, str):
-            text = option
-            key = chr(65 + index)
-        else:
-            continue
-        if text:
-            options.append({"key": key, "text": text})
+    options = mcq_options(question.options)
     if request.selected_index >= len(options):
         raise HTTPException(status_code=422, detail="Selected answer is not available.")
 
-    selected_option = options[request.selected_index]
-    correct_value = str(question.correct_option or "").strip().casefold()
-    is_correct = correct_value in {
-        str(request.selected_index).casefold(),
-        str(selected_option.get("key") or "").strip().casefold(),
-        str(selected_option.get("text") or "").strip().casefold(),
-    }
+    answer_index = correct_index(options, question.correct_option)
+    if answer_index < 0:
+        raise HTTPException(status_code=422, detail="This question has no valid answer key.")
+    is_correct = request.selected_index == answer_index
     existing = (
         await db.execute(
             select(UserSubmission)
@@ -490,18 +515,7 @@ async def submit_mcq_answer(
     await db.commit()
     return {
         "correct": is_correct,
-        "correct_index": next(
-            (
-                index for index, option in enumerate(options)
-                if str(question.correct_option or "").strip().casefold()
-                in {
-                    str(index).casefold(),
-                    str(option.get("key") or "").strip().casefold(),
-                    str(option.get("text") or "").strip().casefold(),
-                }
-            ),
-            -1,
-        ),
+        "correct_index": answer_index,
         "explanation": question.explanation,
         "xp_earned": xp_earned,
         "already_solved": solved_before,

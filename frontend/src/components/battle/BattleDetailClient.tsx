@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import AnswerReview from "@/components/assessment/AnswerReview";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useDashboardStore } from "@/store/dashboardStore";
 import { useBattleSocket, type BattleSocketMessage } from "@/hooks/useBattleSocket";
-import { AssessmentCodeEditor, AssessmentConsole, type TestCaseResult } from "@/components/assessment";
+import dynamic from "next/dynamic";
+import type { TestCaseResult } from "@/components/assessment";
 import type { BattleRecord } from "@/services/battle.service";
 import { Play, Send, Wifi, WifiOff } from "lucide-react";
+
+const AssessmentCodeEditor = dynamic(() => import("@/components/assessment/AssessmentCodeEditor").then(m => m.AssessmentCodeEditor));
+const AssessmentConsole = dynamic(() => import("@/components/assessment/AssessmentConsole").then(m => m.AssessmentConsole));
 
 interface BattleDetailClientProps {
   id: string;
@@ -36,7 +41,7 @@ function isSupportedLanguage(language: string): language is SupportedLanguage {
 
 function optionData(option: string | { key?: string; text?: string }, index: number) {
   if (typeof option === "string") {
-    return { key: String.fromCharCode(65 + index), label: option };
+    return { key: option, label: option };
   }
   return {
     key: option.key || String.fromCharCode(65 + index),
@@ -47,7 +52,7 @@ function optionData(option: string | { key?: string; text?: string }, index: num
 export default function BattleDetailClient({ id, battle, initialLanguage, onRefresh }: BattleDetailClientProps) {
   const [language, setLanguage] = useState<SupportedLanguage>(() => normalizeLanguage(initialLanguage));
   const [sourceCode, setSourceCode] = useState(() => STARTER_CODE[normalizeLanguage(initialLanguage)]);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [choice, setChoice] = useState<{ id: number; value: string } | null>(null);
   const [localSubmittedIds, setLocalSubmittedIds] = useState<number[]>([]);
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -71,10 +76,12 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
     [battle.submitted_question_ids, localSubmittedIds],
   );
   const currentQuestion = assignedQuestions.find((question) => !submittedIds.has(question.id));
+  const selectedOption = choice && choice.id === currentQuestion?.id ? choice.value : null;
   const allQuestionsSubmitted = assignedQuestions.length > 0 && !currentQuestion;
   const examples = currentQuestion?.examples ?? [];
 
   const handleSocketMessage = useCallback((message: BattleSocketMessage) => {
+    if (message.event === "score_updated" && section?.question_type === "mcq") return;
     if ([
       "player_joined",
       "player_left",
@@ -85,7 +92,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
     ].includes(message.event)) {
       void onRefresh();
     }
-  }, [onRefresh]);
+  }, [onRefresh, section?.question_type]);
   const { connected } = useBattleSocket({ battleId: id, onMessage: handleSocketMessage });
 
   const submitAnswer = async () => {
@@ -133,12 +140,14 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
       }
       lastNetworkFailurePayload.current = null;
       setLocalSubmittedIds((previous) => [...new Set([...previous, currentQuestion.id])]);
-      setSelectedOption(null);
+      setChoice(null);
       setVerdict(persistedSubmission.verdict ?? "Submitted");
       setScore(persistedSubmission.score_earned ?? null);
-      setNotice("Your previous submission was accepted. Battle state has been restored.");
-      await onRefresh();
-      void useDashboardStore.getState().refresh();
+      setNotice("Your previous answer was saved. Battle state has been restored.");
+      if (section.question_type !== "mcq" || assignedQuestions.every(q => q.id === currentQuestion.id || submittedIds.has(q.id))) {
+        await onRefresh();
+        if (section.question_type !== "mcq") void useDashboardStore.getState().refresh();
+      }
       return true;
     };
     try {
@@ -153,9 +162,11 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
       setVerdict(data.verdict);
       setScore(data.score_earned);
       setLocalSubmittedIds((previous) => [...new Set([...previous, currentQuestion.id])]);
-      setSelectedOption(null);
-      await onRefresh();
-      void useDashboardStore.getState().refresh();
+      setChoice(null);
+      if (section.question_type !== "mcq" || assignedQuestions.every(q => q.id === currentQuestion.id || submittedIds.has(q.id))) {
+        await onRefresh();
+        if (section.question_type !== "mcq") void useDashboardStore.getState().refresh();
+      }
     } catch (submitError: unknown) {
       let recoveryError = submitError;
       let detail = apiErrorDetail(submitError);
@@ -172,10 +183,10 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
           setVerdict(data.verdict);
           setScore(data.score_earned);
           setLocalSubmittedIds((previous) => [...new Set([...previous, currentQuestion.id])]);
-          setSelectedOption(null);
+          setChoice(null);
           setNotice("Submission retry succeeded.");
           await onRefresh();
-          void useDashboardStore.getState().refresh();
+          if (section.question_type !== "mcq") void useDashboardStore.getState().refresh();
           return;
         } catch (retryError: unknown) {
           recoveryError = retryError;
@@ -285,9 +296,23 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
 
   if (battle.status === "completed" || battle.status === "finished" || battle.status === "finalized") {
     return (
+      <>
       <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
         Battle results are saved. View your individual score and reward in <Link className="underline" href="/battle/history">battle history</Link>.
       </div>
+      <AnswerReview items={(battle.questions_data ?? []).filter(s => s.question_type === "mcq").flatMap(s =>
+        s.questions.map(q => {
+          const options = (q.options ?? []).map(optionData);
+          const label = (value?: string | null) => {
+            if (!value) return undefined;
+            const match = (v: string) => v.trim().toLowerCase() === value.trim().toLowerCase();
+            return (options.find(o => match(o.key)) ?? options.find(o => match(o.label)))?.label ?? value;
+          };
+          return { prompt: q.description, topic: q.skill_category, selected: label(q.my_answer),
+            answer: label(q.correct_option), correct: Boolean(q.my_correct), explanation: q.explanation };
+        })
+      )} />
+      </>
     );
   }
 
@@ -328,20 +353,21 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
           </div>
 
           {section.question_type === "mcq" ? (
-            <fieldset className="space-y-2">
-              <legend className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">Select one answer</legend>
+            <fieldset disabled={submitting} className="space-y-2">
+              <legend className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">Question {assignedQuestions.indexOf(currentQuestion) + 1} of {assignedQuestions.length} · Select one answer</legend>
+              <progress className="mb-3 h-1.5 w-full accent-[var(--accent)]" aria-label="Questions saved" max={assignedQuestions.length} value={assignedQuestions.filter(q => submittedIds.has(q.id)).length} />
               {(currentQuestion.options ?? []).map((option, index) => {
                 const normalized = optionData(option, index);
                 return (
-                  <label key={`${currentQuestion.id}-${normalized.key}`} className="flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-3 text-sm text-[var(--text-primary)]">
+                  <label key={`${currentQuestion.id}-${normalized.key}`} className="has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent)]/10 flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-3 text-sm text-[var(--text-primary)]">
                     <input
                       type="radio"
                       name={`battle-question-${currentQuestion.id}`}
                       value={normalized.key}
                       checked={selectedOption === normalized.key}
-                      onChange={() => setSelectedOption(normalized.key)}
+                      onChange={() => setChoice({ id: currentQuestion.id, value: normalized.key })}
                     />
-                    <span>{normalized.label}</span>
+                    <span className="font-mono text-[var(--text-muted)]">{String.fromCharCode(65 + index)}</span><span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{normalized.label}</span>
                   </label>
                 );
               })}
@@ -419,7 +445,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
               disabled={submitting || running || (section.question_type === "mcq" && !selectedOption)}
               className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-xs font-bold text-black disabled:opacity-50"
             >
-              <Send className="h-3.5 w-3.5" /> {submitting ? "Judging…" : "Submit to Battle"}
+              <Send className="h-3.5 w-3.5" /> {submitting ? "Saving…" : section.question_type === "mcq" ? "Next question" : "Submit to Battle"}
             </button>
           </div>
         </article>
@@ -433,7 +459,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
           </button>
         </div>
       )}
-      {verdict && (
+      {section.question_type !== "mcq" && verdict && (
         <p role="status" className="text-sm font-semibold text-[var(--accent-strong)]">
           Last verdict: {verdict}{score === null ? "" : ` · ${score} points`}
         </p>

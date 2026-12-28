@@ -53,15 +53,18 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
     setParticipants(participantsData);
     setTimer(timerData);
     setError(null);
+    return battleData.status;
   }, [battleId]);
+  const refreshRoom = useCallback(async () => { await loadBattle(); }, [loadBattle]);
 
   useEffect(() => {
     let active = true;
     let timeout: number;
     const refresh = async () => {
+      let done = false;
       const expected = version.current + 1;
       try {
-        await loadBattle();
+        done = (await loadBattle()) === "completed";
       } catch (err: any) {
         if (active && expected === version.current) {
           setError(err?.response?.data?.detail || "Unable to load battle details.");
@@ -69,7 +72,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
       } finally {
         if (active) {
           setLoading(false);
-          timeout = window.setTimeout(refresh, 2000);
+          if (!done) timeout = window.setTimeout(refresh, 2000);
         }
       }
     };
@@ -148,6 +151,8 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   const isUrgentTimer = remainingSeconds <= 10 && remainingSeconds > 0;
   const isMatchCompleted = battle.status === "completed";
   const seconds = Math.max(0, Math.ceil(remainingSeconds));
+  const quiz = battle.questions_data?.some(s => s.question_type === "mcq");
+  const examMode = battle.status === "running" && quiz;
   const highestScore = Math.max(1, ...participants.map((p) => p.score));
   const standings = [...participants].sort((a, b) => b.score - a.score);
   const isHost = currentUserId !== null && battle.creator_id === currentUserId;
@@ -286,14 +291,13 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
       )}
 
       <section className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] sm:gap-6">
-        <div className="min-w-0 space-y-4 sm:space-y-6">
+        <div className={examMode ? "order-last min-w-0 space-y-4 lg:order-first" : "min-w-0 space-y-4 sm:space-y-6"}>
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <h3 className="text-lg font-bold text-[var(--text-primary)]">Challenge Overview</h3>
                 <p className="mt-1.5 text-xs text-[var(--text-secondary)] leading-relaxed">
-                  Compete in real time with live contestants, score tracking, and verified automated
-                  evaluation.
+                  {quiz ? "Answers lock when you move forward. Check your reasoning in the final review." : "Compete in real time with live score tracking."}
                 </p>
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -325,7 +329,9 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
             </div>
           </div>
 
-          {/* Live Scoreboard */}
+          {examMode ? (
+            <p className="rounded-xl border border-[var(--border-default)] p-4 text-sm"><span className="block">{participants.length} / {battle.max_players} Players</span>Scores and explanations appear after the match.</p>
+          ) : (
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
             <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center sm:gap-3">
               <div>
@@ -389,6 +395,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
               )}
             </div>
           </div>
+          )}
         </div>
 
         {/* Feed & Interaction */}
@@ -396,14 +403,14 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
             <h3 className="text-lg font-bold text-[var(--text-primary)]">Battle Feed & Terminal</h3>
             <p className="mt-1 text-xs text-[var(--text-secondary)] mb-4">
-              Answer the current question and review the judge’s response here.
+              {examMode ? "Choose one answer and select Next to save it." : "Review your submissions here."}
             </p>
             <BattleDetailClient
               key={`${battleId}:${initialLanguage ?? ""}`}
               id={battleId}
               battle={battle}
               initialLanguage={initialLanguage}
-              onRefresh={loadBattle}
+              onRefresh={refreshRoom}
             />
           </div>
 

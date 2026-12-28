@@ -268,7 +268,7 @@ class BattleService:
 
         # Resolve Questions for each section in the configuration
         resolved_sections = await question_engine.resolve_questions_for_sections(
-            db, sections_config, difficulty=difficulty
+            db, sections_config, difficulty=difficulty, participant_ids=(current_user.id,),
         )
 
         is_solo_assessment = (db_config is not None and db_config.battle_type in {"company", "college"} and request.max_players == 1) or start_immediately
@@ -970,7 +970,7 @@ class BattleService:
             battle_type_val = request.battle_type.value if hasattr(request.battle_type, "value") else str(request.battle_type)
             tmpl = battle_config_service.get_template(battle_type_val, request.difficulty)
             resolved_sections = await question_engine.resolve_questions_for_sections(
-                db, tmpl["sections"], difficulty=request.difficulty
+                db, tmpl["sections"], difficulty=request.difficulty, participant_ids=(current_user.id, request.friend_id),
             )
 
             battle = BattleRoom(
@@ -1007,7 +1007,7 @@ class BattleService:
         battle_type_val = request.battle_type.value if hasattr(request.battle_type, "value") else str(request.battle_type)
         tmpl = battle_config_service.get_template(battle_type_val, request.difficulty)
         resolved_sections = await question_engine.resolve_questions_for_sections(
-            db, tmpl["sections"], difficulty=request.difficulty
+            db, tmpl["sections"], difficulty=request.difficulty, participant_ids=tuple(p.user_id for p in players.values() if hasattr(p, "user_id")),
         )
 
         battle = BattleRoom(

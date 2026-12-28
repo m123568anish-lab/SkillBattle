@@ -62,11 +62,12 @@ function SoloBattleSelectionContent() {
   const [inventory, setInventory] = useState<Record<string, number> | null>(null);
   useEffect(() => {
     let active = true;
-    api.get<Record<string, number>>("/battle/solo/mcq/availability").then(({ data }) => {
+    setInventory(null);
+    api.get<Record<string, number>>("/battle/solo/mcq/availability", { params: { difficulty: mcqDifficulty.toLowerCase() } }).then(({ data }) => {
       if (active && Object.values(topics).every(key => Number.isInteger(data?.[key]) && data[key] >= 0)) setInventory(data);
     }).catch(() => { /* Older APIs still check inventory at creation. */ });
     return () => { active = false; };
-  }, []);
+  }, [mcqDifficulty]);
   const topic = topics[mcqCategory];
   const available = inventory?.[topic];
   const short = available !== undefined && available < mcqQuestionsCount;

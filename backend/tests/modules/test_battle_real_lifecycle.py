@@ -673,3 +673,30 @@ async def test_battle_timer_uses_persisted_expiry_after_process_timer_is_lost(
     assert timer_response.status_code == 200, timer_response.text
     assert timer_response.json()["running"] is True
     assert timer_response.json()["remaining_seconds"] > 0
+
+
+@pytest.mark.asyncio
+async def test_mcq_rotation_prefers_unseen_rooms_even_if_abandoned(client, battle_question_bank):
+    headers = await _authenticated_user(client)
+    seen = set()
+    for i in range(5):
+        response = await client.post("/battle/create", headers=headers, json={
+            "title": f"Rotation check {i}", "difficulty": "medium",
+            "battle_type": "general", "battle_mode": "solo", "max_players": 1,
+            "question_type": "mcq", "question_count": 1,
+        })
+        assert response.status_code == 200, response.text
+        question = response.json()["questions_data"][0]["questions"][0]
+        assert question["description"] not in seen
+        assert "correct_option" not in question and "explanation" not in question
+        seen.add(question["description"])
+
+
+def test_mcq_rotation_deduplicates_text_and_uses_oldest_first():
+    from types import SimpleNamespace
+    from app.modules.mcq_rotation import rotate, fingerprint
+
+    rows = [SimpleNamespace(description=t, explanation="reason") for t in
+            ("Fresh item", " fresh  ITEM ", "Prior", "Most recent", "Used in section one")]
+    chosen = rotate(rows, {"prior": 4, "most recent": 0}, {"used in section one"})
+    assert [fingerprint(q.description) for q in chosen] == ["fresh item", "prior", "most recent"]

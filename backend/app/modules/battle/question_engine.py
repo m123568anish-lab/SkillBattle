@@ -20,6 +20,8 @@ from datetime import datetime
 from typing import Dict, Any, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
+from sqlalchemy.orm import load_only
+from app.modules.mcq_rotation import fingerprint, recent_prompts, rotate
 
 from app.models.question import Question
 from app.models.problem import Problem
@@ -153,6 +155,8 @@ class QuestionEngine:
         if qtype in {"mcq", "aptitude"}:
             options = getattr(question, "options", None) or []
             correct_option = str(getattr(question, "correct_option", "") or "").strip().casefold()
+            if fingerprint(question.description).endswith("question with a focused mcq scenario."):
+                return False
             option_values = set()
             for option in options:
                 if isinstance(option, dict):
@@ -479,6 +483,7 @@ class QuestionEngine:
         db: AsyncSession,
         sections_config: List[Dict[str, Any]],
         difficulty: str = "medium",
+        participant_ids: tuple[str, ...] = (),
     ) -> List[Dict[str, Any]]:
         """
         Resolves a set of validated questions for each section in the battle configuration.
@@ -486,6 +491,8 @@ class QuestionEngine:
         """
         resolved_sections = []
         assigned_question_ids = set()
+        used_prompts = set()
+        seen = None
 
         for sec_idx, sec in enumerate(sections_config):
             qtype = str(sec.get("question_type", "coding")).lower()
@@ -503,6 +510,15 @@ class QuestionEngine:
                 *filters,
                 func.lower(func.trim(Question.difficulty)) == requested_difficulty,
             ).order_by(Question.id)
+            if qtype == "mcq":
+                if seen is None:
+                    seen = await recent_prompts(db, participant_ids) if participant_ids else {}
+                stmt = stmt.order_by(None).options(load_only(
+                    Question.id, Question.title, Question.description, Question.options,
+                    Question.correct_option, Question.explanation, Question.skill_category,
+                    Question.difficulty, Question.question_type, Question.is_active,
+                    Question.is_validated, Question.topic_tags, Question.examples, Question.constraints,
+                ))
             result = await db.execute(stmt)
             qs = [
                 row for row in result.scalars().all()
@@ -511,6 +527,8 @@ class QuestionEngine:
                 and (not skill_category or self.category_matches(skill_category, getattr(row, "skill_category", None)))
             ]
 
+            if qtype == "mcq":
+                qs = list(rotate(qs, seen, used_prompts))
             if len(qs) < count:
                 raise ValueError(
                     f"Not enough validated {qtype} questions for section '{sec_title}': required {count}, available {len(qs)}."
@@ -519,6 +537,8 @@ class QuestionEngine:
             section_questions = []
             for q in qs[:count]:
                 assigned_question_ids.add(q.id)
+                if qtype == "mcq":
+                    used_prompts.add(fingerprint(q.description))
                 section_questions.append({
                     "id": q.id,
                     "title": q.title,
@@ -527,9 +547,9 @@ class QuestionEngine:
                     "question_type": q.question_type,
                     "options": q.options or [],
                     "correct_option": q.correct_option,
-                    "buggy_code": q.buggy_code or "",
-                    "fixed_code_reference": q.fixed_code_reference or "",
-                    "rubric": q.rubric or {},
+                    "buggy_code": (q.buggy_code if qtype != "mcq" else None) or "",
+                    "fixed_code_reference": (q.fixed_code_reference if qtype != "mcq" else None) or "",
+                    "rubric": (q.rubric if qtype != "mcq" else None) or {},
                     "explanation": q.explanation or "",
                     "skill_category": q.skill_category or "Problem Solving",
                     "topic_tags": q.topic_tags or [],

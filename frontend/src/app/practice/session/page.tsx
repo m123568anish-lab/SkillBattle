@@ -1,5 +1,6 @@
 "use client";
 
+import AnswerReview from "@/components/assessment/AnswerReview";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Breadcrumbs, PracticeNav } from "@/components/arena";
 import { practiceService, type MCQAnswerResult, type MCQQuestion } from "@/services/practice.service";
 import { useDashboardStore } from "@/store/dashboardStore";
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 
 function PracticeSessionContent() {
   const searchParams = useSearchParams();
@@ -81,8 +82,11 @@ function PracticeSessionContent() {
         selected_index: currentAnswer,
       });
       setEvaluations((previous) => ({ ...previous, [currentQuestion.id]: result }));
-      if (result.correct) {
+      if (currentIndex + 1 === questions.length) {
+        setComplete(true);
         void useDashboardStore.getState().refresh();
+      } else {
+        setCurrentIndex(currentIndex + 1);
       }
     } catch {
       setError("Your answer could not be saved. It has not been marked as complete.");
@@ -122,6 +126,11 @@ function PracticeSessionContent() {
               Start another session
             </button>
           </div>
+          <AnswerReview items={questions.map(q => ({
+            prompt: q.question, topic: q.concept, selected: q.options[answers[q.id]],
+            answer: q.options[evaluations[q.id]?.correct_index],
+            correct: evaluations[q.id]?.correct, explanation: evaluations[q.id]?.explanation,
+          }))} />
         </main>
       </DashboardLayout>
     );
@@ -143,7 +152,7 @@ function PracticeSessionContent() {
           <section className="rounded-2xl border border-white/[0.08] bg-[#0E1524] p-6 sm:p-8">
             <h1 className="text-2xl font-black text-white">Configure Practice Session</h1>
             <p className="mt-2 text-sm text-slate-400">
-              The session uses active questions from the database. Only answers confirmed by the service count as completed.
+              Select an option, then tap Next to lock it in. Review your answers and explanations at the end.
             </p>
             <div className="mt-6 space-y-5">
               <div>
@@ -204,7 +213,7 @@ function PracticeSessionContent() {
               </div>
               <button
                 type="button"
-                onClick={() => setQuestions([])}
+                disabled={answering} onClick={() => setQuestions([])}
                 className="text-xs text-slate-400 hover:text-white"
               >
                 End session
@@ -222,22 +231,16 @@ function PracticeSessionContent() {
 
             <div className="mt-5 space-y-3">
               {currentQuestion.options.map((option, index) => {
-                const isCorrect = currentEvaluation?.correct_index === index;
                 const isSelected = currentAnswer === index;
-                const resultStyle = currentEvaluation
-                  ? isCorrect
-                    ? "border-emerald-500 bg-emerald-500/10 text-emerald-100"
-                    : isSelected
-                      ? "border-rose-500 bg-rose-500/10 text-rose-100"
-                      : "border-white/10 text-slate-400"
-                  : isSelected
-                    ? "border-indigo-500 bg-indigo-500/10 text-white"
-                    : "border-white/10 bg-white/[0.02] text-slate-300 hover:border-indigo-500/40";
+                const resultStyle = isSelected
+                  ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text-primary)]"
+                  : "border-[var(--border-default)] hover:border-[var(--accent)]";
                 return (
                   <button
                     key={`${currentQuestion.id}-${index}`}
                     type="button"
-                    disabled={Boolean(currentEvaluation)}
+                    aria-pressed={isSelected}
+                    disabled={answering || Boolean(currentEvaluation)}
                     onClick={() => setAnswers((previous) => ({ ...previous, [currentQuestion.id]: index }))}
                     className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition ${resultStyle} disabled:cursor-default`}
                   >
@@ -245,32 +248,17 @@ function PracticeSessionContent() {
                       {String.fromCharCode(65 + index)}
                     </span>
                     <span className="text-sm leading-relaxed">{option}</span>
-                    {currentEvaluation && isCorrect && <CheckCircle2 className="ml-auto h-5 w-5" />}
-                    {currentEvaluation && isSelected && !isCorrect && <XCircle className="ml-auto h-5 w-5" />}
                   </button>
                 );
               })}
             </div>
-
-            {currentEvaluation && (
-              <div className="mt-5 rounded-xl border border-indigo-500/20 bg-indigo-950/20 p-4 text-sm text-slate-200">
-                <p>{currentEvaluation.explanation || "No explanation is configured for this question."}</p>
-                <p className="mt-2 text-xs text-slate-400">
-                  {currentEvaluation.xp_earned > 0
-                    ? `${currentEvaluation.xp_earned} XP awarded and saved.`
-                    : currentEvaluation.already_solved
-                      ? "This question was already solved; no duplicate XP was awarded."
-                      : "No XP was awarded for this answer."}
-                </p>
-              </div>
-            )}
 
             {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
 
             <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
               <button
                 type="button"
-                disabled={currentIndex === 0}
+                disabled={answering || currentIndex === 0}
                 onClick={() => setCurrentIndex((index) => index - 1)}
                 className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 disabled:opacity-40"
               >
@@ -284,7 +272,7 @@ function PracticeSessionContent() {
                   className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40"
                 >
                   {answering && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Save and check answer
+                  {currentIndex === questions.length - 1 ? "Finish session" : "Next question"}
                 </button>
               ) : (
                 <button

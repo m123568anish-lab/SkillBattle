@@ -70,6 +70,10 @@ export interface BattleRecord {
       question_type: string;
       difficulty?: string;
       skill_category?: string;
+      correct_option?: string;
+      my_answer?: string | null;
+      my_correct?: boolean;
+      explanation?: string;
       options?: Array<string | { key?: string; text?: string }>;
       examples?: Array<{ input?: string; output?: string; explanation?: string }>;
       constraints?: string;

@@ -305,7 +305,7 @@ async function submitAllMcq(
     await expect(answer).toBeVisible({ timeout: 15_000 });
     await answer.check();
     await expect(answer).toBeChecked();
-    const submit = page.getByRole("button", { name: "Submit to Battle" });
+    const submit = page.getByRole("button", { name: "Next question" });
     await expect(submit).toBeEnabled();
     const responsePromise = page.waitForResponse((response) =>
       response.request().method() === "POST" && response.url().endsWith("/battle/submit-answer"),
@@ -316,7 +316,7 @@ async function submitAllMcq(
     expect(response.status(), JSON.stringify(submission)).toBe(200);
     expect(typeof submission.verdict).toBe("string");
     diagnostics.push(`MCQ submission HTTP ${response.status()}: ${submission.verdict}`);
-    await expect(page.getByText(`Last verdict: ${submission.verdict}`, { exact: false })).toBeVisible();
+    await expect(page.getByText(/Last verdict:/)).toHaveCount(0);
 
     if (index === 0) {
       const scoreBeforeDuplicateResponse = await request.get(
@@ -499,6 +499,7 @@ test("solo MCQ completes from assigned database questions through persisted resu
   await submitAllMcq(page, 5, diagnostics, request, account, battleId);
   await finalize(page);
   await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("region", { name: "Answer review" }).getByRole("article")).toHaveCount(5);
   await expect(page.getByText("Battle results are saved.")).toBeVisible({ timeout: 15_000 });
   const persistedBattle = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}`, {
     headers: { authorization: `Bearer ${account.token}` },
@@ -580,7 +581,7 @@ test("accepted submission recovers after its response is lost and retried", asyn
   await startRoom(page);
   await page.getByRole("radio").first().check();
   const submittedQuestionTitle = await page.locator("article h3").innerText();
-  const submit = page.getByRole("button", { name: "Submit to Battle" });
+  const submit = page.getByRole("button", { name: "Next question" });
   const retryResponsePromise = page.waitForResponse((response) =>
     response.request().method() === "POST" &&
     response.url().endsWith("/battle/submit-answer") &&
@@ -603,7 +604,7 @@ test("accepted submission recovers after its response is lost and retried", asyn
   expect(persistedAfterRetry.status(), await persistedAfterRetry.text()).toBe(200);
   expect((await persistedAfterRetry.json()).submitted_question_ids).toContain(acceptedSubmission?.question_id);
   await expect(page.locator("article h3")).not.toHaveText(submittedQuestionTitle, { timeout: 15_000 });
-  await expect(page.getByText(/previous submission was accepted/)).toBeVisible();
+  await expect(page.getByText(/previous answer was saved/)).toBeVisible();
 
   const participants = await request.get(`${API_ORIGIN}/api/v1/battle/${battleId}/participants`, {
     headers: { authorization: `Bearer ${account.token}` },
@@ -821,12 +822,12 @@ test("two users complete a multiplayer MCQ room and see persisted results", asyn
     response.request().method() === "POST" && response.url().endsWith("/battle/submit-answer"),
   );
   await host.page.getByRole("radio").first().check();
-  await host.page.getByRole("button", { name: "Submit to Battle" }).click();
+  await host.page.getByRole("button", { name: "Next question" }).click();
   const peerSubmissionResponse = peer.page.waitForResponse((response) =>
     response.request().method() === "POST" && response.url().endsWith("/battle/submit-answer"),
   );
   await peer.page.getByRole("radio").first().check();
-  await peer.page.getByRole("button", { name: "Submit to Battle" }).click();
+  await peer.page.getByRole("button", { name: "Next question" }).click();
   const [hostSubmissionResult, peerSubmissionResult] = await Promise.all([
     hostSubmissionResponse,
     peerSubmissionResponse,
@@ -1045,7 +1046,7 @@ test("mobile users can navigate the arena and complete a solo MCQ battle", async
   const dock = page.getByRole("navigation", { name: "Primary mobile navigation" });
   await expect(dock).toBeVisible();
   expect(await dock.evaluate(el => el.getBoundingClientRect().bottom < innerHeight)).toBeTruthy();
-  const inventory = page.waitForResponse(r => r.url().endsWith("/battle/solo/mcq/availability"));
+  const inventory = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/battle/solo/mcq/availability") && new URL(r.url()).searchParams.get("difficulty") === "medium");
   await page.getByRole("link", { name: "Solo Challenges" }).click();
   await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible();
   const counts = await (await inventory).json();
@@ -1140,4 +1141,33 @@ test("late match status cannot reopen a cancelled queue", async ({browser,reques
     await expect(page).toHaveURL(/battle\/lobby/);
     expect([joins,leaves]).toEqual([1,1]);
   } finally { release(); await close(); }
+});
+
+test("MCQ practice delays corrections and rotates the next set", async ({ browser, request }) => {
+  const account = await createAccount(request, "review_quiz");
+  const { page, close } = await openAuthenticatedPage(browser, account);
+  try {
+    await page.goto("/practice/session?count=5&difficulty=medium");
+    await page.getByRole("button", { name: "Load available questions" }).click();
+    const prompts = new Set<string>();
+    for (let i = 0; i < 5; i++) {
+      const prompt = page.getByText(/Select the verified answer for seeded/);
+      await expect(prompt).toBeVisible();
+      prompts.add(await prompt.innerText());
+      await page.getByRole("button", { name: /Alternative answer/ }).click();
+      await expect(page.getByText("Incorrect", { exact: true })).toHaveCount(0);
+      await expect(page.getByText(/This example checks/)).toHaveCount(0);
+      await page.getByRole("button", { name: i === 4 ? "Finish session" : "Next question" }).click();
+      if (i < 4) await expect(page.getByRole("heading", { name: `Question ${i+2} of 5` })).toBeVisible();
+    }
+    expect(prompts.size).toBe(5);
+    const review = page.getByRole("region", { name: "Answer review" });
+    await expect(review.getByText(/This example checks/)).toHaveCount(5);
+    await expect(review.getByText(/Correct answer · Verified answer/)).toHaveCount(5);
+    await page.getByRole("button", { name: "Start another session" }).click();
+    await page.getByRole("button", { name: "Load available questions" }).click();
+    const next = page.getByText(/Select the verified answer for seeded/);
+    await expect(next).toBeVisible();
+    expect(prompts.has(await next.innerText())).toBe(false);
+  } finally { await close(); }
 });
