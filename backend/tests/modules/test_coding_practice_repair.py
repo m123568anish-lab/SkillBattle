@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from app.modules.compiler.executor.execution_manager import (
-    ExecutionManager, RunnerUnavailable, docker_runner, execution_manager,
+    DockerExecutionProvider, ExecutionManager, RunnerUnavailable, docker_runner, execution_manager,
 )
 from app.modules.compiler.docker.limits import ExecutionLimits
 from app.modules.compiler.executor.result import ExecutionResult
@@ -28,7 +28,7 @@ def test_unavailable_runner_never_runs_on_host(monkeypatch, language):
     broken = Mock(side_effect=FileNotFoundError("fixture failure"))
     monkeypatch.setattr(docker_runner, "run", broken)
     with pytest.raises(RunnerUnavailable):
-        ExecutionManager().execute(language, "fixture")
+        ExecutionManager(provider=DockerExecutionProvider()).execute(language, "fixture")
     broken.assert_called_once()
 
 

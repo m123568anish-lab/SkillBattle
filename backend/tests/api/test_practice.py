@@ -446,7 +446,7 @@ async def test_coding_problem_details_preserve_public_data_and_exclude_hidden_ca
 async def test_coding_submission_xp_is_idempotent_and_runtime_bonus_uses_rounded_up_ms(
     client, monkeypatch
 ):
-    from datetime import date
+    from datetime import datetime, timezone
     from sqlalchemy import select
 
     from app.models.daily_practice import DailyPracticeSession
@@ -482,7 +482,7 @@ async def test_coding_submission_xp_is_idempotent_and_runtime_bonus_uses_rounded
         ))
         db.add(DailyPracticeSession(
             user_id=user_id,
-            session_date=date.today(),
+            session_date=datetime.now(timezone.utc).date(),
             problem_id=problem.id,
             status="IN_PROGRESS",
         ))
