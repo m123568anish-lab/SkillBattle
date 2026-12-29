@@ -117,7 +117,7 @@ test("audience registration preserves supported college and company account type
 
 test("unsupported account type does not silently register as student", async ({ page }) => {
   await page.goto("/register?account_type=PLATFORM_ADMIN");
-  await expect(page.getByRole("alert")).toContainText("This account type is not supported");
+  await expect(page.getByRole("alert").filter({ hasText: "This account type is not supported" })).toContainText("This account type is not supported");
   await expect(page.getByRole("button", { name: "Create Qubira account" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Sign up with Google" })).toBeDisabled();
 });
