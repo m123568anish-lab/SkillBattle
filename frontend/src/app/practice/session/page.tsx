@@ -1,7 +1,9 @@
 "use client";
 
 import AnswerReview from "@/components/assessment/AnswerReview";
-import { Suspense, useState } from "react";
+import {useAuthStore} from "@/store/authStore";
+import {record} from "../placement/history";
+import { Suspense, useState,useEffect,useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -39,6 +41,15 @@ function PracticeSessionContent() {
   const [error, setError] = useState("");
   const [complete, setComplete] = useState(false);
 
+  const account=useAuthStore(state=>state.user?.id);
+  const stamp=useRef(0);
+  useEffect(()=>{
+    if(complete && account && questions.length) record("qubira:prep:v2:"+account,questions.map(q=>({
+      prompt:[q.question,q.code_snippet].filter(Boolean).join("\n"), topic:q.concept, options:q.options,
+      selected:q.options[answers[q.id]], answer:q.options[evaluations[q.id]?.correct_index],
+      correct:evaluations[q.id]?.correct, explanation:evaluations[q.id]?.explanation
+    })),stamp.current)
+  },[account,complete,questions,answers,evaluations]);
   const currentQuestion = questions[currentIndex];
   const currentAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
   const currentEvaluation = currentQuestion ? evaluations[currentQuestion.id] : undefined;
@@ -61,6 +72,7 @@ function PracticeSessionContent() {
         setError("No matching active multiple-choice questions are available.");
         return;
       }
+      stamp.current=Date.now();
       setQuestions(result.questions);
       setAnswers({});
       setEvaluations({});
@@ -126,6 +138,7 @@ function PracticeSessionContent() {
               Start another session
             </button>
           </div>
+          <Link className="inline-flex min-h-11 items-center underline" href="/practice/placement?tab=review">Revise mistakes →</Link>
           <AnswerReview items={questions.map(q => ({
             prompt: q.question, topic: q.concept, selected: q.options[answers[q.id]],
             answer: q.options[evaluations[q.id]?.correct_index],

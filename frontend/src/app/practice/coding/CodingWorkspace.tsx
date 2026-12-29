@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import {SampleKit} from "./SampleKit";
 import { drills } from "./companyDrills";
 import Link from "next/link";
 import { isAxiosError } from "axios";
@@ -1259,6 +1260,7 @@ function AccountEditorSession({
                 <BrowserSample key={selected.id + ":" + language} language={language} code={code} samples={selected.samples} customInput={custom ? customInput : undefined} />
               )}
               {selected.can_solve && <RunnerTools block={setBlockedLanguage} key={language} language={language} code={code} />}
+              {selected.can_solve && <SampleKit language={language} code={code} samples={selected.samples} />}
               {draft.legacyAvailable && (
                 <span className="flex flex-wrap items-center gap-2 text-amber-200" role="status">
                   Older drafts on this browser are not linked to an account. Import only if they belong

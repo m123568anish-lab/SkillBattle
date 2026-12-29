@@ -109,6 +109,7 @@ function PracticeHomeContent() {
           <span className="min-w-0 truncate">{name ? name + ", " : ""}{activeProblems.includes(next) ? "continue" : "try"} {next.title}</span>
           <span className="shrink-0 font-semibold text-[var(--accent)]">{activeProblems.includes(next) ? "Resume problem" : "Try this problem"} →</span>
         </Link>}
+        <Link className="inline-flex min-h-11 items-center font-bold underline" href="/practice/placement">Company paths, timed mock & revision →</Link>
         <DraftLinks />
         {loadError && (
           <div role="alert" className="text-sm text-amber-200">

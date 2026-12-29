@@ -182,6 +182,8 @@ export const drills: PracticeProblemDetail[] = rows.map(
     time_limit: 2,
     memory_limit: 64,
     starter_codes: {
+      cpp: "#include <iostream>\n#include <vector>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    vector<long long> a(n);\n    for(auto &x : a) cin >> x;\n    // Print your answer here\n}\n",
+      java: "import java.util.*;\npublic class Main {\n  public static void main(String[] args){\n    Scanner in = new Scanner(System.in);\n    int n = in.nextInt();\n    long[] a = new long[n];\n    for(int i=0;i<n;i++) a[i]=in.nextLong();\n    // Print your answer here\n  }\n}\n",
       python:
         "n = int(input())\na = list(map(int, input().split()))\n# Print your answer below\n",
       javascript:

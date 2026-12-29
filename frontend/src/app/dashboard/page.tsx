@@ -19,6 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import PlacementPlan from "@/components/student/PlacementPlan";
 import DashboardHero from "@/components/dashboard/DashboardHero";
 import DailyFocus from "@/components/dashboard/DailyFocus";
 import LearningRoadmap from "@/components/dashboard/LearningRoadmap";
@@ -120,6 +121,7 @@ export default function DashboardPage() {
               nextAction={dashboard.command_center?.next_best_action?.title}
             />
 
+            <PlacementPlan dashboard={dashboard} />
                 <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
               {["Today", "Activity", "Compete", "Community", "Coach"].map((label) => (
                 <a

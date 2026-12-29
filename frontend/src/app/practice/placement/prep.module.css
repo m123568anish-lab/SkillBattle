@@ -1,0 +1,78 @@
+.lab {
+  max-width: 56rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.lab h1 {
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+.lab h2 {
+  font-size: 1.25rem;
+  font-weight: 750;
+  margin: 0.7rem 0;
+}
+.lab p {
+  margin: 0.6rem 0;
+  color: var(--text-secondary);
+}
+.lab nav,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.lab button,
+.lab a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--border-default);
+  font-weight: 650;
+  text-align: left;
+}
+.lab :is(button, a):is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
+.lab :is([aria-current="page"], [aria-pressed="true"], .primary) {
+  background: var(--accent);
+  color: var(--text-on-accent, #061712);
+}
+.lab button:disabled {
+  opacity: 0.55;
+}
+.card {
+  border: 1px solid var(--border-default);
+  border-radius: 1.3rem;
+  padding: clamp(0.9rem, 3vw, 1.6rem);
+  background: var(--surface-card);
+  margin: 1rem 0;
+}
+.list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.list label {
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.list a {
+  flex: 1;
+}
+.list > div {
+  display: flex;
+}
+.lab progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
