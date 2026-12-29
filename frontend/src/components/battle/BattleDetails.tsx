@@ -10,6 +10,7 @@ import {
   type BattleRecord,
   type BattleTimerData,
 } from "@/services/battle.service";
+import { FriendDuel } from "./ArenaGoals";
 import BattleDetailClient from "@/components/battle/BattleDetailClient";
 import { SpotlightCard } from "@/components/ui/spotlight";
 import { useAuthStore } from "@/store/authStore";
@@ -234,6 +235,9 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
         )}
       </AnimatePresence>
 
+      {isMatchCompleted && battle.max_players === 2 && (battle.battle_type ?? battle.type) === "general" && (
+        <FriendDuel previous={battleId} difficulty={battle.difficulty} coding={!quiz} />
+      )}
       {/* Main Room Header */}
       <SpotlightCard className="rounded-[24px] border border-orange-300/20 bg-[radial-gradient(ellipse_at_top_right,#522638,#101629_65%)] p-5 shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">

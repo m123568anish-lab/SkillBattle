@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import {
@@ -13,6 +13,7 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import { practiceService } from "@/services/practice.service";
+import { saveProgress, syncProgress } from "@/components/battle/ProgressSync";
 import bank from "./questions.json";
 
 type Item = {
@@ -138,15 +139,27 @@ function Round({ track, id }: { track: Track; id: string }) {
     setAttempts(updated);
     edit(items[updated.length]?.start || "");
     if (updated.length === items.length) {
+      const attempted = updated.filter((a) => a.text !== "Skipped").length;
       const p = {
         ...progress,
         offset: progress.offset + size,
         rounds: progress.rounds + 1,
         best: Math.max(progress.best, updated.filter((a) => a.correct).length),
-        days: [dayKey()],
+        days: Array.from(
+          new Set([...progress.days, ...(attempted ? [dayKey()] : [])]),
+        ).slice(-7),
+        latest: updated.filter((a) => a.correct).length,
+        attempted,
+        pending: true,
       };
       try {
         localStorage.setItem("round1:" + id + ":" + track, JSON.stringify(p));
+        setNotice("Saving progress…");
+        void saveProgress(id, track, p)
+          .then(() => setNotice("Progress synced."))
+          .catch(() =>
+            setNotice("Saved on this device. Reopen the arena to retry sync."),
+          );
       } catch {
         setNotice("Browser storage unavailable. Progress was not saved.");
       }
@@ -237,7 +250,7 @@ function Round({ track, id }: { track: Track; id: string }) {
               {current.samples && (
                 <>
                   <button
-                    className="underline"
+                    className="block min-h-12 w-full rounded-xl border border-[var(--accent)] px-4 py-3 font-bold"
                     disabled={busy || !text.trim()}
                     onClick={run}
                   >
@@ -325,13 +338,32 @@ function Round({ track, id }: { track: Track; id: string }) {
     </div>
   );
 }
+function SyncedRound({ track, id }: { track: Track; id: string }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    syncProgress(id, [track])
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id, track]);
+  return ready ? (
+    <Round track={track} id={id} />
+  ) : (
+    <p role="status">Loading round…</p>
+  );
+}
 function Content() {
   const track = useSearchParams().get("track") as Track;
   const id = useAuthStore((s) => s.user?.id);
   if (!Object.hasOwn(tracks, track))
     return <Link href="/battle">Choose a skill</Link>;
   return id ? (
-    <Round key={id + track} track={track} id={id} />
+    <SyncedRound key={id + track} track={track} id={id} />
   ) : (
     <p role="status">Loading round…</p>
   );

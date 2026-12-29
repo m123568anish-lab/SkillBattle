@@ -86,7 +86,9 @@ for (const track of ["MCQ", "Interview", "Aptitude", "Coding"] as const) {
           await page
             .getByLabel("Python solution")
             .fill(bank.Coding.find((q) => q.q === prompt)!.guide);
-          await page.getByText("Run Python tests").click();
+          const run = page.getByRole("button", { name: "Run Python tests" });
+          await run.scrollIntoViewIfNeeded();
+          await run.click();
           await expect(page.getByText(/Passed:/).first()).toBeVisible();
         }
         await expect(page.locator("article:visible")).toHaveCount(0);

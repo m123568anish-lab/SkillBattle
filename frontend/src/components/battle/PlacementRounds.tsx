@@ -1,5 +1,7 @@
 "use client";
 
+import ArenaGoals from "./ArenaGoals";
+import { localProgress, syncProgress } from "./ProgressSync";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
@@ -18,25 +20,11 @@ export type Progress = {
   rounds: number;
   days: string[];
   best: number;
+  latest?: number;
+  attempted?: number;
+  pending?: boolean;
 };
-export function readProgress(id: string, track: Track): Progress {
-  try {
-    const p = JSON.parse(
-      localStorage.getItem("round1:" + id + ":" + track) || "null",
-    );
-    if (
-      p?.order?.length === 50 &&
-      new Set(p.order).size === 50 &&
-      p.order.every((i: number) => Number.isInteger(i) && i >= 0 && i < 50) &&
-      Number.isInteger(p.offset) &&
-      p.offset >= 0 &&
-      p.offset <= 50 &&
-      Array.isArray(p.days)
-    )
-      return p;
-  } catch {}
-  return { order: [], offset: 0, rounds: 0, days: [], best: 0 };
-}
+export const readProgress = localProgress;
 export function dayKey() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
@@ -44,13 +32,30 @@ export function dayKey() {
 export default function PlacementRounds() {
   const id = useAuthStore((s) => s.user?.id);
   const [stats, setStats] = useState<Partial<Record<Track, Progress>>>({});
+  const [sync, setSync] = useState("Checking progress…");
   useEffect(() => {
-    if (id)
-      setStats(
-        Object.fromEntries(
-          (Object.keys(tracks) as Track[]).map((t) => [t, readProgress(id, t)]),
-        ),
-      );
+    if (!id) return;
+    let alive = true;
+    const keys = Object.keys(tracks) as Track[];
+    const refresh = () =>
+      setStats(Object.fromEntries(keys.map((t) => [t, readProgress(id, t)])));
+    refresh();
+    syncProgress(id, keys)
+      .then(() => {
+        if (alive) {
+          refresh();
+          setSync("New rounds sync across devices.");
+        }
+      })
+      .catch(() => {
+        if (alive)
+          setSync(
+            "Showing progress saved on this device. Reopen the arena to retry sync.",
+          );
+      });
+    return () => {
+      alive = false;
+    };
   }, [id]);
   const done = Object.values(stats).filter((p) =>
     p.days.includes(dayKey()),
@@ -107,9 +112,9 @@ export default function PlacementRounds() {
         })}
       </div>
       <p className="text-xs text-[var(--text-secondary)]">
-        Solo practice · Progress stays in this browser. Daily goals reset at
-        midnight IST.
+        Solo practice · {sync} Daily goals reset at midnight IST.
       </p>
+      {id && <ArenaGoals key={id} stats={stats} />}
     </section>
   );
 }
