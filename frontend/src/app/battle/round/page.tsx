@@ -186,7 +186,7 @@ function Round({ track, id }: { track: Track; id: string }) {
     document.getElementById("main-content")?.scrollTo(0, 0);
   }
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-3 py-6">
+    <div className={track==="Aptitude" ? "mx-auto max-w-5xl space-y-3 sm:px-3 sm:py-5" : "mx-auto max-w-3xl space-y-5 px-3 py-6"}>
       <Link href="/battle" className="text-sm underline">
         ← Battle Arena
       </Link>

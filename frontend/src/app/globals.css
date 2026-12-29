@@ -893,3 +893,15 @@ select {
 }
 .apt-option[aria-pressed=true] span {background:var(--accent);color:var(--text-on-accent)}
 @media (hover:hover) {.apt-option:hover {border-color:var(--accent)}}
+@media (max-width: 767px) {
+  .apt-workspace { gap:.75rem; }
+  .apt-workspace > .grid {gap:.75rem}
+  .apt-workspace h2 { font-size:1rem; line-height:1.48; text-wrap:pretty; }
+  .apt-workspace .apt-option {min-height:3rem; padding:.52rem .75rem}
+  .apt-workspace footer {
+    position:sticky;bottom:0;z-index:5;
+    background:var(--surface-card);
+    padding:.55rem .25rem max(.55rem,env(safe-area-inset-bottom));
+  }
+  .apt-workspace :is(button,textarea) {scroll-margin-bottom:6rem}
+}
