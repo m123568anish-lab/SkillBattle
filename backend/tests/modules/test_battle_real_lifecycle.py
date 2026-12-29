@@ -712,3 +712,24 @@ def test_mcq_rotation_deduplicates_text_and_uses_oldest_first():
             ("Fresh item", " fresh  ITEM ", "Prior", "Most recent", "Used in section one")]
     chosen = rotate(rows, {"prior": 4, "most recent": 0}, {"used in section one"})
     assert [fingerprint(q.description) for q in chosen] == ["fresh item", "prior", "most recent"]
+
+
+@pytest.mark.asyncio
+async def test_private_placement_sync_and_weekly_league(client):
+    a, b = await _authenticated_user(client), await _authenticated_user(client)
+    route = "/battle/placement/progress"
+    body = dict(track="MCQ", rounds=1, order=list(range(50)), best=4, latest=4, attempted=5)
+    assert (await client.get(route)).status_code == 401
+    result = await client.put(route, json=body, headers=a)
+    assert result.status_code == 200, result.text
+    first = result.json()["tracks"]["MCQ"]
+    assert first["offset"] == 5 and len(first["days"]) == 1
+    assert (await client.get(route, headers=b)).json()["tracks"] == {}
+    assert (await client.put(route, headers=a, json={**body, "order": [1]*50})).status_code == 422
+    await client.put(route, headers=a, json={**body, "rounds": 2, "latest": 3})
+    stale = await client.put(route, headers=a, json=body)
+    assert stale.json()["tracks"]["MCQ"]["offset"] == 10
+    assert (await client.get(route, headers=a)).json() == stale.json()
+    league = await client.get("/battle/placement/league", headers=a)
+    assert league.status_code == 200, league.text
+    assert league.json()["rank"] is None and league.json()["points"] == 0

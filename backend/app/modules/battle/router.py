@@ -32,6 +32,7 @@ from app.modules.battle.schemas import (
     BattleResultResponse,
 )
 
+from app.modules.battle.placement_progress import router as placement_router
 from app.modules.battle.service import BattleCreationConflict, battle_service
 from app.modules.battle.config.service import battle_config_service
 from app.modules.battle.question_engine import question_engine
@@ -49,6 +50,7 @@ router = APIRouter(
     prefix="/battle",
     tags=["Battle"],
 )
+router.include_router(placement_router)
 logger = logging.getLogger(__name__)
 
 
