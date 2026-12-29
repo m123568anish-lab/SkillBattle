@@ -549,6 +549,2206 @@
         "Accuracy"
       ],
       "answer": "Precision"
+    },
+    {
+      "q": "Which policy preempts a job when a new task needs less time than its remaining burst?",
+      "options": [
+        "Round robin",
+        "Shortest remaining time first",
+        "First come first served",
+        "Priority scheduling"
+      ],
+      "answer": "Shortest remaining time first",
+      "guide": "The shortest remaining task always wins. A stream of smaller jobs can postpone the long job indefinitely."
+    },
+    {
+      "q": "A sorted log needs its first timestamp at or after noon. Which approach halves the search interval?",
+      "options": [
+        "Prefix sums",
+        "Two pointers from opposite ends",
+        "Binary search",
+        "Sliding window"
+      ],
+      "answer": "Binary search",
+      "guide": "On equality retain the candidate and search left. Verify the final boundary in case the key is absent."
+    },
+    {
+      "q": "Which pattern temporarily stops calls to a dependency after repeated failures?",
+      "options": [
+        "Idempotency key",
+        "Circuit breaker",
+        "Exponential backoff",
+        "Bulkhead"
+      ],
+      "answer": "Circuit breaker",
+      "guide": "Open a circuit after a failure threshold, fail fast and allow limited half-open probes before restoring traffic."
+    },
+    {
+      "q": "Which principle protects a balance behind validated deposit and withdrawal methods?",
+      "options": [
+        "Inheritance",
+        "Polymorphism",
+        "Encapsulation",
+        "Abstraction"
+      ],
+      "answer": "Encapsulation",
+      "guide": "Encapsulating state lets every mutation enforce rules such as positive deposits and sufficient funds."
+    },
+    {
+      "q": "Which rollout deliberately evaluates a new release on a small traffic sample first?",
+      "options": [
+        "Canary release",
+        "Feature flag",
+        "Rolling update",
+        "Blue-green deployment"
+      ],
+      "answer": "Canary release",
+      "guide": "Send a small cohort to the canary, compare errors and latency with the baseline and stop expansion on regression."
+    },
+    {
+      "q": "What client-supplied identifier can link retries to one logical purchase?",
+      "options": [
+        "Circuit breaker",
+        "Exponential backoff",
+        "Idempotency key",
+        "Bulkhead"
+      ],
+      "answer": "Idempotency key",
+      "guide": "Persist an idempotency key with the request fingerprint and result atomically. Return the same outcome for a matching retry."
+    },
+    {
+      "q": "Which status most specifically signals that POST created a resource?",
+      "options": [
+        "202 Accepted",
+        "204 No Content",
+        "200 OK",
+        "201 Created"
+      ],
+      "answer": "201 Created",
+      "guide": "Return 201 and identify the new resource with a Location header. Include its generated ID in the representation when useful."
+    },
+    {
+      "q": "Throughput grows from 80 to 120 jobs per minute. What is the relative gain?",
+      "options": [
+        "50%",
+        "25%",
+        "40%",
+        "20%"
+      ],
+      "answer": "50%",
+      "guide": "Divide the gain by the original 80 jobs per minute. The gain is 50%. Confirm error rates remained comparable."
+    },
+    {
+      "q": "Which approach adds RAM and CPU to one existing database machine?",
+      "options": [
+        "Horizontal scaling",
+        "Read replication",
+        "Sharding",
+        "Vertical scaling"
+      ],
+      "answer": "Vertical scaling",
+      "guide": "Vertical scaling is simple for a single memory-bound workload. Check cost, hardware limits and restart requirements."
+    },
+    {
+      "q": "Which CSS layout model explicitly defines both row and column tracks?",
+      "options": [
+        "Media query",
+        "Container query",
+        "CSS Grid",
+        "Flexbox"
+      ],
+      "answer": "CSS Grid",
+      "guide": "Define grid columns and rows on the parent. Use fractional sizing and minmax for flexible tracks."
+    },
+    {
+      "q": "Which JavaScript array method creates transformed entries from callback return values?",
+      "options": [
+        "forEach",
+        "reduce",
+        "filter",
+        "map"
+      ],
+      "answer": "map",
+      "guide": "Use map with a name selector. It returns a new array and preserves the order of a dense input."
+    },
+    {
+      "q": "Which strategy switches traffic between two complete environments after validation?",
+      "options": [
+        "Blue-green deployment",
+        "Canary release",
+        "Rolling update",
+        "Feature flag"
+      ],
+      "answer": "Blue-green deployment",
+      "guide": "Keep the previous stack ready and switch traffic back if checks fail. Maintain compatibility with shared database changes."
+    },
+    {
+      "q": "Which cache policy acknowledges a change before later flushing it to storage?",
+      "options": [
+        "Write-behind",
+        "Cache-aside",
+        "Write-through",
+        "Time-to-live"
+      ],
+      "answer": "Write-behind",
+      "guide": "Write-behind risks losing acknowledged updates on failure. Use a durable buffer and preserve ordering where required."
+    },
+    {
+      "q": "Which statistic uses the middle ordered position and resists extreme salaries?",
+      "options": [
+        "Mean",
+        "Range",
+        "Mode",
+        "Median"
+      ],
+      "answer": "Median",
+      "guide": "Report the median and sample size. Sort values and take the middle or average the middle pair for even counts."
+    },
+    {
+      "q": "Which pattern separates resource pools so one slow integration cannot occupy every worker?",
+      "options": [
+        "Bulkhead",
+        "Circuit breaker",
+        "Exponential backoff",
+        "Idempotency key"
+      ],
+      "answer": "Bulkhead",
+      "guide": "Isolate email work in a bounded pool or queue. Limit its concurrency and monitor backlog independently."
+    },
+    {
+      "q": "Which operation applies a selected commit's change onto another branch?",
+      "options": [
+        "git stash",
+        "git cherry-pick",
+        "git revert",
+        "git bisect"
+      ],
+      "answer": "git cherry-pick",
+      "guide": "Cherry-pick the fix onto the release branch, check dependencies, resolve conflicts and run release tests."
+    },
+    {
+      "q": "Which sort combines already sorted runs and suits external files?",
+      "options": [
+        "Heap sort",
+        "Insertion sort",
+        "Merge sort",
+        "Counting sort"
+      ],
+      "answer": "Merge sort",
+      "guide": "Sort memory-sized runs on disk and merge buffered streams. Prefer earlier runs on ties for stability."
+    },
+    {
+      "q": "Which Git command without flags shows unstaged changes to tracked files?",
+      "options": [
+        "git blame",
+        "git diff",
+        "git status",
+        "git log"
+      ],
+      "answer": "git diff",
+      "guide": "The default compares the worktree to the index. Use git diff --cached to compare staged content to HEAD."
+    },
+    {
+      "q": "Which test isolates a pure discount function from the rest of the system?",
+      "options": [
+        "Integration test",
+        "Unit test",
+        "End-to-end test",
+        "Load test"
+      ],
+      "answer": "Unit test",
+      "guide": "Unit-test the calculation with exact expected amounts at zero, thresholds and fractional boundaries. Avoid unrelated dependencies."
+    },
+    {
+      "q": "Which nonpreemptive policy runs jobs strictly by arrival time?",
+      "options": [
+        "Round robin",
+        "First come first served",
+        "Priority scheduling",
+        "Shortest remaining time first"
+      ],
+      "answer": "First come first served",
+      "guide": "Arrival-order scheduling lets the current job finish first. This convoy effect increases wait times for later short jobs."
+    },
+    {
+      "q": "A system spends most of its time swapping working pages instead of executing work. What is this?",
+      "options": [
+        "Internal fragmentation",
+        "Page fault",
+        "External fragmentation",
+        "Thrashing"
+      ],
+      "answer": "Thrashing",
+      "guide": "Measure major faults and memory pressure. Reduce concurrent working sets or add memory so active pages fit."
+    },
+    {
+      "q": "Find a pair with a target sum in sorted data using constant space. Which linear scan works?",
+      "options": [
+        "Sliding window",
+        "Prefix sums",
+        "Binary search",
+        "Two pointers from opposite ends"
+      ],
+      "answer": "Two pointers from opposite ends",
+      "guide": "Even its largest partner falls short. Advance left for a low sum and retreat right for a high sum."
+    },
+    {
+      "q": "Which Git operation creates a new commit undoing a previous one on a shared branch?",
+      "options": [
+        "git bisect",
+        "git cherry-pick",
+        "git revert",
+        "git stash"
+      ],
+      "answer": "git revert",
+      "guide": "Revert the offending commit, resolve conflicts and test the resulting change. Publish the new corrective commit through review."
+    },
+    {
+      "q": "What saves one running task's CPU state and restores another's?",
+      "options": [
+        "Context switch",
+        "Process",
+        "System call",
+        "Thread"
+      ],
+      "answer": "Context switch",
+      "guide": "Frequent context switches consume cycles and disrupt cache locality. Compare throughput at different worker counts."
+    },
+    {
+      "q": "Which structure efficiently dispatches the job with the earliest deadline?",
+      "options": [
+        "Queue",
+        "Min-heap",
+        "Stack",
+        "Hash set"
+      ],
+      "answer": "Min-heap",
+      "guide": "Keep the earliest deadline at the root. Inserts and removals cost O(log n). Break ties with arrival order."
+    },
+    {
+      "q": "Which principle favors extending behavior through plugins without modifying stable logic?",
+      "options": [
+        "Dependency inversion",
+        "Single responsibility",
+        "Open/closed",
+        "Liskov substitution"
+      ],
+      "answer": "Open/closed",
+      "guide": "Define a rule interface and inject a collection of implementations. Extend by registering another rule."
+    },
+    {
+      "q": "Which principle suggests separating invoice calculation from PDF rendering because they change independently?",
+      "options": [
+        "Open/closed",
+        "Liskov substitution",
+        "Single responsibility",
+        "Dependency inversion"
+      ],
+      "answer": "Single responsibility",
+      "guide": "Tax changes and layout changes have different causes. Separate modules let each evolve and be tested independently."
+    },
+    {
+      "q": "Which setting limits how long a cache entry remains valid after insertion?",
+      "options": [
+        "Time-to-live",
+        "Write-through",
+        "Write-behind",
+        "Cache-aside"
+      ],
+      "answer": "Time-to-live",
+      "guide": "Set TTL from acceptable staleness and refresh cost. For checkout, verify stock against authoritative storage."
+    },
+    {
+      "q": "The distribution of incoming feature values changes after launch. What is this called?",
+      "options": [
+        "Overfitting",
+        "Data drift",
+        "Underfitting",
+        "Data leakage"
+      ],
+      "answer": "Data drift",
+      "guide": "Compare current input distributions to the baseline, monitor missing fields and validate quality on labeled samples before retraining."
+    },
+    {
+      "q": "Which approach distributes different subsets of records across database servers by a key?",
+      "options": [
+        "Sharding",
+        "Horizontal scaling",
+        "Vertical scaling",
+        "Read replication"
+      ],
+      "answer": "Sharding",
+      "guide": "Sharding by tenant keeps related data together but a large tenant creates a hot partition. Check distribution before choosing a key."
+    },
+    {
+      "q": "Which synchronization primitive naturally limits concurrent downloads to four?",
+      "options": [
+        "Mutex",
+        "Counting semaphore",
+        "Condition variable",
+        "Barrier"
+      ],
+      "answer": "Counting semaphore",
+      "guide": "Acquire one of four permits before starting. Release it in a finally block only after a successful acquisition."
+    },
+    {
+      "q": "Which technique maintains a rolling total for the last ten requests?",
+      "options": [
+        "Two pointers from opposite ends",
+        "Prefix sums",
+        "Sliding window",
+        "Binary search"
+      ],
+      "answer": "Sliding window",
+      "guide": "Add the incoming count and subtract the expired one. Emit only after the first full window."
+    },
+    {
+      "q": "Which status indicates a job request was accepted but processing is unfinished?",
+      "options": [
+        "204 No Content",
+        "201 Created",
+        "202 Accepted",
+        "200 OK"
+      ],
+      "answer": "202 Accepted",
+      "guide": "Enqueue the work and return 202 with a job URL. Expose progress, failure and a download link when ready."
+    },
+    {
+      "q": "An offer rises from ₹5 lakh to ₹6 lakh. What is the percentage increase?",
+      "options": [
+        "25%",
+        "20%",
+        "50%",
+        "40%"
+      ],
+      "answer": "20%",
+      "guide": "The change is ₹1 lakh on a ₹5 lakh baseline. Divide 1 by 5 for a 20% increase."
+    },
+    {
+      "q": "Which sort shifts a sorted prefix to place each incoming element?",
+      "options": [
+        "Merge sort",
+        "Heap sort",
+        "Insertion sort",
+        "Counting sort"
+      ],
+      "answer": "Insertion sort",
+      "guide": "Each inversion causes a shift. Few inversions mean little movement and roughly linear work."
+    },
+    {
+      "q": "Which clause supplies a status when an insert omits that column?",
+      "options": [
+        "Primary key",
+        "DEFAULT clause",
+        "CHECK constraint",
+        "Foreign key"
+      ],
+      "answer": "DEFAULT clause",
+      "guide": "Declare a pending default. Explicit NULL usually bypasses the default, so add NOT NULL if necessary."
+    },
+    {
+      "q": "Which join includes unmatched records from both payroll systems?",
+      "options": [
+        "INNER JOIN",
+        "FULL OUTER JOIN",
+        "LEFT JOIN",
+        "CROSS JOIN"
+      ],
+      "answer": "FULL OUTER JOIN",
+      "guide": "Full outer join by ID and inspect missing keys on either side. Compare values separately for matched IDs."
+    },
+    {
+      "q": "Which generic status fits an unexpected exception in the application itself?",
+      "options": [
+        "500 Internal Server Error",
+        "429 Too Many Requests",
+        "504 Gateway Timeout",
+        "502 Bad Gateway"
+      ],
+      "answer": "500 Internal Server Error",
+      "guide": "Return a generic 500 and correlation ID. Store sanitized diagnostic details in restricted logs."
+    },
+    {
+      "q": "Which header carries directives such as no-store and max-age?",
+      "options": [
+        "Location",
+        "Cache-Control",
+        "ETag",
+        "Content-Type"
+      ],
+      "answer": "Cache-Control",
+      "guide": "No-cache allows storage with revalidation before reuse. No-store instructs caches not to retain the response."
+    },
+    {
+      "q": "Which structure detects previously seen IDs in expected constant time?",
+      "options": [
+        "Hash set",
+        "Stack",
+        "Min-heap",
+        "Queue"
+      ],
+      "answer": "Hash set",
+      "guide": "Check membership before inserting each ID. Stop on a hit. Space grows with distinct IDs."
+    },
+    {
+      "q": "A 5 KB object occupies an 8 KB allocation. What describes the unused space inside it?",
+      "options": [
+        "External fragmentation",
+        "Internal fragmentation",
+        "Page fault",
+        "Thrashing"
+      ],
+      "answer": "Internal fragmentation",
+      "guide": "Requests are rounded up to allocation units. Here 3 KB is trapped inside the assigned block."
+    },
+    {
+      "q": "Which strategy splits independent halves and combines their answers?",
+      "options": [
+        "Backtracking",
+        "Divide and conquer",
+        "Memoization",
+        "Greedy selection"
+      ],
+      "answer": "Divide and conquer",
+      "guide": "Count inversions within halves recursively. When a right value beats a larger left value, add the remaining left count."
+    },
+    {
+      "q": "Which SQL clause eliminates cancelled orders before aggregation?",
+      "options": [
+        "ORDER BY",
+        "HAVING",
+        "WHERE",
+        "GROUP BY"
+      ],
+      "answer": "WHERE",
+      "guide": "Filter by eligible status before grouping by month. Decide explicitly whether pending orders belong."
+    },
+    {
+      "q": "Which HTML element naturally triggers an action with Enter or Space when focused?",
+      "options": [
+        "nav",
+        "fieldset",
+        "button",
+        "label"
+      ],
+      "answer": "button",
+      "guide": "A button supplies keyboard activation, focus and semantics. Use type=button for non-submit actions in forms."
+    },
+    {
+      "q": "Which relaxation algorithm detects reachable negative cycles after V−1 passes?",
+      "options": [
+        "Dijkstra’s algorithm",
+        "Kruskal’s algorithm",
+        "Bellman–Ford",
+        "Topological sort"
+      ],
+      "answer": "Bellman–Ford",
+      "guide": "Relax edges from finite distances V−1 times. A further improvement identifies a reachable negative cycle affecting downstream vertices."
+    },
+    {
+      "q": "Rereading the same row gives a changed value after another transaction commits. What occurred?",
+      "options": [
+        "Lost update",
+        "Phantom read",
+        "Dirty read",
+        "Non-repeatable read"
+      ],
+      "answer": "Non-repeatable read",
+      "guide": "Check the isolation level and intervening commits. Use a stable snapshot if both reads must agree."
+    },
+    {
+      "q": "Which structure supports constant-time insertion and removal at both ends?",
+      "options": [
+        "Union-find",
+        "Deque",
+        "Trie",
+        "Segment tree"
+      ],
+      "answer": "Deque",
+      "guide": "Keep decreasing values by index. Remove smaller tails and expired fronts. The front gives the maximum."
+    },
+    {
+      "q": "Which exception does [10,20][2] raise in Python?",
+      "options": [
+        "ValueError",
+        "KeyError",
+        "TypeError",
+        "IndexError"
+      ],
+      "answer": "IndexError",
+      "guide": "Zero-based indices end at length minus one. Here only 0 and 1 are valid, so 2 raises IndexError."
+    },
+    {
+      "q": "Which Python built-in is an immutable sequence commonly used for coordinates?",
+      "options": [
+        "Set",
+        "List",
+        "Dictionary",
+        "Tuple"
+      ],
+      "answer": "Tuple",
+      "guide": "A tuple fixes its references but a referenced list can change. Such a tuple is not hashable."
+    },
+    {
+      "q": "Which primitive provides exclusive ownership of a critical section?",
+      "options": [
+        "Condition variable",
+        "Barrier",
+        "Counting semaphore",
+        "Mutex"
+      ],
+      "answer": "Mutex",
+      "guide": "Use the same mutex across the entire operation and release it on every exit. Separate locks around read and write leave a race."
+    },
+    {
+      "q": "Which test double records interactions for later verification?",
+      "options": [
+        "Stub",
+        "Spy",
+        "Dummy",
+        "Fake"
+      ],
+      "answer": "Spy",
+      "guide": "Attach a spy to the submit dependency, trigger two rapid clicks and assert one call with the expected input."
+    },
+    {
+      "q": "Which CSS feature responds to the width of a component's containing block independently of viewport size?",
+      "options": [
+        "CSS Grid",
+        "Container query",
+        "Media query",
+        "Flexbox"
+      ],
+      "answer": "Container query",
+      "guide": "Establish an inline-size query container and use a container query for layout changes based on available width."
+    },
+    {
+      "q": "Which CSS layout model distributes space primarily along one main axis?",
+      "options": [
+        "Container query",
+        "CSS Grid",
+        "Media query",
+        "Flexbox"
+      ],
+      "answer": "Flexbox",
+      "guide": "Use a flex row with centered cross-axis alignment and a gap. An auto margin can push the action to the far edge."
+    },
+    {
+      "q": "What is 17 % 5 in Python?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "0"
+      ],
+      "answer": "2",
+      "guide": "Use index modulo five. Dividing 17 by 5 leaves remainder 2, selecting the third bucket."
+    },
+    {
+      "q": "Which JavaScript method retains only entries passing a predicate?",
+      "options": [
+        "forEach",
+        "reduce",
+        "filter",
+        "map"
+      ],
+      "answer": "filter",
+      "guide": "Use filter with an active-status predicate. The new array still shares object references with the original."
+    },
+    {
+      "q": "Which pattern swaps an algorithm at runtime behind one common interface?",
+      "options": [
+        "Factory method",
+        "Adapter",
+        "Observer",
+        "Strategy"
+      ],
+      "answer": "Strategy",
+      "guide": "Inject interchangeable routing strategies with a common input and output contract. Select the strategy based on preference."
+    },
+    {
+      "q": "Which header declares the media type of the request body?",
+      "options": [
+        "Location",
+        "ETag",
+        "Cache-Control",
+        "Content-Type"
+      ],
+      "answer": "Content-Type",
+      "guide": "Verify Content-Type is application/json and the API accepts it. Accept describes desired response formats."
+    },
+    {
+      "q": "Which test exercises a complete registration journey through the browser and application stack?",
+      "options": [
+        "End-to-end test",
+        "Load test",
+        "Integration test",
+        "Unit test"
+      ],
+      "answer": "End-to-end test",
+      "guide": "Use a disposable environment, register through the UI, check the dashboard and reload. Confirm logout blocks protected pages."
+    },
+    {
+      "q": "Which Git command lists commit history from the current revision?",
+      "options": [
+        "git blame",
+        "git diff",
+        "git status",
+        "git log"
+      ],
+      "answer": "git log",
+      "guide": "Use git log --follow with a single file path. Inspect relevant patches and commit messages for intent."
+    },
+    {
+      "q": "Which approach adds more application instances behind a load balancer?",
+      "options": [
+        "Horizontal scaling",
+        "Sharding",
+        "Read replication",
+        "Vertical scaling"
+      ],
+      "answer": "Horizontal scaling",
+      "guide": "Add instances horizontally, distribute requests and keep session state outside individual instances. Monitor database capacity."
+    },
+    {
+      "q": "Which cache write policy synchronously updates backing storage before acknowledging success?",
+      "options": [
+        "Cache-aside",
+        "Write-behind",
+        "Time-to-live",
+        "Write-through"
+      ],
+      "answer": "Write-through",
+      "guide": "Write-through waits for backing storage, so slow persistence affects response time. Define recovery for partial failures."
+    },
+    {
+      "q": "Which clause filters groups by COUNT(*) greater than five?",
+      "options": [
+        "GROUP BY",
+        "HAVING",
+        "WHERE",
+        "ORDER BY"
+      ],
+      "answer": "HAVING",
+      "guide": "Group by department ID and apply HAVING COUNT(*) >= 10. A row filter cannot test the final count."
+    },
+    {
+      "q": "Two writers read 8, each adds one, and the final value is 9. What occurred?",
+      "options": [
+        "Phantom read",
+        "Lost update",
+        "Non-repeatable read",
+        "Dirty read"
+      ],
+      "answer": "Lost update",
+      "guide": "Use an atomic increment or a version check with retry. Writing back a stale computed value loses one change."
+    },
+    {
+      "q": "Which algorithm orders build tasks subject to dependencies?",
+      "options": [
+        "Topological sort",
+        "Dijkstra’s algorithm",
+        "Bellman–Ford",
+        "Kruskal’s algorithm"
+      ],
+      "answer": "Topological sort",
+      "guide": "Repeatedly emit zero-indegree vertices and decrement successor counts. Unprocessed vertices indicate a cycle."
+    },
+    {
+      "q": "Which principle presents essential operations while hiding storage details?",
+      "options": [
+        "Abstraction",
+        "Polymorphism",
+        "Inheritance",
+        "Encapsulation"
+      ],
+      "answer": "Abstraction",
+      "guide": "Expose a narrow repository contract in domain terms. Keep driver details and query mapping behind it."
+    },
+    {
+      "q": "What is len('qubira'[::2]) in Python?",
+      "options": [
+        "1",
+        "3",
+        "2",
+        "0"
+      ],
+      "answer": "3",
+      "guide": "The slice visits indices 0, 2 and 4, producing three characters. The end boundary is excluded."
+    },
+    {
+      "q": "A query sees a balance later rolled back by another transaction. What occurred?",
+      "options": [
+        "Phantom read",
+        "Non-repeatable read",
+        "Dirty read",
+        "Lost update"
+      ],
+      "answer": "Dirty read",
+      "guide": "The refund may disappear on rollback, leading to decisions based on nonexistent funds. Require committed reads or stronger isolation."
+    },
+    {
+      "q": "A balanced team finishes 24 identical tasks in 6 hours. How many tasks per hour is that?",
+      "options": [
+        "4",
+        "6",
+        "8",
+        "12"
+      ],
+      "answer": "4",
+      "guide": "The rate is four per hour, so 36 tasks take nine hours if difficulty and staffing remain comparable."
+    },
+    {
+      "q": "Which Git command searches between known good and bad revisions using repeated midpoint checks?",
+      "options": [
+        "git revert",
+        "git bisect",
+        "git cherry-pick",
+        "git stash"
+      ],
+      "answer": "git bisect",
+      "guide": "Create a reliable reproducer and bisect between a passing and failing commit. Classify each midpoint and confirm the first failing change."
+    },
+    {
+      "q": "Which function assigns positions 1, 1, 3 to scores 90, 90, 80?",
+      "options": [
+        "LAG",
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "RANK"
+      ],
+      "answer": "RANK",
+      "guide": "Rank by descending score alone. Two tied leaders leave two people ahead of the next score, giving it rank three."
+    },
+    {
+      "q": "Which Python built-in is a mutable ordered sequence with positional indexing?",
+      "options": [
+        "Set",
+        "Tuple",
+        "Dictionary",
+        "List"
+      ],
+      "answer": "List",
+      "guide": "Use a list. Index assignment changes one position, while insertion near the front shifts following elements."
+    },
+    {
+      "q": "Which constraint prevents references to missing parent records?",
+      "options": [
+        "DEFAULT clause",
+        "Foreign key",
+        "CHECK constraint",
+        "Primary key"
+      ],
+      "answer": "Foreign key",
+      "guide": "Reference the vacancy key with a foreign key and restrict deletion while applications exist. Make the reference non-null if mandatory."
+    },
+    {
+      "q": "Which execution unit normally shares a process heap but has its own stack?",
+      "options": [
+        "Thread",
+        "Context switch",
+        "Process",
+        "System call"
+      ],
+      "answer": "Thread",
+      "guide": "Threads share the process address space but maintain separate stacks and registers. Shared mutable objects still need synchronization."
+    },
+    {
+      "q": "Which Git command annotates lines with their last modifying commits?",
+      "options": [
+        "git blame",
+        "git diff",
+        "git status",
+        "git log"
+      ],
+      "answer": "git blame",
+      "guide": "Start with git blame on the line and inspect the associated commit and review discussion. The last edit may only be formatting."
+    },
+    {
+      "q": "Which Python type maps named keys to arbitrary values?",
+      "options": [
+        "List",
+        "Dictionary",
+        "Tuple",
+        "Set"
+      ],
+      "answer": "Dictionary",
+      "guide": "Use a dictionary keyed by normalized word and increment counts with get(word, 0) plus one."
+    },
+    {
+      "q": "Which metric suits the current number of occupied seats that can rise and fall?",
+      "options": [
+        "Distributed trace",
+        "Counter",
+        "Gauge",
+        "Histogram"
+      ],
+      "answer": "Gauge",
+      "guide": "Use a gauge for current depth and a counter for arrivals. A growing depth indicates work may be accumulating."
+    },
+    {
+      "q": "Which transport offers a reliable, ordered byte stream?",
+      "options": [
+        "UDP",
+        "TCP",
+        "IP",
+        "ICMP"
+      ],
+      "answer": "TCP",
+      "guide": "TCP preserves byte order without message boundaries. Frame messages with lengths or delimiters and buffer incomplete reads."
+    },
+    {
+      "q": "Which service resolves a website hostname to an IP address?",
+      "options": [
+        "DNS",
+        "DHCP",
+        "ARP",
+        "NTP"
+      ],
+      "answer": "DNS",
+      "guide": "Query the configured resolver, compare authoritative records and check cached entries and TTLs before changing the application."
+    },
+    {
+      "q": "A model is too simple to learn even the training pattern. What is this called?",
+      "options": [
+        "Overfitting",
+        "Data leakage",
+        "Data drift",
+        "Underfitting"
+      ],
+      "answer": "Underfitting",
+      "guide": "Check labels and preprocessing, then compare a more expressive model. Improvement on both sets suggests underfitting."
+    },
+    {
+      "q": "Which primitive makes all workers wait until every participant reaches a phase boundary?",
+      "options": [
+        "Barrier",
+        "Condition variable",
+        "Mutex",
+        "Counting semaphore"
+      ],
+      "answer": "Barrier",
+      "guide": "Use a barrier after writing the current step so no worker reads partial results. Handle failure to reach the barrier."
+    },
+    {
+      "q": "What is len(set([7, 7, 7])) in Python?",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "3"
+      ],
+      "answer": "1",
+      "guide": "A set retains one equal value. Use a frequency map when multiplicity matters."
+    },
+    {
+      "q": "Which response indicates a client exceeded its request quota?",
+      "options": [
+        "504 Gateway Timeout",
+        "502 Bad Gateway",
+        "500 Internal Server Error",
+        "429 Too Many Requests"
+      ],
+      "answer": "429 Too Many Requests",
+      "guide": "Respect Retry-After when present and use capped backoff with jitter. Avoid synchronized retries."
+    },
+    {
+      "q": "Which HTML element associates visible field text with an input through the for attribute?",
+      "options": [
+        "button",
+        "fieldset",
+        "nav",
+        "label"
+      ],
+      "answer": "label",
+      "guide": "Associate its label with the input ID. Clicking the text then toggles the checkbox and supplies an accessible name."
+    },
+    {
+      "q": "Which status means the requested resource could not be found?",
+      "options": [
+        "401 Unauthorized",
+        "404 Not Found",
+        "403 Forbidden",
+        "409 Conflict"
+      ],
+      "answer": "404 Not Found",
+      "guide": "Return 404 with a stable error code. Avoid treating an ordinary missing record as a server crash."
+    },
+    {
+      "q": "Which deployment replaces existing instances in batches while maintaining service capacity?",
+      "options": [
+        "Canary release",
+        "Feature flag",
+        "Blue-green deployment",
+        "Rolling update"
+      ],
+      "answer": "Rolling update",
+      "guide": "Old and new instances coexist during a rolling update. Use compatible payloads and delay destructive schema changes."
+    },
+    {
+      "q": "Which principle lets the same draw call run different implementations for different shapes?",
+      "options": [
+        "Inheritance",
+        "Polymorphism",
+        "Encapsulation",
+        "Abstraction"
+      ],
+      "answer": "Polymorphism",
+      "guide": "Define a shared payment contract and invoke it through that interface. Each implementation supplies its own behavior."
+    },
+    {
+      "q": "Which technique copies database state to additional servers for query traffic?",
+      "options": [
+        "Sharding",
+        "Horizontal scaling",
+        "Read replication",
+        "Vertical scaling"
+      ],
+      "answer": "Read replication",
+      "guide": "An asynchronous read replica may lag behind the writer. Route read-after-write requests to the primary when freshness matters."
+    },
+    {
+      "q": "Which network-layer protocol addresses and routes packets between networks?",
+      "options": [
+        "TCP",
+        "UDP",
+        "IP",
+        "ICMP"
+      ],
+      "answer": "IP",
+      "guide": "It chooses a next hop, decrements TTL and updates the header checksum. Link addresses change while endpoint IPs remain."
+    },
+    {
+      "q": "Which HTML element groups related radio controls under a legend?",
+      "options": [
+        "nav",
+        "label",
+        "button",
+        "fieldset"
+      ],
+      "answer": "fieldset",
+      "guide": "Wrap them in a fieldset with a legend, label each option and give the radios a shared name."
+    },
+    {
+      "q": "Which index family uses buckets and primarily supports equality lookups?",
+      "options": [
+        "Hash index",
+        "Partial index",
+        "B-tree index",
+        "Covering index"
+      ],
+      "answer": "Hash index",
+      "guide": "Hashing does not preserve key order. A range spans unrelated buckets, so prefer an ordered index."
+    },
+    {
+      "q": "Which property protects a committed change across a crash?",
+      "options": [
+        "Atomicity",
+        "Durability",
+        "Isolation",
+        "Consistency"
+      ],
+      "answer": "Durability",
+      "guide": "A durable log allows recovery to replay committed changes even if modified data pages were still in memory."
+    },
+    {
+      "q": "Which greedy shortest-path algorithm finalizes the nearest unsettled vertex for nonnegative weights?",
+      "options": [
+        "Topological sort",
+        "Kruskal’s algorithm",
+        "Dijkstra’s algorithm",
+        "Bellman–Ford"
+      ],
+      "answer": "Dijkstra’s algorithm",
+      "guide": "A later path could lower a settled cost. For example A→B costs 2 but A→C→B costs 4 plus −3."
+    },
+    {
+      "q": "One thread waits indefinitely while many others complete repeatedly. What is this called?",
+      "options": [
+        "Priority inversion",
+        "Starvation",
+        "Deadlock",
+        "Livelock"
+      ],
+      "answer": "Starvation",
+      "guide": "Measure per-worker wait distributions and oldest outstanding request. Consider FIFO admission or aging."
+    },
+    {
+      "q": "Which strategy picks the earliest finishing compatible interval for maximum meeting count?",
+      "options": [
+        "Greedy selection",
+        "Backtracking",
+        "Divide and conquer",
+        "Memoization"
+      ],
+      "answer": "Greedy selection",
+      "guide": "Exchange the first optimal meeting for the earliest finisher. It leaves at least as much time for remaining meetings."
+    },
+    {
+      "q": "Which combinator waits for every outcome including individual rejections?",
+      "options": [
+        "Promise.race",
+        "Promise.any",
+        "Promise.allSettled",
+        "Promise.all"
+      ],
+      "answer": "Promise.allSettled",
+      "guide": "Use Promise.allSettled and inspect each status. Render successful values and provide retry controls for failed requests."
+    },
+    {
+      "q": "Which SQL clause guarantees result presentation by descending score?",
+      "options": [
+        "HAVING",
+        "GROUP BY",
+        "WHERE",
+        "ORDER BY"
+      ],
+      "answer": "ORDER BY",
+      "guide": "Order by score descending and then by a unique student ID. Physical storage order is unreliable."
+    },
+    {
+      "q": "Which technique specifically selects 17, 18 and 19 around a minimum age of 18?",
+      "options": [
+        "Equivalence partitioning",
+        "Decision table testing",
+        "State transition testing",
+        "Boundary value analysis"
+      ],
+      "answer": "Boundary value analysis",
+      "guide": "Exercise just below, at and just above both limits. Check −1, 0, 1, 99, 100 and 101."
+    },
+    {
+      "q": "Which Python exception does int('nine') raise?",
+      "options": [
+        "IndexError",
+        "KeyError",
+        "ValueError",
+        "TypeError"
+      ],
+      "answer": "ValueError",
+      "guide": "The string is an accepted input type but has invalid numeric content. Catch ValueError at the boundary and explain the expected format."
+    },
+    {
+      "q": "Which structure maintains connected components as undirected edges arrive?",
+      "options": [
+        "Trie",
+        "Union-find",
+        "Segment tree",
+        "Deque"
+      ],
+      "answer": "Union-find",
+      "guide": "Compare representatives before merging. Equal roots imply an existing path. Use path compression and union by size."
+    },
+    {
+      "q": "Which operating-system abstraction typically owns an independent virtual address space?",
+      "options": [
+        "Thread",
+        "System call",
+        "Context switch",
+        "Process"
+      ],
+      "answer": "Process",
+      "guide": "Process boundaries limit accidental memory interference and crash propagation. Communication requires controlled channels."
+    },
+    {
+      "q": "Which JavaScript combinator requires every input to fulfill and rejects on the first rejection?",
+      "options": [
+        "Promise.any",
+        "Promise.all",
+        "Promise.race",
+        "Promise.allSettled"
+      ],
+      "answer": "Promise.all",
+      "guide": "Await Promise.all and handle failure. Results follow input order. Rejection does not cancel outstanding requests."
+    },
+    {
+      "q": "Which join keeps every left row and excludes unmatched right rows?",
+      "options": [
+        "INNER JOIN",
+        "CROSS JOIN",
+        "FULL OUTER JOIN",
+        "LEFT JOIN"
+      ],
+      "answer": "LEFT JOIN",
+      "guide": "Left join applications to students and count a non-null application ID. COUNT(*) would count the unmatched placeholder."
+    },
+    {
+      "q": "Which structure holds the frontier of an unweighted breadth-first search?",
+      "options": [
+        "Min-heap",
+        "Stack",
+        "Hash set",
+        "Queue"
+      ],
+      "answer": "Queue",
+      "guide": "FIFO expands cells in distance order. Mark cells on insertion and store parents to reconstruct the path."
+    },
+    {
+      "q": "Which principle fails when a subtype unexpectedly strengthens input requirements?",
+      "options": [
+        "Open/closed",
+        "Dependency inversion",
+        "Liskov substitution",
+        "Single responsibility"
+      ],
+      "answer": "Liskov substitution",
+      "guide": "Clients expect valid writes to succeed. A subtype rejecting them violates the contract. Separate reading from mutation."
+    },
+    {
+      "q": "Which Git operation temporarily shelves local modifications for later restoration?",
+      "options": [
+        "git revert",
+        "git bisect",
+        "git stash",
+        "git cherry-pick"
+      ],
+      "answer": "git stash",
+      "guide": "Review changes, stash them with a descriptive message and include untracked files if appropriate. Apply and verify them when returning."
+    },
+    {
+      "q": "Which pattern translates a legacy interface into one expected by a new application?",
+      "options": [
+        "Strategy",
+        "Factory method",
+        "Adapter",
+        "Observer"
+      ],
+      "answer": "Adapter",
+      "guide": "Wrap the library in an adapter that translates fields, calls and errors. Keep the legacy API out of business code."
+    },
+    {
+      "q": "Which metric groups latency observations into buckets for percentile estimation?",
+      "options": [
+        "Gauge",
+        "Distributed trace",
+        "Histogram",
+        "Counter"
+      ],
+      "answer": "Histogram",
+      "guide": "Aggregate compatible histogram bucket counts and estimate the target percentile. Averaging instance percentiles can mislead."
+    },
+    {
+      "q": "What occurs when a process accesses a valid virtual page that is currently absent from RAM?",
+      "options": [
+        "Internal fragmentation",
+        "Page fault",
+        "Thrashing",
+        "External fragmentation"
+      ],
+      "answer": "Page fault",
+      "guide": "A page fault transfers control to the OS. Load or initialize the page, update the mapping and retry the instruction."
+    },
+    {
+      "q": "Which response header provides a representation validator for If-None-Match?",
+      "options": [
+        "ETag",
+        "Content-Type",
+        "Cache-Control",
+        "Location"
+      ],
+      "answer": "ETag",
+      "guide": "Send its ETag in If-None-Match. A matching representation can return 304 and reuse the cached body."
+    },
+    {
+      "q": "Which spread measure subtracts the minimum from the maximum?",
+      "options": [
+        "Mean",
+        "Mode",
+        "Range",
+        "Median"
+      ],
+      "answer": "Range",
+      "guide": "The range is 35 minutes. It uses only extremes, so also inspect quantiles to understand typical variation."
+    },
+    {
+      "q": "Which algorithm builds a spanning tree by accepting cheap edges that join separate components?",
+      "options": [
+        "Bellman–Ford",
+        "Kruskal’s algorithm",
+        "Topological sort",
+        "Dijkstra’s algorithm"
+      ],
+      "answer": "Kruskal’s algorithm",
+      "guide": "Sort undirected edges by cost and merge distinct components. Stop after V−1 accepted edges or report disconnection."
+    },
+    {
+      "q": "Which technique models legal and illegal moves between workflow stages?",
+      "options": [
+        "Equivalence partitioning",
+        "Boundary value analysis",
+        "Decision table testing",
+        "State transition testing"
+      ],
+      "answer": "State transition testing",
+      "guide": "Exercise valid transitions and reject invalid ones such as submitting after completion. Include reconnect and repeated completion events."
+    },
+    {
+      "q": "Which preprocessing gives constant-time range totals over an immutable array?",
+      "options": [
+        "Sliding window",
+        "Binary search",
+        "Two pointers from opposite ends",
+        "Prefix sums"
+      ],
+      "answer": "Prefix sums",
+      "guide": "Store P[0]=0 and cumulative totals before each index. Subtract P[l] from P[r+1]."
+    },
+    {
+      "q": "Which semantic HTML element identifies a major group of navigation links?",
+      "options": [
+        "fieldset",
+        "nav",
+        "button",
+        "label"
+      ],
+      "answer": "nav",
+      "guide": "Use separate nav landmarks with distinct accessible labels so users can jump to the intended group."
+    },
+    {
+      "q": "Which header normally identifies a redirect destination?",
+      "options": [
+        "ETag",
+        "Location",
+        "Cache-Control",
+        "Content-Type"
+      ],
+      "answer": "Location",
+      "guide": "Trace each status and Location value. Check cookie scope and scheme changes between the callback and protected page."
+    },
+    {
+      "q": "What describes an index containing every column needed by a query?",
+      "options": [
+        "Hash index",
+        "B-tree index",
+        "Covering index",
+        "Partial index"
+      ],
+      "answer": "Covering index",
+      "guide": "Include selected columns alongside search keys to enable an index-only scan where supported. Measure write and storage overhead."
+    },
+    {
+      "q": "Which transaction property prevents a half-completed transfer after rollback?",
+      "options": [
+        "Atomicity",
+        "Consistency",
+        "Isolation",
+        "Durability"
+      ],
+      "answer": "Atomicity",
+      "guide": "Wrap both updates in one transaction and roll back on failure. Check affected rows before commit."
+    },
+    {
+      "q": "Which metric is the harmonic mean of precision and recall?",
+      "options": [
+        "Precision",
+        "Accuracy",
+        "Recall",
+        "F1 score"
+      ],
+      "answer": "F1 score",
+      "guide": "F1 is twice their product divided by their sum. Here 2 × 0.75 × 0.50 / 1.25 equals 0.60."
+    },
+    {
+      "q": "Which designated row identifier is unique and never null?",
+      "options": [
+        "DEFAULT clause",
+        "Primary key",
+        "Foreign key",
+        "CHECK constraint"
+      ],
+      "answer": "Primary key",
+      "guide": "A primary key should stay stable. Email can change, so use a generated ID and enforce email uniqueness separately if needed."
+    },
+    {
+      "q": "A reproducible data-loss bug remains just before launch. What is the immediate team action?",
+      "options": [
+        "Conduct a blameless retrospective",
+        "Escalate a release blocker",
+        "Document a technical decision",
+        "Clarify acceptance criteria"
+      ],
+      "answer": "Escalate a release blocker",
+      "guide": "Escalate promptly with reproduction steps, impact and affected versions. Recommend pausing the release and offer a tested mitigation."
+    },
+    {
+      "q": "Which technique caches results of repeated recursive subproblems?",
+      "options": [
+        "Greedy selection",
+        "Backtracking",
+        "Memoization",
+        "Divide and conquer"
+      ],
+      "answer": "Memoization",
+      "guide": "Cache each index after computing it. There are O(n) distinct states and recursion still uses stack space."
+    },
+    {
+      "q": "Three independent workers each process two applications per minute. What is total throughput per minute?",
+      "options": [
+        "8",
+        "12",
+        "4",
+        "6"
+      ],
+      "answer": "6",
+      "guide": "Three workers at two per minute ideally deliver six per minute. Shared database capacity and coordination can cap actual throughput."
+    },
+    {
+      "q": "A training feature contains the final hiring decision timestamp unavailable at prediction time. What is the issue?",
+      "options": [
+        "Data drift",
+        "Underfitting",
+        "Overfitting",
+        "Data leakage"
+      ],
+      "answer": "Data leakage",
+      "guide": "Future-only fields leak information. Reconstruct features as of prediction time and validate on a later period."
+    },
+    {
+      "q": "Which Python exception results from adding the integer 3 to the string '4'?",
+      "options": [
+        "IndexError",
+        "KeyError",
+        "TypeError",
+        "ValueError"
+      ],
+      "answer": "TypeError",
+      "guide": "Form input may be a string. Validate and convert it before numeric addition. Incompatible operand types cause TypeError."
+    },
+    {
+      "q": "Which test double merely fills a required parameter that the tested path never uses?",
+      "options": [
+        "Dummy",
+        "Spy",
+        "Stub",
+        "Fake"
+      ],
+      "answer": "Dummy",
+      "guide": "A dummy satisfies the signature without providing meaningful behavior. A failing implementation can reveal accidental use."
+    },
+    {
+      "q": "Which technique maps combinations of conditions to expected actions in columns?",
+      "options": [
+        "Decision table testing",
+        "State transition testing",
+        "Equivalence partitioning",
+        "Boundary value analysis"
+      ],
+      "answer": "Decision table testing",
+      "guide": "Build a decision table of condition combinations, mark impossible cases and derive expected actions for each feasible rule."
+    },
+    {
+      "q": "Which sort uses a frequency array for marks from 0 to 100?",
+      "options": [
+        "Merge sort",
+        "Counting sort",
+        "Insertion sort",
+        "Heap sort"
+      ],
+      "answer": "Counting sort",
+      "guide": "Count marks in 101 buckets and emit each value by frequency. The small key range bounds extra memory."
+    },
+    {
+      "q": "A 64 MB file transfers at a steady 8 MB per second. How many seconds does it take without overhead?",
+      "options": [
+        "8",
+        "12",
+        "4",
+        "6"
+      ],
+      "answer": "8",
+      "guide": "Divide size by throughput in matching units. Here 64/8 gives eight seconds. Account for protocol overhead and bits versus bytes."
+    },
+    {
+      "q": "Which constraint can reject a supplied non-null percentage outside 0–100?",
+      "options": [
+        "Primary key",
+        "DEFAULT clause",
+        "Foreign key",
+        "CHECK constraint"
+      ],
+      "answer": "CHECK constraint",
+      "guide": "Use CHECK (marks BETWEEN 0 AND 100) and NOT NULL when marks are required. Test both limits."
+    },
+    {
+      "q": "Which test double returns a predefined reply without needing call assertions?",
+      "options": [
+        "Fake",
+        "Stub",
+        "Spy",
+        "Dummy"
+      ],
+      "answer": "Stub",
+      "guide": "Stub the service to return a timeout error and verify the displayed retry behavior."
+    },
+    {
+      "q": "Which mechanism can disable a deployed feature at runtime without replacing the build?",
+      "options": [
+        "Rolling update",
+        "Feature flag",
+        "Canary release",
+        "Blue-green deployment"
+      ],
+      "answer": "Feature flag",
+      "guide": "Guard it with a feature flag and maintain a tested fallback. Remove stale flags after rollout."
+    },
+    {
+      "q": "Which protocol automatically leases IPv4 addresses to laptops?",
+      "options": [
+        "DNS",
+        "ARP",
+        "NTP",
+        "DHCP"
+      ],
+      "answer": "DHCP",
+      "guide": "Check DHCP availability, pool exhaustion and relay configuration. Renew the lease and verify the gateway."
+    },
+    {
+      "q": "A medium-priority thread delays a low-priority lock holder needed by a high-priority task. What occurred?",
+      "options": [
+        "Starvation",
+        "Deadlock",
+        "Priority inversion",
+        "Livelock"
+      ],
+      "answer": "Priority inversion",
+      "guide": "Temporarily boost the lock owner to the waiting task's priority so it can finish and release the lock."
+    },
+    {
+      "q": "Which structure supports point updates and range minima in logarithmic time?",
+      "options": [
+        "Union-find",
+        "Segment tree",
+        "Trie",
+        "Deque"
+      ],
+      "answer": "Segment tree",
+      "guide": "Change the leaf and recompute ancestor minima. A query combines minima from fully covered nodes."
+    },
+    {
+      "q": "Which in-place comparison sort repeatedly swaps a maximum root with the end of the unsorted region?",
+      "options": [
+        "Merge sort",
+        "Counting sort",
+        "Insertion sort",
+        "Heap sort"
+      ],
+      "answer": "Heap sort",
+      "guide": "Build a max-heap, swap the root to the end, shrink the heap and sift down. This sacrifices stability."
+    },
+    {
+      "q": "Which technique divides inputs into classes expected to behave alike and selects representatives?",
+      "options": [
+        "Equivalence partitioning",
+        "State transition testing",
+        "Decision table testing",
+        "Boundary value analysis"
+      ],
+      "answer": "Equivalence partitioning",
+      "guide": "Partition into below-range, eligible, above-range and malformed classes. Pick a representative from each and supplement with boundaries."
+    },
+    {
+      "q": "Which read pattern loads a missing entry from storage on demand in application code?",
+      "options": [
+        "Time-to-live",
+        "Write-through",
+        "Cache-aside",
+        "Write-behind"
+      ],
+      "answer": "Cache-aside",
+      "guide": "Check the cache, load from storage on a miss and populate it. The next read can hit the cache until invalidation."
+    },
+    {
+      "q": "A queue starts with 30 tasks. Six arrive and 24 finish. How many remain?",
+      "options": [
+        "4",
+        "8",
+        "6",
+        "12"
+      ],
+      "answer": "12",
+      "guide": "Start with 30, add six arrivals and subtract 24 completions to get 12. Check retries and cancellations for double counting."
+    },
+    {
+      "q": "Which exception does direct lookup of a missing key in a plain Python dictionary raise?",
+      "options": [
+        "KeyError",
+        "ValueError",
+        "IndexError",
+        "TypeError"
+      ],
+      "answer": "KeyError",
+      "guide": "Direct indexing exposes a missing required field with KeyError. Use get for optional fields with a deliberate default."
+    },
+    {
+      "q": "Repeating a range query shows newly inserted matching rows. What is this anomaly?",
+      "options": [
+        "Dirty read",
+        "Lost update",
+        "Phantom read",
+        "Non-repeatable read"
+      ],
+      "answer": "Phantom read",
+      "guide": "Another transaction inserted a matching row visible to the second query. A stable snapshot prevents that visibility change."
+    },
+    {
+      "q": "Which metric divides all correct classifications by the total sample count?",
+      "options": [
+        "Precision",
+        "F1 score",
+        "Recall",
+        "Accuracy"
+      ],
+      "answer": "Accuracy",
+      "guide": "Accuracy counts both classes. Predicting only the majority class gives 99% when positives are 1% and detects none of them."
+    },
+    {
+      "q": "Which test double implements a working simplified substitute such as an in-memory repository?",
+      "options": [
+        "Dummy",
+        "Fake",
+        "Spy",
+        "Stub"
+      ],
+      "answer": "Fake",
+      "guide": "Use a stateful in-memory fake. Keep separate database integration checks because constraints and transactions can differ."
+    },
+    {
+      "q": "Which window function assigns different consecutive numbers even to ties?",
+      "options": [
+        "LAG",
+        "ROW_NUMBER",
+        "DENSE_RANK",
+        "RANK"
+      ],
+      "answer": "ROW_NUMBER",
+      "guide": "Partition by candidate and number rows by descending date and unique ID. Keep number one in an outer query."
+    },
+    {
+      "q": "Which technique undoes a choice after exploring a candidate solution?",
+      "options": [
+        "Memoization",
+        "Backtracking",
+        "Divide and conquer",
+        "Greedy selection"
+      ],
+      "answer": "Backtracking",
+      "guide": "Track occupied columns and diagonals. Place a safe queen per row and remove it before trying the next choice."
+    },
+    {
+      "q": "Two stakeholders give conflicting definitions of a completed application. What should happen before coding?",
+      "options": [
+        "Escalate a release blocker",
+        "Document a technical decision",
+        "Conduct a blameless retrospective",
+        "Clarify acceptance criteria"
+      ],
+      "answer": "Clarify acceptance criteria",
+      "guide": "Ask for concrete examples, agree on acceptance criteria with the owner and capture edge cases as tests before implementation."
+    },
+    {
+      "q": "After service recovery the team wants to understand contributing factors without assigning personal blame. What meeting fits?",
+      "options": [
+        "Escalate a release blocker",
+        "Clarify acceptance criteria",
+        "Document a technical decision",
+        "Conduct a blameless retrospective"
+      ],
+      "answer": "Conduct a blameless retrospective",
+      "guide": "Run a blameless retrospective. Establish the timeline, identify missing safeguards and assign a follow-up owner and review date."
+    },
+    {
+      "q": "Which join creates every pairing of interviewers and time slots?",
+      "options": [
+        "INNER JOIN",
+        "FULL OUTER JOIN",
+        "LEFT JOIN",
+        "CROSS JOIN"
+      ],
+      "answer": "CROSS JOIN",
+      "guide": "Cross join rooms and days. Expect their row counts multiplied, then remove unavailable pairs."
+    },
+    {
+      "q": "Which status requests authentication when login credentials are missing?",
+      "options": [
+        "403 Forbidden",
+        "404 Not Found",
+        "401 Unauthorized",
+        "409 Conflict"
+      ],
+      "answer": "401 Unauthorized",
+      "guide": "Return 401 with an appropriate authentication challenge. Let the client sign in before retrying."
+    },
+    {
+      "q": "Which Python collection directly supports intersection of unique values?",
+      "options": [
+        "List",
+        "Dictionary",
+        "Set",
+        "Tuple"
+      ],
+      "answer": "Set",
+      "guide": "Normalize skill names, convert each list to a set and intersect. Sort the result if presentation order matters."
+    },
+    {
+      "q": "Which diagnostic artifact connects timed spans for one request across services?",
+      "options": [
+        "Gauge",
+        "Histogram",
+        "Distributed trace",
+        "Counter"
+      ],
+      "answer": "Distributed trace",
+      "guide": "Propagate trace context and inspect the critical path of linked spans. Look for slow calls, retries and gaps."
+    },
+    {
+      "q": "Which mechanism derives a subclass from a base class?",
+      "options": [
+        "Inheritance",
+        "Abstraction",
+        "Polymorphism",
+        "Encapsulation"
+      ],
+      "answer": "Inheritance",
+      "guide": "Inheritance promises substitutability. If a derived type must reject ordinary base operations, prefer composition."
+    },
+    {
+      "q": "Which test measures response time under an expected number of concurrent users?",
+      "options": [
+        "End-to-end test",
+        "Load test",
+        "Unit test",
+        "Integration test"
+      ],
+      "answer": "Load test",
+      "guide": "Model realistic concurrent joins and submissions in staging. Track percentile latency, errors and database saturation against targets."
+    },
+    {
+      "q": "Which Git command summarizes staged, unstaged and untracked files?",
+      "options": [
+        "git log",
+        "git diff",
+        "git status",
+        "git blame"
+      ],
+      "answer": "git status",
+      "guide": "Inspect git status, stage only intended paths and review the staged diff before committing."
+    },
+    {
+      "q": "Which protocol synchronizes machine clocks over a network?",
+      "options": [
+        "DNS",
+        "DHCP",
+        "ARP",
+        "NTP"
+      ],
+      "answer": "NTP",
+      "guide": "Compare UTC timestamps and NTP offsets. Synchronize clocks and use trace IDs to reconstruct request order."
+    },
+    {
+      "q": "A model memorizes training examples but performs poorly on comparable unseen data. What is likely?",
+      "options": [
+        "Data leakage",
+        "Overfitting",
+        "Underfitting",
+        "Data drift"
+      ],
+      "answer": "Overfitting",
+      "guide": "Check for overfitting with a reliable split. Try early stopping, stronger regularization or simpler models."
+    },
+    {
+      "q": "Which function reads the previous ordered row without a self-join?",
+      "options": [
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "RANK",
+        "LAG"
+      ],
+      "answer": "LAG",
+      "guide": "Partition by customer and order by timestamp plus ID. Subtract LAG(amount) and handle the first missing predecessor."
+    },
+    {
+      "q": "Enough free memory exists in total but no sufficiently large contiguous hole exists. What is this?",
+      "options": [
+        "Internal fragmentation",
+        "External fragmentation",
+        "Page fault",
+        "Thrashing"
+      ],
+      "answer": "External fragmentation",
+      "guide": "Small free regions are scattered among live allocations. Coalesce adjacent holes or use noncontiguous backing where possible."
+    },
+    {
+      "q": "Which ordered index family supports efficient range scans?",
+      "options": [
+        "Partial index",
+        "B-tree index",
+        "Hash index",
+        "Covering index"
+      ],
+      "answer": "B-tree index",
+      "guide": "Use an ordered composite index on account then timestamp. Confirm range access with the execution plan."
+    },
+    {
+      "q": "Which status signals a gateway received an invalid response from its upstream?",
+      "options": [
+        "502 Bad Gateway",
+        "429 Too Many Requests",
+        "504 Gateway Timeout",
+        "500 Internal Server Error"
+      ],
+      "answer": "502 Bad Gateway",
+      "guide": "A 502 points to an invalid upstream exchange. Check protocol configuration and correlate proxy and service logs."
+    },
+    {
+      "q": "Of 75 applicants, 30 advance. What is the shortlist rate?",
+      "options": [
+        "40%",
+        "25%",
+        "50%",
+        "20%"
+      ],
+      "answer": "40%",
+      "guide": "Compare shortlisted divided by applicants for each drive. For 30 of 75 the rate is 40%. Show counts alongside rates."
+    },
+    {
+      "q": "Which scheduling method cycles ready tasks through fixed time slices?",
+      "options": [
+        "Shortest remaining time first",
+        "Priority scheduling",
+        "Round robin",
+        "First come first served"
+      ],
+      "answer": "Round robin",
+      "guide": "Short slices improve responsiveness but increase switching overhead. Long slices begin to resemble arrival-order scheduling."
+    },
+    {
+      "q": "Two workers repeatedly yield to one another without completing work. What happened?",
+      "options": [
+        "Livelock",
+        "Deadlock",
+        "Starvation",
+        "Priority inversion"
+      ],
+      "answer": "Livelock",
+      "guide": "Both workers keep changing state in sync. Introduce randomized backoff or deterministic ownership to break symmetry."
+    },
+    {
+      "q": "A parser must match the most recent unmatched bracket. What should it use?",
+      "options": [
+        "Hash set",
+        "Stack",
+        "Min-heap",
+        "Queue"
+      ],
+      "answer": "Stack",
+      "guide": "Push opening brackets. Each closer must match the top, and the stack must end empty."
+    },
+    {
+      "q": "Which success status expressly carries no response content?",
+      "options": [
+        "200 OK",
+        "202 Accepted",
+        "201 Created",
+        "204 No Content"
+      ],
+      "answer": "204 No Content",
+      "guide": "A 204 contains no JSON. Check the status before parsing and update the client state directly."
+    },
+    {
+      "q": "Which transport sends datagrams without built-in delivery guarantees?",
+      "options": [
+        "TCP",
+        "IP",
+        "UDP",
+        "ICMP"
+      ],
+      "answer": "UDP",
+      "guide": "A fresh update can supersede a lost one. Add sequence numbers to discard stale packets and handle critical actions reliably."
+    },
+    {
+      "q": "Latency falls from 240 ms to 180 ms. What is the percentage reduction?",
+      "options": [
+        "20%",
+        "50%",
+        "25%",
+        "40%"
+      ],
+      "answer": "25%",
+      "guide": "The saving is 60 ms, or 25% of 240 ms. Name the measured percentile and compare equivalent workloads."
+    },
+    {
+      "q": "Which metric measures the share of actual positive cases detected?",
+      "options": [
+        "Precision",
+        "Recall",
+        "F1 score",
+        "Accuracy"
+      ],
+      "answer": "Recall",
+      "guide": "Recall is 36/45 or 80%. Nine failures were missed. Check the cost of false negatives."
+    },
+    {
+      "q": "Which metric accumulates the total number of completed requests until reset?",
+      "options": [
+        "Counter",
+        "Distributed trace",
+        "Histogram",
+        "Gauge"
+      ],
+      "answer": "Counter",
+      "guide": "Use a reset-aware rate of the request counter over a time window. A raw total alone does not indicate current throughput."
+    },
+    {
+      "q": "Which JavaScript method carries an accumulator between callback calls?",
+      "options": [
+        "forEach",
+        "filter",
+        "map",
+        "reduce"
+      ],
+      "answer": "reduce",
+      "guide": "Reduce the prices with an initial sum of zero. Without an initial value an empty array throws."
+    },
+    {
+      "q": "Which test checks that a repository's SQL works against a real disposable database?",
+      "options": [
+        "Integration test",
+        "Unit test",
+        "Load test",
+        "End-to-end test"
+      ],
+      "answer": "Integration test",
+      "guide": "Mocks can hide schema, constraint and dialect differences. Run integration tests with the target database engine and migrations."
+    },
+    {
+      "q": "Two threads each hold a lock the other needs and neither can proceed. What happened?",
+      "options": [
+        "Starvation",
+        "Livelock",
+        "Deadlock",
+        "Priority inversion"
+      ],
+      "answer": "Deadlock",
+      "guide": "Acquire locks in a global account-ID order so opposite transfers cannot form a circular wait."
+    },
+    {
+      "q": "Which structure shares leading characters between dictionary entries?",
+      "options": [
+        "Deque",
+        "Trie",
+        "Segment tree",
+        "Union-find"
+      ],
+      "answer": "Trie",
+      "guide": "Traverse one edge per prefix character, then enumerate terminal descendants. Limit results for broad prefixes."
+    },
+    {
+      "q": "Which primitive lets a consumer sleep until a predicate may have changed?",
+      "options": [
+        "Counting semaphore",
+        "Mutex",
+        "Condition variable",
+        "Barrier"
+      ],
+      "answer": "Condition variable",
+      "guide": "Wakeups can be spurious or another consumer may take the item. Recheck under the associated lock."
+    },
+    {
+      "q": "Which protocol finds the local MAC address for an IPv4 neighbor?",
+      "options": [
+        "NTP",
+        "DHCP",
+        "ARP",
+        "DNS"
+      ],
+      "answer": "ARP",
+      "guide": "The routing table selects a gateway. Resolve the gateway's local MAC with ARP while keeping the remote destination IP."
+    },
+    {
+      "q": "An authenticated student cannot access an admin action. Which explicit refusal fits?",
+      "options": [
+        "404 Not Found",
+        "401 Unauthorized",
+        "403 Forbidden",
+        "409 Conflict"
+      ],
+      "answer": "403 Forbidden",
+      "guide": "A 403 signals refused access. Check server-side permissions for the action and resource rather than repeatedly refreshing the session."
+    },
+    {
+      "q": "Of the candidates a model flagged as eligible, what fraction truly qualified? Which metric answers this?",
+      "options": [
+        "F1 score",
+        "Precision",
+        "Recall",
+        "Accuracy"
+      ],
+      "answer": "Precision",
+      "guide": "Precision is true positives divided by predicted positives. Here 30/40 equals 75%. Inspect false positives."
+    },
+    {
+      "q": "Which CSS feature applies styles based on viewport width or reduced-motion preference?",
+      "options": [
+        "Container query",
+        "Flexbox",
+        "Media query",
+        "CSS Grid"
+      ],
+      "answer": "Media query",
+      "guide": "Use a prefers-reduced-motion media query to remove nonessential animation while preserving state feedback."
+    },
+    {
+      "q": "Which scheduling family can use aging to promote long-waiting low-ranked jobs?",
+      "options": [
+        "First come first served",
+        "Priority scheduling",
+        "Shortest remaining time first",
+        "Round robin"
+      ],
+      "answer": "Priority scheduling",
+      "guide": "Raise effective priority as wait time grows or reserve capacity. Track maximum wait as well as average latency."
+    },
+    {
+      "q": "Which status signals a gateway waited too long for its upstream?",
+      "options": [
+        "502 Bad Gateway",
+        "429 Too Many Requests",
+        "500 Internal Server Error",
+        "504 Gateway Timeout"
+      ],
+      "answer": "504 Gateway Timeout",
+      "guide": "A gateway can return 504 while the upstream continues. Check order status and use an idempotency key before retrying."
+    },
+    {
+      "q": "Which status suits a successful GET returning a full JSON profile?",
+      "options": [
+        "202 Accepted",
+        "200 OK",
+        "201 Created",
+        "204 No Content"
+      ],
+      "answer": "200 OK",
+      "guide": "Return 200 with a JSON object when that representation is meaningful. A 204 has no response content."
+    },
+    {
+      "q": "Which property controls what concurrent transactions can observe?",
+      "options": [
+        "Durability",
+        "Consistency",
+        "Isolation",
+        "Atomicity"
+      ],
+      "answer": "Isolation",
+      "guide": "Use a transaction with a consistent snapshot across queries. Verify the database's isolation semantics."
+    },
+    {
+      "q": "Which protocol carries the echo requests used by standard ping?",
+      "options": [
+        "UDP",
+        "ICMP",
+        "TCP",
+        "IP"
+      ],
+      "answer": "ICMP",
+      "guide": "A firewall may filter ICMP while allowing HTTPS. Test the actual service port before declaring an outage."
+    },
+    {
+      "q": "What is the length of Python's range(5, 2) with its default step?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": "0",
+      "guide": "The default step is positive, so starting above the stop produces zero elements. Supply a negative step to descend."
+    },
+    {
+      "q": "Which ACID property describes preserving declared invariants across successful transactions?",
+      "options": [
+        "Atomicity",
+        "Durability",
+        "Isolation",
+        "Consistency"
+      ],
+      "answer": "Consistency",
+      "guide": "Define valid states with constraints such as nonnegative inventory. Ensure transaction logic preserves cross-row rules as well."
+    },
+    {
+      "q": "The team chose a database after evaluating three alternatives. What should preserve the rationale for future hires?",
+      "options": [
+        "Clarify acceptance criteria",
+        "Document a technical decision",
+        "Conduct a blameless retrospective",
+        "Escalate a release blocker"
+      ],
+      "answer": "Document a technical decision",
+      "guide": "Document the constraints, alternatives, trade-offs and chosen approach. Explain your contribution and what evidence would change the decision."
+    },
+    {
+      "q": "Which statistic identifies the most frequently selected programming language?",
+      "options": [
+        "Median",
+        "Mode",
+        "Range",
+        "Mean"
+      ],
+      "answer": "Mode",
+      "guide": "Count each category and report the mode with its frequency. Mention ties and the number of respondents."
+    },
+    {
+      "q": "Which function assigns positions 1, 1, 2 to scores 90, 90, 80?",
+      "options": [
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "RANK",
+        "LAG"
+      ],
+      "answer": "DENSE_RANK",
+      "guide": "Dense-rank salaries descending and filter rank three in a surrounding query. Equal salaries share a rank without gaps."
+    },
+    {
+      "q": "Which combinator accepts the first fulfillment and ignores earlier rejections?",
+      "options": [
+        "Promise.all",
+        "Promise.allSettled",
+        "Promise.race",
+        "Promise.any"
+      ],
+      "answer": "Promise.any",
+      "guide": "Use Promise.any after converting unacceptable responses to rejections. Handle AggregateError if every mirror fails."
+    },
+    {
+      "q": "Which mechanism requests a kernel service from user space?",
+      "options": [
+        "System call",
+        "Context switch",
+        "Thread",
+        "Process"
+      ],
+      "answer": "System call",
+      "guide": "A system call enters the kernel, which validates the descriptor and buffers and returns data or an error."
+    },
+    {
+      "q": "Which JavaScript array method always returns undefined after normal completion and ignores callback results?",
+      "options": [
+        "filter",
+        "reduce",
+        "map",
+        "forEach"
+      ],
+      "answer": "forEach",
+      "guide": "forEach is designed for side effects and returns undefined. Use map when callback results should form a new array."
+    },
+    {
+      "q": "Which retry policy doubles the delay after each successive failure before a cap?",
+      "options": [
+        "Idempotency key",
+        "Circuit breaker",
+        "Bulkhead",
+        "Exponential backoff"
+      ],
+      "answer": "Exponential backoff",
+      "guide": "Exponential backoff reduces pressure during recovery. Add jitter and a retry budget so clients do not retry together forever."
+    },
+    {
+      "q": "Which index includes only rows satisfying a predicate?",
+      "options": [
+        "Covering index",
+        "Hash index",
+        "B-tree index",
+        "Partial index"
+      ],
+      "answer": "Partial index",
+      "guide": "Index open rows with a predicate where supported. Queries must imply that predicate for the index to be useful."
+    },
+    {
+      "q": "Which join drops unmatched rows from both inputs?",
+      "options": [
+        "LEFT JOIN",
+        "INNER JOIN",
+        "FULL OUTER JOIN",
+        "CROSS JOIN"
+      ],
+      "answer": "INNER JOIN",
+      "guide": "An inner join requires a matching enrollment. Check the keys and use a left join if every student must remain."
+    },
+    {
+      "q": "Which statistic distributes a total equally across all observations?",
+      "options": [
+        "Range",
+        "Median",
+        "Mode",
+        "Mean"
+      ],
+      "answer": "Mean",
+      "guide": "Multiply each mean by its class size, add the totals and divide by combined enrollment. An unweighted mean assumes equal sizes."
+    },
+    {
+      "q": "Which principle asks high-level policy and low-level details to depend on abstractions?",
+      "options": [
+        "Liskov substitution",
+        "Dependency inversion",
+        "Single responsibility",
+        "Open/closed"
+      ],
+      "answer": "Dependency inversion",
+      "guide": "Depend on a sender interface owned by the workflow. Inject a recording fake in tests and a real adapter in production."
+    },
+    {
+      "q": "Which pattern notifies registered listeners when a subject changes?",
+      "options": [
+        "Adapter",
+        "Observer",
+        "Factory method",
+        "Strategy"
+      ],
+      "answer": "Observer",
+      "guide": "Publish theme changes to subscribed panels. Unsubscribe on disposal to prevent leaks and duplicate callbacks."
+    },
+    {
+      "q": "Which combinator adopts the first settled result even when it is a rejection?",
+      "options": [
+        "Promise.race",
+        "Promise.any",
+        "Promise.allSettled",
+        "Promise.all"
+      ],
+      "answer": "Promise.race",
+      "guide": "Race the operation against a rejecting timer. Clear the timer afterward and abort the underlying operation separately if supported."
+    },
+    {
+      "q": "Which status fits a reservation that clashes with an existing booking?",
+      "options": [
+        "403 Forbidden",
+        "409 Conflict",
+        "404 Not Found",
+        "401 Unauthorized"
+      ],
+      "answer": "409 Conflict",
+      "guide": "Enforce uniqueness transactionally. Return a conflict to the losing request and offer refreshed availability."
+    },
+    {
+      "q": "Which creation pattern lets subclasses choose which product implementation to instantiate?",
+      "options": [
+        "Adapter",
+        "Observer",
+        "Strategy",
+        "Factory method"
+      ],
+      "answer": "Factory method",
+      "guide": "Call an overridable factory method from the workflow. Each subclass creates a compatible product without changing the workflow."
+    },
+    {
+      "q": "Which clause forms one aggregate group per campus?",
+      "options": [
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "WHERE"
+      ],
+      "answer": "GROUP BY",
+      "guide": "Group by stable campus ID and average the salary column. Names alone could merge distinct campuses."
     }
   ],
   "Aptitude": [
@@ -1003,6 +3203,806 @@
     {
       "q": "What would you ask the interviewer at the end?",
       "guide": "Ask what success looks like in the first three months and how junior engineers receive feedback."
+    },
+    {
+      "q": "Why could a long task starve when short tasks arrive continuously?",
+      "guide": "The shortest remaining task always wins. A stream of smaller jobs can postpone the long job indefinitely."
+    },
+    {
+      "q": "How do you find the first occurrence among sorted duplicates?",
+      "guide": "On equality retain the candidate and search left. Verify the final boundary in case the key is absent."
+    },
+    {
+      "q": "How can a service avoid repeatedly waiting on an unavailable dependency?",
+      "guide": "Open a circuit after a failure threshold, fail fast and allow limited half-open probes before restoring traffic."
+    },
+    {
+      "q": "Why avoid a public writable balance field?",
+      "guide": "Encapsulating state lets every mutation enforce rules such as positive deposits and sufficient funds."
+    },
+    {
+      "q": "How would you detect a risky release before exposing all students?",
+      "guide": "Send a small cohort to the canary, compare errors and latency with the baseline and stop expansion on regression."
+    },
+    {
+      "q": "How do you prevent a retry from creating a duplicate payment?",
+      "guide": "Persist an idempotency key with the request fingerprint and result atomically. Return the same outcome for a matching retry."
+    },
+    {
+      "q": "What should a successful create-ticket response tell the client?",
+      "guide": "Return 201 and identify the new resource with a Location header. Include its generated ID in the representation when useful."
+    },
+    {
+      "q": "A teammate says an extra 40 jobs per minute means 40% growth. How do you check?",
+      "guide": "Divide the gain by the original 80 jobs per minute. The gain is 50%. Confirm error rates remained comparable."
+    },
+    {
+      "q": "When might you choose a larger machine instead of distributing a workload?",
+      "guide": "Vertical scaling is simple for a single memory-bound workload. Check cost, hardware limits and restart requirements."
+    },
+    {
+      "q": "How would you align multiple dashboard cards across both axes?",
+      "guide": "Define grid columns and rows on the parent. Use fractional sizing and minmax for flexible tracks."
+    },
+    {
+      "q": "How would you turn an array of products into an array of names without mutating it?",
+      "guide": "Use map with a name selector. It returns a new array and preserves the order of a dense input."
+    },
+    {
+      "q": "How would you plan a quick application rollback with two production stacks?",
+      "guide": "Keep the previous stack ready and switch traffic back if checks fail. Maintain compatibility with shared database changes."
+    },
+    {
+      "q": "What can go wrong when a cache buffers writes only in memory?",
+      "guide": "Write-behind risks losing acknowledged updates on failure. Use a durable buffer and preserve ordering where required."
+    },
+    {
+      "q": "How would you describe typical compensation when one offer is exceptionally high?",
+      "guide": "Report the median and sample size. Sort values and take the middle or average the middle pair for even counts."
+    },
+    {
+      "q": "How would you prevent slow email delivery from exhausting checkout threads?",
+      "guide": "Isolate email work in a bounded pool or queue. Limit its concurrency and monitor backlog independently."
+    },
+    {
+      "q": "How would you backport a single production fix without merging unfinished work?",
+      "guide": "Cherry-pick the fix onto the release branch, check dependencies, resolve conflicts and run release tests."
+    },
+    {
+      "q": "How do you sort a file larger than RAM?",
+      "guide": "Sort memory-sized runs on disk and merge buffered streams. Prefer earlier runs on ties for stability."
+    },
+    {
+      "q": "Why can the ordinary Git diff appear empty after staging an edit?",
+      "guide": "The default compares the worktree to the index. Use git diff --cached to compare staged content to HEAD."
+    },
+    {
+      "q": "How would you check discount rounding without starting the web server?",
+      "guide": "Unit-test the calculation with exact expected amounts at zero, thresholds and fractional boundaries. Avoid unrelated dependencies."
+    },
+    {
+      "q": "Why can a short job wait behind a large CPU-bound job?",
+      "guide": "Arrival-order scheduling lets the current job finish first. This convoy effect increases wait times for later short jobs."
+    },
+    {
+      "q": "CPU utilization falls while paging activity surges. How would you respond?",
+      "guide": "Measure major faults and memory pressure. Reduce concurrent working sets or add memory so active pages fit."
+    },
+    {
+      "q": "Why can you discard the smallest value when the endpoint sum is too small?",
+      "guide": "Even its largest partner falls short. Advance left for a low sum and retreat right for a high sum."
+    },
+    {
+      "q": "How would you undo a bad shared commit without rewriting teammates' history?",
+      "guide": "Revert the offending commit, resolve conflicts and test the resulting change. Publish the new corrective commit through review."
+    },
+    {
+      "q": "Why can adding runnable workers slow a CPU-bound workload?",
+      "guide": "Frequent context switches consume cycles and disrupt cache locality. Compare throughput at different worker counts."
+    },
+    {
+      "q": "Design a scheduler that can accept earlier jobs while running.",
+      "guide": "Keep the earliest deadline at the root. Inserts and removals cost O(log n). Break ties with arrival order."
+    },
+    {
+      "q": "How would you add discount rules without editing the checkout loop each time?",
+      "guide": "Define a rule interface and inject a collection of implementations. Extend by registering another rule."
+    },
+    {
+      "q": "Why split business calculations from document formatting?",
+      "guide": "Tax changes and layout changes have different causes. Separate modules let each evolve and be tested independently."
+    },
+    {
+      "q": "How would you choose an expiry period for frequently changing stock data?",
+      "guide": "Set TTL from acceptable staleness and refresh cost. For checkout, verify stock against authoritative storage."
+    },
+    {
+      "q": "How would you monitor a resume parser as applicants switch document formats?",
+      "guide": "Compare current input distributions to the baseline, monitor missing fields and validate quality on labeled samples before retraining."
+    },
+    {
+      "q": "What makes a tenant ID a risky partition key when one customer dominates usage?",
+      "guide": "Sharding by tenant keeps related data together but a large tenant creates a hot partition. Check distribution before choosing a key."
+    },
+    {
+      "q": "How do you prevent a cancelled worker from leaking a pool permit?",
+      "guide": "Acquire one of four permits before starting. Release it in a finally block only after a successful acquisition."
+    },
+    {
+      "q": "How can a dashboard compute every five-minute total in one pass over minute counts?",
+      "guide": "Add the incoming count and subtract the expired one. Emit only after the first full window."
+    },
+    {
+      "q": "How would you handle a report export that takes several minutes?",
+      "guide": "Enqueue the work and return 202 with a job URL. Expose progress, failure and a download link when ready."
+    },
+    {
+      "q": "Why is the original offer used as the denominator for a raise?",
+      "guide": "The change is ₹1 lakh on a ₹5 lakh baseline. Divide 1 by 5 for a 20% increase."
+    },
+    {
+      "q": "Why can this prefix-based sort work well on nearly ordered data?",
+      "guide": "Each inversion causes a shift. Few inversions mean little movement and roughly linear work."
+    },
+    {
+      "q": "How do you make newly inserted applications pending when no status is supplied?",
+      "guide": "Declare a pending default. Explicit NULL usually bypasses the default, so add NOT NULL if necessary."
+    },
+    {
+      "q": "How would you reconcile two employee lists by unique ID?",
+      "guide": "Full outer join by ID and inspect missing keys on either side. Compare values separately for matched IDs."
+    },
+    {
+      "q": "How would you expose an unexpected server error safely to a mobile client?",
+      "guide": "Return a generic 500 and correlation ID. Store sanitized diagnostic details in restricted logs."
+    },
+    {
+      "q": "How would you distinguish no-cache from no-store in a design review?",
+      "guide": "No-cache allows storage with revalidation before reuse. No-store instructs caches not to retain the response."
+    },
+    {
+      "q": "How would you report the first repeated event ID in a stream?",
+      "guide": "Check membership before inserting each ID. Stop on a hit. Space grows with distinct IDs."
+    },
+    {
+      "q": "Why can fixed-size allocation waste memory even with no gaps between blocks?",
+      "guide": "Requests are rounded up to allocation units. Here 3 KB is trapped inside the assigned block."
+    },
+    {
+      "q": "How would you count array inversions while merging sorted halves?",
+      "guide": "Count inversions within halves recursively. When a right value beats a larger left value, add the remaining left count."
+    },
+    {
+      "q": "How would you avoid counting cancelled orders in monthly sales totals?",
+      "guide": "Filter by eligible status before grouping by month. Decide explicitly whether pending orders belong."
+    },
+    {
+      "q": "Why choose a native action control instead of a clickable div?",
+      "guide": "A button supplies keyboard activation, focus and semantics. Use type=button for non-submit actions in forms."
+    },
+    {
+      "q": "How can you tell if a reachable cycle makes path costs unbounded below?",
+      "guide": "Relax edges from finite distances V−1 times. A further improvement identifies a reachable negative cycle affecting downstream vertices."
+    },
+    {
+      "q": "A price changes between two reads in one transaction. How would you investigate?",
+      "guide": "Check the isolation level and intervening commits. Use a stable snapshot if both reads must agree."
+    },
+    {
+      "q": "How do you compute rolling maxima with a monotonic queue?",
+      "guide": "Keep decreasing values by index. Remove smaller tails and expired fronts. The front gives the maximum."
+    },
+    {
+      "q": "Why does accessing a list at its length fail?",
+      "guide": "Zero-based indices end at length minus one. Here only 0 and 1 are valid, so 2 raises IndexError."
+    },
+    {
+      "q": "Can an immutable Python pair contain a mutable list?",
+      "guide": "A tuple fixes its references but a referenced list can change. Such a tuple is not hashable."
+    },
+    {
+      "q": "How would you protect a shared map during a read-modify-write sequence?",
+      "guide": "Use the same mutex across the entire operation and release it on every exit. Separate locks around read and write leave a race."
+    },
+    {
+      "q": "How would you check that a double-click sends only one request?",
+      "guide": "Attach a spy to the submit dependency, trigger two rapid clicks and assert one call with the expected input."
+    },
+    {
+      "q": "How can the same card adapt differently in a sidebar and a wide main panel?",
+      "guide": "Establish an inline-size query container and use a container query for layout changes based on available width."
+    },
+    {
+      "q": "How would you align an icon, label and action in a single toolbar row?",
+      "guide": "Use a flex row with centered cross-axis alignment and a gap. An auto margin can push the action to the far edge."
+    },
+    {
+      "q": "How would you map item 17 to one of five zero-based buckets cyclically?",
+      "guide": "Use index modulo five. Dividing 17 by 5 leaves remainder 2, selecting the third bucket."
+    },
+    {
+      "q": "How can you remove inactive students from a displayed list while keeping the source?",
+      "guide": "Use filter with an active-status predicate. The new array still shares object references with the original."
+    },
+    {
+      "q": "How would you let a route planner switch between fastest and cheapest paths?",
+      "guide": "Inject interchangeable routing strategies with a common input and output contract. Select the strategy based on preference."
+    },
+    {
+      "q": "A JSON upload receives 415 despite valid syntax. What would you inspect?",
+      "guide": "Verify Content-Type is application/json and the API accepts it. Accept describes desired response formats."
+    },
+    {
+      "q": "How would you verify that a new student stays signed in after registration?",
+      "guide": "Use a disposable environment, register through the UI, check the dashboard and reload. Confirm logout blocks protected pages."
+    },
+    {
+      "q": "How would you trace changes to a renamed source file over time?",
+      "guide": "Use git log --follow with a single file path. Inspect relevant patches and commit messages for intent."
+    },
+    {
+      "q": "How would you scale a stateless API during placement season?",
+      "guide": "Add instances horizontally, distribute requests and keep session state outside individual instances. Monitor database capacity."
+    },
+    {
+      "q": "Why might a cache update still have high write latency?",
+      "guide": "Write-through waits for backing storage, so slow persistence affects response time. Define recovery for partial failures."
+    },
+    {
+      "q": "How do you return only departments with at least ten employees?",
+      "guide": "Group by department ID and apply HAVING COUNT(*) >= 10. A row filter cannot test the final count."
+    },
+    {
+      "q": "How would you prevent simultaneous likes from overwriting each other?",
+      "guide": "Use an atomic increment or a version check with retry. Writing back a stale computed value loses one change."
+    },
+    {
+      "q": "How would you detect circular prerequisites while building a course schedule?",
+      "guide": "Repeatedly emit zero-indegree vertices and decrement successor counts. Unprocessed vertices indicate a cycle."
+    },
+    {
+      "q": "How would you let a service use storage without knowing the database driver?",
+      "guide": "Expose a narrow repository contract in domain terms. Keep driver details and query mapping behind it."
+    },
+    {
+      "q": "How does a stride of two select characters from a six-character string?",
+      "guide": "The slice visits indices 0, 2 and 4, producing three characters. The end boundary is excluded."
+    },
+    {
+      "q": "Why is reading an uncommitted refund risky?",
+      "guide": "The refund may disappear on rollback, leading to decisions based on nonexistent funds. Require committed reads or stronger isolation."
+    },
+    {
+      "q": "How would you estimate time for 36 tasks using a measured rate of 24 tasks in six hours?",
+      "guide": "The rate is four per hour, so 36 tasks take nine hours if difficulty and staffing remain comparable."
+    },
+    {
+      "q": "How would you locate a regression across hundreds of commits?",
+      "guide": "Create a reliable reproducer and bisect between a passing and failing commit. Classify each midpoint and confirm the first failing change."
+    },
+    {
+      "q": "How would you reproduce competition standings where ties consume positions?",
+      "guide": "Rank by descending score alone. Two tied leaders leave two people ahead of the next score, giving it rank three."
+    },
+    {
+      "q": "How do you preserve insertion order and repeated values while allowing replacement by index in Python?",
+      "guide": "Use a list. Index assignment changes one position, while insertion near the front shifts following elements."
+    },
+    {
+      "q": "How would you prevent an application from referencing a deleted vacancy?",
+      "guide": "Reference the vacancy key with a foreign key and restrict deletion while applications exist. Make the reference non-null if mandatory."
+    },
+    {
+      "q": "Why can two workers share an object while keeping separate local call frames?",
+      "guide": "Threads share the process address space but maintain separate stacks and registers. Shared mutable objects still need synchronization."
+    },
+    {
+      "q": "How would you find the reasoning behind an unfamiliar condition in a file?",
+      "guide": "Start with git blame on the line and inspect the associated commit and review discussion. The last edit may only be formatting."
+    },
+    {
+      "q": "How would you count words in one pass in Python?",
+      "guide": "Use a dictionary keyed by normalized word and increment counts with get(word, 0) plus one."
+    },
+    {
+      "q": "How would you monitor current queue depth separately from total arrivals?",
+      "guide": "Use a gauge for current depth and a counter for arrivals. A growing depth indicates work may be accumulating."
+    },
+    {
+      "q": "Why might one socket read return only part of a sent message?",
+      "guide": "TCP preserves byte order without message boundaries. Frame messages with lengths or delimiters and buffer incomplete reads."
+    },
+    {
+      "q": "A server responds by IP but the hostname fails to resolve. What would you inspect?",
+      "guide": "Query the configured resolver, compare authoritative records and check cached entries and TTLs before changing the application."
+    },
+    {
+      "q": "How would you investigate high errors on both training and validation sets?",
+      "guide": "Check labels and preprocessing, then compare a more expressive model. Improvement on both sets suggests underfitting."
+    },
+    {
+      "q": "How should parallel simulation workers coordinate successive time steps?",
+      "guide": "Use a barrier after writing the current step so no worker reads partial results. Handle failure to reach the barrier."
+    },
+    {
+      "q": "How can repeated observations disappear during deduplication?",
+      "guide": "A set retains one equal value. Use a frequency map when multiplicity matters."
+    },
+    {
+      "q": "How would you respond to rate limiting in a background sync client?",
+      "guide": "Respect Retry-After when present and use capped backoff with jitter. Avoid synchronized retries."
+    },
+    {
+      "q": "How do you increase a checkbox's clickable area without custom JavaScript?",
+      "guide": "Associate its label with the input ID. Clicking the text then toggles the checkbox and supplies an accessible name."
+    },
+    {
+      "q": "A valid route receives an unknown product ID. How should the API respond?",
+      "guide": "Return 404 with a stable error code. Avoid treating an ordinary missing record as a server crash."
+    },
+    {
+      "q": "Why must adjacent API versions interoperate during a staged instance replacement?",
+      "guide": "Old and new instances coexist during a rolling update. Use compatible payloads and delay destructive schema changes."
+    },
+    {
+      "q": "How would you add a new payment processor without expanding a type switch?",
+      "guide": "Define a shared payment contract and invoke it through that interface. Each implementation supplies its own behavior."
+    },
+    {
+      "q": "Why might a user briefly see old profile details immediately after saving?",
+      "guide": "An asynchronous read replica may lag behind the writer. Route read-after-write requests to the primary when freshness matters."
+    },
+    {
+      "q": "What changes when a router forwards a normal IPv4 packet without NAT?",
+      "guide": "It chooses a next hop, decrements TTL and updates the header checksum. Link addresses change while endpoint IPs remain."
+    },
+    {
+      "q": "How would you communicate one shared question for several radio answers to assistive technology?",
+      "guide": "Wrap them in a fieldset with a legend, label each option and give the radios a shared name."
+    },
+    {
+      "q": "Why would a hash-based lookup struggle with a sorted date range?",
+      "guide": "Hashing does not preserve key order. A range spans unrelated buckets, so prefer an ordered index."
+    },
+    {
+      "q": "Why might a database flush a transaction log before acknowledging commit?",
+      "guide": "A durable log allows recovery to replay committed changes even if modified data pages were still in memory."
+    },
+    {
+      "q": "Why can a negative edge break greedy shortest-path finalization?",
+      "guide": "A later path could lower a settled cost. For example A→B costs 2 but A→C→B costs 4 plus −3."
+    },
+    {
+      "q": "How can you detect unfair resource allocation despite high throughput?",
+      "guide": "Measure per-worker wait distributions and oldest outstanding request. Consider FIFO admission or aging."
+    },
+    {
+      "q": "Why does earliest finish work for unweighted meeting selection?",
+      "guide": "Exchange the first optimal meeting for the earliest finisher. It leaves at least as much time for remaining meetings."
+    },
+    {
+      "q": "How would you show successful dashboard cards even if one request fails?",
+      "guide": "Use Promise.allSettled and inspect each status. Render successful values and provide retry controls for failed requests."
+    },
+    {
+      "q": "How would you make a leaderboard deterministic for tied scores?",
+      "guide": "Order by score descending and then by a unique student ID. Physical storage order is unreliable."
+    },
+    {
+      "q": "How would you test a score field accepting integers from 0 through 100?",
+      "guide": "Exercise just below, at and just above both limits. Check −1, 0, 1, 99, 100 and 101."
+    },
+    {
+      "q": "How should a Python service handle malformed integer input?",
+      "guide": "The string is an accepted input type but has invalid numeric content. Catch ValueError at the boundary and explain the expected format."
+    },
+    {
+      "q": "How can a new friendship reveal a cycle in a simple undirected graph?",
+      "guide": "Compare representatives before merging. Equal roots imply an existing path. Use path compression and union by size."
+    },
+    {
+      "q": "Why might a browser isolate tabs in separate address spaces?",
+      "guide": "Process boundaries limit accidental memory interference and crash propagation. Communication requires controlled channels."
+    },
+    {
+      "q": "How should a page load concurrent datasets when all are required?",
+      "guide": "Await Promise.all and handle failure. Results follow input order. Rejection does not cancel outstanding requests."
+    },
+    {
+      "q": "How do you count applications per student including zero?",
+      "guide": "Left join applications to students and count a non-null application ID. COUNT(*) would count the unmatched placeholder."
+    },
+    {
+      "q": "Why does BFS find a shortest path in a maze with uniform step costs?",
+      "guide": "FIFO expands cells in distance order. Mark cells on insertion and store parents to reconstruct the path."
+    },
+    {
+      "q": "Why is a read-only collection a risky subtype of a contract promising mutation?",
+      "guide": "Clients expect valid writes to succeed. A subtype rejecting them violates the contract. Separate reading from mutation."
+    },
+    {
+      "q": "How would you switch tasks without losing incomplete local edits?",
+      "guide": "Review changes, stash them with a descriptive message and include untracked files if appropriate. Apply and verify them when returning."
+    },
+    {
+      "q": "How would you connect a legacy SMS library to a modern notification interface?",
+      "guide": "Wrap the library in an adapter that translates fields, calls and errors. Keep the legacy API out of business code."
+    },
+    {
+      "q": "How would you estimate tail latency across many application instances?",
+      "guide": "Aggregate compatible histogram bucket counts and estimate the target percentile. Averaging instance percentiles can mislead."
+    },
+    {
+      "q": "How does an operating system service a valid demand-paged access?",
+      "guide": "A page fault transfers control to the OS. Load or initialize the page, update the mapping and retry the instruction."
+    },
+    {
+      "q": "How can a browser revalidate a cached file without downloading unchanged content?",
+      "guide": "Send its ETag in If-None-Match. A matching representation can return 304 and reuse the cached body."
+    },
+    {
+      "q": "What does a completion-time spread from 12 to 47 minutes tell you?",
+      "guide": "The range is 35 minutes. It uses only extremes, so also inspect quantiles to understand typical variation."
+    },
+    {
+      "q": "How would you connect all office buildings at minimum total cable cost?",
+      "guide": "Sort undirected edges by cost and merge distinct components. Stop after V−1 accepted edges or report disconnection."
+    },
+    {
+      "q": "How would you test a match that moves from waiting to playing to completed?",
+      "guide": "Exercise valid transitions and reject invalid ones such as submitting after completion. Include reconnect and repeated completion events."
+    },
+    {
+      "q": "Explain how to sum entries from index l through r without a loop per query.",
+      "guide": "Store P[0]=0 and cumulative totals before each index. Subtract P[l] from P[r+1]."
+    },
+    {
+      "q": "How can a screen reader distinguish primary links from footer navigation?",
+      "guide": "Use separate nav landmarks with distinct accessible labels so users can jump to the intended group."
+    },
+    {
+      "q": "How can a sign-in redirect loop be diagnosed?",
+      "guide": "Trace each status and Location value. Check cookie scope and scheme changes between the callback and protected page."
+    },
+    {
+      "q": "How can a report reduce table lookups for a narrow projection?",
+      "guide": "Include selected columns alongside search keys to enable an index-only scan where supported. Measure write and storage overhead."
+    },
+    {
+      "q": "A debit succeeds but the credit fails. How do you avoid a partial transfer?",
+      "guide": "Wrap both updates in one transaction and roll back on failure. Check affected rows before commit."
+    },
+    {
+      "q": "How would you combine precision of 0.75 and recall of 0.50 with equal emphasis?",
+      "guide": "F1 is twice their product divided by their sum. Here 2 × 0.75 × 0.50 / 1.25 equals 0.60."
+    },
+    {
+      "q": "When would you choose a generated student ID over email as the main key?",
+      "guide": "A primary key should stay stable. Email can change, so use a generated ID and enforce email uniqueness separately if needed."
+    },
+    {
+      "q": "How would you tell a project lead that a release is unsafe?",
+      "guide": "Escalate promptly with reproduction steps, impact and affected versions. Recommend pausing the release and offer a tested mitigation."
+    },
+    {
+      "q": "How can a recursive Fibonacci implementation avoid exponential work?",
+      "guide": "Cache each index after computing it. There are O(n) distinct states and recursion still uses stack space."
+    },
+    {
+      "q": "Why might adding three workers fail to triple application throughput?",
+      "guide": "Three workers at two per minute ideally deliver six per minute. Shared database capacity and coordination can cap actual throughput."
+    },
+    {
+      "q": "Why can offline placement predictions appear excellent and then fail at launch?",
+      "guide": "Future-only fields leak information. Reconstruct features as of prediction time and validate on a later period."
+    },
+    {
+      "q": "Why does adding a numeric form field to a Python integer fail?",
+      "guide": "Form input may be a string. Validate and convert it before numeric addition. Incompatible operand types cause TypeError."
+    },
+    {
+      "q": "What would you pass for a mandatory logger argument in a branch that never logs?",
+      "guide": "A dummy satisfies the signature without providing meaningful behavior. A failing implementation can reveal accidental use."
+    },
+    {
+      "q": "How would you test a scholarship rule involving income, attendance and marks?",
+      "guide": "Build a decision table of condition combinations, mark impossible cases and derive expected actions for each feasible rule."
+    },
+    {
+      "q": "How would you sort a million exam marks without comparing pairs?",
+      "guide": "Count marks in 101 buckets and emit each value by frequency. The small key range bounds extra memory."
+    },
+    {
+      "q": "What assumptions would you check before estimating a file transfer time?",
+      "guide": "Divide size by throughput in matching units. Here 64/8 gives eight seconds. Account for protocol overhead and bits versus bytes."
+    },
+    {
+      "q": "How do you enforce valid marks even when imports bypass the UI?",
+      "guide": "Use CHECK (marks BETWEEN 0 AND 100) and NOT NULL when marks are required. Test both limits."
+    },
+    {
+      "q": "How can you test a timeout screen deterministically without waiting on a real service?",
+      "guide": "Stub the service to return a timeout error and verify the displayed retry behavior."
+    },
+    {
+      "q": "How would you switch off a faulty recommendation widget without redeploying?",
+      "guide": "Guard it with a feature flag and maintain a tested fallback. Remove stale flags after rollout."
+    },
+    {
+      "q": "Why might a new laptop have no usable address on an otherwise working office network?",
+      "guide": "Check DHCP availability, pool exhaustion and relay configuration. Renew the lease and verify the gateway."
+    },
+    {
+      "q": "How does priority inheritance improve lock scheduling?",
+      "guide": "Temporarily boost the lock owner to the waiting task's priority so it can finish and release the lock."
+    },
+    {
+      "q": "How would you update a single price in a range-minimum index?",
+      "guide": "Change the leaf and recompute ancestor minima. A query combines minima from fully covered nodes."
+    },
+    {
+      "q": "How do you guarantee O(n log n) sorting using a binary heap in the array?",
+      "guide": "Build a max-heap, swap the root to the end, shrink the heap and sift down. This sacrifices stability."
+    },
+    {
+      "q": "How can you reduce redundant tests for a numeric eligibility rule?",
+      "guide": "Partition into below-range, eligible, above-range and malformed classes. Pick a representative from each and supplement with boundaries."
+    },
+    {
+      "q": "Walk through the first and second reads of an uncached product.",
+      "guide": "Check the cache, load from storage on a miss and populate it. The next read can hit the cache until invalidation."
+    },
+    {
+      "q": "How would you reconcile a dashboard's pending job count with event totals?",
+      "guide": "Start with 30, add six arrivals and subtract 24 completions to get 12. Check retries and cancellations for double counting."
+    },
+    {
+      "q": "When should you use dictionary indexing instead of get in Python?",
+      "guide": "Direct indexing exposes a missing required field with KeyError. Use get for optional fields with a deliberate default."
+    },
+    {
+      "q": "Why might a second count of eligible candidates increase inside a transaction?",
+      "guide": "Another transaction inserted a matching row visible to the second query. A stable snapshot prevents that visibility change."
+    },
+    {
+      "q": "Why can a classifier scoring 99% on a rare-event dataset still be useless?",
+      "guide": "Accuracy counts both classes. Predicting only the majority class gives 99% when positives are 1% and detects none of them."
+    },
+    {
+      "q": "How can you test create-read-update behavior quickly without a database server?",
+      "guide": "Use a stateful in-memory fake. Keep separate database integration checks because constraints and transactions can differ."
+    },
+    {
+      "q": "How would you select one latest application per candidate?",
+      "guide": "Partition by candidate and number rows by descending date and unique ID. Keep number one in an outer query."
+    },
+    {
+      "q": "Describe a solver for placing queens without conflicts.",
+      "guide": "Track occupied columns and diagonals. Place a safe queen per row and remove it before trying the next choice."
+    },
+    {
+      "q": "Describe how you would handle ambiguous requirements as a new engineer.",
+      "guide": "Ask for concrete examples, agree on acceptance criteria with the owner and capture edge cases as tests before implementation."
+    },
+    {
+      "q": "How would you lead a review after a failed student demo?",
+      "guide": "Run a blameless retrospective. Establish the timeline, identify missing safeguards and assign a follow-up owner and review date."
+    },
+    {
+      "q": "How would you generate all possible room and day combinations before checking availability?",
+      "guide": "Cross join rooms and days. Expect their row counts multiplied, then remove unavailable pairs."
+    },
+    {
+      "q": "What should an API return when a protected endpoint receives no credentials?",
+      "guide": "Return 401 with an appropriate authentication challenge. Let the client sign in before retrying."
+    },
+    {
+      "q": "How would you find common skills across two unordered lists without duplicates?",
+      "guide": "Normalize skill names, convert each list to a set and intersect. Sort the result if presentation order matters."
+    },
+    {
+      "q": "How would you identify which downstream call slows a particular checkout?",
+      "guide": "Propagate trace context and inspect the critical path of linked spans. Look for slow calls, retries and gaps."
+    },
+    {
+      "q": "When is subclassing a poor fit for sharing implementation?",
+      "guide": "Inheritance promises substitutability. If a derived type must reject ordinary base operations, prefer composition."
+    },
+    {
+      "q": "How would you assess readiness for a scheduled campus quiz?",
+      "guide": "Model realistic concurrent joins and submissions in staging. Track percentile latency, errors and database saturation against targets."
+    },
+    {
+      "q": "How would you check that unrelated local files stay out of a commit?",
+      "guide": "Inspect git status, stage only intended paths and review the staged diff before committing."
+    },
+    {
+      "q": "Logs from two servers appear out of order. How would you investigate clock skew?",
+      "guide": "Compare UTC timestamps and NTP offsets. Synchronize clocks and use trace IDs to reconstruct request order."
+    },
+    {
+      "q": "Training loss falls while validation loss rises. What would you try?",
+      "guide": "Check for overfitting with a reliable split. Try early stopping, stronger regularization or simpler models."
+    },
+    {
+      "q": "How would you show the change since each customer's previous purchase?",
+      "guide": "Partition by customer and order by timestamp plus ID. Subtract LAG(amount) and handle the first missing predecessor."
+    },
+    {
+      "q": "Why might a contiguous allocation fail despite substantial free memory?",
+      "guide": "Small free regions are scattered among live allocations. Coalesce adjacent holes or use noncontiguous backing where possible."
+    },
+    {
+      "q": "How would you index events queried by account equality and a date range?",
+      "guide": "Use an ordered composite index on account then timestamp. Confirm range access with the execution plan."
+    },
+    {
+      "q": "A proxy reports malformed upstream headers. Where would you start?",
+      "guide": "A 502 points to an invalid upstream exchange. Check protocol configuration and correlate proxy and service logs."
+    },
+    {
+      "q": "How would you compare two campus drives with different applicant counts?",
+      "guide": "Compare shortlisted divided by applicants for each drive. For 30 of 75 the rate is 40%. Show counts alongside rates."
+    },
+    {
+      "q": "How does changing the scheduling quantum affect interactive work?",
+      "guide": "Short slices improve responsiveness but increase switching overhead. Long slices begin to resemble arrival-order scheduling."
+    },
+    {
+      "q": "How can cooperative retries still produce zero throughput?",
+      "guide": "Both workers keep changing state in sync. Introduce randomized backoff or deterministic ownership to break symmetry."
+    },
+    {
+      "q": "How would you reject ([)] even though bracket counts balance?",
+      "guide": "Push opening brackets. Each closer must match the top, and the stack must end empty."
+    },
+    {
+      "q": "Why does JSON parsing fail after a successful bodyless DELETE?",
+      "guide": "A 204 contains no JSON. Check the status before parsing and update the client state directly."
+    },
+    {
+      "q": "Why might a live game prefer datagrams for frequent position updates?",
+      "guide": "A fresh update can supersede a lost one. Add sequence numbers to discard stale packets and handle critical actions reliably."
+    },
+    {
+      "q": "How would you present a latency improvement from 240 ms to 180 ms in a project interview?",
+      "guide": "The saving is 60 ms, or 25% of 240 ms. Name the measured percentile and compare equivalent workloads."
+    },
+    {
+      "q": "A system detects 36 of 45 real failures. How would you describe its coverage?",
+      "guide": "Recall is 36/45 or 80%. Nine failures were missed. Check the cost of false negatives."
+    },
+    {
+      "q": "How would you calculate requests per second from a cumulative metric?",
+      "guide": "Use a reset-aware rate of the request counter over a time window. A raw total alone does not indicate current throughput."
+    },
+    {
+      "q": "How do you total cart prices safely when the cart can be empty?",
+      "guide": "Reduce the prices with an initial sum of zero. Without an initial value an empty array throws."
+    },
+    {
+      "q": "Why can repository mocks miss release failures?",
+      "guide": "Mocks can hide schema, constraint and dialect differences. Run integration tests with the target database engine and migrations."
+    },
+    {
+      "q": "How would you prevent two account transfers from locking each other forever?",
+      "guide": "Acquire locks in a global account-ID order so opposite transfers cannot form a circular wait."
+    },
+    {
+      "q": "Design a prefix lookup for campus names.",
+      "guide": "Traverse one edge per prefix character, then enumerate terminal descendants. Limit results for broad prefixes."
+    },
+    {
+      "q": "Why should a waiting consumer recheck the queue in a loop after waking?",
+      "guide": "Wakeups can be spurious or another consumer may take the item. Recheck under the associated lock."
+    },
+    {
+      "q": "How does a host send a frame to an IPv4 destination outside its subnet?",
+      "guide": "The routing table selects a gateway. Resolve the gateway's local MAC with ARP while keeping the remote destination IP."
+    },
+    {
+      "q": "Why does signing in again fail to fix a role restriction?",
+      "guide": "A 403 signals refused access. Check server-side permissions for the action and resource rather than repeatedly refreshing the session."
+    },
+    {
+      "q": "A classifier flags 40 cases and 30 are correct. How reliable are positive predictions?",
+      "guide": "Precision is true positives divided by predicted positives. Here 30/40 equals 75%. Inspect false positives."
+    },
+    {
+      "q": "How would you respect system settings for users sensitive to motion?",
+      "guide": "Use a prefers-reduced-motion media query to remove nonessential animation while preserving state feedback."
+    },
+    {
+      "q": "How would you keep background jobs progressing alongside urgent tasks?",
+      "guide": "Raise effective priority as wait time grows or reserve capacity. Track maximum wait as well as average latency."
+    },
+    {
+      "q": "Why might a checkout time out although the order eventually exists?",
+      "guide": "A gateway can return 504 while the upstream continues. Check order status and use an idempotency key before retrying."
+    },
+    {
+      "q": "How should a profile endpoint distinguish an empty object from no response body?",
+      "guide": "Return 200 with a JSON object when that representation is meaningful. A 204 has no response content."
+    },
+    {
+      "q": "How can a report avoid mixing results from different committed snapshots?",
+      "guide": "Use a transaction with a consistent snapshot across queries. Verify the database's isolation semantics."
+    },
+    {
+      "q": "Why might ping fail while a website remains accessible?",
+      "guide": "A firewall may filter ICMP while allowing HTTPS. Test the actual service port before declaring an outage."
+    },
+    {
+      "q": "Why can a decreasing Python range unexpectedly produce no values?",
+      "guide": "The default step is positive, so starting above the stop produces zero elements. Supply a negative step to descend."
+    },
+    {
+      "q": "How do you keep stock quantities valid across writes?",
+      "guide": "Define valid states with constraints such as nonnegative inventory. Ensure transaction logic preserves cross-row rules as well."
+    },
+    {
+      "q": "How would you explain a significant architecture choice in an interview?",
+      "guide": "Document the constraints, alternatives, trade-offs and chosen approach. Explain your contribution and what evidence would change the decision."
+    },
+    {
+      "q": "How would you summarize a survey of preferred interview languages?",
+      "guide": "Count each category and report the mode with its frequency. Mention ties and the number of respondents."
+    },
+    {
+      "q": "How do you retrieve all employees earning the third distinct salary from the top?",
+      "guide": "Dense-rank salaries descending and filter rank three in a surrounding query. Equal salaries share a rank without gaps."
+    },
+    {
+      "q": "How would you query redundant mirrors when any successful response is enough?",
+      "guide": "Use Promise.any after converting unacceptable responses to rejections. Handle AggregateError if every mirror fails."
+    },
+    {
+      "q": "What happens when an application asks the OS to read a file descriptor?",
+      "guide": "A system call enters the kernel, which validates the descriptor and buffers and returns data or an error."
+    },
+    {
+      "q": "Why does assigning the result of forEach lose transformed rows?",
+      "guide": "forEach is designed for side effects and returns undefined. Use map when callback results should form a new array."
+    },
+    {
+      "q": "Why should clients avoid retrying a transient outage at a constant short interval?",
+      "guide": "Exponential backoff reduces pressure during recovery. Add jitter and a retry budget so clients do not retry together forever."
+    },
+    {
+      "q": "How would you keep an index small when only open tickets are searched?",
+      "guide": "Index open rows with a predicate where supported. Queries must imply that predicate for the index to be useful."
+    },
+    {
+      "q": "Why did a student disappear from a report joining enrollments by ID?",
+      "guide": "An inner join requires a matching enrollment. Check the keys and use a left join if every student must remain."
+    },
+    {
+      "q": "How do you combine average marks of two classes of different sizes?",
+      "guide": "Multiply each mean by its class size, add the totals and divide by combined enrollment. An unweighted mean assumes equal sizes."
+    },
+    {
+      "q": "How would you test a notification workflow without contacting an email provider?",
+      "guide": "Depend on a sender interface owned by the workflow. Inject a recording fake in tests and a real adapter in production."
+    },
+    {
+      "q": "How would you keep several independent panels updated when the user changes theme?",
+      "guide": "Publish theme changes to subscribed panels. Unsubscribe on disposal to prevent leaks and duplicate callbacks."
+    },
+    {
+      "q": "How would you implement a promise time limit and what cleanup is needed?",
+      "guide": "Race the operation against a rejecting timer. Clear the timer afterward and abort the underlying operation separately if supported."
+    },
+    {
+      "q": "How do you handle two users booking the same seat simultaneously?",
+      "guide": "Enforce uniqueness transactionally. Return a conflict to the losing request and offer refreshed availability."
+    },
+    {
+      "q": "How could framework subclasses supply different document types to a common workflow?",
+      "guide": "Call an overridable factory method from the workflow. Each subclass creates a compatible product without changing the workflow."
+    },
+    {
+      "q": "How would you calculate average salaries separately for campuses with identical names?",
+      "guide": "Group by stable campus ID and average the salary column. Names alone could merge distinct campuses."
     }
   ],
   "Coding": [

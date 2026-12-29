@@ -1,4 +1,5 @@
 "use client";
+import { covered, totals } from "@/components/battle/questionCycle";
 
 import ArenaGoals from "./ArenaGoals";
 import { localProgress, syncProgress } from "./ProgressSync";
@@ -98,13 +99,13 @@ export default function PlacementRounds() {
                 <div
                   className="h-full"
                   style={{
-                    width: (p?.offset || 0) * 2 + "%",
+                    width: 100 * covered(t, p?.rounds || 0) / totals[t] + "%",
                     backgroundColor: color,
                   }}
                 />
               </div>
               <span className="text-xs">
-                {p?.offset || 0} / 50 covered · {t === "Coding" ? 2 : 5} per
+                {covered(t, p?.rounds || 0)} / {totals[t]} covered · {t === "Coding" ? 2 : 5} per
                 round
               </span>
             </Link>

@@ -1,4 +1,5 @@
 "use client";
+import { covered, totals, questionIndex } from "@/components/battle/questionCycle";
 
 import Link from "next/link";
 import { Suspense, useState, useEffect } from "react";
@@ -59,7 +60,7 @@ function Round({ track, id }: { track: Track; id: string }) {
     const items = progress.order
       .slice(progress.offset, progress.offset + size)
       .map((i) => {
-        const item: Item = bank[track][i];
+        const item: Item = bank[track][questionIndex(track, progress.rounds, i)];
         return {
           ...item,
           options: item.options ? shuffle(item.options) : undefined,
@@ -296,7 +297,7 @@ function Round({ track, id }: { track: Track; id: string }) {
                 : score + " / " + size + " correct"}
             </h2>
             <p>
-              {progress.offset + size} of 50 covered{" "}
+              {covered(track, progress.rounds + 1)} of {totals[track]} covered{" "}
               {track !== "Interview" &&
                 " · Personal best " +
                   Math.max(progress.best, score) +

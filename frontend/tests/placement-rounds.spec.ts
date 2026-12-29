@@ -4,7 +4,7 @@ import bank from "../src/app/battle/round/questions.json";
 
 test("all placement prompts are unique", () => {
   const all = Object.values(bank).flat();
-  expect(new Set(all.map((item) => item.q)).size).toBe(200);
+  expect(new Set(all.map((item) => item.q)).size).toBe(600);
   for (const item of bank.MCQ) expect(new Set(item.options).size).toBe(4);
 });
 
@@ -109,3 +109,22 @@ for (const track of ["MCQ", "Interview", "Aptitude", "Coding"] as const) {
     },
   );
 }
+
+import { questionIndex, totals, covered } from "../src/components/battle/questionCycle";
+
+test("every saved set reaches distinct prompts before wrapping", () => {
+  for (const track of Object.keys(totals) as (keyof typeof totals)[]) {
+    const size = track === "Coding" ? 2 : 5;
+    const seen = new Set<number>();
+    expect(bank[track]).toHaveLength(totals[track]);
+    for (let n=0;n<totals[track];n++) {
+      const i = questionIndex(track, Math.floor(n/size), n%50);
+      seen.add(i);
+      expect(bank[track][i].guide.trim()).toBeTruthy();
+    }
+    expect(seen.size).toBe(totals[track]);
+    expect(covered(track,totals[track]/size)).toBe(totals[track]);
+    expect(questionIndex(track,totals[track]/size,0)).toBe(0);
+  }
+  for (const m of bank.MCQ) expect(m.options).toContain(m.answer);
+});
