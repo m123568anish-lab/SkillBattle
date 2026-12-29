@@ -64,7 +64,7 @@ for (const track of ["MCQ", "Interview", "Aptitude", "Coding"] as const) {
         }),
       );
       await page.goto("/battle");
-      await page.locator('a[href="/battle/round?track=' + track + '"]').click();
+      await page.getByRole("region", { name: "Placement rounds" }).locator('a[href="/battle/round?track=' + track + '"]').click();
       const seen = new Set();
       const size = track === "Coding" ? 2 : 5;
       for (let i = 0; i < size; i++) {

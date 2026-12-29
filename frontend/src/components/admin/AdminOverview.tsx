@@ -56,7 +56,7 @@ export default function AdminOverview() {
     {error && <div role="alert" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-4 text-sm text-amber-100">{error}</div>}
     <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <Kpi label="Registered users" value={health?.total_users ?? null} icon={Users} note="Users table count" />
-      <Kpi label="Active users" value={health?.active_users ?? null} icon={Activity} note="is_active = true" />
+      <Kpi label="Enabled accounts" value={health?.active_users ?? null} icon={Activity} note="Includes offline accounts" />
       <Kpi label="Assessment attempts" value={health?.assessment_attempts ?? null} icon={Zap} note="Recorded attempts" />
       <Kpi label="Active battles" value={health?.active_battles ?? null} icon={Server} note="Waiting or running" />
       <Kpi label="Completed battles" value={health?.completed_battles ?? null} icon={CheckCircle2} note="Completed rooms" />

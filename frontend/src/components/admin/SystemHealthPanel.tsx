@@ -79,7 +79,7 @@ export default function SystemHealthPanel() {
         <HealthRow label="Database" value={health.database} />
         <HealthRow label="Alembic revision" value={health.migration_version} />
         <HealthRow label="Registered users" value={health.total_users} />
-        <HealthRow label="Active users" value={health.active_users} />
+        <HealthRow label="Enabled accounts" value={health.active_users} />
         <HealthRow label="Assessment attempts" value={health.assessment_attempts} />
         <HealthRow label="Active battles" value={health.active_battles} />
         <HealthRow label="Completed battles" value={health.completed_battles} />
@@ -87,6 +87,7 @@ export default function SystemHealthPanel() {
       <div className="rounded-lg border border-white/10 bg-slate-900/50 p-5">
         <h2 className="mb-2 text-base font-semibold text-white">Integrations</h2>
         <HealthRow label="WebSocket manager" value={health.websocket} />
+        <p className="my-2 text-xs text-slate-300">Cloud provider keys · Coach can also use an installed browser model or prepared lessons.</p>
         {Object.entries(health.ai_providers).map(([name, configured]) => (
           <HealthRow key={name} label={`${name} AI`} value={configured ? "configured" : "not configured"} />
         ))}

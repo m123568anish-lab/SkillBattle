@@ -173,7 +173,8 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   const isMatchCompleted = battle.status === "completed";
   const seconds = Math.max(0, Math.ceil(remainingSeconds));
   const quiz = battle.questions_data?.some(s => s.question_type === "mcq");
-  const examMode = battle.status === "running" && quiz;
+  const playing = battle.status === "running";
+  const examMode = playing && quiz;
   const highestScore = Math.max(1, ...participants.map((p) => p.score));
   const standings = [...participants].sort((a, b) => b.score - a.score);
   const isHost = currentUserId !== null && battle.creator_id === currentUserId;
@@ -238,7 +239,21 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
       {isMatchCompleted && battle.max_players === 2 && (battle.battle_type ?? battle.type) === "general" && (
         <FriendDuel previous={battleId} difficulty={battle.difficulty} coding={!quiz} />
       )}
-      {/* Main Room Header */}
+      {playing ? (
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 rounded-2xl border border-teal-300/25 bg-[#0a1719] px-4 py-3 text-white shadow-lg sm:px-6">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-teal-200">
+              <Swords size={16} />{battle.max_players===1?"Solo": "Multiplayer"} · {activeSection?.question_type || "Battle"}
+            </p>
+            <h1 className="mt-1 truncate font-bold sm:text-xl">{battle.title}</h1>
+            <p className="mt-1 text-xs capitalize text-slate-300">{battle.difficulty} · {participants.length} {participants.length===1?"player":"players"}</p>
+          </div>
+          <div className={"shrink-0 rounded-xl px-3 py-2 text-center "+(isUrgentTimer?"bg-rose-950 text-rose-200":"bg-black/40 text-teal-200")}>
+            <span className="text-[10px] uppercase tracking-wider">Time left</span>
+            <div role="timer" className="font-mono text-2xl font-bold tabular-nums">{timer?.remaining_seconds==null?"—":String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}</div>
+          </div>
+        </header>
+      ) : (
       <SpotlightCard className="rounded-[24px] border border-orange-300/20 bg-[radial-gradient(ellipse_at_top_right,#522638,#101629_65%)] p-5 shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -285,6 +300,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
           </div>
         </div>
       </SpotlightCard>
+      )}
 
       {canStart && (
         <div className="rounded-2xl border border-[var(--accent)]/30 bg-[var(--surface-card)] p-4">
@@ -321,8 +337,8 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
         </p>
       )}
 
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] sm:gap-6">
-        <div className={examMode ? "order-last min-w-0 space-y-4 lg:order-first" : "min-w-0 space-y-4 sm:space-y-6"}>
+      <section className={playing?"grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]":"grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] sm:gap-6"}>
+        <div className={playing ? "order-last min-w-0 space-y-4" : "min-w-0 space-y-4 sm:space-y-6"}>
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
@@ -429,13 +445,9 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
           )}
         </div>
 
-        {/* Feed & Interaction */}
-        <div className="space-y-4 sm:space-y-6">
-          <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
-            <h3 className="text-lg font-bold text-[var(--text-primary)]">Battle Feed & Terminal</h3>
-            <p className="mt-1 text-xs text-[var(--text-secondary)] mb-4">
-              {examMode ? "Choose one answer and select Next to save it." : "Review your submissions here."}
-            </p>
+        <div className="min-w-0 space-y-4">
+          <div className={playing?"min-w-0":"rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5"}>
+            {!playing && <h3 className="mb-3 text-lg font-bold">{isMatchCompleted?"Match review":"Room status"}</h3>}
             <BattleDetailClient
               key={`${battleId}:${initialLanguage ?? ""}`}
               id={battleId}
@@ -445,22 +457,10 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
             />
           </div>
 
-          <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
-            <h3 className="text-lg font-bold text-[var(--text-primary)]">Strategic Guidelines</h3>
-            <ul className="mt-3.5 space-y-2 text-xs text-[var(--text-secondary)]">
-              <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-2.5">
-                • Prioritize algorithm correctness and boundary conditions before optimizing execution
-                runtime.
-              </li>
-              <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-2.5">
-                • Run test submissions to verify sample cases before sending an authoritative final
-                submission.
-              </li>
-              <li className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-2.5">
-                • Keep your connection active and confirm each submission in the feed.
-              </li>
-            </ul>
-          </div>
+          <details className="rounded-xl border border-[var(--border-default)] p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">How this match works</summary>
+            <p className="mt-2">{quiz?"Choose one option and press Next question to lock it. Review answers after the match.":"Run the public examples first. Check boundary cases before submitting your code."} Keep the room open until your answers are saved.</p>
+          </details>
         </div>
       </section>
 

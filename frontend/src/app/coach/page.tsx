@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { deviceReply } from "./deviceCoach";
 import Link from "next/link";
 import { practiceService } from "@/services/practice.service";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
@@ -10,6 +11,7 @@ import { Bot, Send, Sparkles, Lightbulb, BookOpen, ChevronRight, RefreshCw } fro
 interface Message {
   role: "user" | "coach";
   content: string;
+  source?: string;
 }
 
 const STARTER_PROMPTS = [
@@ -33,7 +35,7 @@ export default function CoachPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "coach",
-      content: "👋 Welcome to your AI Coaching session! I'm your personal mentor for algorithmic thinking, system design, and interview prep. Ask me anything — or pick a topic below to get started!",
+      content: "Ask a placement question or pick a topic. Each reply shows whether it came from AI or a prepared study guide.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -72,11 +74,14 @@ export default function CoachPage() {
     try {
       const res = await api.post("/coach/chat", { message: text }, {signal:request.signal, timeout:30000});
       if (request.signal.aborted) return;
-      const reply = res.data?.reply || res.data?.message;
+      const local = res.data?.source === "study_guide" ? await deviceReply(text, request.signal) : undefined;
+      if (request.signal.aborted) return;
+      const reply = local || res.data?.reply || res.data?.message;
+      const source = local ? "On-device AI" : res.data?.source === "study_guide" ? "Study guide · prepared lesson" : "AI Coach";
       if (typeof reply !== "string" || !reply.trim()) {
         throw new Error("The AI Coach returned an empty response.");
       }
-      setMessages((prev) => [...prev, { role: "coach", content: reply }]);
+      setMessages((prev) => [...prev, { role: "coach", content: reply, source }]);
     } catch (error: unknown) {
       if (request.signal.aborted) return;
       setRetry(text);
@@ -153,8 +158,8 @@ export default function CoachPage() {
                 <Bot className="h-5 w-5 text-white" />
               </div>
               <div>
-                <p className="font-bold text-white text-sm">BattleAI Coach</p>
-                <p className="text-xs text-slate-500">AI responses require a configured provider</p>
+                <p className="font-bold text-white text-sm">Qubira Coach</p>
+                <p className="text-xs text-slate-500">AI when available · Guided lessons otherwise</p>
               </div>
             </div>
             <button
@@ -181,7 +186,8 @@ export default function CoachPage() {
                       : "bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-tr-none shadow-lg shadow-violet-500/20"
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                  {msg.source && <p className="mb-2 text-xs font-semibold text-[var(--accent-strong)]">{msg.source}</p>}
+                  <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                 </div>
               </div>
             ))}

@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListChecks, Swords, Users, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Brain, Braces, ListChecks, Swords, Users, type LucideIcon } from "lucide-react";
 
 type Choice = [string, string, string, LucideIcon];
 
 export default function StudentChoices({ battle = false }: { battle?: boolean }) {
   const choices: Choice[] = battle ? [
-    ["Solo Challenges", "Choose a timed quiz or a coding problem.", "/battle/solo", Swords],
+    ["Solo", "Choose a timed quiz or a coding problem.", "/battle/solo", Swords],
     ["Multiplayer", "Find an opponent or join a room.", "/battle/lobby", Users],
+    ["Aptitude & Reasoning", "Solve five numerical and logic questions.", "/battle/round?track=Aptitude", Brain],
   ] : [
     ["Coding problems", "Run examples and submit a solution.", "/practice/coding", Braces],
     ["MCQ practice", "Choose a topic and review your answers.", "/practice/mcq", ListChecks],
@@ -22,12 +23,12 @@ export default function StudentChoices({ battle = false }: { battle?: boolean })
   return (
     <header className="space-y-5 text-[var(--text-primary)]">
       <h1 className="text-3xl font-bold tracking-tight">{battle ? "Battle Arena" : "Practice & Learn"}</h1>
-      <nav aria-label={battle ? "Choose a battle" : "Choose your practice"} className="grid gap-3 sm:grid-cols-2">
+      <nav aria-label={battle ? "Choose a battle" : "Choose your practice"} className={battle ? "grid gap-3 sm:grid-cols-3" : "grid gap-3 sm:grid-cols-2"}>
         {choices.map(([title, description, href, Icon], i) => (
           <Link key={href} href={href} aria-label={title}
             className="group flex items-center gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--accent)] sm:flex-col sm:items-start sm:p-6">
             <span className="flex shrink-0 items-center sm:w-full sm:justify-between">
-              <span className={`grid size-11 place-items-center rounded-xl ${i ? "bg-[var(--surface-subtle)] text-[var(--accent-secondary)]" : "bg-[var(--accent)] text-[var(--text-on-accent)]"}`}>
+              <span className={`grid size-11 place-items-center rounded-xl ${i === 2 ? "bg-orange-200 text-orange-950" : i ? "bg-[var(--surface-subtle)] text-[var(--accent-secondary)]" : "bg-[var(--accent)] text-[var(--text-on-accent)]"}`}>
                 <Icon size={23} aria-hidden />
               </span>
               <ArrowUpRight aria-hidden className="hidden text-[var(--text-muted)] group-hover:text-[var(--accent)] sm:block"/>

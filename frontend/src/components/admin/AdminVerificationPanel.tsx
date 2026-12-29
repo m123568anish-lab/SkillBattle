@@ -115,7 +115,7 @@ export default function AdminVerificationPanel() {
                 <li>Database: {health.database}</li>
                 <li>Migration: {health.migration_version ?? "Unavailable"}</li>
                 <li>Users: {health.total_users ?? "Unavailable"}</li>
-                <li>Active users: {health.active_users ?? "Unavailable"}</li>
+                <li>Enabled accounts: {health.active_users ?? "Unavailable"}</li>
               </ul>
             </div>
 

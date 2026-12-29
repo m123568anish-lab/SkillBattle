@@ -343,9 +343,10 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
       </div>
 
       {currentQuestion ? (
-        <article className="space-y-4 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-4">
+        <article className="min-w-0 space-y-5 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-7">
           <div>
-            <h3 className="font-bold text-[var(--text-primary)]">{currentQuestion.title}</h3>
+            <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--accent-strong)]">Question {assignedQuestions.indexOf(currentQuestion)+1} / {assignedQuestions.length}</p>
+            <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">{currentQuestion.title}</h3>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">{currentQuestion.description}</p>
             {currentQuestion.constraints && (
               <p className="mt-3 whitespace-pre-wrap text-xs text-[var(--text-muted)]">{currentQuestion.constraints}</p>
@@ -353,21 +354,21 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
           </div>
 
           {section.question_type === "mcq" ? (
-            <fieldset disabled={submitting} className="space-y-2">
-              <legend className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">Question {assignedQuestions.indexOf(currentQuestion) + 1} of {assignedQuestions.length} · Select one answer</legend>
+            <fieldset disabled={submitting} className="min-w-0 space-y-3">
+              <legend className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">Select one answer · Results after the match</legend>
               <progress className="mb-3 h-1.5 w-full accent-[var(--accent)]" aria-label="Questions saved" max={assignedQuestions.length} value={assignedQuestions.filter(q => submittedIds.has(q.id)).length} />
               {(currentQuestion.options ?? []).map((option, index) => {
                 const normalized = optionData(option, index);
                 return (
-                  <label key={`${currentQuestion.id}-${normalized.key}`} className="has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent)]/10 flex cursor-pointer items-start gap-3 rounded-lg border border-[var(--border-default)] bg-[var(--surface-card)] p-3 text-sm text-[var(--text-primary)]">
+                  <label key={`${currentQuestion.id}-${normalized.key}`} className="has-[:checked]:border-[var(--accent)] has-[:checked]:bg-[var(--accent)]/10 flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] border border-[var(--border-default)] bg-[var(--surface-card)] p-3 text-sm text-[var(--text-primary)]">
                     <input
-                      type="radio"
+                      type="radio" className="size-4 shrink-0 accent-[var(--accent)]"
                       name={`battle-question-${currentQuestion.id}`}
                       value={normalized.key}
                       checked={selectedOption === normalized.key}
                       onChange={() => setChoice({ id: currentQuestion.id, value: normalized.key })}
                     />
-                    <span className="font-mono text-[var(--text-muted)]">{String.fromCharCode(65 + index)}</span><span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{normalized.label}</span>
+                    <span className={"grid size-8 shrink-0 place-items-center rounded-lg font-mono font-bold "+(selectedOption === normalized.key?"bg-[var(--accent)] text-[var(--text-on-accent)]":"bg-[var(--surface-subtle)]")}>{String.fromCharCode(65 + index)}</span><span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{normalized.label}</span>
                   </label>
                 );
               })}
@@ -443,7 +444,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
               type="button"
               onClick={submitAnswer}
               disabled={submitting || running || (section.question_type === "mcq" && !selectedOption)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-xs font-bold text-black disabled:opacity-50"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)] disabled:opacity-50"
             >
               <Send className="h-3.5 w-3.5" /> {submitting ? "Saving…" : section.question_type === "mcq" ? "Next question" : "Submit to Battle"}
             </button>
