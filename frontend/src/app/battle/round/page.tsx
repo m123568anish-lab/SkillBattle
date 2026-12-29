@@ -164,7 +164,7 @@ function Round({ track, id }: { track: Track; id: string }) {
         setNotice("Browser storage unavailable. Progress was not saved.");
       }
     }
-    window.scrollTo(0, 0);
+    document.getElementById("main-content")?.scrollTo(0, 0);
   }
   return (
     <div className="mx-auto max-w-3xl space-y-5 px-3 py-6">
