@@ -643,6 +643,25 @@ async def test_matchmaking_creates_a_duo_room_for_a_global_match(
         assert battle.json()["mode"] == "duo"
         assert battle.json()["max_players"] == 2
         assert battle.json()["status"] == "running"
+        from datetime import datetime
+        from app.database.session import AsyncSessionLocal
+        from app.models.battle import BattleRoom, BattleParticipant
+
+        async with AsyncSessionLocal() as db:
+            room = await db.get(BattleRoom, matched.json()["battle_id"])
+            room.status = "completed"
+            room.ended_at = datetime.utcnow()
+            players = await db.scalars(select(BattleParticipant).where(BattleParticipant.battle_id == room.id))
+            for player in players:
+                player.score = 27
+            await db.commit()
+        rankings = []
+        for headers in (host_headers, peer_headers):
+            response = await client.get("/battle/placement/league", headers=headers)
+            assert response.status_code == 200, response.text
+            assert response.json()["points"] == 27
+            rankings.append(response.json()["rank"])
+        assert rankings[0] == rankings[1] and rankings[0] is not None
     finally:
         battle_queue.players.clear()
         for task in background_tasks:
@@ -733,3 +752,9 @@ async def test_private_placement_sync_and_weekly_league(client):
     league = await client.get("/battle/placement/league", headers=a)
     assert league.status_code == 200, league.text
     assert league.json()["rank"] is None and league.json()["points"] == 0
+    edited = await client.put("/profile", headers=a, json={
+        "onboarding_preferences": {"placement_rounds_v1": {}, "goal": "coding"},
+    })
+    assert edited.status_code == 200, edited.text
+    assert edited.json()["onboarding_preferences"] == {"goal": "coding"}
+    assert (await client.get(route, headers=a)).json() == stale.json()

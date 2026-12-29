@@ -70,7 +70,8 @@ async def _profile_response(
         graduation_year=profile.graduation_year or 2027,
         target_company=profile.target_company or "",
         target_package=profile.target_package or "",
-        onboarding_preferences=profile.onboarding_preferences or {},
+        onboarding_preferences={k: v for k, v in (profile.onboarding_preferences or {}).items()
+                                if k != "placement_rounds_v1"},
         github=profile.github or current_user.github_url or "",
         linkedin=profile.linkedin or current_user.linkedin_url or "",
         onboarding_completed=(
@@ -293,6 +294,7 @@ async def update_user_preferences(
         "in_app_system": True,
     }
     if profile:
+        await db.refresh(profile, ["onboarding_preferences"], with_for_update=True)
         prefs = dict(profile.onboarding_preferences or {})
         existing_notifs = prefs.get("notifications")
         if isinstance(existing_notifs, dict):
