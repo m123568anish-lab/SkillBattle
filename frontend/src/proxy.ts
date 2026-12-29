@@ -17,6 +17,7 @@ export default function proxy(request: NextRequest) {
       "/verify-email",
       "/reset-password",
       "/about",
+      "/placement-preparation",
       "/faq",
       "/privacy",
       "/support",

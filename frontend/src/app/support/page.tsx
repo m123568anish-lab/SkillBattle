@@ -6,6 +6,7 @@ import QubiraLogo from "@/components/brand/QubiraLogo";
 
 export const metadata: Metadata = {
   title: "Support",
+  alternates: { canonical: "/support" },
   description: "Find Qubira help and contact support.",
 };
 

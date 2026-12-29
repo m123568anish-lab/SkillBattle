@@ -24,7 +24,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://qubira.in"),
+  metadataBase: new URL("https://www.qubira.in"),
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   title: {
     default: "Qubira — Learn. Build. Compete.",
     template: "%s | Qubira",
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Qubira — Learn. Build. Compete.",
     description: "Master technical skills, prepare for interviews, solve coding challenges, and compete with developers through Qubira, an intelligent skill development platform.",
-    url: "https://qubira.in",
+    url: "https://www.qubira.in",
     type: "website",
     siteName: "Qubira",
     locale: "en_US",
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     images: ["/opengraph-image"],
   },
   alternates: {
-    canonical: "https://qubira.in",
+    canonical: "https://www.qubira.in",
   },
 };
 

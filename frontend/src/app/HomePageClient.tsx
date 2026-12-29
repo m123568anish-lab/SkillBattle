@@ -157,6 +157,7 @@ export default function Home() {
             <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95">
               Start preparing <ArrowRight size={17} aria-hidden="true" />
             </Link>
+            <Link href="/placement-preparation" className="inline-flex min-h-12 items-center font-semibold underline">Try 3 questions</Link>
             <a href="#approach" className="inline-flex min-h-12 items-center gap-2 px-4 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]">
               See how it works <ArrowDownRight size={17} aria-hidden="true" />
             </a>

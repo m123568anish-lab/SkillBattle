@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const pageTitles: Record<string, string> = {
-  "/": "Learn. Build. Compete.",
+  "/": "Campus Placement Preparation, Coding and Mock Tests",
   "/login": "Log in",
   "/register": "Create your account",
   "/dashboard": "Dashboard",
@@ -33,6 +33,7 @@ const pageTitles: Record<string, string> = {
   "/terms": "Terms of Service",
   "/support": "Support",
   "/about": "About Qubira",
+  "/placement-preparation": "Placement Practice Questions",
 };
 
 export default function PageMetadata() {
