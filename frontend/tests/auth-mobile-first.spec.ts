@@ -185,10 +185,73 @@ test.describe("Authentication 2.0 — Interactive Controls & Field Mechanics", (
     await expect(page.getByText("Passwords do not match.")).toBeVisible();
   });
 
-  test("handles OTP auto-advance, backspace navigation, and paste", async ({ page }) => {
-    await page.goto("/verify-email");
+  test("email verification is optional and its OTP flow is user-initiated", async ({ page }) => {
+    let verified = false;
+    let sendCount = 0;
+    let verifyCount = 0;
+    await page.route("**/api/v1/**", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path.endsWith("/auth/neon/register-profile")) {
+        return route.fulfill({
+          json: {
+            id: "verification-test-user",
+            email: "student@example.com",
+            username: "verification_test",
+            full_name: "Verification Test",
+            role: "student",
+            account_type: "STUDENT",
+            resolved_role: "student",
+            is_verified: false,
+            status: "ACTIVE",
+            onboarding_completed: true,
+          },
+        });
+      }
+      if (path.endsWith("/auth/me")) {
+        return route.fulfill({
+          json: {
+            id: "verification-test-user",
+            email: "student@example.com",
+            username: "verification_test",
+            full_name: "Verification Test",
+            role: "student",
+            account_type: "STUDENT",
+            resolved_role: "student",
+            is_verified: verified,
+            status: "ACTIVE",
+            onboarding_completed: true,
+          },
+        });
+      }
+      return route.fulfill({ json: {} });
+    });
+    await page.route("**/email-otp/send-verification-otp", (route) => {
+      sendCount += 1;
+      return route.fulfill({ json: { status: true } });
+    });
+    await page.route("**/email-otp/verify-email", (route) => {
+      verifyCount += 1;
+      verified = true;
+      return route.fulfill({ json: { status: true } });
+    });
 
-    await expect(page.getByRole("heading", { name: "Check your inbox." })).toBeVisible();
+    await page.goto("/register");
+    await page.getByLabel("Full name").fill("Verification Test");
+    await page.getByLabel("Email address").fill("student@example.com");
+    await page.getByLabel("Password", { exact: true }).fill("StrongPass123!");
+    await page.getByLabel("Confirm password").fill("StrongPass123!");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Create Qubira account" }).click();
+    await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+
+    await page.goto("/verify-email");
+    await expect(page.getByRole("heading", { name: "Email verification.", exact: true }).last()).toBeVisible();
+    await expect(page.getByLabel("Digit 1 of 6")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Send verification code" })).toBeEnabled();
+    expect(sendCount).toBe(0);
+    await page.getByRole("button", { name: "Send verification code" }).click();
+    await expect(page.getByLabel("Digit 1 of 6")).toBeVisible();
+    expect(sendCount).toBe(1);
 
     const d1 = page.getByLabel("Digit 1 of 6");
     const d2 = page.getByLabel("Digit 2 of 6");
@@ -228,7 +291,7 @@ test.describe("Authentication 2.0 — Interactive Controls & Field Mechanics", (
         cancelable: true,
         clipboardData: new DataTransfer(),
       });
-      pasteEvent.clipboardData?.setData("text/plain", "928374");
+      pasteEvent.clipboardData?.setData("text/plain", "92837");
       document.querySelector("input[aria-label='Digit 1 of 6']")?.dispatchEvent(pasteEvent);
     });
 
@@ -237,10 +300,15 @@ test.describe("Authentication 2.0 — Interactive Controls & Field Mechanics", (
     await expect(d3).toHaveValue("8");
     await expect(d4).toHaveValue("3");
     await expect(d5).toHaveValue("7");
-    await expect(d6).toHaveValue("4");
+    await expect(d6).toHaveValue("");
 
     // Resend countdown indicator
     await expect(page.getByText(/Resend available in/i)).toBeVisible();
+    await d6.fill("4");
+    await expect(page.getByRole("heading", { name: "Email Verified Successfully" })).toBeVisible();
+    expect(verifyCount).toBe(1);
+    await expect(page).toHaveURL(/\/settings\?tab=security$/, { timeout: 10_000 });
+    await expect(page.getByText("Your email address is verified.")).toBeVisible();
   });
 });
 
@@ -279,7 +347,7 @@ test.describe("Authentication 2.0 — Screenshot Generation & Visual Verificatio
     // 6. Mobile Verify Email OTP (390px)
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/verify-email");
-    await expect(page.getByRole("heading", { name: "Check your inbox." })).toBeVisible();
-    await page.screenshot({ path: `${screenshotDir}/verify-email-otp-mobile-390.png`, fullPage: true });
+    await expect(page.getByRole("heading", { name: "Email verification.", exact: true }).last()).toBeVisible();
+    await page.screenshot({ path: `${screenshotDir}/verify-email-optional-mobile-390.png`, fullPage: true });
   });
 });

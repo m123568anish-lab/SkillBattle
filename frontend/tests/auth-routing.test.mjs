@@ -61,7 +61,7 @@ test("public informational routes are excluded from authentication middleware", 
 });
 
 
-test("email verification takes precedence over onboarding and organization setup", () => {
+test("email verification is optional for students and remains required for other roles", () => {
   for (const [role, next] of [
     ["student", "/onboarding"],
     ["college", "/organization-setup"],
@@ -69,8 +69,15 @@ test("email verification takes precedence over onboarding and organization setup
     ["admin", "/admin"],
   ]) {
     const user = { resolved_role: role, onboarding_completed: false, status: "PENDING_VERIFICATION" };
-    assert.equal(getPostLoginPath({ ...user, is_verified: false }), "/verify-email");
+    assert.equal(
+      getPostLoginPath({ ...user, is_verified: false }),
+      role === "student" ? next : "/verify-email",
+    );
     assert.equal(getPostLoginPath({ ...user, is_verified: true }), next);
   }
   assert.equal(getPostLoginPath({ role: "student", is_verified: false }), null);
+  assert.equal(
+    getPostLoginPath({ resolved_role: "student", is_verified: false, onboarding_completed: true }),
+    "/dashboard",
+  );
 });

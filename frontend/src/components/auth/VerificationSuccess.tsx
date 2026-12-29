@@ -30,7 +30,7 @@ export default function VerificationSuccess() {
       </h2>
 
       <p className="mt-2.5 max-w-sm text-sm text-[var(--text-secondary,#999999)]">
-        Your cryptographic identity has been confirmed. Redirecting you to your workspace command center...
+        Your email address is verified. Returning you to account security settings...
       </p>
     </motion.div>
   );

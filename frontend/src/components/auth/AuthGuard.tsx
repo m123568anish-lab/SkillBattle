@@ -50,7 +50,12 @@ export function AuthGuard({ children }: AuthGuardProps) {
       return;
     }
 
-    if (isAuthenticated && user?.is_verified === false && pathname !== "/verify-email") {
+    if (
+      isAuthenticated &&
+      user?.is_verified === false &&
+      user.resolved_role !== "student" &&
+      pathname !== "/verify-email"
+    ) {
       router.replace("/verify-email");
       return;
     }
@@ -60,7 +65,14 @@ export function AuthGuard({ children }: AuthGuardProps) {
       return;
     }
 
-    if (isAuthenticated && user && getPostLoginPath(user) === "/onboarding" && pathname !== "/onboarding") {
+    if (
+      isAuthenticated &&
+      user &&
+      isProtectedRoute(pathname) &&
+      getPostLoginPath(user) === "/onboarding" &&
+      pathname !== "/onboarding" &&
+      pathname !== getDashboardPath(user)
+    ) {
       router.replace("/onboarding");
       return;
     }
@@ -166,7 +178,13 @@ export function AuthGuard({ children }: AuthGuardProps) {
   }
 
   const organizationSetupRequired = Boolean(user && getPostLoginPath(user) === "/organization-setup");
-  if (!isAuthenticated || !user || user.is_verified === false || (organizationSetupRequired && pathname !== "/organization-setup")) {
+  const emailVerificationRequired = Boolean(user?.is_verified === false && user.resolved_role !== "student");
+  if (
+    !isAuthenticated ||
+    !user ||
+    (emailVerificationRequired && pathname !== "/verify-email") ||
+    (organizationSetupRequired && pathname !== "/organization-setup")
+  ) {
     return null;
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api";
@@ -733,6 +734,34 @@ export default function SettingsPage() {
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
+                <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 text-white shadow-2xl shadow-black/50 sm:p-8">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="text-xl font-bold text-white">Email address</h3>
+                      <p className="mt-1 text-sm text-slate-300">{user?.email}</p>
+                      <p className="mt-2 text-xs text-slate-400">
+                        {user?.is_verified
+                          ? "Your email address is verified."
+                          : "Email verification is optional. Verify your address to add an extra layer of account assurance."}
+                      </p>
+                    </div>
+                    {user?.is_verified ? (
+                      <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 text-xs font-bold text-emerald-300">
+                        <CheckCircle2 size={14} />
+                        Verified
+                      </span>
+                    ) : (
+                      <Link
+                        href="/verify-email"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 text-xs font-bold text-slate-950 transition hover:bg-[var(--accent,#D8FF3E)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                      >
+                        <Shield size={14} />
+                        Verify email
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
                 {/* Change Password Card */}
                 <div className="rounded-3xl border border-white/[0.08] bg-[#0a0f1d] p-6 sm:p-8 text-white shadow-2xl shadow-black/50 space-y-6">
                   <div className="border-b border-white/[0.06] pb-5">
