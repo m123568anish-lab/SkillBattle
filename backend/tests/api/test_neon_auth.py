@@ -156,6 +156,7 @@ async def test_unverified_new_neon_identity_creates_and_reuses_local_user(client
         assert user.neon_user_id == neon_user_id
         assert user.email == email
         assert user.is_verified is False
+        assert user.status == "ACTIVE"
 
         profile_result = await db.execute(
             select(Profile).where(Profile.user_id == user.id)
@@ -175,13 +176,36 @@ async def test_unverified_new_neon_identity_creates_and_reuses_local_user(client
         )
         assert existing.id == user.id
 
+        verified = await _get_or_create_neon_user(
+            db,
+            {
+                "sub": neon_user_id,
+                "email": email,
+                "email_verified": True,
+                "name": "Neon Test User",
+            },
+        )
+        assert verified.id == user.id
+        assert verified.is_verified is True
+
+        still_unverified = await _get_or_create_neon_user(
+            db,
+            {
+                "sub": neon_user_id,
+                "email": email,
+                "email_verified": False,
+                "name": "Neon Test User",
+            },
+        )
+        assert still_unverified.is_verified is False
+
 
 @pytest.mark.parametrize(
-    ("account_type", "expected_role", "expected_status"),
+    ("account_type", "expected_role", "expected_status", "email_verified"),
     [
-        ("STUDENT", "student", "ACTIVE"),
-        ("COLLEGE", "college", "PENDING_VERIFICATION"),
-        ("COMPANY", "company", "PENDING_VERIFICATION"),
+        ("STUDENT", "student", "ACTIVE", False),
+        ("COLLEGE", "college", "PENDING_VERIFICATION", True),
+        ("COMPANY", "company", "PENDING_VERIFICATION", True),
     ],
 )
 @pytest.mark.asyncio
@@ -191,6 +215,7 @@ async def test_neon_registration_preserves_selected_non_admin_account_type(
     account_type,
     expected_role,
     expected_status,
+    email_verified,
 ):
     unique_id = uuid4().hex[:8]
     neon_user_id = f"neon_registration_{unique_id}"
@@ -201,7 +226,7 @@ async def test_neon_registration_preserves_selected_non_admin_account_type(
         return {
             "sub": neon_user_id,
             "email": email,
-            "email_verified": True,
+            "email_verified": email_verified,
             "name": "Neon Registration User",
         }
 
@@ -219,7 +244,7 @@ async def test_neon_registration_preserves_selected_non_admin_account_type(
     assert data["status"] == expected_status
     assert data["role"] == "student"
     assert data["is_superuser"] is False
-    assert data["is_verified"] is True
+    assert data["is_verified"] is email_verified
 
     repeated = await client.post(
         "/auth/neon/register-profile",

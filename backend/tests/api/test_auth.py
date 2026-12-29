@@ -47,6 +47,29 @@ async def test_login_invalid(client):
 
 
 @pytest.mark.asyncio
+async def test_unverified_student_can_register_and_log_in(client):
+    unique_id = uuid4().hex[:8]
+    email = f"unverified_login_{unique_id}@example.com"
+    password = "StrongPass#123"
+
+    registration = await client.post("/auth/register", json={
+        "username": f"unverified_login_{unique_id}",
+        "email": email,
+        "full_name": "Unverified Student",
+        "password": password,
+    })
+
+    assert registration.status_code == 201, registration.text
+    assert registration.json()["is_verified"] is False
+    assert registration.json()["status"] == "ACTIVE"
+
+    login = await client.post("/auth/login", json={"email": email, "password": password})
+
+    assert login.status_code == 200, login.text
+    assert login.json()["user"]["is_verified"] is False
+
+
+@pytest.mark.asyncio
 async def test_user_can_list_and_revoke_only_own_sessions(client):
     unique_id = uuid4().hex[:8]
     password = "StrongPass#123"

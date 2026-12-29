@@ -166,7 +166,7 @@ class AuthService:
             requested_role=requested_role,
             status=status,
             is_active=True,
-            is_verified=account_type == "STUDENT",
+            is_verified=False,
             onboarding_completed=False,
         )
 

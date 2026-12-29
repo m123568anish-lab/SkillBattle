@@ -175,20 +175,30 @@ async def _get_or_create_neon_user(
     claims: dict,
     account_type: str = "STUDENT",
 ) -> User:
-    """Link a verified Neon subject to a local application user."""
+    """Link a Neon subject to a local application user."""
     from sqlalchemy import select
     from app.models.profile import Profile
 
     avatar = claims.get("picture") or claims.get("image") or claims.get("avatar_url")
     neon_user_id = claims["sub"]
+    email_verified = claims.get("email_verified") is True
     user = await user_repository.get_by_neon_user_id(db, neon_user_id)
     if user is not None:
+        changed = (
+            isinstance(claims.get("email_verified"), bool)
+            and str(claims.get("email", "")).strip().lower() == user.email.lower()
+            and user.is_verified != email_verified
+        )
+        if changed:
+            user.is_verified = email_verified
         if avatar and not user.avatar_url:
             user.avatar_url = avatar
+            changed = True
             res = await db.execute(select(Profile).where(Profile.user_id == user.id))
             prof = res.scalars().first()
             if prof and not prof.avatar:
                 prof.avatar = avatar
+        if changed:
             await db.commit()
             await db.refresh(user)
         return user
@@ -197,7 +207,6 @@ async def _get_or_create_neon_user(
     if not isinstance(email, str) or not email.strip():
         raise NeonAuthenticationError("A Neon Auth email is required to link this account.")
     email = email.strip().lower()
-    email_verified = claims.get("email_verified") is True
     if account_type not in {"STUDENT", "COLLEGE", "COMPANY"}:
         raise NeonAuthenticationError("Unsupported account type.")
     user = await user_repository.get_by_email(db, email)
@@ -239,7 +248,7 @@ async def _get_or_create_neon_user(
         role="student",
         account_type=account_type,
         requested_role=requested_role,
-        status="ACTIVE" if account_type == "STUDENT" and email_verified else "PENDING_VERIFICATION",
+        status="ACTIVE" if account_type == "STUDENT" else "PENDING_VERIFICATION",
         avatar_url=avatar,
         is_active=True,
         is_verified=email_verified,
