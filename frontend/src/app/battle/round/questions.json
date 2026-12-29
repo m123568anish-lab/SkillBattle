@@ -1,0 +1,2160 @@
+{
+  "MCQ": [
+    {
+      "q": "Which structure processes tickets in arrival order?",
+      "guide": "FIFO serves the earliest insertion first.",
+      "options": [
+        "Queue",
+        "Stack",
+        "Heap",
+        "Set"
+      ],
+      "answer": "Queue"
+    },
+    {
+      "q": "Which traversal minimizes edges from one source in an unweighted graph?",
+      "guide": "BFS visits vertices by distance layers.",
+      "options": [
+        "BFS",
+        "DFS",
+        "Prim",
+        "Inorder"
+      ],
+      "answer": "BFS"
+    },
+    {
+      "q": "Which operation removes the latest stack item?",
+      "guide": "Pop removes the top item while peek only reads it.",
+      "options": [
+        "Pop",
+        "Peek",
+        "Push",
+        "Enqueue"
+      ],
+      "answer": "Pop"
+    },
+    {
+      "q": "Which search halves a sorted array each step?",
+      "guide": "Ordering lets you discard one half after each comparison.",
+      "options": [
+        "Binary search",
+        "Linear scan",
+        "DFS",
+        "Hash lookup"
+      ],
+      "answer": "Binary search"
+    },
+    {
+      "q": "Which structure supports prefix suggestions directly?",
+      "guide": "A shared prefix corresponds to a path in a trie.",
+      "options": [
+        "Trie",
+        "Heap",
+        "Deque",
+        "Stack"
+      ],
+      "answer": "Trie"
+    },
+    {
+      "q": "What is the root of a nonempty min heap?",
+      "guide": "Each parent is no greater than its children.",
+      "options": [
+        "Minimum key",
+        "Median key",
+        "Last key",
+        "Maximum key"
+      ],
+      "answer": "Minimum key"
+    },
+    {
+      "q": "Which algorithm handles negative edges for single-source shortest paths without negative cycles?",
+      "guide": "Repeated relaxation allows later improvements via negative edges.",
+      "options": [
+        "Bellman-Ford",
+        "Dijkstra",
+        "Kruskal",
+        "Prim"
+      ],
+      "answer": "Bellman-Ford"
+    },
+    {
+      "q": "What is worst-case time for standard merge sort?",
+      "guide": "Each of log n levels merges n items.",
+      "options": [
+        "O(n log n)",
+        "O(n)",
+        "O(n²)",
+        "O(log n)"
+      ],
+      "answer": "O(n log n)"
+    },
+    {
+      "q": "How many edges are in a tree with 17 vertices?",
+      "guide": "A tree on n vertices has n minus one edges.",
+      "options": [
+        "16",
+        "17",
+        "18",
+        "34"
+      ],
+      "answer": "16"
+    },
+    {
+      "q": "Which structure maintains disjoint components under merges?",
+      "guide": "Union combines sets and find identifies representatives.",
+      "options": [
+        "Union-find",
+        "Stack",
+        "Fenwick tree",
+        "Trie"
+      ],
+      "answer": "Union-find"
+    },
+    {
+      "q": "Which SQL clause filters grouped totals?",
+      "guide": "HAVING applies after grouping.",
+      "options": [
+        "HAVING",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "answer": "HAVING"
+    },
+    {
+      "q": "Which join retains every left row even without a match?",
+      "guide": "Missing right values become NULL.",
+      "options": [
+        "LEFT JOIN",
+        "INNER JOIN",
+        "CROSS JOIN",
+        "RIGHT JOIN"
+      ],
+      "answer": "LEFT JOIN"
+    },
+    {
+      "q": "Which counts rows including rows with a null salary?",
+      "guide": "Counting a column skips its nulls.",
+      "options": [
+        "COUNT(*)",
+        "COUNT(salary)",
+        "SUM(salary)",
+        "AVG(salary)"
+      ],
+      "answer": "COUNT(*)"
+    },
+    {
+      "q": "Which SQL operator tests for a missing value?",
+      "guide": "Ordinary comparisons with NULL yield unknown.",
+      "options": [
+        "IS NULL",
+        "= NULL",
+        "== NULL",
+        "IN (NULL)"
+      ],
+      "answer": "IS NULL"
+    },
+    {
+      "q": "Which property makes a transaction all or nothing?",
+      "guide": "A failure rolls back the entire transaction.",
+      "options": [
+        "Atomicity",
+        "Isolation",
+        "Durability",
+        "Consistency"
+      ],
+      "answer": "Atomicity"
+    },
+    {
+      "q": "Which constraint enforces a reference to a parent key?",
+      "guide": "A foreign key prevents unmatched non-null references.",
+      "options": [
+        "Foreign key",
+        "Default",
+        "Not null",
+        "Check length"
+      ],
+      "answer": "Foreign key"
+    },
+    {
+      "q": "Which normal form removes partial dependencies on candidate keys from 1NF?",
+      "guide": "Second normal form requires full dependency for nonprime attributes.",
+      "options": [
+        "2NF",
+        "1NF",
+        "Unnormalized",
+        "None"
+      ],
+      "answer": "2NF"
+    },
+    {
+      "q": "Which SQL keyword removes duplicate output rows?",
+      "guide": "DISTINCT keeps one copy per resulting tuple.",
+      "options": [
+        "DISTINCT",
+        "UNION ALL",
+        "LIMIT",
+        "AS"
+      ],
+      "answer": "DISTINCT"
+    },
+    {
+      "q": "Which index naturally supports ordered range scans?",
+      "guide": "Sorted keys let the scan start at the lower bound.",
+      "options": [
+        "B-tree",
+        "Hash table",
+        "Bloom filter",
+        "Unordered list"
+      ],
+      "answer": "B-tree"
+    },
+    {
+      "q": "Which function gives tied scores equal ranks without gaps?",
+      "guide": "Dense ranks count distinct preceding score groups.",
+      "options": [
+        "DENSE_RANK",
+        "ROW_NUMBER",
+        "RANK",
+        "LEAD"
+      ],
+      "answer": "DENSE_RANK"
+    },
+    {
+      "q": "Which HTTP response means a new resource was created?",
+      "guide": "201 Created reports successful creation.",
+      "options": [
+        "201",
+        "204",
+        "304",
+        "409"
+      ],
+      "answer": "201"
+    },
+    {
+      "q": "Which HTTP method is idempotent by defined semantics?",
+      "guide": "Repeating the same replacement has the same intended effect.",
+      "options": [
+        "PUT",
+        "POST",
+        "CONNECT",
+        "PATCH"
+      ],
+      "answer": "PUT"
+    },
+    {
+      "q": "Which protocol resolves domain names to addresses?",
+      "guide": "DNS address records map names to IP addresses.",
+      "options": [
+        "DNS",
+        "ARP",
+        "SMTP",
+        "FTP"
+      ],
+      "answer": "DNS"
+    },
+    {
+      "q": "Which transport provides an ordered byte stream?",
+      "guide": "TCP sequences and retransmits bytes.",
+      "options": [
+        "TCP",
+        "UDP",
+        "ICMP",
+        "ARP"
+      ],
+      "answer": "TCP"
+    },
+    {
+      "q": "What does a 429 response signal?",
+      "guide": "The caller exceeded a rate limit.",
+      "options": [
+        "Too many requests",
+        "Missing page",
+        "Created resource",
+        "Permanent redirect"
+      ],
+      "answer": "Too many requests"
+    },
+    {
+      "q": "What does HTTP 304 let a client reuse?",
+      "guide": "A conditional request confirmed no modification.",
+      "options": [
+        "Cached representation",
+        "Expired credentials",
+        "Failed upload",
+        "DNS query"
+      ],
+      "answer": "Cached representation"
+    },
+    {
+      "q": "Which browser mechanism permits specified cross-origin reads?",
+      "guide": "The server declares allowed origins in headers.",
+      "options": [
+        "CORS",
+        "DNS",
+        "TCP",
+        "HTML comments"
+      ],
+      "answer": "CORS"
+    },
+    {
+      "q": "Which status indicates missing valid authentication credentials?",
+      "guide": "401 challenges the client to authenticate.",
+      "options": [
+        "401",
+        "404",
+        "200",
+        "502"
+      ],
+      "answer": "401"
+    },
+    {
+      "q": "What distributes requests among healthy replicas?",
+      "guide": "A balancer selects a backend per request or connection.",
+      "options": [
+        "Load balancer",
+        "Compiler",
+        "Serializer",
+        "Schema"
+      ],
+      "answer": "Load balancer"
+    },
+    {
+      "q": "Which format supports objects and arrays but no native date type?",
+      "guide": "JSON encodes dates by convention as strings or numbers.",
+      "options": [
+        "JSON",
+        "BSON",
+        "SQL DATE",
+        "Java LocalDate"
+      ],
+      "answer": "JSON"
+    },
+    {
+      "q": "Which OS mechanism switches execution between tasks?",
+      "guide": "The scheduler saves and restores execution state.",
+      "options": [
+        "Context switch",
+        "Paging",
+        "Linking",
+        "Formatting"
+      ],
+      "answer": "Context switch"
+    },
+    {
+      "q": "Which policy evicts the least recently accessed page?",
+      "guide": "LRU uses recency of access rather than insertion.",
+      "options": [
+        "LRU",
+        "FIFO",
+        "Random",
+        "MRU"
+      ],
+      "answer": "LRU"
+    },
+    {
+      "q": "Which is required for classic deadlock?",
+      "guide": "A cycle of resource waits is one Coffman condition.",
+      "options": [
+        "Circular wait",
+        "Unlimited resources",
+        "No waiting",
+        "Full preemption"
+      ],
+      "answer": "Circular wait"
+    },
+    {
+      "q": "Which primitive gives one thread exclusive ownership of a critical section?",
+      "guide": "An owner holds the lock while accessing shared state.",
+      "options": [
+        "Mutex",
+        "Barrier",
+        "Timer",
+        "Pipe"
+      ],
+      "answer": "Mutex"
+    },
+    {
+      "q": "Which memory region typically holds each thread’s call frames?",
+      "guide": "Calls push frames onto a thread-specific stack.",
+      "options": [
+        "Stack",
+        "Shared heap",
+        "Executable text",
+        "Disk cache"
+      ],
+      "answer": "Stack"
+    },
+    {
+      "q": "What happens when processes spend most time swapping pages?",
+      "guide": "Frequent faults leave little time for useful work.",
+      "options": [
+        "Thrashing",
+        "Compaction",
+        "Spooling",
+        "Linking"
+      ],
+      "answer": "Thrashing"
+    },
+    {
+      "q": "Which scheduler gives ready tasks rotating time slices?",
+      "guide": "After a quantum the task returns to the ready queue.",
+      "options": [
+        "Round robin",
+        "FCFS",
+        "Shortest job first",
+        "LIFO"
+      ],
+      "answer": "Round robin"
+    },
+    {
+      "q": "Which test checks a module in isolation?",
+      "guide": "Dependencies can be replaced with test doubles.",
+      "options": [
+        "Unit test",
+        "Load test",
+        "System test",
+        "Acceptance test"
+      ],
+      "answer": "Unit test"
+    },
+    {
+      "q": "Which Git command copies a particular commit’s change onto your branch?",
+      "guide": "Cherry-pick applies the selected patch as a commit.",
+      "options": [
+        "cherry-pick",
+        "fetch",
+        "status",
+        "tag"
+      ],
+      "answer": "cherry-pick"
+    },
+    {
+      "q": "Which metric is the middle observation in sorted odd-sized samples?",
+      "guide": "Half the observations lie on either side of the middle position.",
+      "options": [
+        "Median",
+        "Mean",
+        "Mode",
+        "Range"
+      ],
+      "answer": "Median"
+    },
+    {
+      "q": "What is Python’s len(set([2,2,5]))?",
+      "guide": "The duplicate 2 is stored only once.",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "1"
+      ],
+      "answer": "2"
+    },
+    {
+      "q": "What is 17 // 5 in Python?",
+      "guide": "Floor division rounds the quotient down.",
+      "options": [
+        "3",
+        "3.4",
+        "4",
+        "2"
+      ],
+      "answer": "3"
+    },
+    {
+      "q": "Which Python collection is immutable?",
+      "guide": "Tuple slots cannot be reassigned after creation.",
+      "options": [
+        "Tuple",
+        "List",
+        "Dict",
+        "Set"
+      ],
+      "answer": "Tuple"
+    },
+    {
+      "q": "Which JavaScript operator compares without type coercion?",
+      "guide": "Strict equality treats distinct types as different.",
+      "options": [
+        "===",
+        "==",
+        "=",
+        "+="
+      ],
+      "answer": "==="
+    },
+    {
+      "q": "What does Promise.all do when one input rejects?",
+      "guide": "The combined promise rejects without cancelling other work.",
+      "options": [
+        "Rejects",
+        "Returns null",
+        "Retries it",
+        "Cancels all inputs"
+      ],
+      "answer": "Rejects"
+    },
+    {
+      "q": "Which principle hides implementation details behind a public interface?",
+      "guide": "Controlled access keeps internal state private.",
+      "options": [
+        "Encapsulation",
+        "Recursion",
+        "Sorting",
+        "Polling"
+      ],
+      "answer": "Encapsulation"
+    },
+    {
+      "q": "Which relationship best describes composition?",
+      "guide": "An object owns component objects.",
+      "options": [
+        "Has a",
+        "Is a",
+        "Equals",
+        "Precedes"
+      ],
+      "answer": "Has a"
+    },
+    {
+      "q": "What avoids recomputing a recursive subproblem with identical input?",
+      "guide": "A cache stores previous results by input.",
+      "options": [
+        "Memoization",
+        "Polling",
+        "Parsing",
+        "Inlining"
+      ],
+      "answer": "Memoization"
+    },
+    {
+      "q": "Which approach finds a contiguous sum in constant time after linear preprocessing?",
+      "guide": "Subtract the sum before the interval from the sum through its end.",
+      "options": [
+        "Prefix sums",
+        "Nested loops",
+        "Insertion sort",
+        "Repeated DFS"
+      ],
+      "answer": "Prefix sums"
+    },
+    {
+      "q": "Which statistic measures the proportion of predicted positives that are correct?",
+      "guide": "Divide true positives by all predicted positives.",
+      "options": [
+        "Precision",
+        "Recall",
+        "Specificity",
+        "Accuracy"
+      ],
+      "answer": "Precision"
+    }
+  ],
+  "Aptitude": [
+    {
+      "q": "What is 18% of 450?",
+      "guide": "Multiply 450 by 0.18.",
+      "answer": "81"
+    },
+    {
+      "q": "A ₹1,200 bag is discounted by 15%. Price in rupees?",
+      "guide": "Keep 85% of 1200.",
+      "answer": "1020"
+    },
+    {
+      "q": "A salary grows from ₹25,000 to ₹30,000. Percentage increase?",
+      "guide": "Divide the gain of 5000 by 25000 and multiply by 100.",
+      "answer": "20"
+    },
+    {
+      "q": "A price rises 25% then falls 20%. Net percentage change?",
+      "guide": "1.25 × 0.8 equals 1.",
+      "answer": "0"
+    },
+    {
+      "q": "A seller earns 20% on a ₹750 purchase. Selling price in rupees?",
+      "guide": "Add 150 profit to 750.",
+      "answer": "900"
+    },
+    {
+      "q": "After a 10% loss a phone sells for ₹5,400. Original cost?",
+      "guide": "5400 is 90% of cost.",
+      "answer": "6000"
+    },
+    {
+      "q": "Simple interest on ₹8,000 at 6% yearly for 3 years?",
+      "guide": "8000 × 0.06 × 3.",
+      "answer": "1440"
+    },
+    {
+      "q": "Compound interest on ₹10,000 at 10% for two years, compounded annually?",
+      "guide": "Subtract 10000 from 10000 × 1.1².",
+      "answer": "2100"
+    },
+    {
+      "q": "Two teams split 96 seats in ratio 5 to 3. Larger share?",
+      "guide": "Each of eight parts is 12.",
+      "answer": "60"
+    },
+    {
+      "q": "Milk and water are in ratio 3 to 2 in 35 litres. Litres of water?",
+      "guide": "Two fifths of 35.",
+      "answer": "14"
+    },
+    {
+      "q": "Five scores average 72. Four total 281. Fifth score?",
+      "guide": "360 minus 281.",
+      "answer": "79"
+    },
+    {
+      "q": "Six values average 15. After removing 10, what is the mean?",
+      "guide": "Divide 90 minus 10 by 5.",
+      "answer": "16"
+    },
+    {
+      "q": "Average of the first 20 positive even numbers?",
+      "guide": "The endpoints 2 and 40 average to 21.",
+      "answer": "21"
+    },
+    {
+      "q": "Median of 8, 2, 15, 9, 4?",
+      "guide": "Sorted order is 2, 4, 8, 9, 15.",
+      "answer": "8"
+    },
+    {
+      "q": "A car travels 210 km in 3.5 hours. Speed in km/h?",
+      "guide": "Divide distance by time.",
+      "answer": "60"
+    },
+    {
+      "q": "Convert 72 km/h to metres per second.",
+      "guide": "Multiply by 5/18.",
+      "answer": "20"
+    },
+    {
+      "q": "A 180 m train passes a pole in 9 seconds. Speed in m/s?",
+      "guide": "The train covers its own length in 9 seconds.",
+      "answer": "20"
+    },
+    {
+      "q": "A 150 m train at 25 m/s crosses a 200 m platform. Seconds taken?",
+      "guide": "The rear clears after 350 metres.",
+      "answer": "14"
+    },
+    {
+      "q": "Two cyclists 90 km apart approach at 12 and 18 km/h. Hours until meeting?",
+      "guide": "Closing speed is 30 km/h.",
+      "answer": "3"
+    },
+    {
+      "q": "Equal distances at 30 and 60 km/h. Average speed in km/h?",
+      "guide": "60 km each way takes 3 hours for 120 km.",
+      "answer": "40"
+    },
+    {
+      "q": "A boat travels downstream at 16 and upstream at 10 km/h. Current speed?",
+      "guide": "Half the difference isolates the current.",
+      "answer": "3"
+    },
+    {
+      "q": "A finishes a job in 12 days and B in 6. Days together at constant rates?",
+      "guide": "Rates add to 3/12 per day.",
+      "answer": "4"
+    },
+    {
+      "q": "Eight workers need 15 days. How many days for 12 equally productive workers?",
+      "guide": "Divide 120 worker-days by 12.",
+      "answer": "10"
+    },
+    {
+      "q": "One pipe fills in 4 hours and a leak empties in 12. Hours to fill together?",
+      "guide": "Net rate is 1/4 minus 1/12.",
+      "answer": "6"
+    },
+    {
+      "q": "Three machines make 180 parts in two hours. How many do five make in three hours at the same rate?",
+      "guide": "30 parts per machine-hour times 15.",
+      "answer": "450"
+    },
+    {
+      "q": "How many arrangements of the letters in LEVEL?",
+      "guide": "Divide 5 factorial by 2 factorial twice for repeated letters.",
+      "answer": "30"
+    },
+    {
+      "q": "How many pairs can be selected from 9 students?",
+      "guide": "9 × 8 divided by 2.",
+      "answer": "36"
+    },
+    {
+      "q": "How many three-digit numbers use distinct digits from 1, 2, 3, 4?",
+      "guide": "There are 4 × 3 × 2 choices.",
+      "answer": "24"
+    },
+    {
+      "q": "Out of 36 ordered rolls of two dice, how many sum to 8?",
+      "guide": "The first die can be 2 through 6.",
+      "answer": "5"
+    },
+    {
+      "q": "Probability of exactly one head in two fair tosses, as a percentage?",
+      "guide": "HT and TH are two of four equally likely outcomes.",
+      "answer": "50"
+    },
+    {
+      "q": "A bag has 4 blue and 6 red tokens. Percent chance of drawing blue uniformly?",
+      "guide": "4 of 10 are blue.",
+      "answer": "40"
+    },
+    {
+      "q": "In a group of 80, 46 know Java, 35 Python and 16 both. How many know neither?",
+      "guide": "Subtract the union of 65 from 80.",
+      "answer": "15"
+    },
+    {
+      "q": "Smallest positive multiple of both 12 and 18?",
+      "guide": "Use 2² × 3².",
+      "answer": "36"
+    },
+    {
+      "q": "Largest equal group size dividing both 84 and 126?",
+      "guide": "The greatest common divisor is 42.",
+      "answer": "42"
+    },
+    {
+      "q": "Remainder when 347 is divided by 9?",
+      "guide": "347 minus 9 × 38.",
+      "answer": "5"
+    },
+    {
+      "q": "Units digit of 7 raised to 6?",
+      "guide": "The cycle 7, 9, 3, 1 repeats every four powers.",
+      "answer": "9"
+    },
+    {
+      "q": "How many trailing zeros in 25 factorial?",
+      "guide": "Five multiples of 5 contribute one each and 25 adds another.",
+      "answer": "6"
+    },
+    {
+      "q": "Solve 4x + 7 = 39.",
+      "guide": "Subtract 7 then divide by 4.",
+      "answer": "8"
+    },
+    {
+      "q": "Two numbers total 54 and differ by 12. Larger number?",
+      "guide": "Half the sum of 54 and 12.",
+      "answer": "33"
+    },
+    {
+      "q": "A father is three times his son’s age. In 10 years he will be twice as old. Son’s age now?",
+      "guide": "Solve 3x + 10 = 2x + 20.",
+      "answer": "10"
+    },
+    {
+      "q": "Next term if the differences double each time: 3, 5, 9, 17, 33?",
+      "guide": "Add 32 after the last increase of 16.",
+      "answer": "65"
+    },
+    {
+      "q": "Continue the consecutive squares 16, 25, 36, 49.",
+      "guide": "8 squared follows 7 squared.",
+      "answer": "64"
+    },
+    {
+      "q": "Clockwise angle from 12 to the minute hand at 3:25, in degrees?",
+      "guide": "25 minutes times 6 degrees.",
+      "answer": "150"
+    },
+    {
+      "q": "It is Tuesday. How many days after Tuesday is the weekday 100 days later, counting modulo seven?",
+      "guide": "100 leaves remainder 2 on division by 7.",
+      "answer": "2"
+    },
+    {
+      "q": "Walk 9 m east then 12 m north. Straight-line distance from start in metres?",
+      "guide": "Square root of 81 plus 144.",
+      "answer": "15"
+    },
+    {
+      "q": "A square has perimeter 52 cm. Area in square centimetres?",
+      "guide": "Each side measures 13.",
+      "answer": "169"
+    },
+    {
+      "q": "A rectangle has area 144 and width 8. Perimeter?",
+      "guide": "Length is 18 so double 18 plus 8.",
+      "answer": "52"
+    },
+    {
+      "q": "A cube has volume 216. Total surface area?",
+      "guide": "Six faces each have area 6 squared.",
+      "answer": "216"
+    },
+    {
+      "q": "A class has 60 students. 75% pass and 20% of those earn distinction. How many distinctions?",
+      "guide": "One fifth of 45.",
+      "answer": "9"
+    },
+    {
+      "q": "A candidate ranks 12th from the top and 19th from the bottom without ties. Total candidates?",
+      "guide": "Add both ranks and subtract the candidate counted twice.",
+      "answer": "30"
+    }
+  ],
+  "Interview": [
+    {
+      "q": "Introduce yourself to a campus recruiter in 45 seconds.",
+      "guide": "Connect your degree, one concrete project contribution and a skill the role needs. Close with what you want to learn."
+    },
+    {
+      "q": "Which part of your team project did you personally build?",
+      "guide": "Separate your work from team outcomes. Trace a decision from requirement through implementation and test."
+    },
+    {
+      "q": "Describe a bug that took longer than expected.",
+      "guide": "Give the symptom, a failed hypothesis, evidence for the cause and a regression test."
+    },
+    {
+      "q": "Why did you choose your project’s technology stack?",
+      "guide": "Compare two plausible options using team experience, delivery time and maintenance cost."
+    },
+    {
+      "q": "What would you change if you rebuilt your project?",
+      "guide": "Identify a real bottleneck, explain its cost and propose a measurable improvement."
+    },
+    {
+      "q": "Explain your final-year project to a nontechnical manager.",
+      "guide": "Start with the user problem. Demonstrate one workflow and how you judged success."
+    },
+    {
+      "q": "How do you handle a teammate missing a deadline?",
+      "guide": "Check blockers privately, agree on a smaller milestone and communicate delivery risks early."
+    },
+    {
+      "q": "Tell me about critical feedback you received.",
+      "guide": "Describe the feedback, the change you made and what improved afterward."
+    },
+    {
+      "q": "What do you do when assigned an unfamiliar library?",
+      "guide": "Read a small official example, prototype the risky part and verify failure cases before integration."
+    },
+    {
+      "q": "Describe a disagreement about a design decision.",
+      "guide": "State both constraints, propose a small experiment and explain how the team decided."
+    },
+    {
+      "q": "How would you prioritize three urgent bugs?",
+      "guide": "Compare user impact, data risk and available workarounds. Assign owners and reassess after mitigation."
+    },
+    {
+      "q": "What if your manager asks for an unrealistic deadline?",
+      "guide": "Estimate dependencies, offer a smaller useful scope and make tradeoffs explicit."
+    },
+    {
+      "q": "Describe a mistake you owned.",
+      "guide": "Explain the impact, how you informed people, the fix and a safeguard."
+    },
+    {
+      "q": "Why are you interested in this particular role?",
+      "guide": "Connect a verified responsibility to relevant experience and one concrete growth goal."
+    },
+    {
+      "q": "How do you know your project helped users?",
+      "guide": "Define a baseline, a user outcome and how you collected feedback. Distinguish predictions from measured results."
+    },
+    {
+      "q": "Explain an API using a food-ordering example.",
+      "guide": "A client sends an order with defined fields. The server validates it and returns an order ID or a useful error."
+    },
+    {
+      "q": "How would you prevent duplicate orders when a request is retried?",
+      "guide": "Use a per-operation idempotency key, enforce uniqueness atomically and return the stored outcome on retries."
+    },
+    {
+      "q": "A page loads slowly only on mobile. Where do you start?",
+      "guide": "Reproduce on a constrained device, separate network and rendering time, then measure the largest delay after each change."
+    },
+    {
+      "q": "How would you paginate a rapidly changing activity feed?",
+      "guide": "Use a cursor with stable ordering such as timestamp plus ID. Describe what happens when new rows arrive."
+    },
+    {
+      "q": "When should you avoid caching a response?",
+      "guide": "Avoid shared caching for personal data or rapidly changing state unless keys and invalidation protect freshness and isolation."
+    },
+    {
+      "q": "Explain why a database index can slow writes.",
+      "guide": "Each insert or update may modify extra structures. Measure read gains against maintenance cost and storage."
+    },
+    {
+      "q": "How would you investigate a slow SQL query?",
+      "guide": "Inspect its execution plan and row counts, review filters and indexes, then compare timing on representative data."
+    },
+    {
+      "q": "Why can a left join unexpectedly drop unmatched records?",
+      "guide": "A WHERE predicate on a right column rejects NULL rows. Move the matching condition into ON when appropriate."
+    },
+    {
+      "q": "How would you model students enrolling in many courses?",
+      "guide": "Use student and course tables plus an enrollment table with foreign keys and a unique student-course pair."
+    },
+    {
+      "q": "Two users book the final seat. How do you avoid overselling?",
+      "guide": "Use a transaction with a conditional decrement and verify the affected row count before confirming."
+    },
+    {
+      "q": "Explain normalization with a placement example.",
+      "guide": "Store company details once and reference the company ID from job postings to avoid inconsistent repeated edits."
+    },
+    {
+      "q": "What is an N+1 query problem?",
+      "guide": "One list query triggers a separate lookup per item. Batch related IDs or preload relationships and measure query count."
+    },
+    {
+      "q": "How would you design a daily leaderboard with ties?",
+      "guide": "Specify the day boundary, scoring source and tie policy. Use dense ranks if equal scores should share consecutive ranks."
+    },
+    {
+      "q": "How would you test a login form?",
+      "guide": "Cover valid and invalid credentials, duplicate submissions, session persistence, logout, keyboard access and error recovery."
+    },
+    {
+      "q": "How should a client handle a failed network request?",
+      "guide": "Distinguish transient failures from invalid input. Retry safe requests with limits and preserve user work."
+    },
+    {
+      "q": "Explain authentication versus authorization.",
+      "guide": "Authentication establishes identity. Authorization checks that identity’s permission for a specific action and resource."
+    },
+    {
+      "q": "How would you protect a student’s private profile?",
+      "guide": "Enforce ownership or role checks on the server, return minimal fields and test access with a second account."
+    },
+    {
+      "q": "What happens when a browser opens a website?",
+      "guide": "Outline name resolution, connection setup, HTTPS, the HTTP response and rendering of dependent resources."
+    },
+    {
+      "q": "Explain concurrency versus parallelism using two tasks.",
+      "guide": "Concurrent tasks can alternate while waiting. Parallel tasks execute simultaneously on separate resources."
+    },
+    {
+      "q": "Why might an asynchronous function still freeze a page?",
+      "guide": "CPU-heavy synchronous work before or after an await can block the main thread. Split it up or use a worker."
+    },
+    {
+      "q": "How would you handle a disconnected player in a live match?",
+      "guide": "Keep authoritative state on the server, allow a bounded reconnect window and reconcile missed events by sequence."
+    },
+    {
+      "q": "How would you detect a cycle in a linked list?",
+      "guide": "Move pointers at one and two steps. A meeting indicates a cycle and reaching null rules one out."
+    },
+    {
+      "q": "How would you find two array values that sum to a target?",
+      "guide": "Store visited values and check for the complement before inserting the current value. Discuss duplicate indices and space."
+    },
+    {
+      "q": "When would you prefer an array to a linked list?",
+      "guide": "Choose an array for indexed access and locality. Mention resizing and shifting costs."
+    },
+    {
+      "q": "How would you find the first nonrepeating character?",
+      "guide": "Count occurrences, then scan in original order for the first count of one. Define the no-match result."
+    },
+    {
+      "q": "How would you process a file larger than memory?",
+      "guide": "Stream bounded chunks, carry partial records across boundaries and use external storage for global operations."
+    },
+    {
+      "q": "How would you explain recursion to a beginner?",
+      "guide": "Use a smaller instance of the same task, identify the stopping case and trace how results return."
+    },
+    {
+      "q": "When is binary search inappropriate?",
+      "guide": "It needs a monotonic decision rule. Explain why an unsorted array lacks that guarantee and compare sorting cost."
+    },
+    {
+      "q": "What makes a test flaky?",
+      "guide": "Uncontrolled timing, shared state or external dependencies can change outcomes. Isolate state and wait for observable conditions."
+    },
+    {
+      "q": "How would you safely release a risky UI change?",
+      "guide": "Test representative flows, release to a small group, monitor errors and keep a rollback path."
+    },
+    {
+      "q": "How would you resolve a Git merge conflict?",
+      "guide": "Read both changes, confirm intent with contributors, combine the logic and run relevant tests before committing."
+    },
+    {
+      "q": "Why split data into training, validation and test sets?",
+      "guide": "Fit on training data, tune on validation and reserve test data for an independent final estimate."
+    },
+    {
+      "q": "Why can 99% classification accuracy be misleading?",
+      "guide": "A rare positive class can be missed entirely. Compare against the majority baseline and inspect precision and recall."
+    },
+    {
+      "q": "What is data leakage in a placement prediction model?",
+      "guide": "Using features known only after hiring inflates evaluation results. Restrict inputs to information available at prediction time."
+    },
+    {
+      "q": "What would you ask the interviewer at the end?",
+      "guide": "Ask what success looks like in the first three months and how junior engineers receive feedback."
+    }
+  ],
+  "Coding": [
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the sum of positive entries.",
+      "guide": "a = list(map(int, input().split()))\nprint(sum(x for x in a if x>0))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "11"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "12"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count the negative entries.",
+      "guide": "a = list(map(int, input().split()))\nprint(sum(x<0 for x in a))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "2"
+        },
+        {
+          "input": "-7",
+          "output": "1"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "1"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the largest absolute value.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(map(abs,a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4"
+        },
+        {
+          "input": "-7",
+          "output": "7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the difference between maximum and minimum.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(a)-min(a))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "6"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "8"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count distinct values.",
+      "guide": "a = list(map(int, input().split()))\nprint(len(set(a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4"
+        },
+        {
+          "input": "-7",
+          "output": "1"
+        },
+        {
+          "input": "0 0 0",
+          "output": "1"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "4"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count duplicate occurrences beyond each value’s first appearance.",
+      "guide": "a = list(map(int, input().split()))\nprint(len(a)-len(set(a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "2"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "2"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the second largest distinct value or NONE.",
+      "guide": "a = list(map(int, input().split()))\nprint(sorted(set(a))[-2] if len(set(a))>1 else 'NONE')",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "3"
+        },
+        {
+          "input": "-7",
+          "output": "NONE"
+        },
+        {
+          "input": "0 0 0",
+          "output": "NONE"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the first value appearing exactly once or NONE.",
+      "guide": "a = list(map(int, input().split()))\nprint(next((x for x in a if a.count(x)==1),'NONE'))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "0"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "NONE"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "1"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the most frequent value, choosing the smallest on ties.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(sorted(set(a)),key=a.count))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "-2"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the longest run length of equal consecutive values.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(len(list(g)) for _,g in __import__('itertools').groupby(a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "1"
+        },
+        {
+          "input": "-7",
+          "output": "1"
+        },
+        {
+          "input": "0 0 0",
+          "output": "3"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the values in reverse order.",
+      "guide": "a = list(map(int, input().split()))\nprint(*a[::-1])",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "-2 3 0 4 -2 4"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "5 2 2 -3 1 2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Rotate the list one step left and print it.",
+      "guide": "a = list(map(int, input().split()))\nprint(*a[1:],a[0])",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "-2 4 0 3 -2 4"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "1 -3 2 2 5 2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Rotate the list two steps right and print it.",
+      "guide": "a = list(map(int, input().split()))\nprint(*a[-2:],*a[:-2])",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "3 -2 4 -2 4 0"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 5 2 1 -3 2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print unique values in first-seen order.",
+      "guide": "a = list(map(int, input().split()))\nprint(*dict.fromkeys(a))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4 -2 0 3"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 1 -3 5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print values in ascending order of absolute value, preserving ties.",
+      "guide": "a = list(map(int, input().split()))\nprint(*sorted(a,key=abs))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "0 -2 -2 3 4 4"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "1 2 2 2 -3 5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Move all zeros to the end without reordering other values.",
+      "guide": "a = list(map(int, input().split()))\nprint(*[x for x in a if x]+[0]*a.count(0))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4 -2 4 3 -2 0"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 1 -3 2 2 5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print even values before odd ones, preserving order inside each group.",
+      "guide": "a = list(map(int, input().split()))\nprint(*sorted(a,key=lambda x:x%2))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4 -2 4 0 -2 3"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 2 2 1 -3 5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Replace each negative value by zero and print the result.",
+      "guide": "a = list(map(int, input().split()))\nprint(*[max(0,x) for x in a])",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4 0 4 0 3 0"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 1 0 2 2 5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print cumulative sums.",
+      "guide": "a = list(map(int, input().split()))\nprint(*__import__('itertools').accumulate(a))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "4 2 6 6 9 7"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0 0 0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2 3 0 2 4 9"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the maximum prefix sum over nonempty prefixes.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(__import__('itertools').accumulate(a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "9"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "9"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the maximum sum of any nonempty contiguous slice.",
+      "guide": "a = list(map(int, input().split()))\nprint(max(sum(a[i:j]) for i in range(len(a)) for j in range(i+1,len(a)+1)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "9"
+        },
+        {
+          "input": "-7",
+          "output": "-7"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "9"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count nonempty contiguous slices whose sum is zero.",
+      "guide": "a = list(map(int, input().split()))\nprint(sum(sum(a[i:j])==0 for i in range(len(a)) for j in range(i+1,len(a)+1)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "1"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "6"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count index pairs i < j where a[i] exceeds a[j].",
+      "guide": "a = list(map(int, input().split()))\nprint(sum(x>y for i,x in enumerate(a) for y in a[i+1:]))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "9"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "3"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count index pairs i < j whose sum is even.",
+      "guide": "a = list(map(int, input().split()))\nprint(sum((x+y)%2==0 for i,x in enumerate(a) for y in a[i+1:]))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "10"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "3"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "6"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the largest product of two distinct positions, or NONE for a singleton.",
+      "guide": "a = list(map(int, input().split()))\nprint(max((x*y for i,x in enumerate(a) for y in a[i+1:]),default='NONE'))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "16"
+        },
+        {
+          "input": "-7",
+          "output": "NONE"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "10"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Count strict increases between adjacent entries.",
+      "guide": "a = list(map(int, input().split()))\nprint(sum(x<y for x,y in zip(a,a[1:])))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "2"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print YES if the values are nondecreasing, otherwise NO.",
+      "guide": "a = list(map(int, input().split()))\nprint('YES' if a==sorted(a) else 'NO')",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "NO"
+        },
+        {
+          "input": "-7",
+          "output": "YES"
+        },
+        {
+          "input": "0 0 0",
+          "output": "YES"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "NO"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the smallest missing positive integer.",
+      "guide": "a = list(map(int, input().split()))\nprint(next(i for i in range(1,len(a)+2) if i not in a))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "1"
+        },
+        {
+          "input": "-7",
+          "output": "1"
+        },
+        {
+          "input": "0 0 0",
+          "output": "1"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "3"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the zero-based index of the first maximum.",
+      "guide": "a = list(map(int, input().split()))\nprint(a.index(max(a)))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "0"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "5"
+        }
+      ]
+    },
+    {
+      "q": "Input is one line of 1–50 space-separated integers between -100 and 100. Separate output values with spaces. Print the first zero-based index where sums strictly left and right match, or -1.",
+      "guide": "a = list(map(int, input().split()))\nprint(next((i for i in range(len(a)) if sum(a[:i])==sum(a[i+1:])),-1))",
+      "start": "a = list(map(int, input().split()))",
+      "samples": [
+        {
+          "input": "4 -2 4 0 3 -2",
+          "output": "-1"
+        },
+        {
+          "input": "-7",
+          "output": "0"
+        },
+        {
+          "input": "0 0 0",
+          "output": "0"
+        },
+        {
+          "input": "2 1 -3 2 2 5",
+          "output": "-1"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Count the vowels a e i o u.",
+      "guide": "s = input().strip()\nprint(sum(c in 'aeiou' for c in s))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "3"
+        },
+        {
+          "input": "z",
+          "output": "0"
+        },
+        {
+          "input": "aabbzz",
+          "output": "2"
+        },
+        {
+          "input": "abcabc",
+          "output": "2"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Reverse the word.",
+      "guide": "s = input().strip()\nprint(s[::-1])",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "ababa"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "zzbbaa"
+        },
+        {
+          "input": "abcabc",
+          "output": "cbacba"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print YES for a palindrome and NO otherwise.",
+      "guide": "s = input().strip()\nprint('YES' if s==s[::-1] else 'NO')",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "YES"
+        },
+        {
+          "input": "z",
+          "output": "YES"
+        },
+        {
+          "input": "aabbzz",
+          "output": "NO"
+        },
+        {
+          "input": "abcabc",
+          "output": "NO"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print letters in alphabetical order with duplicates.",
+      "guide": "s = input().strip()\nprint(''.join(sorted(s)))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "aaabb"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "aabbzz"
+        },
+        {
+          "input": "abcabc",
+          "output": "aabbcc"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Remove repeated letters keeping first appearances.",
+      "guide": "s = input().strip()\nprint(''.join(dict.fromkeys(s)))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "ab"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "abz"
+        },
+        {
+          "input": "abcabc",
+          "output": "abc"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the most frequent letter, alphabetically first on ties.",
+      "guide": "s = input().strip()\nprint(max(sorted(set(s)),key=s.count))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "a"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "a"
+        },
+        {
+          "input": "abcabc",
+          "output": "a"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Count adjacent pairs of identical letters.",
+      "guide": "s = input().strip()\nprint(sum(x==y for x,y in zip(s,s[1:])))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "0"
+        },
+        {
+          "input": "z",
+          "output": "0"
+        },
+        {
+          "input": "aabbzz",
+          "output": "3"
+        },
+        {
+          "input": "abcabc",
+          "output": "0"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Collapse each run of equal letters to one letter.",
+      "guide": "s = input().strip()\nprint(''.join(c for c,_ in __import__('itertools').groupby(s)))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "ababa"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "abz"
+        },
+        {
+          "input": "abcabc",
+          "output": "abcabc"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the first repeated letter encountered scanning left to right or NONE.",
+      "guide": "s = input().strip()\nprint(next((c for i,c in enumerate(s) if c in s[:i]),'NONE'))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "a"
+        },
+        {
+          "input": "z",
+          "output": "NONE"
+        },
+        {
+          "input": "aabbzz",
+          "output": "a"
+        },
+        {
+          "input": "abcabc",
+          "output": "a"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the number of distinct nonempty substrings.",
+      "guide": "s = input().strip()\nprint(len({s[i:j] for i in range(len(s)) for j in range(i+1,len(s)+1)}))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "9"
+        },
+        {
+          "input": "z",
+          "output": "1"
+        },
+        {
+          "input": "aabbzz",
+          "output": "18"
+        },
+        {
+          "input": "abcabc",
+          "output": "15"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the length of the longest substring without repeated letters.",
+      "guide": "s = input().strip()\nprint(max(j-i for i in range(len(s)) for j in range(i+1,len(s)+1) if len(set(s[i:j]))==j-i))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "2"
+        },
+        {
+          "input": "z",
+          "output": "1"
+        },
+        {
+          "input": "aabbzz",
+          "output": "2"
+        },
+        {
+          "input": "abcabc",
+          "output": "3"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the length of the longest palindromic substring.",
+      "guide": "s = input().strip()\nprint(max(j-i for i in range(len(s)) for j in range(i+1,len(s)+1) if s[i:j]==s[i:j][::-1]))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "5"
+        },
+        {
+          "input": "z",
+          "output": "1"
+        },
+        {
+          "input": "aabbzz",
+          "output": "2"
+        },
+        {
+          "input": "abcabc",
+          "output": "1"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Count occurrences of aba, including overlaps.",
+      "guide": "s = input().strip()\nprint(sum(s.startswith('aba',i) for i in range(len(s))))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "2"
+        },
+        {
+          "input": "z",
+          "output": "0"
+        },
+        {
+          "input": "aabbzz",
+          "output": "0"
+        },
+        {
+          "input": "abcabc",
+          "output": "0"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the alphabet position sum with a=1 and z=26.",
+      "guide": "s = input().strip()\nprint(sum(ord(c)-96 for c in s))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "7"
+        },
+        {
+          "input": "z",
+          "output": "26"
+        },
+        {
+          "input": "aabbzz",
+          "output": "58"
+        },
+        {
+          "input": "abcabc",
+          "output": "12"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Shift each letter one step forward, wrapping z to a.",
+      "guide": "s = input().strip()\nprint(''.join(chr((ord(c)-96)%26+97) for c in s))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "bcbcb"
+        },
+        {
+          "input": "z",
+          "output": "a"
+        },
+        {
+          "input": "aabbzz",
+          "output": "bbccaa"
+        },
+        {
+          "input": "abcabc",
+          "output": "bcdbcd"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print letters at even zero-based indices.",
+      "guide": "s = input().strip()\nprint(s[::2])",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "aaa"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "abz"
+        },
+        {
+          "input": "abcabc",
+          "output": "acb"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the alphabetically smallest cyclic rotation.",
+      "guide": "s = input().strip()\nprint(min(s[i:]+s[:i] for i in range(len(s))))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "aabab"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "aabbzz"
+        },
+        {
+          "input": "abcabc",
+          "output": "abcabc"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print YES if the word consists of two identical halves, otherwise NO.",
+      "guide": "s = input().strip()\nprint('YES' if s[:len(s)//2]==s[len(s)//2:] else 'NO')",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "NO"
+        },
+        {
+          "input": "z",
+          "output": "NO"
+        },
+        {
+          "input": "aabbzz",
+          "output": "NO"
+        },
+        {
+          "input": "abcabc",
+          "output": "YES"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the shortest nonempty block that repeats to form the word, allowing one copy.",
+      "guide": "s = input().strip()\nprint(next(s[:i] for i in range(1,len(s)+1) if s[:i]*(len(s)//i)==s))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "ababa"
+        },
+        {
+          "input": "z",
+          "output": "z"
+        },
+        {
+          "input": "aabbzz",
+          "output": "aabbzz"
+        },
+        {
+          "input": "abcabc",
+          "output": "abc"
+        }
+      ]
+    },
+    {
+      "q": "Input is one lowercase English word of length 1–50. Print the length of the longest proper prefix that also occurs as a suffix, or 0.",
+      "guide": "s = input().strip()\nprint(max(i for i in range(len(s)) if s.endswith(s[:i])))",
+      "start": "s = input().strip()",
+      "samples": [
+        {
+          "input": "ababa",
+          "output": "3"
+        },
+        {
+          "input": "z",
+          "output": "0"
+        },
+        {
+          "input": "aabbzz",
+          "output": "0"
+        },
+        {
+          "input": "abcabc",
+          "output": "3"
+        }
+      ]
+    }
+  ]
+}

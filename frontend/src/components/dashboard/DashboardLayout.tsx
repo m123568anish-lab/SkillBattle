@@ -113,7 +113,7 @@ function DashboardLayoutInner({ children }: Props) {
   const hideDock = textEntryFocused || (portal === "student" && (
     (pathname === "/tasks" && searchParams.has("problem")) ||
     pathname === "/battle/company-speedrun" ||
-    (pathname.startsWith("/battle/") && !["/battle/solo", "/battle/lobby", "/battle/new", "/battle/queue", "/battle/waiting", "/battle/create"].includes(pathname))
+    (pathname.startsWith("/battle/") && !["/battle/round", "/battle/solo", "/battle/lobby", "/battle/new", "/battle/queue", "/battle/waiting", "/battle/create"].includes(pathname))
   ));
 
   return (

@@ -607,6 +607,14 @@ async def test_matchmaking_creates_a_duo_room_for_a_global_match(
     host_headers = await _authenticated_user(client)
     peer_headers = await _authenticated_user(client)
     try:
+        solo = await client.post("/battle/create", headers=host_headers, json={
+            "title": "Unfinished practice", "difficulty": "medium",
+            "battle_type": "general", "battle_mode": "solo", "max_players": 1,
+            "question_type": "mcq", "question_count": 1,
+        })
+        assert solo.status_code == 200, solo.text
+        before = await client.get("/battle/queue/status", headers=host_headers)
+        assert before.json()["matched"] is False
         waiting = await client.post(
             "/battle/queue/join",
             headers=host_headers,
@@ -622,6 +630,10 @@ async def test_matchmaking_creates_a_duo_room_for_a_global_match(
         assert waiting.json()["status"] == "waiting"
         assert matched.status_code == 200, matched.text
         assert matched.json()["status"] == "matched"
+
+        after = await client.get("/battle/queue/status", headers=host_headers)
+        assert after.json()["battle_id"] == matched.json()["battle_id"]
+        assert after.json()["battle_id"] != solo.json()["id"]
 
         battle = await client.get(
             f"/battle/{matched.json()['battle_id']}",

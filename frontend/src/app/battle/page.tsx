@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import dynamic from "next/dynamic";
 import StudentChoices from "@/components/student/StudentChoices";
+import PlacementRounds from "@/components/battle/PlacementRounds";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
 import { dashboardService } from "@/services/dashboard.service";
 
@@ -111,6 +112,7 @@ export default function BattlePage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-7xl mx-auto p-4 sm:p-7">
         <StudentChoices battle />
+        <PlacementRounds />
         <details onToggle={event => { if (event.currentTarget.open) setExpanded(true); }}
           className="rounded-2xl border border-[var(--border-default)] p-4">
           <summary className="cursor-pointer py-1 font-semibold">Battle statistics, warm-up and runner status</summary>

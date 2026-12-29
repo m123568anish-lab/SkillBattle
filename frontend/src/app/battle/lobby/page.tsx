@@ -35,7 +35,7 @@ export default function BattleLobbyPage() {
   const [queueLoading, setQueueLoading] = useState(true);
   const [queueError, setQueueError] = useState<string | null>(null);
 
-  const [roomIdInput, setRoomIdInput] = useState("");
+  const [roomIdInput, setRoomIdInput] = useState(searchParams.get("room")?.slice(0, 128) || "");
   const [roomWarning, setRoomWarning] = useState("");
   const [createdRoomId, setCreatedRoomId] = useState<string | null>(null);
   const [roomActionLoading, setRoomActionLoading] = useState(false);
@@ -232,6 +232,12 @@ export default function BattleLobbyPage() {
         />
 
         <BattleNav />
+        {searchParams.get("room") && roomIdInput && !isSearching && (
+          <button type="button" disabled={roomActionLoading || queueBusy} onClick={handleJoinRoom}
+            className="w-full rounded-xl bg-[var(--accent)] p-4 font-bold text-[var(--text-on-accent)]">
+            Join invited room · {roomIdInput.slice(0, 8)}
+          </button>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <StatCard
@@ -295,6 +301,7 @@ export default function BattleLobbyPage() {
               </p>
               <div className="font-mono text-lg font-bold text-purple-400 pt-2">
                 Time elapsed: {searchSeconds}s
+                {searchSeconds >= 25 && <p className="mt-3 text-sm text-slate-300">Still searching for a player. Keep waiting or cancel to create a private room with a friend. You will stay in multiplayer.</p>}
               </div>
             </div>
 
@@ -425,6 +432,13 @@ export default function BattleLobbyPage() {
                         )}
                       </button>
                     </div>
+                    <button type="button" className="py-2 font-semibold text-cyan-300 underline"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(window.location.origin + "/battle/lobby?room=" + encodeURIComponent(createdRoomId));
+                          toast.success("Invite link copied.");
+                        } catch { toast.error("Copy the room ID to invite a friend."); }
+                      }}>Copy invite link</button>
                   </div>
                 ) : (
                   <div className="text-xs text-slate-400 pt-2">

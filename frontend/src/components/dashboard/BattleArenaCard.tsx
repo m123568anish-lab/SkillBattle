@@ -14,7 +14,7 @@ export default function BattleArenaCard() {
   const router = useRouter();
 
   const handleEnterBattle = () => {
-    router.push("/battle");
+    router.push("/battle/lobby");
   };
 
   return (

@@ -1,0 +1,347 @@
+"use client";
+
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
+import {
+  dayKey,
+  readProgress,
+  tracks,
+  type Track,
+} from "@/components/battle/PlacementRounds";
+import { useAuthStore } from "@/store/authStore";
+import { useJudgeReadiness } from "../useJudgeReadiness";
+import { practiceService } from "@/services/practice.service";
+import bank from "./questions.json";
+
+type Item = {
+  q: string;
+  guide: string;
+  answer?: string;
+  options?: string[];
+  start?: string;
+  samples?: { input: string; output: string }[];
+};
+type Attempt = { item: Item; text: string; correct?: boolean; detail?: string };
+function shuffle<T>(values: T[]) {
+  const a = values.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const button =
+  "rounded-xl px-5 py-3 font-bold bg-[var(--accent)] text-[var(--text-on-accent)] disabled:opacity-50";
+const panel =
+  "space-y-5 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-7";
+
+function Round({ track, id }: { track: Track; id: string }) {
+  const judge = useJudgeReadiness(track);
+  const size = track === "Coding" ? 2 : 5;
+  const [{ progress, items }] = useState(() => {
+    const progress = readProgress(id, track);
+    if (!progress.order.length || progress.offset === 50) {
+      const last = progress.order.slice(-size);
+      const fresh = shuffle(
+        Array.from({ length: 50 }, (_, i) => i).filter(
+          (i) => !last.includes(i),
+        ),
+      );
+      progress.order = [
+        ...fresh.slice(0, size),
+        ...shuffle([...fresh.slice(size), ...last]),
+      ];
+      progress.offset = 0;
+    }
+    const items = progress.order
+      .slice(progress.offset, progress.offset + size)
+      .map((i) => {
+        const item: Item = bank[track][i];
+        return {
+          ...item,
+          options: item.options ? shuffle(item.options) : undefined,
+        };
+      });
+    return { progress, items };
+  });
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [text, setText] = useState(items[0].start || "");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [result, setResult] = useState<{ passed: boolean; detail: string }>();
+  const current = items[attempts.length];
+  const score = attempts.filter((a) => a.correct).length;
+  function edit(value: string) {
+    setText(value);
+    setResult(undefined);
+    setNotice("");
+  }
+  async function run() {
+    if (!current.samples || busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      if (!(await judge.check(setNotice, "python"))) return;
+      const rows = await practiceService.runSamples({
+        language: "python",
+        code: text,
+        samples: current.samples,
+      });
+      if (rows.length !== current.samples.length) throw Error();
+      const passed = rows.every((row) => row.passed);
+      setResult({
+        passed,
+        detail: rows
+          .map((row) =>
+            row.passed
+              ? "Passed: " + row.input
+              : "Input: " +
+                row.input +
+                " · Expected: " +
+                row.expected_output +
+                " · Received: " +
+                (row.error || row.actual_output || row.status),
+          )
+          .join("\n"),
+      });
+    } catch {
+      setNotice(
+        "Runner unavailable. Your code is here. Retry or skip this task.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  function next(skip = false) {
+    if (!current || busy) return;
+    const correct =
+      track === "Interview"
+        ? undefined
+        : skip
+          ? false
+          : current.samples
+            ? result?.passed
+            : track === "Aptitude"
+              ? Number(text) === Number(current.answer)
+              : text === current.answer;
+    const updated = [
+      ...attempts,
+      {
+        item: current,
+        text: skip ? "Skipped" : text,
+        correct,
+        detail: result?.detail,
+      },
+    ];
+    setAttempts(updated);
+    edit(items[updated.length]?.start || "");
+    if (updated.length === items.length) {
+      const p = {
+        ...progress,
+        offset: progress.offset + size,
+        rounds: progress.rounds + 1,
+        best: Math.max(progress.best, updated.filter((a) => a.correct).length),
+        days: [dayKey()],
+      };
+      try {
+        localStorage.setItem("round1:" + id + ":" + track, JSON.stringify(p));
+      } catch {
+        setNotice("Browser storage unavailable. Progress was not saved.");
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+  return (
+    <div className="mx-auto max-w-3xl space-y-5 px-3 py-6">
+      <Link href="/battle" className="text-sm underline">
+        ← Battle Arena
+      </Link>
+      <h1 className="text-3xl font-bold">
+        {track} · Round {progress.rounds + 1}
+      </h1>
+      {notice && <p role="alert">{notice}</p>}
+      {judge.status}
+      {current ? (
+        <section className={panel} key={current.q}>
+          <div className="flex gap-2" aria-hidden>
+            {items.map((_, i) => (
+              <span
+                key={i}
+                className="h-1 flex-1 rounded"
+                style={{
+                  background:
+                    i <= attempts.length
+                      ? tracks[track][2]
+                      : "var(--border-default)",
+                }}
+              />
+            ))}
+          </div>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Question {attempts.length + 1} of {size} ·{" "}
+            {track === "Interview"
+              ? "Answer in your own words"
+              : "Review after the round"}
+          </p>
+          <h2 className="text-lg font-semibold">{current.q}</h2>
+          {current.options ? (
+            current.options.map((option) => (
+              <button
+                key={option}
+                aria-pressed={text === option}
+                onClick={() => edit(option)}
+                className={
+                  "block w-full rounded-xl border p-4 text-left " +
+                  (option === text
+                    ? "border-[var(--accent)] bg-[var(--surface-subtle)]"
+                    : "border-[var(--border-default)]")
+                }
+              >
+                {option}
+              </button>
+            ))
+          ) : track === "Aptitude" ? (
+            <input
+              aria-label="Numeric answer"
+              type="number"
+              inputMode="decimal"
+              placeholder="Enter a number"
+              className="w-full rounded-xl border bg-transparent p-4"
+              value={text}
+              onChange={(e) => edit(e.target.value)}
+            />
+          ) : (
+            <>
+              {current.samples && (
+                <pre className="overflow-auto rounded-xl bg-black p-4 text-white">
+                  Example input: {current.samples[0].input}
+                  {"\n"}Expected output: {current.samples[0].output}
+                </pre>
+              )}
+              <textarea
+                aria-label={
+                  current.samples ? "Python solution" : "Interview answer"
+                }
+                disabled={busy}
+                value={text}
+                onChange={(e) => edit(e.target.value)}
+                rows={8}
+                placeholder="Write your answer here…"
+                className={
+                  "w-full rounded-xl border bg-transparent p-4 " +
+                  (current.samples ? "font-mono" : "")
+                }
+              />
+              {current.samples && (
+                <>
+                  <button
+                    className="underline"
+                    disabled={busy || !text.trim()}
+                    onClick={run}
+                  >
+                    {busy ? "Running…" : "Run Python tests"}
+                  </button>
+                  {result && (
+                    <pre
+                      role="status"
+                      className="whitespace-pre-wrap break-words text-sm"
+                    >
+                      {result.detail}
+                    </pre>
+                  )}
+                </>
+              )}
+            </>
+          )}
+          <div className="flex items-center justify-between">
+            {track !== "Interview" ? (
+              <button disabled={busy} onClick={() => next(true)}>
+                Skip
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              className={button}
+              disabled={
+                busy || !text.trim() || Boolean(current.samples && !result)
+              }
+              onClick={() => next()}
+            >
+              {attempts.length + 1 === size ? "Review round" : "Next"}
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className={panel}>
+            <h2 className="text-2xl font-bold">
+              {track === "Interview"
+                ? "Compare your answers"
+                : score + " / " + size + " correct"}
+            </h2>
+            <p>
+              {progress.offset + size} of 50 covered{" "}
+              {track !== "Interview" &&
+                " · Personal best " +
+                  Math.max(progress.best, score) +
+                  "/" +
+                  size}
+            </p>
+            <button className={button} onClick={() => window.location.reload()}>
+              Next round
+            </button>
+          </section>
+          {attempts.map((a) => (
+            <article key={a.item.q} className={panel}>
+              <strong>
+                {a.correct === undefined
+                  ? "Reflection"
+                  : a.correct
+                    ? "Correct"
+                    : "Review"}
+              </strong>
+              <h3>{a.item.q}</h3>
+              <p className="whitespace-pre-wrap break-words">
+                Your answer · {a.text}
+              </p>
+              {a.item.answer && (
+                <p className="font-bold">Answer · {a.item.answer}</p>
+              )}
+              <p className="whitespace-pre-wrap break-words">
+                {a.item.samples
+                  ? "Python solution\n"
+                  : track === "Interview"
+                    ? "Answer guide · "
+                    : ""}
+                {a.item.guide}
+              </p>
+            </article>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+function Content() {
+  const track = useSearchParams().get("track") as Track;
+  const id = useAuthStore((s) => s.user?.id);
+  if (!Object.hasOwn(tracks, track))
+    return <Link href="/battle">Choose a skill</Link>;
+  return id ? (
+    <Round key={id + track} track={track} id={id} />
+  ) : (
+    <p role="status">Loading round…</p>
+  );
+}
+export default function Page() {
+  return (
+    <DashboardLayout>
+      <Suspense>
+        <Content />
+      </Suspense>
+    </DashboardLayout>
+  );
+}
