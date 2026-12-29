@@ -3,9 +3,10 @@
 SkillBattle - Placement-Focused AI Coach Chat Router
 =========================================================
 """
+import asyncio
 import logging
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -14,6 +15,9 @@ from app.database.session import get_db
 from app.core.dependencies import get_current_user
 from app.models.user import User
 from app.models.profile import Profile
+from app.models.user_stats import UserStats
+from app.core.config import settings
+from .study_guide import guidance
 from app.models.roadmap import Roadmap, RoadmapWeek, RoadmapTask
 from app.models.user_skill_stat import UserSkillStat
 from app.models.interview import InterviewSession
@@ -25,7 +29,7 @@ router = APIRouter(prefix="/coach", tags=["AI Coach Chat"])
 
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=12000)
 
 
 async def get_student_context(db: AsyncSession, user: User) -> dict:
@@ -88,14 +92,16 @@ async def get_student_context(db: AsyncSession, user: User) -> dict:
     stmt_int = select(InterviewSession).where(InterviewSession.user_id == user.id)
     res_int = await db.execute(stmt_int)
     interviews = res_int.scalars().all()
+    interviews = [i for i in interviews if i.overall_score is not None]
+    stats = await db.scalar(select(UserStats).where(UserStats.user_id == user.id))
     interview_count = len(interviews)
     avg_interview_score = round(sum(i.overall_score for i in interviews) / interview_count, 1) if interview_count else None
 
     return {
         "name": user.full_name or user.username,
         "username": user.username,
-        "xp": user.xp,
-        "level": user.level,
+        "xp": stats.xp if stats else None,
+        "level": stats.level if stats else None,
         "college": college,
         "target_role": target_role,
         "target_company": target_company,
@@ -125,7 +131,6 @@ async def chat(
 You are Qubira's AI Placement Mentor. You provide concise, actionable, highly structured advice to students preparing for software engineering placements.
 
 Student Context:
-- Name: {ctx['name']}
 - Target Role: {ctx['target_role'] or 'Not specified'}
 - Target Company: {ctx['target_company'] or 'Not specified'}
 - Dream Companies: {ctx['dream_companies']}
@@ -145,19 +150,23 @@ Student Question:
 Respond using Markdown with bullet points, code snippets where helpful, and directly address the student's question using their real context.
 """
 
-    try:
-        reply = await ai_provider.generate(prompt)
-        if not reply or len(reply.strip()) < 10:
-            raise ValueError("Empty or invalid AI provider response")
-    except Exception as err:
-        logger.exception("AI Coach provider is unavailable")
-        raise HTTPException(
-            status_code=503,
-            detail="AI Coach is currently unavailable because no working AI provider responded.",
-        ) from err
-
+    provider = settings.AI_PROVIDER.lower()
+    configured = (
+        (provider == "openai" and settings.OPENAI_API_KEY)
+        or (provider == "gemini" and settings.GEMINI_API_KEY)
+        or (provider == "ollama" and settings.OLLAMA_URL and
+            settings.OLLAMA_URL.rstrip("/") != "http://localhost:11434")
+    )
+    reply = None
+    if configured or (provider == "ollama" and settings.ENVIRONMENT in ("local", "development")):
+        try:
+            reply = await asyncio.wait_for(ai_provider.generate(prompt), timeout=18)
+        except Exception:
+            logger.warning("Coach provider unavailable, using study guide")
+    generated = isinstance(reply, str) and len(reply.strip()) >= 10
     return {
-        "reply": reply,
+        "reply": reply if generated else guidance(req.message, ctx),
+        "source": provider if generated else "study_guide",
         "user": current_user.username,
         "student_context": {
             "target_role": ctx["target_role"],

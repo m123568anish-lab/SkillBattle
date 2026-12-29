@@ -203,6 +203,7 @@ class Settings(BaseSettings):
     AI_PROVIDER_RETRY_BASE_SECONDS: float = Field(default=0.5, ge=0, le=5)
 
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.1-flash-lite"
 
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"
