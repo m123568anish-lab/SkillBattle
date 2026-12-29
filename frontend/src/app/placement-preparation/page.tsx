@@ -1,3 +1,4 @@
+import Challenge from "./Challenge";
 import Link from "next/link";
 import Footer from "@/components/Footer";
 
@@ -19,6 +20,7 @@ export default function PracticePreview() {
     <Link href="/" className="font-bold text-[var(--accent)]">← Qubira</Link>
     <h1 className="mt-10 text-4xl font-black tracking-tight sm:text-5xl">Campus placement practice</h1>
     <p className="my-6 text-lg">Give yourself three minutes. Solve each question before opening the worked answer. No sign-in needed.</p>
+    <Challenge />
     {questions.map(([topic, prompt, answer, why], i) => <article key={topic} className="mb-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-6">
       <h2 className="font-bold text-[var(--accent)]">0{i+1} · {topic}</h2>
       <p className="my-4 text-lg">{prompt}</p>
