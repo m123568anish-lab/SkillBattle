@@ -1,0 +1,14 @@
+<!doctype html><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-4D79390DEH"></script>
+      <script>
+        const path = location.hash.slice(1);
+        if (window.parent !== window && location.origin === 'https://www.qubira.in' &&
+            localStorage.getItem("qubira:analytics-choice:v1") === "yes" &&
+            ["/","/about","/faq","/support","/terms","/placement-preparation"].includes(path)) {
+        window.dataLayer = [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+        gtag('js',new Date());
+        gtag('config','G-4D79390DEH',{page_location:'https://www.qubira.in' + path + '',page_title:'Qubira ' + path + '',page_referrer:'',allow_google_signals:false,allow_ad_personalization_signals:false});
+        }
+      </script>
