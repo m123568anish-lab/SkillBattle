@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { authenticateStudent } from "./fixtures/authenticated-student";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -186,11 +187,13 @@ test.describe("Authentication 2.0 — Interactive Controls & Field Mechanics", (
   });
 
   test("handles OTP auto-advance, backspace navigation, and paste", async ({ page }) => {
-    await page.route("**/api/v1/auth/resend-otp", route => route.fulfill({ json: {} }));
+    await authenticateStudent(page);
+    await page.route("**/api/auth/email-otp/send-verification-otp", route => route.fulfill({ json: { success: true } }));
     await page.goto("/verify-email");
 
     await expect(page.getByRole("heading", { name: "Check your inbox." })).toBeVisible();
 
+    await expect(page.getByLabel("Digit 1 of 6")).toBeFocused();
     await expect(page.getByText(/Resend available in/i)).toHaveCount(0);
     await page.getByRole("button", { name: "Send verification code" }).click();
     await expect(page.getByText(/Resend available in/i)).toBeVisible();
