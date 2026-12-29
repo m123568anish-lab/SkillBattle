@@ -10,7 +10,7 @@ for(const width of [390,1440]){
   await expect(nav.getByRole("link")).toHaveCount(3);
   await expect(nav.locator("strong")).toHaveText(["Solo","Multiplayer","Aptitude & Reasoning"]);
   await nav.getByRole("link",{name:"Aptitude & Reasoning"}).click();
-  await expect(page.getByLabel("Numeric answer")).toBeVisible();
+  await expect(page.locator("section button[aria-pressed]")).toHaveCount(4);
   await page.route("**/api/v1/battle/route-check",route=>route.fulfill({json:{
    id:"route-check",title:"Placement duel",status:"running",max_players:2,difficulty:"medium",
    mode:"duo",battle_type:"general",current_section_index:0,questions_data:[{

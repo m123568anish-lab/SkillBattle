@@ -7,7 +7,7 @@ export default function StudentChoices({ battle = false }: { battle?: boolean })
   const choices: Choice[] = battle ? [
     ["Solo", "Choose a timed quiz or a coding problem.", "/battle/solo", Swords],
     ["Multiplayer", "Find an opponent or join a room.", "/battle/lobby", Users],
-    ["Aptitude & Reasoning", "Solve five numerical and logic questions.", "/battle/round?track=Aptitude", Brain],
+    ["Aptitude & Reasoning", "Choose one of four answers in each of five questions.", "/battle/round?track=Aptitude", Brain],
   ] : [
     ["Coding problems", "Run examples and submit a solution.", "/practice/coding", Braces],
     ["MCQ practice", "Choose a topic and review your answers.", "/practice/mcq", ListChecks],

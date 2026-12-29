@@ -2755,252 +2755,552 @@
     {
       "q": "What is 18% of 450?",
       "guide": "Multiply 450 by 0.18.",
-      "answer": "81"
+      "answer": "81",
+      "options": [
+        "81",
+        "108",
+        "72",
+        "90"
+      ]
     },
     {
       "q": "A ₹1,200 bag is discounted by 15%. Price in rupees?",
       "guide": "Keep 85% of 1200.",
-      "answer": "1020"
+      "answer": "1020",
+      "options": [
+        "1180",
+        "980",
+        "1020",
+        "1080"
+      ]
     },
     {
-      "q": "A salary grows from ₹25,000 to ₹30,000. Percentage increase?",
+      "q": "A salary grows from ₹25,000 to ₹30,000. Percentage increase? Round to two decimal places if needed.",
       "guide": "Divide the gain of 5000 by 25000 and multiply by 100.",
-      "answer": "20"
+      "answer": "20",
+      "options": [
+        "25",
+        "16.67",
+        "15",
+        "20"
+      ]
     },
     {
       "q": "A price rises 25% then falls 20%. Net percentage change?",
       "guide": "1.25 × 0.8 equals 1.",
-      "answer": "0"
+      "answer": "0",
+      "options": [
+        "10",
+        "5",
+        "-5",
+        "0"
+      ]
     },
     {
       "q": "A seller earns 20% on a ₹750 purchase. Selling price in rupees?",
       "guide": "Add 150 profit to 750.",
-      "answer": "900"
+      "answer": "900",
+      "options": [
+        "900",
+        "875",
+        "950",
+        "850"
+      ]
     },
     {
       "q": "After a 10% loss a phone sells for ₹5,400. Original cost?",
       "guide": "5400 is 90% of cost.",
-      "answer": "6000"
+      "answer": "6000",
+      "options": [
+        "5940",
+        "4860",
+        "6000",
+        "6100"
+      ]
     },
     {
       "q": "Simple interest on ₹8,000 at 6% yearly for 3 years?",
       "guide": "8000 × 0.06 × 3.",
-      "answer": "1440"
+      "answer": "1440",
+      "options": [
+        "960",
+        "1440",
+        "480",
+        "1520"
+      ]
     },
     {
       "q": "Compound interest on ₹10,000 at 10% for two years, compounded annually?",
       "guide": "Subtract 10000 from 10000 × 1.1².",
-      "answer": "2100"
+      "answer": "2100",
+      "options": [
+        "12100",
+        "2100",
+        "2000",
+        "2200"
+      ]
     },
     {
       "q": "Two teams split 96 seats in ratio 5 to 3. Larger share?",
       "guide": "Each of eight parts is 12.",
-      "answer": "60"
+      "answer": "60",
+      "options": [
+        "60",
+        "36",
+        "64",
+        "48"
+      ]
     },
     {
       "q": "Milk and water are in ratio 3 to 2 in 35 litres. Litres of water?",
       "guide": "Two fifths of 35.",
-      "answer": "14"
+      "answer": "14",
+      "options": [
+        "7",
+        "14",
+        "21",
+        "15"
+      ]
     },
     {
       "q": "Five scores average 72. Four total 281. Fifth score?",
       "guide": "360 minus 281.",
-      "answer": "79"
+      "answer": "79",
+      "options": [
+        "71",
+        "81",
+        "75",
+        "79"
+      ]
     },
     {
       "q": "Six values average 15. After removing 10, what is the mean?",
       "guide": "Divide 90 minus 10 by 5.",
-      "answer": "16"
+      "answer": "16",
+      "options": [
+        "15",
+        "16",
+        "18",
+        "14"
+      ]
     },
     {
       "q": "Average of the first 20 positive even numbers?",
       "guide": "The endpoints 2 and 40 average to 21.",
-      "answer": "21"
+      "answer": "21",
+      "options": [
+        "22",
+        "20",
+        "21",
+        "19"
+      ]
     },
     {
       "q": "Median of 8, 2, 15, 9, 4?",
       "guide": "Sorted order is 2, 4, 8, 9, 15.",
-      "answer": "8"
+      "answer": "8",
+      "options": [
+        "8",
+        "9",
+        "4",
+        "7.6"
+      ]
     },
     {
       "q": "A car travels 210 km in 3.5 hours. Speed in km/h?",
       "guide": "Divide distance by time.",
-      "answer": "60"
+      "answer": "60",
+      "options": [
+        "55",
+        "65",
+        "60",
+        "70"
+      ]
     },
     {
       "q": "Convert 72 km/h to metres per second.",
       "guide": "Multiply by 5/18.",
-      "answer": "20"
+      "answer": "20",
+      "options": [
+        "25",
+        "24",
+        "18",
+        "20"
+      ]
     },
     {
       "q": "A 180 m train passes a pole in 9 seconds. Speed in m/s?",
       "guide": "The train covers its own length in 9 seconds.",
-      "answer": "20"
+      "answer": "20",
+      "options": [
+        "18",
+        "20",
+        "22",
+        "16"
+      ]
     },
     {
       "q": "A 150 m train at 25 m/s crosses a 200 m platform. Seconds taken?",
       "guide": "The rear clears after 350 metres.",
-      "answer": "14"
+      "answer": "14",
+      "options": [
+        "6",
+        "14",
+        "16",
+        "8"
+      ]
     },
     {
       "q": "Two cyclists 90 km apart approach at 12 and 18 km/h. Hours until meeting?",
       "guide": "Closing speed is 30 km/h.",
-      "answer": "3"
+      "answer": "3",
+      "options": [
+        "2",
+        "15",
+        "5",
+        "3"
+      ]
     },
     {
       "q": "Equal distances at 30 and 60 km/h. Average speed in km/h?",
       "guide": "60 km each way takes 3 hours for 120 km.",
-      "answer": "40"
+      "answer": "40",
+      "options": [
+        "45",
+        "30",
+        "40",
+        "50"
+      ]
     },
     {
       "q": "A boat travels downstream at 16 and upstream at 10 km/h. Current speed?",
       "guide": "Half the difference isolates the current.",
-      "answer": "3"
+      "answer": "3",
+      "options": [
+        "6",
+        "3",
+        "13",
+        "10"
+      ]
     },
     {
       "q": "A finishes a job in 12 days and B in 6. Days together at constant rates?",
       "guide": "Rates add to 3/12 per day.",
-      "answer": "4"
+      "answer": "4",
+      "options": [
+        "6",
+        "9",
+        "4",
+        "3"
+      ]
     },
     {
       "q": "Eight workers need 15 days. How many days for 12 equally productive workers?",
       "guide": "Divide 120 worker-days by 12.",
-      "answer": "10"
+      "answer": "10",
+      "options": [
+        "8",
+        "12",
+        "10",
+        "22.5"
+      ]
     },
     {
       "q": "One pipe fills in 4 hours and a leak empties in 12. Hours to fill together?",
       "guide": "Net rate is 1/4 minus 1/12.",
-      "answer": "6"
+      "answer": "6",
+      "options": [
+        "4",
+        "3",
+        "6",
+        "8"
+      ]
     },
     {
       "q": "Three machines make 180 parts in two hours. How many do five make in three hours at the same rate?",
       "guide": "30 parts per machine-hour times 15.",
-      "answer": "450"
+      "answer": "450",
+      "options": [
+        "300",
+        "540",
+        "270",
+        "450"
+      ]
     },
     {
       "q": "How many arrangements of the letters in LEVEL?",
       "guide": "Divide 5 factorial by 2 factorial twice for repeated letters.",
-      "answer": "30"
+      "answer": "30",
+      "options": [
+        "30",
+        "60",
+        "20",
+        "120"
+      ]
     },
     {
       "q": "How many pairs can be selected from 9 students?",
       "guide": "9 × 8 divided by 2.",
-      "answer": "36"
+      "answer": "36",
+      "options": [
+        "36",
+        "18",
+        "45",
+        "72"
+      ]
     },
     {
       "q": "How many three-digit numbers use distinct digits from 1, 2, 3, 4?",
       "guide": "There are 4 × 3 × 2 choices.",
-      "answer": "24"
+      "answer": "24",
+      "options": [
+        "36",
+        "12",
+        "24",
+        "64"
+      ]
     },
     {
       "q": "Out of 36 ordered rolls of two dice, how many sum to 8?",
       "guide": "The first die can be 2 through 6.",
-      "answer": "5"
+      "answer": "5",
+      "options": [
+        "6",
+        "7",
+        "5",
+        "4"
+      ]
     },
     {
       "q": "Probability of exactly one head in two fair tosses, as a percentage?",
       "guide": "HT and TH are two of four equally likely outcomes.",
-      "answer": "50"
+      "answer": "50",
+      "options": [
+        "50",
+        "100",
+        "25",
+        "75"
+      ]
     },
     {
       "q": "A bag has 4 blue and 6 red tokens. Percent chance of drawing blue uniformly?",
       "guide": "4 of 10 are blue.",
-      "answer": "40"
+      "answer": "40",
+      "options": [
+        "30",
+        "40",
+        "60",
+        "50"
+      ]
     },
     {
       "q": "In a group of 80, 46 know Java, 35 Python and 16 both. How many know neither?",
       "guide": "Subtract the union of 65 from 80.",
-      "answer": "15"
+      "answer": "15",
+      "options": [
+        "19",
+        "16",
+        "1",
+        "15"
+      ]
     },
     {
       "q": "Smallest positive multiple of both 12 and 18?",
       "guide": "Use 2² × 3².",
-      "answer": "36"
+      "answer": "36",
+      "options": [
+        "72",
+        "24",
+        "6",
+        "36"
+      ]
     },
     {
       "q": "Largest equal group size dividing both 84 and 126?",
       "guide": "The greatest common divisor is 42.",
-      "answer": "42"
+      "answer": "42",
+      "options": [
+        "21",
+        "42",
+        "14",
+        "84"
+      ]
     },
     {
       "q": "Remainder when 347 is divided by 9?",
       "guide": "347 minus 9 × 38.",
-      "answer": "5"
+      "answer": "5",
+      "options": [
+        "5",
+        "4",
+        "3",
+        "6"
+      ]
     },
     {
       "q": "Units digit of 7 raised to 6?",
       "guide": "The cycle 7, 9, 3, 1 repeats every four powers.",
-      "answer": "9"
+      "answer": "9",
+      "options": [
+        "3",
+        "1",
+        "7",
+        "9"
+      ]
     },
     {
       "q": "How many trailing zeros in 25 factorial?",
       "guide": "Five multiples of 5 contribute one each and 25 adds another.",
-      "answer": "6"
+      "answer": "6",
+      "options": [
+        "7",
+        "4",
+        "5",
+        "6"
+      ]
     },
     {
       "q": "Solve 4x + 7 = 39.",
       "guide": "Subtract 7 then divide by 4.",
-      "answer": "8"
+      "answer": "8",
+      "options": [
+        "8",
+        "9",
+        "6",
+        "11.5"
+      ]
     },
     {
       "q": "Two numbers total 54 and differ by 12. Larger number?",
       "guide": "Half the sum of 54 and 12.",
-      "answer": "33"
+      "answer": "33",
+      "options": [
+        "33",
+        "27",
+        "39",
+        "21"
+      ]
     },
     {
       "q": "A father is three times his son’s age. In 10 years he will be twice as old. Son’s age now?",
       "guide": "Solve 3x + 10 = 2x + 20.",
-      "answer": "10"
+      "answer": "10",
+      "options": [
+        "5",
+        "20",
+        "10",
+        "15"
+      ]
     },
     {
       "q": "Next term if the differences double each time: 3, 5, 9, 17, 33?",
       "guide": "Add 32 after the last increase of 16.",
-      "answer": "65"
+      "answer": "65",
+      "options": [
+        "63",
+        "66",
+        "65",
+        "49"
+      ]
     },
     {
       "q": "Continue the consecutive squares 16, 25, 36, 49.",
       "guide": "8 squared follows 7 squared.",
-      "answer": "64"
+      "answer": "64",
+      "options": [
+        "63",
+        "56",
+        "64",
+        "81"
+      ]
     },
     {
       "q": "Clockwise angle from 12 to the minute hand at 3:25, in degrees?",
       "guide": "25 minutes times 6 degrees.",
-      "answer": "150"
+      "answer": "150",
+      "options": [
+        "90",
+        "150",
+        "180",
+        "120"
+      ]
     },
     {
-      "q": "It is Tuesday. How many days after Tuesday is the weekday 100 days later, counting modulo seven?",
-      "guide": "100 leaves remainder 2 on division by 7.",
-      "answer": "2"
+      "q": "Today is Tuesday. What day of the week will it be 100 days from today?",
+      "guide": "Fourteen weeks account for 98 days. Move forward two more days from Tuesday to reach Thursday.",
+      "answer": "Thursday",
+      "options": [
+        "Saturday",
+        "Friday",
+        "Thursday",
+        "Wednesday"
+      ]
     },
     {
       "q": "Walk 9 m east then 12 m north. Straight-line distance from start in metres?",
       "guide": "Square root of 81 plus 144.",
-      "answer": "15"
+      "answer": "15",
+      "options": [
+        "18",
+        "15",
+        "21",
+        "3"
+      ]
     },
     {
       "q": "A square has perimeter 52 cm. Area in square centimetres?",
       "guide": "Each side measures 13.",
-      "answer": "169"
+      "answer": "169",
+      "options": [
+        "144",
+        "52",
+        "169",
+        "196"
+      ]
     },
     {
       "q": "A rectangle has area 144 and width 8. Perimeter?",
       "guide": "Length is 18 so double 18 plus 8.",
-      "answer": "52"
+      "answer": "52",
+      "options": [
+        "56",
+        "52",
+        "48",
+        "26"
+      ]
     },
     {
       "q": "A cube has volume 216. Total surface area?",
       "guide": "Six faces each have area 6 squared.",
-      "answer": "216"
+      "answer": "216",
+      "options": [
+        "216",
+        "144",
+        "36",
+        "256"
+      ]
     },
     {
       "q": "A class has 60 students. 75% pass and 20% of those earn distinction. How many distinctions?",
       "guide": "One fifth of 45.",
-      "answer": "9"
+      "answer": "9",
+      "options": [
+        "12",
+        "15",
+        "9",
+        "45"
+      ]
     },
     {
       "q": "A candidate ranks 12th from the top and 19th from the bottom without ties. Total candidates?",
       "guide": "Add both ranks and subtract the candidate counted twice.",
-      "answer": "30"
+      "answer": "30",
+      "options": [
+        "32",
+        "29",
+        "30",
+        "31"
+      ]
     }
   ],
   "Interview": [

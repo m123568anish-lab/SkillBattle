@@ -11,7 +11,7 @@ import { Braces, Brain, ListChecks, Mic, ArrowUpRight } from "lucide-react";
 export const tracks = {
   MCQ: [ListChecks, "CS fundamentals", "#b5a2ff"],
   Coding: [Braces, "Python • run four tests", "#69ddff"],
-  Aptitude: [Brain, "Quantitative reasoning", "#f9b868"],
+  Aptitude: [Brain, "Aptitude & reasoning · MCQs", "#f9b868"],
   Interview: [Mic, "Rehearse & compare", "#69e6ba"],
 } as const;
 export type Track = keyof typeof tracks;

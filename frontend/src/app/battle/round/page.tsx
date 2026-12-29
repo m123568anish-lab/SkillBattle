@@ -74,6 +74,10 @@ function Round({ track, id }: { track: Track; id: string }) {
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<{ passed: boolean; detail: string }>();
   const current = items[attempts.length];
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [focused, setFocused] = useState(false);
+  const review = attempts.filter(a => a.correct === false || flags[a.item.q]);
   const score = attempts.filter((a) => a.correct).length;
   function edit(value: string) {
     setText(value);
@@ -125,9 +129,7 @@ function Round({ track, id }: { track: Track; id: string }) {
           ? false
           : current.samples
             ? result?.passed
-            : track === "Aptitude"
-              ? Number(text) === Number(current.answer)
-              : text === current.answer;
+            : text === current.answer;
     const updated = [
       ...attempts,
       {
@@ -201,7 +203,7 @@ function Round({ track, id }: { track: Track; id: string }) {
           </p>
           <h2 className="text-lg font-semibold">{current.q}</h2>
           {current.options ? (
-            current.options.map((option) => (
+            current.options.map((option, index) => (
               <button
                 key={option}
                 aria-pressed={text === option}
@@ -213,19 +215,10 @@ function Round({ track, id }: { track: Track; id: string }) {
                     : "border-[var(--border-default)]")
                 }
               >
+                {track === "Aptitude" && <span aria-hidden className="mr-3 inline-block rounded-lg border px-2 py-1 font-bold">{'ABCD'[index]}</span>}
                 {option}
               </button>
             ))
-          ) : track === "Aptitude" ? (
-            <input
-              aria-label="Numeric answer"
-              type="number"
-              inputMode="decimal"
-              placeholder="Enter a number"
-              className="w-full rounded-xl border bg-transparent p-4"
-              value={text}
-              onChange={(e) => edit(e.target.value)}
-            />
           ) : (
             <>
               {current.samples && (
@@ -269,6 +262,22 @@ function Round({ track, id }: { track: Track; id: string }) {
               )}
             </>
           )}
+          {track === "Aptitude" && (
+            <div className="flex flex-wrap items-start justify-between gap-3 text-sm">
+              <details className="min-w-0 flex-1">
+                <summary className="cursor-pointer py-3 font-semibold">Scratchpad</summary>
+                <textarea aria-label="Working notes" rows={3} maxLength={1500}
+                  className="w-full rounded-xl border bg-transparent p-3 text-base"
+                  placeholder="Your working, only for this round"
+                  value={notes[current.q] || ""}
+                  onChange={e=>setNotes({...notes,[current.q]:e.target.value})} />
+              </details>
+              <button className="min-h-11 rounded-xl border px-3 font-semibold"
+                onClick={()=>setFlags({...flags,[current.q]:!flags[current.q]})}>
+                {flags[current.q] ? "Remove flag" : "Flag for review"}
+              </button>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             {track !== "Interview" ? (
               <button disabled={busy} onClick={() => next(true)}>
@@ -308,7 +317,16 @@ function Round({ track, id }: { track: Track; id: string }) {
               Next round
             </button>
           </section>
-          {attempts.map((a) => (
+          {track === "Aptitude" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{attempts.filter(a=>a.text==="Skipped").length} skipped · {attempts.filter(a=>flags[a.item.q]).length} flagged</span>
+              {review.length > 0 && <button className="min-h-11 rounded-xl border px-3 font-bold"
+                onClick={()=>setFocused(!focused)}>
+                {focused ? "Show all answers" : "Missed or flagged (" + review.length + ")"}
+              </button>}
+            </div>
+          )}
+          {(focused ? review : attempts).map((a) => (
             <article key={a.item.q} className={panel}>
               <strong>
                 {a.correct === undefined
@@ -317,7 +335,12 @@ function Round({ track, id }: { track: Track; id: string }) {
                     ? "Correct"
                     : "Review"}
               </strong>
+              {flags[a.item.q] && <span className="ml-3 text-sm">Flagged</span>}
               <h3>{a.item.q}</h3>
+              {notes[a.item.q]?.trim() && <details>
+                <summary className="cursor-pointer">Your working</summary>
+                <p className="whitespace-pre-wrap break-words">{notes[a.item.q]}</p>
+              </details>}
               <p className="whitespace-pre-wrap break-words">
                 Your answer · {a.text}
               </p>

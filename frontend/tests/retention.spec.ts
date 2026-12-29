@@ -99,7 +99,7 @@ test("sync a completed round without sending answers and resume after clearing l
   });
   await page.goto("/battle/round?track=Aptitude");
   for (let i = 1; i <= 5; i++) {
-    await page.getByLabel("Numeric answer").fill("2222");
+    await page.locator("section button[aria-pressed]").first().click();
     await page
       .getByRole("button", {
         name: i === 5 ? "Review round" : "Next",

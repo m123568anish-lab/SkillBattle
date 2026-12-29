@@ -5,7 +5,7 @@ import bank from "../src/app/battle/round/questions.json";
 test("all placement prompts are unique", () => {
   const all = Object.values(bank).flat();
   expect(new Set(all.map((item) => item.q)).size).toBe(600);
-  for (const item of bank.MCQ) expect(new Set(item.options).size).toBe(4);
+  for (const item of [...bank.MCQ, ...bank.Aptitude]) expect(new Set(item.options).size).toBe(4);
 });
 
 test("mobile multiplayer stays in the lobby until matched", async ({
@@ -80,8 +80,18 @@ for (const track of ["MCQ", "Interview", "Aptitude", "Coding"] as const) {
           await page.locator("section button[aria-pressed]").first().click();
         if (track === "Interview")
           await page.getByLabel("Interview answer").fill("My example");
-        if (track === "Aptitude")
-          await page.getByLabel("Numeric answer").fill("1");
+        if (track === "Aptitude") {
+          const options = page.locator("section button[aria-pressed]");
+          await expect(options).toHaveCount(4);
+          const answer = bank.Aptitude.find(x=>x.q===prompt)!.answer;
+          if (!i) {
+            await page.getByText("Scratchpad").click();
+            await page.getByLabel("Working notes").fill("Working for question one");
+            await page.getByText("Flag for review").click();
+          }
+          await page.getByRole("button",{name:answer, exact:true}).click();
+          await expect(page.getByText("Correct",{exact:true})).toHaveCount(0);
+        }
         if (track === "Coding") {
           await page
             .getByLabel("Python solution")
@@ -101,6 +111,14 @@ for (const track of ["MCQ", "Interview", "Aptitude", "Coding"] as const) {
           .click();
       }
       await expect(page.locator("article:visible")).toHaveCount(size);
+      if (track === "Aptitude") {
+        await expect(page.getByText("5 / 5 correct")).toBeVisible();
+        await page.getByText("Missed or flagged (1)").click();
+        await expect(page.locator("article:visible")).toHaveCount(1);
+        await page.getByText("Your working").click();
+        await expect(page.getByText("Working for question one")).toBeVisible();
+        await page.getByText("Show all answers").click();
+      }
       await page.getByText("Next round", { exact: true }).click();
       await expect(page.getByText(track + " · Round 2")).toBeVisible();
       expect(
@@ -126,5 +144,22 @@ test("every saved set reaches distinct prompts before wrapping", () => {
     expect(covered(track,totals[track]/size)).toBe(totals[track]);
     expect(questionIndex(track,totals[track]/size,0)).toBe(0);
   }
-  for (const m of bank.MCQ) expect(m.options).toContain(m.answer);
+  for (const m of [...bank.MCQ, ...bank.Aptitude]) expect(m.options).toContain(m.answer);
+});
+
+test("aptitude review isolates skipped and incorrect responses", async ({page})=>{
+  await authenticateStudent(page);
+  await page.goto("/battle/round?track=Aptitude");
+  await page.getByRole("button",{name:"Skip",exact:true}).click();
+  for(let n=1;n<5;n++){
+    const prompt=await page.locator("section h2").last().innerText();
+    const item=bank.Aptitude.find(x=>x.q===prompt)!;
+    const pick=n===1?item.options.find(x=>x!==item.answer)!:item.answer;
+    await page.getByRole("button",{name:pick,exact:true}).click();
+    await page.getByRole("button",{name:n===4?"Review round":"Next",exact:true}).click();
+  }
+  await expect(page.getByText("3 / 5 correct")).toBeVisible();
+  await page.getByText("Missed or flagged (2)").click();
+  await expect(page.locator("article:visible")).toHaveCount(2);
+  await expect(page.getByText("Your answer · Skipped")).toBeVisible();
 });
