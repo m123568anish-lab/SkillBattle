@@ -5,7 +5,11 @@ import dynamic from "next/dynamic";
 import { Code2, RotateCcw, ZoomIn, ZoomOut, Check, Sparkles } from "lucide-react";
 import { useTheme } from "@/components/common/ThemeProvider";
 
-const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+const MonacoEditor = dynamic(async () => {
+  const editor = await import("@monaco-editor/react");
+  editor.loader.config({ paths: { vs: "/qubira-editor/vs" } });
+  return editor.default;
+}, {
   ssr: false,
   loading: () => (
     <div className="flex h-full min-h-[300px] items-center justify-center bg-[#0D1117] font-mono text-xs text-slate-500">

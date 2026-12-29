@@ -598,6 +598,8 @@ function AccountEditorSession({
   const [layout, setLayout] = useState<"split" | "read" | "focus">("split");
   const statementBox = useRef<HTMLElement>(null);
   const exampleBox = useRef<HTMLHeadingElement>(null);
+  const limitsBox = useRef<HTMLDivElement>(null);
+  const formatsBox = useRef<HTMLDivElement>(null);
   const editorBox = useRef<HTMLElement>(null);
   const consoleBox = useRef<HTMLDivElement>(null);
   const current = useRef<AbortController | null>(null);
@@ -1083,7 +1085,14 @@ function AccountEditorSession({
             </div>
           )}
 
-          <div className="space-y-6 pt-5">
+          <nav aria-label="Problem sections" className="mt-3 flex flex-wrap gap-x-4 text-sm font-semibold text-[var(--accent)]">
+            {(selected.input_format || selected.output_format) && (
+              <button type="button" className="min-h-11" onClick={() => formatsBox.current?.scrollIntoView({block:"nearest"})}>Input / output</button>
+            )}
+            {selected.constraints && <button type="button" className="min-h-11" onClick={() => limitsBox.current?.scrollIntoView({block:"nearest"})}>Limits</button>}
+            {selected.samples.length > 0 && <button type="button" className="min-h-11" onClick={() => exampleBox.current?.scrollIntoView({block:"start"})}>View samples</button>}
+          </nav>
+          <div className="space-y-6 pt-3">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
                 Description
@@ -1094,13 +1103,13 @@ function AccountEditorSession({
             </div>
 
             {(selected.input_format || selected.output_format) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div ref={formatsBox} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {selected.input_format && (
                   <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
                     <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
                       Input Format
                     </div>
-                    <p className="text-xs text-slate-300">{selected.input_format}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{selected.input_format}</p>
                   </div>
                 )}
                 {selected.output_format && (
@@ -1108,14 +1117,14 @@ function AccountEditorSession({
                     <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">
                       Output Format
                     </div>
-                    <p className="text-xs text-slate-300">{selected.output_format}</p>
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-slate-300">{selected.output_format}</p>
                   </div>
                 )}
               </div>
             )}
 
             {selected.constraints && (
-              <div className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
+              <div ref={limitsBox} className="rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-3.5">
                 <div className="text-[10px] uppercase font-bold text-slate-400 mb-1">Constraints</div>
                 <pre className="text-xs font-mono text-cyan-200 whitespace-pre-wrap">
                   {selected.constraints}
@@ -1162,17 +1171,17 @@ function AccountEditorSession({
                       </div>
                     </div>
 
-                    <div className="space-y-1.5 font-mono text-xs whitespace-pre-wrap">
-                      <div className="rounded-lg bg-[#070A0F] p-2 text-slate-300">
+                    <div className="space-y-2 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]">
+                      <div className="rounded-lg bg-[var(--surface-canvas)] p-3 text-[var(--text-primary)]">
                         <span className="text-slate-500 select-none">Input: </span>
                         {ex.input}
                       </div>
-                      <div className="rounded-lg bg-[#070A0F] p-2 text-emerald-300">
+                      <div className="rounded-lg bg-[var(--surface-canvas)] p-3 text-[var(--accent)]">
                         <span className="text-slate-500 select-none">Output: </span>
                         {ex.output}
                       </div>
                       {ex.explanation && (
-                        <div className="text-[11px] text-slate-400 font-sans pt-1">
+                        <div className="text-sm leading-6 text-[var(--text-secondary)] font-sans pt-1">
                           <span className="font-semibold text-slate-300">Explanation: </span>
                           {ex.explanation}
                         </div>

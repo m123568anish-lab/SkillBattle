@@ -3,12 +3,12 @@
 import React, { useEffect, useState, Suspense } from "react";
 import DraftLinks from "./coding/DraftLinks";
 import StudyPath from "./StudyPath";
-import Horizon, { primary, secondary } from "@/components/student/Horizon";
-import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
+import StudentChoices from "@/components/student/StudentChoices";
+import { JudgePanel } from "@/components/student/LaunchDeck";
 import Warmup from "@/components/student/Warmup";
 import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import PracticeNav from "@/components/practice/PracticeNav";
+
 import { DifficultyBadge, EmptyState, LoadingSkeleton } from "@/components/arena";
 import { useAuthStore } from "@/store/authStore";
 import { practiceService, type PracticeProblem } from "@/services/practice.service";
@@ -28,6 +28,7 @@ import {
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
+  const [showPlan, setShowPlan] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
 
   const [pending, setPending] = useState(["progress", "attempts", "catalogue", "streak"]);
@@ -92,33 +93,12 @@ function PracticeHomeContent() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-7xl space-y-6 pb-12">
-        <Horizon tone="learn" label="Qubira Learn" title="Practice & Learn">
-          <p className="mt-4 break-words text-sm leading-6 text-slate-200">
-            {name ? name + ", " : ""}
-            {next
-              ? "your next problem is " + next.title + "."
-              : "choose a topic or start with a quick review."}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              className={primary}
-              href={
-                next ? "/practice/coding?problem=" + encodeURIComponent(next.id) : "/practice/coding"
-              }
-            >
-              {next && activeProblems.includes(next)
-                ? "Resume problem"
-                : next
-                  ? "Try this problem"
-                  : "Browse problems"}{" "}
-              →
-            </Link>
-            <Link className={secondary} href="/practice/topics">
-              Explore topics
-            </Link>
-          </div>
-        </Horizon>
-        <PracticeNav />
+        <StudentChoices />
+        {next && <Link className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] p-4 text-sm hover:border-[var(--accent)]"
+          href={"/practice/coding?problem=" + encodeURIComponent(next.id)}>
+          <span className="min-w-0 truncate">{name ? name + ", " : ""}{activeProblems.includes(next) ? "continue" : "try"} {next.title}</span>
+          <span className="shrink-0 font-semibold text-[var(--accent)]">{activeProblems.includes(next) ? "Resume problem" : "Try this problem"} →</span>
+        </Link>}
         <DraftLinks />
         {loadError && (
           <div role="alert" className="text-sm text-amber-200">
@@ -128,6 +108,9 @@ function PracticeHomeContent() {
             </button>
           </div>
         )}
+        <details onToggle={event => { if (event.currentTarget.open) setShowPlan(true); }} className="space-y-5 rounded-2xl border border-[var(--border-default)] p-4">
+        <summary className="cursor-pointer py-1 font-semibold">Study plan, progress and recommendations</summary>
+        {showPlan && <>
         <StudyPath key={String(user?.id)} id={String(user?.id ?? "")} categories={categories} />
         <section
           aria-label="Practice progress"
@@ -161,7 +144,7 @@ function PracticeHomeContent() {
             </div>
           ))}
         </section>
-        <LaunchDeck mode="learn" />
+
         <JudgePanel />
         <Warmup />
         {/* Continue Learning Section */}
@@ -363,6 +346,8 @@ function PracticeHomeContent() {
             )}
           </div>
         </div>
+        </>}
+        </details>
       </div>
     </DashboardLayout>
   );

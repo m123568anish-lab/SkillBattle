@@ -1,9 +1,9 @@
 "use client";
 
-import Horizon, { primary, secondary } from "@/components/student/Horizon";
-import LaunchDeck, { JudgePanel } from "@/components/student/LaunchDeck";
+
+import { JudgePanel } from "@/components/student/LaunchDeck";
 import Warmup from "@/components/student/Warmup";
-import Link from "next/link";
+
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShieldCheck, BrainCircuit, Flame, CheckCircle2, Swords, Gauge } from "lucide-react";
@@ -76,35 +76,9 @@ export default function BattleArenaCommandCenter({
 
   return (
     <div className="space-y-6 pb-12 text-white sm:space-y-8">
-      <Horizon tone="arena" label="Qubira / Competition" title="Battle Arena">
-        <p className="mt-3 max-w-md text-sm leading-6 text-slate-200">
-          Test your recall in a solo round or join the multiplayer queue for a live match.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" className={primary} onClick={() => router.push("/battle/solo?mode=mcq")}>
-            Start MCQ Practice
-          </button>
-          <Link className={secondary} href="/battle/lobby">
-            Join queue →
-          </Link>
-        </div>
-      </Horizon>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold tracking-tight">Choose a battle</h2>
-        <Link className={secondary} href="/battle/solo?mode=coding">Solo coding →</Link>
-      </div>
-      <LaunchDeck mode="arena" />
-      <div className="grid min-w-0 gap-4 2xl:grid-cols-2">
+      <div className="grid min-w-0 gap-4 pt-5 2xl:grid-cols-2">
         <JudgePanel />
         <Warmup />
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Link className={secondary} href="/battle/placement-prep">
-          Placement Prep
-        </Link>
-        <Link className={secondary} href="/analytics">
-          Battle History
-        </Link>
       </div>
       {/* ── 2. Competitive Profile Metrics ── */}
       <section aria-label="Battle statistics" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">

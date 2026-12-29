@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { practiceService, type PracticeProblem } from "@/services/practice.service";
-import { Breadcrumbs, PracticeNav } from "@/components/arena";
+import { Breadcrumbs } from "@/components/arena";
 import {
   CheckCircle2,
   Play,
@@ -382,7 +382,7 @@ function Catalog({
           ]}
         />
 
-        <PracticeNav />
+
         <DraftLinks />
         {invalidId && (
           <div
@@ -403,102 +403,33 @@ function Catalog({
           </div>
         )}
 
-        <section className="q-panel p-4 sm:p-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-400">
-                Problem library
-              </p>
-              <h1 id="coding-catalog-heading" tabIndex={-1} className="mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Coding Practice
-              </h1>
-              <p className="mt-2 text-sm text-slate-400">
-                Find a problem, run the examples, and submit your solution.
-              </p>
-              <nav
-                aria-label="Related pages"
-                className="mt-5 flex flex-wrap items-center gap-3 text-sm font-semibold [&>a]:min-h-11 [&>a]:rounded-xl [&>a]:border [&>a]:border-[var(--line-action)] [&>a]:px-3"
-              >
-                <Link
-                  className="inline-flex items-center gap-1.5 text-lime-300 hover:underline"
-                  href="/battle/solo/coding"
-                  prefetch={false}
-                >
-                  <Swords className="h-4 w-4" />
-                  Solo coding battle
-                </Link>
-                <Link
-                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
-                  href="/battle"
-                  prefetch={false}
-                >
-                  Battle arena <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-                <Link
-                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
-                  href="/dashboard"
-                  prefetch={false}
-                >
-                  Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              </nav>
-            </div>
-
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 sm:min-w-[390px]">
-              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Available</p>
-                <p className="mt-1 text-xl font-bold text-white">
-                  {loadingList || catalogError || availableTotal === null ? "—" : availableTotal}
-                </p>
-              </div>
-              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Solved</p>
-                <p className="mt-1 text-xl font-bold text-lime-300">                {summaryLoaded && !summaryError ? summary.solved : "—"}</p>
-              </div>
-              <div className="min-w-0 rounded-xl border border-[var(--border-default)] bg-[var(--surface-elevated)] p-2 sm:p-4">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Completion</p>
-                <p className="mt-1 text-xl font-bold text-white">
-                  {completionPercent === null ? "—" : `${completionPercent}%`}
-                </p>
-                {completionPercent !== null && (
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10">
-                    <div
-                      className="h-full rounded-full bg-lime-400"
-                      style={{ width: `${completionPercent}%` }}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
+        <section className="space-y-3">
+          <h1 id="coding-catalog-heading" tabIndex={-1} className="text-3xl font-bold tracking-tight">Coding Practice</h1>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[var(--text-secondary)]">
+            <span><strong className="text-[var(--text-primary)]">{loadingList || catalogError || availableTotal === null ? "—" : availableTotal}</strong> available</span>
+            <span><strong className="text-[var(--text-primary)]">{summaryLoaded && !summaryError ? summary.solved : "—"}</strong> solved</span>
+            <span><strong className="text-[var(--text-primary)]">{completionPercent === null ? "—" : completionPercent + "%"}</strong> complete</span>
           </div>
         </section>
 
-        <details className="rounded-2xl border border-sky-300/25 bg-gradient-to-br from-[#14233f] to-[#102629] px-5 py-4 text-white">
-          <summary className="cursor-pointer text-base font-semibold">
-            Company practice · 9 coding drills
-            <span className="mt-1 block text-sm font-normal text-sky-100">TCS, Amazon and Infosys preparation · Easy to Hard</span>
-          </summary>
-          <p className="my-4 text-sm text-slate-300">Original exercises for interview practice. No employer affiliation or past-paper claims. Each includes four public examples and a hint. No XP or graded submissions.</p>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {["TCS","Amazon","Infosys"].map(company => (
-              <section key={company} className="rounded-xl border border-white/10 bg-black/15 p-3">
-                <h2 className="mb-2 px-2 font-bold">{company} prep</h2>
-                {drills.filter(d => d.tags[0] === company+" prep").map(d => {
-                  const query = new URLSearchParams(params.toString());
-                  query.delete("problem");
-                  query.set("drill",d.slug);
-                  return <Link key={d.id} href={catalogPath(query)} prefetch={false}
-                    className="flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 text-sm hover:bg-white/10 focus-visible:ring-2">
-                    <span>{d.title}</span><span className={d.difficulty === "Easy" ? "text-emerald-300" : d.difficulty === "Medium" ? "text-amber-200" : "text-rose-300"}>{d.difficulty}</span>
-                  </Link>;
-                })}
-              </section>
-            ))}
-          </div>
-        </details>
-
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quick practice">
+          <span className="text-sm text-[var(--text-secondary)]">Unsolved</span>
+          {["easy", "medium", "hard"].map(level => (
+            <button key={level} aria-label={level + " · unsolved"} type="button"
+              aria-pressed={difficulty === level && status === "unsolved"}
+              onClick={() => {
+                setDifficulty(level);
+                setStatus("unsolved");
+                setPage(1);
+                replaceCatalogUrl({ difficulty: level, status: "unsolved", page: 1 });
+              }}
+              className="min-h-11 rounded-xl border border-[var(--border-default)] px-2 sm:px-3 text-sm capitalize aria-pressed:border-[var(--accent)] aria-pressed:text-[var(--accent)]">
+              {level}
+            </button>
+          ))}
+        </div>
         {/* Filters */}
-        <div className="space-y-3 rounded-xl border border-white/10 bg-[#0B0D10] p-3 sm:p-4">
+        <div className="space-y-3 rounded-xl border border-white/10 bg-[var(--surface-card)] p-3 sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row">
             <div className="relative w-full lg:flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -513,7 +444,7 @@ function Catalog({
                 replaceCatalogUrl({ query: value, page: 1 });
                 }}
                 placeholder="Search problem titles, categories, or topics"
-                className="w-full rounded-lg border border-white/10 bg-[#070809] pl-9 pr-3 py-2.5 text-sm text-slate-200 outline-none focus:border-lime-400/60 placeholder:text-slate-500"
+                className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] pl-9 pr-3 py-2.5 text-sm text-slate-200 outline-none focus:border-[var(--accent)]/60 placeholder:text-slate-500"
               />
             </div>
 
@@ -527,7 +458,7 @@ function Catalog({
                   setPage(1);
                   replaceCatalogUrl({ difficulty: value, page: 1 });
                 }}
-                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+                className="min-w-0 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-[var(--accent)]"
               >
                 <option value="">All Difficulties</option>
                 <option value="easy">Easy</option>
@@ -544,7 +475,7 @@ function Catalog({
                   setPage(1);
                   replaceCatalogUrl({ category: value, page: 1 });
                 }}
-                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+                className="min-w-0 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-[var(--accent)]"
               >
                 <option value="">All Categories</option>
                 {category && !categories.includes(category) && <option value={category}>{category}</option>}
@@ -564,7 +495,7 @@ function Catalog({
                   setPage(1);
                   replaceCatalogUrl({ topic: value, page: 1 });
                 }}
-                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+                className="min-w-0 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-[var(--accent)]"
               >
                 <option value="">All Verified Topics</option>
                 {topic && !topics.includes(topic) && <option value={topic}>{topic}</option>}
@@ -584,7 +515,7 @@ function Catalog({
                   setPage(1);
                   replaceCatalogUrl({ sortBy: value, page: 1 });
                 }}
-                className="min-w-0 rounded-lg border border-white/10 bg-[#070809] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-lime-400/50"
+                className="min-w-0 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-3 py-2.5 text-xs font-semibold text-slate-300 outline-none hover:border-[var(--accent)]"
               >
                 <option value="problem_id">Newest problem ID</option>
                 <option value="difficulty">Sort by difficulty</option>
@@ -593,7 +524,7 @@ function Catalog({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex w-fit items-center rounded-lg border border-white/10 bg-[#070809] p-0.5">
+            <div className="flex w-fit items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] p-0.5">
               <button
                 type="button"
                 onClick={() => {
@@ -602,7 +533,7 @@ function Catalog({
                   setPage(1);
                 }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  status === "all" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-white"
+                  status === "all" ? "bg-[var(--accent)] text-[var(--text-on-accent)]" : "text-slate-400 hover:text-white"
                 }`}
               >
                 All
@@ -615,7 +546,7 @@ function Catalog({
                   setPage(1);
                 }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  status === "unsolved" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-white"
+                  status === "unsolved" ? "bg-[var(--accent)] text-[var(--text-on-accent)]" : "text-slate-400 hover:text-white"
                 }`}
               >
                 Unsolved
@@ -628,7 +559,7 @@ function Catalog({
                   setPage(1);
                 }}
                 className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                  status === "solved" ? "bg-lime-400/15 text-lime-200" : "text-slate-400 hover:text-lime-300"
+                  status === "solved" ? "bg-[var(--accent)] text-[var(--text-on-accent)]" : "text-slate-400 hover:text-[var(--accent)]"
                 }`}
               >
                 Solved
@@ -645,7 +576,7 @@ function Catalog({
               {hasFilters && (
                 <button
                   type="button"
-                  className="font-semibold text-lime-300 hover:underline"
+                  className="font-semibold text-[var(--accent)] hover:underline"
                   onClick={clearFilters}
                 >
                   Clear filters
@@ -700,10 +631,10 @@ function Catalog({
         {pick && (
           <section
             aria-label="Suggested practice"
-            className="flex flex-col gap-3 rounded-2xl border border-lime-400/20 bg-lime-400/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="min-w-0">
-              <p className="text-xs font-medium text-lime-300">
+              <p className="text-xs font-medium text-[var(--accent)]">
                 {pick.status === "attempted" ? "Continue where you left off" : "Suggested from this page"}
               </p>
               <p className="mt-1 break-words font-semibold text-white"><span className="sr-only">Suggested problem: </span>{pick.title}</p>
@@ -715,7 +646,7 @@ function Catalog({
               type="button"
               id={`coding-pick-${pick.id}`}
               onClick={event => openProblem(pick.id, event.currentTarget.id)}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-lime-300 px-4 text-sm font-semibold text-black hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--text-on-accent)] hover:bg-[var(--accent-strong)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300"
             >
               <Play aria-hidden="true" className="h-4 w-4" />
               {pick.status === "attempted" ? "Resume problem" : "Try suggestion"}
@@ -725,7 +656,7 @@ function Catalog({
 
         {/* Problem Catalog */}
         {catalogError ? null : loadingList ? (
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10]">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-[var(--surface-card)]">
             {[1, 2, 3, 4, 5].map((n) => (
               <div
                 key={n}
@@ -734,7 +665,7 @@ function Catalog({
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[#0B0D10] p-12 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-[var(--surface-card)] p-12 text-center">
             <Layers className="h-10 w-10 text-slate-500 mb-3" />
             <h3 className="text-base font-semibold text-slate-200">No problems match these filters</h3>
             <p className="text-xs text-slate-400 mt-1 max-w-sm">
@@ -742,7 +673,7 @@ function Catalog({
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0D10]">
+          <div className="overflow-hidden rounded-xl border border-white/10 bg-[var(--surface-card)]">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead className="hidden md:table-header-group border-b border-white/10 bg-white/[0.025]">
@@ -759,7 +690,7 @@ function Catalog({
                     const diff = (prob.difficulty || "unknown").toLowerCase();
                     const diffBadge =
                       diff === "easy"
-                        ? "border-lime-400/20 bg-lime-400/[0.06] text-lime-300"
+                        ? "border-[var(--accent)]/20 bg-[var(--accent)]/[0.06] text-[var(--accent)]"
                         : diff === "hard"
                           ? "border-rose-400/20 bg-rose-400/[0.06] text-rose-300"
                           : diff === "medium"
@@ -796,7 +727,7 @@ function Catalog({
                               prob.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="rounded-full border border-lime-400/15 bg-lime-400/[0.04] px-2 py-0.5 text-[10px] text-lime-200"
+                                  className="rounded-full border border-[var(--accent)]/15 bg-[var(--accent)]/[0.04] px-2 py-0.5 text-[10px] text-[var(--accent)]"
                                 >
                                   {tag}
                                 </span>
@@ -822,7 +753,7 @@ function Catalog({
                           <span
                             className={`inline-flex items-center gap-1.5 text-xs ${
                               prob.status === "solved"
-                                ? "text-lime-300"
+                                ? "text-[var(--accent)]"
                                 : prob.status === "attempted"
                                   ? "text-slate-300"
                                   : "text-slate-500"
@@ -837,7 +768,7 @@ function Catalog({
                             type="button"
                             id={`coding-row-${prob.id}`}
                             onClick={event => openProblem(prob.id, event.currentTarget.id)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-lime-400/25 bg-lime-400/[0.06] px-3 py-2 text-xs font-semibold text-lime-200 transition hover:bg-lime-400/15"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/25 bg-[var(--accent)]/[0.06] px-3 py-2 text-xs font-semibold text-[var(--accent)] transition hover:bg-[var(--accent)]/15"
                           >
                             {prob.can_solve ? (
                               <Play className="h-3 w-3 fill-current" />
@@ -902,6 +833,57 @@ function Catalog({
             </div>
           </div>
         )}
+        <details className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] px-5 py-4 text-white">
+          <summary className="cursor-pointer text-base font-semibold">
+            Company practice · 9 coding drills
+            <span className="mt-1 block text-sm font-normal text-[var(--text-secondary)]">TCS, Amazon and Infosys preparation · Easy to Hard</span>
+          </summary>
+          <p className="my-4 text-sm text-slate-300">Original exercises for interview practice. No employer affiliation or past-paper claims. Each includes four public examples and a hint. No XP or graded submissions.</p>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {["TCS","Amazon","Infosys"].map(company => (
+              <section key={company} className="rounded-xl border border-white/10 bg-black/15 p-3">
+                <h2 className="mb-2 px-2 font-bold">{company} prep</h2>
+                {drills.filter(d => d.tags[0] === company+" prep").map(d => {
+                  const query = new URLSearchParams(params.toString());
+                  query.delete("problem");
+                  query.set("drill",d.slug);
+                  return <Link key={d.id} href={catalogPath(query)} prefetch={false}
+                    className="flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 text-sm hover:bg-white/10 focus-visible:ring-2">
+                    <span>{d.title}</span><span className={d.difficulty === "Easy" ? "text-emerald-300" : d.difficulty === "Medium" ? "text-amber-200" : "text-rose-300"}>{d.difficulty}</span>
+                  </Link>;
+                })}
+              </section>
+            ))}
+          </div>
+        </details>
+
+          <details>
+            <summary className="cursor-pointer text-sm text-[var(--accent)]">Related pages</summary>
+            <nav aria-label="Related pages" className="flex flex-wrap gap-4 py-3 text-sm">
+                <Link
+                  className="inline-flex items-center gap-1.5 text-[var(--accent)] hover:underline"
+                  href="/battle/solo/coding"
+                  prefetch={false}
+                >
+                  <Swords className="h-4 w-4" />
+                  Solo coding battle
+                </Link>
+                <Link
+                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                  href="/battle"
+                  prefetch={false}
+                >
+                  Battle arena <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                  href="/dashboard"
+                  prefetch={false}
+                >
+                  Dashboard <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+            </nav>
+          </details>
       </main>
     </DashboardLayout>
   );

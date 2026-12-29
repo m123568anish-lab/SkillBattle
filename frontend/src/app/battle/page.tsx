@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import BattleArenaCommandCenter from "@/components/battle/BattleArenaCommandCenter";
-import { BattleNav } from "@/components/arena";
+import StudentChoices from "@/components/student/StudentChoices";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
 import { dashboardService } from "@/services/dashboard.service";
 
 export default function BattlePage() {
+  const [expanded, setExpanded] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
@@ -26,6 +27,7 @@ export default function BattlePage() {
     level_progress_percent: null as number | null,
   });
   useEffect(() => {
+    if (!expanded) return;
     let active = true;
 
     const loadProfile = async () => {
@@ -99,12 +101,16 @@ export default function BattlePage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, expanded]);
 
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-7xl mx-auto p-4 sm:p-7">
-        <BattleNav />
+        <StudentChoices battle />
+        <details onToggle={event => { if (event.currentTarget.open) setExpanded(true); }}
+          className="rounded-2xl border border-[var(--border-default)] p-4">
+          <summary className="cursor-pointer py-1 font-semibold">Battle statistics, warm-up and runner status</summary>
+          {expanded && (
         <BattleArenaCommandCenter
           skillList={skillList}
           averageSkill={averageSkill}
@@ -117,6 +123,8 @@ export default function BattlePage() {
           history={history}
           onRetry={() => setReloadKey((key) => key + 1)}
         />
+          )}
+        </details>
       </div>
     </DashboardLayout>
   );

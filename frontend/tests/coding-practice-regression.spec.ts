@@ -615,6 +615,7 @@ test("practice run and submission return through the dashboard using local fixtu
     xp_status: "granted",
   };
   await page.goto("/practice/coding");
+  await page.getByText("Related pages", {exact:true}).click();
   await page
     .getByRole("navigation", { name: "Related pages" })
     .getByRole("link", { name: "Dashboard" })
@@ -867,6 +868,7 @@ test("a sleeping judge recovers without replaying a run or submit", async ({page
 test("mobile learning path uses real filters, switches tracks and opens revision", async ({page}) => {
   await page.setViewportSize({width: 375, height: 812});
   await page.goto("/practice");
+  await page.getByText("Study plan, progress and recommendations").click();
   const path = page.getByRole("region", {name:"Personal study path"});
   await expect(path.getByText("2 of 5 ready problems solved")).toBeVisible({timeout:30000});
   await expect(path.getByRole("link",{name:"Practise Math"})).toHaveAttribute("href","/practice/coding?problem=42");
@@ -876,4 +878,46 @@ test("mobile learning path uses real filters, switches tracks and opens revision
   await path.getByRole("link",{name:/Revision queue/}).click();
   await expect(page.getByRole("heading",{name:"Revision queue"})).toBeVisible({timeout:30000});
   expect(calls.submit + calls.battlePosts + calls.queuePosts).toBe(0);
+});
+
+test("simple practice and battle choices stay usable at mobile and desktop widths", async ({page}) => {
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({width, height: 800});
+    for (const [path, label, links] of [
+      ["/practice", "Choose your practice", ["/practice/coding", "/practice/mcq"]],
+      ["/battle", "Choose a battle", ["/battle/solo", "/battle/lobby"]],
+    ] as const) {
+      await page.goto(path);
+      const choices = page.getByRole("navigation", {name: label});
+      await expect(choices.getByRole("link")).toHaveCount(2);
+      for (const [i, href] of links.entries()) {
+        await expect(choices.getByRole("link").nth(i)).toHaveAttribute("href", href);
+      }
+      expect(await choices.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  }
+});
+
+test("quick practice filters are reflected in the coding URL", async ({page}) => {
+  await page.goto("/practice/coding");
+  await page.getByRole("button", {name: /easy · unsolved/i}).click();
+  await expect(page.getByLabel("Difficulty", {exact:true})).toHaveValue("easy");
+  await expect(page).toHaveURL(/difficulty=easy/);
+  await expect(page).toHaveURL(/status=unsolved/);
+  await page.getByRole("button", {name:"Clear filters"}).click();
+  await expect(page.getByLabel("Difficulty", {exact:true})).toHaveValue("");
+});
+
+test("coding editor accepts input without an external CDN", async ({page}) => {
+  await page.route("https://cdn.jsdelivr.net/**", route => route.abort());
+  const loaded = page.waitForResponse(r => new URL(r.url()).pathname === "/qubira-editor/vs/loader.js" && r.ok());
+  await page.goto("/practice/coding?problem=42");
+  await loaded;
+  const editor = page.locator(".monaco-editor").first();
+  await expect(editor).toBeVisible({ timeout: 20000 });
+  await editor.locator(".view-lines").click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("print(712)");
+  await expect(editor.locator(".view-lines")).toContainText("712");
+  expect(calls.submit).toBe(0);
 });
