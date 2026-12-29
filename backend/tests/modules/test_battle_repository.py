@@ -22,6 +22,7 @@ async def test_active_battle_lookup_excludes_finished_rooms_and_limits_to_latest
     statement = db.execute.await_args.args[0]
     query = str(statement.compile(compile_kwargs={"literal_binds": True})).lower()
     assert "battle_rooms.status not in" in query
+    assert "battle_rooms.max_players > 1" in query
     assert "battle_participants.user_id = 'user-1'" in query
     assert "order by battle_rooms.created_at desc" in query
     assert "limit 1" in query

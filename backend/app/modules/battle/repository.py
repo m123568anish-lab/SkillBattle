@@ -154,6 +154,8 @@ class BattleRepository:
             .join(BattleRoom, BattleRoom.id == BattleParticipant.battle_id)
             .where(
                 BattleParticipant.user_id == user_id,
+                # Queue polling and joining must never resume a solo assessment.
+                BattleRoom.max_players > 1,
                 BattleRoom.status.notin_(
                     ["completed", "finalized", "result", "analysis", "evaluating", "cancelled", "abandoned"]
                 ),
