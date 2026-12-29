@@ -1,3 +1,4 @@
+import PublicAnalytics from "./PublicAnalytics";
 import UpdateNotice from "@/components/common/UpdateNotice";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -84,6 +85,7 @@ export default function RootLayout({
           <AuthProvider>
             <div className="relative">
               <PageMetadata />
+              <PublicAnalytics />
               <AuthGuard>{children}</AuthGuard>
               <PageEnhancements />
               <UpdateNotice />
