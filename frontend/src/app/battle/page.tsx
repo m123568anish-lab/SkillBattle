@@ -2,10 +2,14 @@
 
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import BattleArenaCommandCenter from "@/components/battle/BattleArenaCommandCenter";
+import dynamic from "next/dynamic";
 import StudentChoices from "@/components/student/StudentChoices";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
 import { dashboardService } from "@/services/dashboard.service";
+
+const BattleArenaCommandCenter = dynamic(() => import("@/components/battle/BattleArenaCommandCenter"), {
+  loading: () => <p role="status">Loading battle statistics…</p>,
+});
 
 export default function BattlePage() {
   const [expanded, setExpanded] = useState(false);

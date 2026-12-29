@@ -12,7 +12,7 @@ import {
 } from "@/services/battle.service";
 import BattleDetailClient from "@/components/battle/BattleDetailClient";
 import { SpotlightCard } from "@/components/ui/spotlight";
-import { api } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 
 interface BattleDetailsProps {
   battleId: string;
@@ -28,10 +28,14 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const currentUserId = useAuthStore(state => state.user?.id ?? null);
   const [starting, setStarting] = useState(false);
 
   const version = useRef(0);
+  const playerRequest = useRef<Promise<BattleParticipant[]> | null>(null);
+  const timerRequest = useRef<Promise<BattleTimerData> | null>(null);
+  const [playersUnavailable, setPlayersUnavailable] = useState(false);
+  const [timerUnavailable, setTimerUnavailable] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   async function copyRoom() {
     try {
@@ -43,63 +47,79 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   }
   const loadBattle = useCallback(async () => {
     const request = ++version.current;
-    const [battleData, participantsData, timerData] = await Promise.all([
-      battleService.getBattle(battleId),
-      battleService.getParticipants(battleId),
-      battleService.getTimer(battleId),
-    ]);
+    // The question is ready independently of the scoreboard and clock.
+    const room = battleService.getBattle(battleId);
+    // A slow auxiliary request can span multiple polls. Reuse it until it settles.
+    const players = playerRequest.current ??= battleService.getParticipants(battleId);
+    const clock = timerRequest.current ??= battleService.getTimer(battleId);
+    void players.then(data => {
+      if (request !== version.current) return;
+      setParticipants(data);
+      setPlayersUnavailable(false);
+    }, () => {
+      if (request === version.current) setPlayersUnavailable(true);
+    }).finally(() => {
+      if (playerRequest.current === players) playerRequest.current = null;
+    });
+    void clock.then(data => {
+      if (request !== version.current) return;
+      setTimer(data);
+      setTimerUnavailable(false);
+    }, () => {
+      if (request !== version.current) return;
+      setTimer(null);
+      setTimerUnavailable(true);
+    }).finally(() => {
+      if (timerRequest.current === clock) timerRequest.current = null;
+    });
+    const data = await room;
     if (request !== version.current) return;
-    setBattle(battleData);
-    setParticipants(participantsData);
-    setTimer(timerData);
+    setBattle(data);
+    setLoading(false);
     setError(null);
-    return battleData.status;
+    return data.status;
   }, [battleId]);
   const refreshRoom = useCallback(async () => { await loadBattle(); }, [loadBattle]);
 
   useEffect(() => {
     let active = true;
-    let timeout: number;
+    let done = false;
+    let polling = false;
+    let timeout: number | undefined;
     const refresh = async () => {
-      let done = false;
+      if (!active || done || polling || document.hidden) return;
+      polling = true;
       const expected = version.current + 1;
       try {
-        done = (await loadBattle()) === "completed";
+        const status = await loadBattle();
+        done = status === "completed" || status === "finished" || status === "finalized";
       } catch (err: any) {
         if (active && expected === version.current) {
           setError(err?.response?.data?.detail || "Unable to load battle details.");
         }
       } finally {
+        polling = false;
         if (active) {
           setLoading(false);
-          if (!done) timeout = window.setTimeout(refresh, 2000);
+          if (!done && !document.hidden) timeout = window.setTimeout(refresh, 2000);
         }
       }
     };
-
+    const handleVisibility = () => {
+      window.clearTimeout(timeout);
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
     void refresh();
-
     return () => {
       active = false;
       ++version.current;
+      playerRequest.current = null;
+      timerRequest.current = null;
       window.clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [battleId, loadBattle]);
-
-  useEffect(() => {
-    let active = true;
-    api
-      .get<{ id: string }>("/auth/me")
-      .then(({ data }) => {
-        if (active) setCurrentUserId(data.id);
-      })
-      .catch(() => {
-        if (active) setCurrentUserId(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [loadBattle]);
 
   const handleStart = async () => {
     setStarting(true);
@@ -157,7 +177,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   const standings = [...participants].sort((a, b) => b.score - a.score);
   const isHost = currentUserId !== null && battle.creator_id === currentUserId;
   const canStart =
-    isHost &&
+    isHost && !playersUnavailable &&
     participants.length === battle.max_players &&
     (battle.status === "waiting" || battle.status === "ready");
   const activeSection = battle.questions_data?.[battle.current_section_index ?? 0];
@@ -170,6 +190,13 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
           className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100"
         >
           Reconnecting… Scores and time may be out of date. Your editor is still open.
+        </p>
+      )}
+      {(timerUnavailable || playersUnavailable) && !isMatchCompleted && (
+        <p role="status" className="text-sm text-[var(--text-secondary)]">
+          {timerUnavailable && "Timer unavailable. The match clock is still controlled by the server. "}
+          {playersUnavailable && "The player list may be out of date. "}
+          Reconnecting…
         </p>
       )}
       {/* Match Completion Celebration Banner */}

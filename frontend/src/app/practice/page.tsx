@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState, Suspense } from "react";
+import React, { useCallback, useEffect, useState, Suspense } from "react";
 import DraftLinks from "./coding/DraftLinks";
-import StudyPath from "./StudyPath";
+import dynamic from "next/dynamic";
 import StudentChoices from "@/components/student/StudentChoices";
-import { JudgePanel } from "@/components/student/LaunchDeck";
-import Warmup from "@/components/student/Warmup";
+
+
 import Link from "next/link";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 
@@ -25,6 +25,10 @@ import {
   RotateCcw,
   Clock,
 } from "lucide-react";
+
+const StudyPath = dynamic(() => import("./StudyPath"));
+const JudgePanel = dynamic(() => import("@/components/student/LaunchDeck").then(m => m.JudgePanel));
+const Warmup = dynamic(() => import("@/components/student/Warmup"));
 
 function PracticeHomeContent() {
   const user = useAuthStore((state) => state.user);
@@ -47,42 +51,48 @@ function PracticeHomeContent() {
   const [topicQuery, setTopicQuery] = useState("");
   const [retry, setRetry] = useState(0);
   const [missing, setMissing] = useState<string[]>([]);
+  const load = useCallback(async <T,>(signal: AbortSignal, key: string, request: Promise<T>, apply: (value: T) => void) => {
+    try {
+      const value = await request;
+      if (!signal.aborted) apply(value);
+    } catch {
+      if (!signal.aborted) setMissing(keys => [...keys, key]);
+    } finally {
+      if (!signal.aborted) setPending(keys => keys.filter(k => k !== key));
+    }
+  }, []);
+
   useEffect(() => setHasHydrated(true), []);
   useEffect(() => {
-    let active = true;
+    const controller = new AbortController();
     setMissing([]);
     setPending(["progress", "attempts", "catalogue", "streak"]);
     setActiveProblems([]);
     setAvailableProblems([]);
     setCategories([]);
-    function load<T>(key: string, request: Promise<T>, apply: (value: T) => void) {
-      void request.then(value => {
-        if (active) apply(value);
-      }).catch(() => {
-        if (active) setMissing(keys => [...keys, key]);
-      }).finally(() => {
-        if (active) setPending(keys => keys.filter(k => k !== key));
-      });
-    }
-
-    load("progress", practiceService.summary(), metrics => {
-      setStats(prev => ({ ...prev, solved: metrics.solved, attempted: metrics.attempted, accuracy: metrics.accuracy }));
-    });
-    load("attempts", practiceService.list({ page: 1, page_size: 3, status: "attempted" }), list => {
+    void load(controller.signal, "attempts", practiceService.list({ page: 1, page_size: 3, status: "attempted" }, controller.signal), list => {
       setActiveProblems(list.items);
     });
-    load("catalogue", practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }), list => {
+    void load(controller.signal, "catalogue", practiceService.list({ page: 1, page_size: 4, status: "unsolved", ready_only: "true" }, controller.signal), list => {
       setAvailableProblems(list.items);
       setAvailableProblemTotal(list.available_total);
       setCategories([...new Set<string>(list.categories ?? [])]);
     });
-    load("streak", dashboardService.getDashboard(), dashboard => {
+    return () => controller.abort();
+  }, [load, retry, user?.id]);
+
+  // Expanding the plan should never restart the two problem-list requests.
+  useEffect(() => {
+    if (!showPlan || !user?.id) return;
+    const controller = new AbortController();
+    void load(controller.signal, "progress", practiceService.summary(), metrics => {
+      setStats(prev => ({ ...prev, solved: metrics.solved, attempted: metrics.attempted, accuracy: metrics.accuracy }));
+    });
+    void load(controller.signal, "streak", dashboardService.getDashboard(), dashboard => {
       setStats(prev => ({ ...prev, streak: dashboard.stats.streak }));
     });
-    return () => {
-      active = false;
-    };
-  }, [retry, user?.id]);
+    return () => controller.abort();
+  }, [load, showPlan, retry, user?.id]);
   const loadError = missing.length ? "Could not load " + missing.join(", ") + "." : "";
   const metricValue = (value: string | number, key = "progress") =>
     pending.includes(key) || missing.includes(key) ? "—" : value;
