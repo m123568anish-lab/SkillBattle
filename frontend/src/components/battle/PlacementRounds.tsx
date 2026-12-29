@@ -1,6 +1,7 @@
 "use client";
 import { covered, totals } from "@/components/battle/questionCycle";
 
+import Revision from "./Revision";
 import ArenaGoals from "./ArenaGoals";
 import { localProgress, syncProgress } from "./ProgressSync";
 import Link from "next/link";
@@ -99,14 +100,14 @@ export default function PlacementRounds() {
                 <div
                   className="h-full"
                   style={{
-                    width: 100 * covered(t, p?.rounds || 0) / totals[t] + "%",
+                    width: (100 * covered(t, p?.rounds || 0)) / totals[t] + "%",
                     backgroundColor: color,
                   }}
                 />
               </div>
               <span className="text-xs">
-                {covered(t, p?.rounds || 0)} / {totals[t]} covered · {t === "Coding" ? 2 : 5} per
-                round
+                {covered(t, p?.rounds || 0)} / {totals[t]} covered ·{" "}
+                {t === "Coding" ? 2 : 5} per round
               </span>
             </Link>
           );
@@ -115,6 +116,7 @@ export default function PlacementRounds() {
       <p className="text-xs text-[var(--text-secondary)]">
         Solo practice · {sync} Daily goals reset at midnight IST.
       </p>
+      {id && <Revision id={id} key={"revision" + id} />}
       {id && <ArenaGoals key={id} stats={stats} />}
     </section>
   );

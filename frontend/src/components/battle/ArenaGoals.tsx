@@ -11,7 +11,12 @@ import {
 } from "@/services/battle.service";
 import { useJudgeReadiness } from "@/app/battle/useJudgeReadiness";
 
-type League = { rank: number | null; points: number; leaders: number[] };
+type League = {
+  period?: string;
+  rank: number | null;
+  points: number;
+  leaders: number[];
+};
 const box =
   "rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 space-y-2";
 const action =
@@ -120,14 +125,18 @@ export default function ArenaGoals({
 }: {
   stats: Partial<Record<Track, Progress>>;
 }) {
+  const [daily, setDaily] = useState(false);
   const [league, setLeague] = useState<League>();
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     let alive = true;
+    setLeague(undefined);
+    setOffline(false);
     api
-      .get<League>("/battle/placement/league")
+      .get<League>("/battle/placement/league" + (daily ? "?period=day" : ""))
       .then(({ data }) => {
-        if (!Array.isArray(data?.leaders)) throw Error();
+        if (!Array.isArray(data?.leaders) || (daily && data.period !== "day"))
+          throw Error();
         if (alive) setLeague(data);
       })
       .catch(() => {
@@ -136,7 +145,7 @@ export default function ArenaGoals({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [daily]);
   const week = lastWeek();
   const days = new Set(Object.values(stats).flatMap((p) => p.days));
   let streak = 0;
@@ -204,7 +213,15 @@ export default function ArenaGoals({
           ))}
         </section>
         <section className={box}>
-          <h3 className="font-bold">Weekly league</h3>
+          <h3 className="font-bold">
+            {daily ? "Daily rankings" : "Weekly league"}
+          </h3>
+          <button
+            className="min-h-11 underline"
+            onClick={() => setDaily(!daily)}
+          >
+            {daily ? "View weekly league" : "View daily rankings"}
+          </button>
           <p className="text-xl font-bold">
             {offline
               ? "Standings unavailable"
@@ -218,7 +235,8 @@ export default function ArenaGoals({
             <p className="text-xs">Top scores · {league.leaders.join(" / ")}</p>
           )}
           <p className="text-xs">
-            Total points in completed general multiplayer battles since Monday,
+            Total points in completed general multiplayer battles since{" "}
+            {daily ? "today at" : "Monday at"}
             midnight IST. Equal scores share rank.
           </p>
           <Link className="inline-block underline" href="/battle/lobby">

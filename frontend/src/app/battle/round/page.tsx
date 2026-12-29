@@ -15,6 +15,8 @@ import { useAuthStore } from "@/store/authStore";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import { practiceService } from "@/services/practice.service";
 import { saveProgress, syncProgress } from "@/components/battle/ProgressSync";
+import Exam from "./Exam";
+import {record,plans,type Mode} from "@/components/battle/Revision";
 import bank from "./questions.json";
 
 type Item = {
@@ -22,6 +24,7 @@ type Item = {
   guide: string;
   answer?: string;
   options?: string[];
+  topic?: string;
   start?: string;
   samples?: { input: string; output: string }[];
 };
@@ -142,6 +145,9 @@ function Round({ track, id }: { track: Track; id: string }) {
     setAttempts(updated);
     edit(items[updated.length]?.start || "");
     if (updated.length === items.length) {
+      if(track==="Aptitude"||track==="MCQ"){
+        record(id,updated.map(a=>({q:a.item.q,topic:a.item.topic!,correct:a.correct===true})));
+      }
       const attempted = updated.filter((a) => a.text !== "Skipped").length;
       const p = {
         ...progress,
@@ -382,8 +388,10 @@ function SyncedRound({ track, id }: { track: Track; id: string }) {
   );
 }
 function Content() {
+  const mode=useSearchParams().get("mode") as Mode;
   const track = useSearchParams().get("track") as Track;
   const id = useAuthStore((s) => s.user?.id);
+  if(mode && Object.hasOwn(plans,mode)) return id?<Exam key={id+mode} id={id} mode={mode}/>:<p>Loading test…</p>;
   if (!Object.hasOwn(tracks, track))
     return <Link href="/battle">Choose a skill</Link>;
   return id ? (

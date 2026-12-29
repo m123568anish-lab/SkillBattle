@@ -9,7 +9,8 @@
         "Heap",
         "Set"
       ],
-      "answer": "Queue"
+      "answer": "Queue",
+      "topic": "Algorithms"
     },
     {
       "q": "Which traversal minimizes edges from one source in an unweighted graph?",
@@ -20,7 +21,8 @@
         "Prim",
         "Inorder"
       ],
-      "answer": "BFS"
+      "answer": "BFS",
+      "topic": "Algorithms"
     },
     {
       "q": "Which operation removes the latest stack item?",
@@ -31,7 +33,8 @@
         "Push",
         "Enqueue"
       ],
-      "answer": "Pop"
+      "answer": "Pop",
+      "topic": "Algorithms"
     },
     {
       "q": "Which search halves a sorted array each step?",
@@ -42,7 +45,8 @@
         "DFS",
         "Hash lookup"
       ],
-      "answer": "Binary search"
+      "answer": "Binary search",
+      "topic": "Algorithms"
     },
     {
       "q": "Which structure supports prefix suggestions directly?",
@@ -53,7 +57,8 @@
         "Deque",
         "Stack"
       ],
-      "answer": "Trie"
+      "answer": "Trie",
+      "topic": "Algorithms"
     },
     {
       "q": "What is the root of a nonempty min heap?",
@@ -64,7 +69,8 @@
         "Last key",
         "Maximum key"
       ],
-      "answer": "Minimum key"
+      "answer": "Minimum key",
+      "topic": "Algorithms"
     },
     {
       "q": "Which algorithm handles negative edges for single-source shortest paths without negative cycles?",
@@ -75,7 +81,8 @@
         "Kruskal",
         "Prim"
       ],
-      "answer": "Bellman-Ford"
+      "answer": "Bellman-Ford",
+      "topic": "Algorithms"
     },
     {
       "q": "What is worst-case time for standard merge sort?",
@@ -86,7 +93,8 @@
         "O(n²)",
         "O(log n)"
       ],
-      "answer": "O(n log n)"
+      "answer": "O(n log n)",
+      "topic": "Algorithms"
     },
     {
       "q": "How many edges are in a tree with 17 vertices?",
@@ -97,7 +105,8 @@
         "18",
         "34"
       ],
-      "answer": "16"
+      "answer": "16",
+      "topic": "Algorithms"
     },
     {
       "q": "Which structure maintains disjoint components under merges?",
@@ -108,7 +117,8 @@
         "Fenwick tree",
         "Trie"
       ],
-      "answer": "Union-find"
+      "answer": "Union-find",
+      "topic": "Algorithms"
     },
     {
       "q": "Which SQL clause filters grouped totals?",
@@ -119,7 +129,8 @@
         "ORDER BY",
         "FROM"
       ],
-      "answer": "HAVING"
+      "answer": "HAVING",
+      "topic": "SQL"
     },
     {
       "q": "Which join retains every left row even without a match?",
@@ -130,7 +141,8 @@
         "CROSS JOIN",
         "RIGHT JOIN"
       ],
-      "answer": "LEFT JOIN"
+      "answer": "LEFT JOIN",
+      "topic": "SQL"
     },
     {
       "q": "Which counts rows including rows with a null salary?",
@@ -141,7 +153,8 @@
         "SUM(salary)",
         "AVG(salary)"
       ],
-      "answer": "COUNT(*)"
+      "answer": "COUNT(*)",
+      "topic": "SQL"
     },
     {
       "q": "Which SQL operator tests for a missing value?",
@@ -152,7 +165,8 @@
         "== NULL",
         "IN (NULL)"
       ],
-      "answer": "IS NULL"
+      "answer": "IS NULL",
+      "topic": "SQL"
     },
     {
       "q": "Which property makes a transaction all or nothing?",
@@ -163,7 +177,8 @@
         "Durability",
         "Consistency"
       ],
-      "answer": "Atomicity"
+      "answer": "Atomicity",
+      "topic": "SQL"
     },
     {
       "q": "Which constraint enforces a reference to a parent key?",
@@ -174,7 +189,8 @@
         "Not null",
         "Check length"
       ],
-      "answer": "Foreign key"
+      "answer": "Foreign key",
+      "topic": "SQL"
     },
     {
       "q": "Which normal form removes partial dependencies on candidate keys from 1NF?",
@@ -185,7 +201,8 @@
         "Unnormalized",
         "None"
       ],
-      "answer": "2NF"
+      "answer": "2NF",
+      "topic": "SQL"
     },
     {
       "q": "Which SQL keyword removes duplicate output rows?",
@@ -196,7 +213,8 @@
         "LIMIT",
         "AS"
       ],
-      "answer": "DISTINCT"
+      "answer": "DISTINCT",
+      "topic": "SQL"
     },
     {
       "q": "Which index naturally supports ordered range scans?",
@@ -207,7 +225,8 @@
         "Bloom filter",
         "Unordered list"
       ],
-      "answer": "B-tree"
+      "answer": "B-tree",
+      "topic": "SQL"
     },
     {
       "q": "Which function gives tied scores equal ranks without gaps?",
@@ -218,7 +237,8 @@
         "RANK",
         "LEAD"
       ],
-      "answer": "DENSE_RANK"
+      "answer": "DENSE_RANK",
+      "topic": "SQL"
     },
     {
       "q": "Which HTTP response means a new resource was created?",
@@ -229,7 +249,8 @@
         "304",
         "409"
       ],
-      "answer": "201"
+      "answer": "201",
+      "topic": "Networks"
     },
     {
       "q": "Which HTTP method is idempotent by defined semantics?",
@@ -240,7 +261,8 @@
         "CONNECT",
         "PATCH"
       ],
-      "answer": "PUT"
+      "answer": "PUT",
+      "topic": "Networks"
     },
     {
       "q": "Which protocol resolves domain names to addresses?",
@@ -251,7 +273,8 @@
         "SMTP",
         "FTP"
       ],
-      "answer": "DNS"
+      "answer": "DNS",
+      "topic": "Networks"
     },
     {
       "q": "Which transport provides an ordered byte stream?",
@@ -262,7 +285,8 @@
         "ICMP",
         "ARP"
       ],
-      "answer": "TCP"
+      "answer": "TCP",
+      "topic": "Networks"
     },
     {
       "q": "What does a 429 response signal?",
@@ -273,7 +297,8 @@
         "Created resource",
         "Permanent redirect"
       ],
-      "answer": "Too many requests"
+      "answer": "Too many requests",
+      "topic": "Networks"
     },
     {
       "q": "What does HTTP 304 let a client reuse?",
@@ -284,7 +309,8 @@
         "Failed upload",
         "DNS query"
       ],
-      "answer": "Cached representation"
+      "answer": "Cached representation",
+      "topic": "Networks"
     },
     {
       "q": "Which browser mechanism permits specified cross-origin reads?",
@@ -295,7 +321,8 @@
         "TCP",
         "HTML comments"
       ],
-      "answer": "CORS"
+      "answer": "CORS",
+      "topic": "Networks"
     },
     {
       "q": "Which status indicates missing valid authentication credentials?",
@@ -306,7 +333,8 @@
         "200",
         "502"
       ],
-      "answer": "401"
+      "answer": "401",
+      "topic": "Networks"
     },
     {
       "q": "What distributes requests among healthy replicas?",
@@ -317,7 +345,8 @@
         "Serializer",
         "Schema"
       ],
-      "answer": "Load balancer"
+      "answer": "Load balancer",
+      "topic": "Networks"
     },
     {
       "q": "Which format supports objects and arrays but no native date type?",
@@ -328,7 +357,8 @@
         "SQL DATE",
         "Java LocalDate"
       ],
-      "answer": "JSON"
+      "answer": "JSON",
+      "topic": "Networks"
     },
     {
       "q": "Which OS mechanism switches execution between tasks?",
@@ -339,7 +369,8 @@
         "Linking",
         "Formatting"
       ],
-      "answer": "Context switch"
+      "answer": "Context switch",
+      "topic": "Operating systems"
     },
     {
       "q": "Which policy evicts the least recently accessed page?",
@@ -350,7 +381,8 @@
         "Random",
         "MRU"
       ],
-      "answer": "LRU"
+      "answer": "LRU",
+      "topic": "Operating systems"
     },
     {
       "q": "Which is required for classic deadlock?",
@@ -361,7 +393,8 @@
         "No waiting",
         "Full preemption"
       ],
-      "answer": "Circular wait"
+      "answer": "Circular wait",
+      "topic": "Operating systems"
     },
     {
       "q": "Which primitive gives one thread exclusive ownership of a critical section?",
@@ -372,7 +405,8 @@
         "Timer",
         "Pipe"
       ],
-      "answer": "Mutex"
+      "answer": "Mutex",
+      "topic": "Operating systems"
     },
     {
       "q": "Which memory region typically holds each thread’s call frames?",
@@ -383,7 +417,8 @@
         "Executable text",
         "Disk cache"
       ],
-      "answer": "Stack"
+      "answer": "Stack",
+      "topic": "Operating systems"
     },
     {
       "q": "What happens when processes spend most time swapping pages?",
@@ -394,7 +429,8 @@
         "Spooling",
         "Linking"
       ],
-      "answer": "Thrashing"
+      "answer": "Thrashing",
+      "topic": "Operating systems"
     },
     {
       "q": "Which scheduler gives ready tasks rotating time slices?",
@@ -405,7 +441,8 @@
         "Shortest job first",
         "LIFO"
       ],
-      "answer": "Round robin"
+      "answer": "Round robin",
+      "topic": "Operating systems"
     },
     {
       "q": "Which test checks a module in isolation?",
@@ -416,7 +453,8 @@
         "System test",
         "Acceptance test"
       ],
-      "answer": "Unit test"
+      "answer": "Unit test",
+      "topic": "Testing"
     },
     {
       "q": "Which Git command copies a particular commit’s change onto your branch?",
@@ -427,7 +465,8 @@
         "status",
         "tag"
       ],
-      "answer": "cherry-pick"
+      "answer": "cherry-pick",
+      "topic": "Git"
     },
     {
       "q": "Which metric is the middle observation in sorted odd-sized samples?",
@@ -438,7 +477,8 @@
         "Mode",
         "Range"
       ],
-      "answer": "Median"
+      "answer": "Median",
+      "topic": "Data interpretation"
     },
     {
       "q": "What is Python’s len(set([2,2,5]))?",
@@ -449,7 +489,8 @@
         "5",
         "1"
       ],
-      "answer": "2"
+      "answer": "2",
+      "topic": "Python"
     },
     {
       "q": "What is 17 // 5 in Python?",
@@ -460,7 +501,8 @@
         "4",
         "2"
       ],
-      "answer": "3"
+      "answer": "3",
+      "topic": "Python"
     },
     {
       "q": "Which Python collection is immutable?",
@@ -471,7 +513,8 @@
         "Dict",
         "Set"
       ],
-      "answer": "Tuple"
+      "answer": "Tuple",
+      "topic": "Python"
     },
     {
       "q": "Which JavaScript operator compares without type coercion?",
@@ -482,7 +525,8 @@
         "=",
         "+="
       ],
-      "answer": "==="
+      "answer": "===",
+      "topic": "Web"
     },
     {
       "q": "What does Promise.all do when one input rejects?",
@@ -493,7 +537,8 @@
         "Retries it",
         "Cancels all inputs"
       ],
-      "answer": "Rejects"
+      "answer": "Rejects",
+      "topic": "Web"
     },
     {
       "q": "Which principle hides implementation details behind a public interface?",
@@ -504,7 +549,8 @@
         "Sorting",
         "Polling"
       ],
-      "answer": "Encapsulation"
+      "answer": "Encapsulation",
+      "topic": "Design"
     },
     {
       "q": "Which relationship best describes composition?",
@@ -515,7 +561,8 @@
         "Equals",
         "Precedes"
       ],
-      "answer": "Has a"
+      "answer": "Has a",
+      "topic": "Design"
     },
     {
       "q": "What avoids recomputing a recursive subproblem with identical input?",
@@ -526,7 +573,8 @@
         "Parsing",
         "Inlining"
       ],
-      "answer": "Memoization"
+      "answer": "Memoization",
+      "topic": "Algorithms"
     },
     {
       "q": "Which approach finds a contiguous sum in constant time after linear preprocessing?",
@@ -537,7 +585,8 @@
         "Insertion sort",
         "Repeated DFS"
       ],
-      "answer": "Prefix sums"
+      "answer": "Prefix sums",
+      "topic": "Algorithms"
     },
     {
       "q": "Which statistic measures the proportion of predicted positives that are correct?",
@@ -548,7 +597,8 @@
         "Specificity",
         "Accuracy"
       ],
-      "answer": "Precision"
+      "answer": "Precision",
+      "topic": "Machine learning"
     },
     {
       "q": "Which policy preempts a job when a new task needs less time than its remaining burst?",
@@ -559,7 +609,8 @@
         "Priority scheduling"
       ],
       "answer": "Shortest remaining time first",
-      "guide": "The shortest remaining task always wins. A stream of smaller jobs can postpone the long job indefinitely."
+      "guide": "The shortest remaining task always wins. A stream of smaller jobs can postpone the long job indefinitely.",
+      "topic": "Operating systems"
     },
     {
       "q": "A sorted log needs its first timestamp at or after noon. Which approach halves the search interval?",
@@ -570,7 +621,8 @@
         "Sliding window"
       ],
       "answer": "Binary search",
-      "guide": "On equality retain the candidate and search left. Verify the final boundary in case the key is absent."
+      "guide": "On equality retain the candidate and search left. Verify the final boundary in case the key is absent.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which pattern temporarily stops calls to a dependency after repeated failures?",
@@ -581,7 +633,8 @@
         "Bulkhead"
       ],
       "answer": "Circuit breaker",
-      "guide": "Open a circuit after a failure threshold, fail fast and allow limited half-open probes before restoring traffic."
+      "guide": "Open a circuit after a failure threshold, fail fast and allow limited half-open probes before restoring traffic.",
+      "topic": "Systems"
     },
     {
       "q": "Which principle protects a balance behind validated deposit and withdrawal methods?",
@@ -592,7 +645,8 @@
         "Abstraction"
       ],
       "answer": "Encapsulation",
-      "guide": "Encapsulating state lets every mutation enforce rules such as positive deposits and sufficient funds."
+      "guide": "Encapsulating state lets every mutation enforce rules such as positive deposits and sufficient funds.",
+      "topic": "Design"
     },
     {
       "q": "Which rollout deliberately evaluates a new release on a small traffic sample first?",
@@ -603,7 +657,8 @@
         "Blue-green deployment"
       ],
       "answer": "Canary release",
-      "guide": "Send a small cohort to the canary, compare errors and latency with the baseline and stop expansion on regression."
+      "guide": "Send a small cohort to the canary, compare errors and latency with the baseline and stop expansion on regression.",
+      "topic": "Systems"
     },
     {
       "q": "What client-supplied identifier can link retries to one logical purchase?",
@@ -614,7 +669,8 @@
         "Bulkhead"
       ],
       "answer": "Idempotency key",
-      "guide": "Persist an idempotency key with the request fingerprint and result atomically. Return the same outcome for a matching retry."
+      "guide": "Persist an idempotency key with the request fingerprint and result atomically. Return the same outcome for a matching retry.",
+      "topic": "Systems"
     },
     {
       "q": "Which status most specifically signals that POST created a resource?",
@@ -625,7 +681,8 @@
         "201 Created"
       ],
       "answer": "201 Created",
-      "guide": "Return 201 and identify the new resource with a Location header. Include its generated ID in the representation when useful."
+      "guide": "Return 201 and identify the new resource with a Location header. Include its generated ID in the representation when useful.",
+      "topic": "Networks"
     },
     {
       "q": "Throughput grows from 80 to 120 jobs per minute. What is the relative gain?",
@@ -636,7 +693,8 @@
         "20%"
       ],
       "answer": "50%",
-      "guide": "Divide the gain by the original 80 jobs per minute. The gain is 50%. Confirm error rates remained comparable."
+      "guide": "Divide the gain by the original 80 jobs per minute. The gain is 50%. Confirm error rates remained comparable.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which approach adds RAM and CPU to one existing database machine?",
@@ -647,7 +705,8 @@
         "Vertical scaling"
       ],
       "answer": "Vertical scaling",
-      "guide": "Vertical scaling is simple for a single memory-bound workload. Check cost, hardware limits and restart requirements."
+      "guide": "Vertical scaling is simple for a single memory-bound workload. Check cost, hardware limits and restart requirements.",
+      "topic": "Systems"
     },
     {
       "q": "Which CSS layout model explicitly defines both row and column tracks?",
@@ -658,7 +717,8 @@
         "Flexbox"
       ],
       "answer": "CSS Grid",
-      "guide": "Define grid columns and rows on the parent. Use fractional sizing and minmax for flexible tracks."
+      "guide": "Define grid columns and rows on the parent. Use fractional sizing and minmax for flexible tracks.",
+      "topic": "Web"
     },
     {
       "q": "Which JavaScript array method creates transformed entries from callback return values?",
@@ -669,7 +729,8 @@
         "map"
       ],
       "answer": "map",
-      "guide": "Use map with a name selector. It returns a new array and preserves the order of a dense input."
+      "guide": "Use map with a name selector. It returns a new array and preserves the order of a dense input.",
+      "topic": "Web"
     },
     {
       "q": "Which strategy switches traffic between two complete environments after validation?",
@@ -680,7 +741,8 @@
         "Feature flag"
       ],
       "answer": "Blue-green deployment",
-      "guide": "Keep the previous stack ready and switch traffic back if checks fail. Maintain compatibility with shared database changes."
+      "guide": "Keep the previous stack ready and switch traffic back if checks fail. Maintain compatibility with shared database changes.",
+      "topic": "Systems"
     },
     {
       "q": "Which cache policy acknowledges a change before later flushing it to storage?",
@@ -691,7 +753,8 @@
         "Time-to-live"
       ],
       "answer": "Write-behind",
-      "guide": "Write-behind risks losing acknowledged updates on failure. Use a durable buffer and preserve ordering where required."
+      "guide": "Write-behind risks losing acknowledged updates on failure. Use a durable buffer and preserve ordering where required.",
+      "topic": "Systems"
     },
     {
       "q": "Which statistic uses the middle ordered position and resists extreme salaries?",
@@ -702,7 +765,8 @@
         "Median"
       ],
       "answer": "Median",
-      "guide": "Report the median and sample size. Sort values and take the middle or average the middle pair for even counts."
+      "guide": "Report the median and sample size. Sort values and take the middle or average the middle pair for even counts.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which pattern separates resource pools so one slow integration cannot occupy every worker?",
@@ -713,7 +777,8 @@
         "Idempotency key"
       ],
       "answer": "Bulkhead",
-      "guide": "Isolate email work in a bounded pool or queue. Limit its concurrency and monitor backlog independently."
+      "guide": "Isolate email work in a bounded pool or queue. Limit its concurrency and monitor backlog independently.",
+      "topic": "Systems"
     },
     {
       "q": "Which operation applies a selected commit's change onto another branch?",
@@ -724,7 +789,8 @@
         "git bisect"
       ],
       "answer": "git cherry-pick",
-      "guide": "Cherry-pick the fix onto the release branch, check dependencies, resolve conflicts and run release tests."
+      "guide": "Cherry-pick the fix onto the release branch, check dependencies, resolve conflicts and run release tests.",
+      "topic": "Git"
     },
     {
       "q": "Which sort combines already sorted runs and suits external files?",
@@ -735,7 +801,8 @@
         "Counting sort"
       ],
       "answer": "Merge sort",
-      "guide": "Sort memory-sized runs on disk and merge buffered streams. Prefer earlier runs on ties for stability."
+      "guide": "Sort memory-sized runs on disk and merge buffered streams. Prefer earlier runs on ties for stability.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which Git command without flags shows unstaged changes to tracked files?",
@@ -746,7 +813,8 @@
         "git log"
       ],
       "answer": "git diff",
-      "guide": "The default compares the worktree to the index. Use git diff --cached to compare staged content to HEAD."
+      "guide": "The default compares the worktree to the index. Use git diff --cached to compare staged content to HEAD.",
+      "topic": "Git"
     },
     {
       "q": "Which test isolates a pure discount function from the rest of the system?",
@@ -757,7 +825,8 @@
         "Load test"
       ],
       "answer": "Unit test",
-      "guide": "Unit-test the calculation with exact expected amounts at zero, thresholds and fractional boundaries. Avoid unrelated dependencies."
+      "guide": "Unit-test the calculation with exact expected amounts at zero, thresholds and fractional boundaries. Avoid unrelated dependencies.",
+      "topic": "Testing"
     },
     {
       "q": "Which nonpreemptive policy runs jobs strictly by arrival time?",
@@ -768,7 +837,8 @@
         "Shortest remaining time first"
       ],
       "answer": "First come first served",
-      "guide": "Arrival-order scheduling lets the current job finish first. This convoy effect increases wait times for later short jobs."
+      "guide": "Arrival-order scheduling lets the current job finish first. This convoy effect increases wait times for later short jobs.",
+      "topic": "Operating systems"
     },
     {
       "q": "A system spends most of its time swapping working pages instead of executing work. What is this?",
@@ -779,7 +849,8 @@
         "Thrashing"
       ],
       "answer": "Thrashing",
-      "guide": "Measure major faults and memory pressure. Reduce concurrent working sets or add memory so active pages fit."
+      "guide": "Measure major faults and memory pressure. Reduce concurrent working sets or add memory so active pages fit.",
+      "topic": "Operating systems"
     },
     {
       "q": "Find a pair with a target sum in sorted data using constant space. Which linear scan works?",
@@ -790,7 +861,8 @@
         "Two pointers from opposite ends"
       ],
       "answer": "Two pointers from opposite ends",
-      "guide": "Even its largest partner falls short. Advance left for a low sum and retreat right for a high sum."
+      "guide": "Even its largest partner falls short. Advance left for a low sum and retreat right for a high sum.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which Git operation creates a new commit undoing a previous one on a shared branch?",
@@ -801,7 +873,8 @@
         "git stash"
       ],
       "answer": "git revert",
-      "guide": "Revert the offending commit, resolve conflicts and test the resulting change. Publish the new corrective commit through review."
+      "guide": "Revert the offending commit, resolve conflicts and test the resulting change. Publish the new corrective commit through review.",
+      "topic": "Git"
     },
     {
       "q": "What saves one running task's CPU state and restores another's?",
@@ -812,7 +885,8 @@
         "Thread"
       ],
       "answer": "Context switch",
-      "guide": "Frequent context switches consume cycles and disrupt cache locality. Compare throughput at different worker counts."
+      "guide": "Frequent context switches consume cycles and disrupt cache locality. Compare throughput at different worker counts.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which structure efficiently dispatches the job with the earliest deadline?",
@@ -823,7 +897,8 @@
         "Hash set"
       ],
       "answer": "Min-heap",
-      "guide": "Keep the earliest deadline at the root. Inserts and removals cost O(log n). Break ties with arrival order."
+      "guide": "Keep the earliest deadline at the root. Inserts and removals cost O(log n). Break ties with arrival order.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which principle favors extending behavior through plugins without modifying stable logic?",
@@ -834,7 +909,8 @@
         "Liskov substitution"
       ],
       "answer": "Open/closed",
-      "guide": "Define a rule interface and inject a collection of implementations. Extend by registering another rule."
+      "guide": "Define a rule interface and inject a collection of implementations. Extend by registering another rule.",
+      "topic": "Design"
     },
     {
       "q": "Which principle suggests separating invoice calculation from PDF rendering because they change independently?",
@@ -845,7 +921,8 @@
         "Dependency inversion"
       ],
       "answer": "Single responsibility",
-      "guide": "Tax changes and layout changes have different causes. Separate modules let each evolve and be tested independently."
+      "guide": "Tax changes and layout changes have different causes. Separate modules let each evolve and be tested independently.",
+      "topic": "Design"
     },
     {
       "q": "Which setting limits how long a cache entry remains valid after insertion?",
@@ -856,7 +933,8 @@
         "Cache-aside"
       ],
       "answer": "Time-to-live",
-      "guide": "Set TTL from acceptable staleness and refresh cost. For checkout, verify stock against authoritative storage."
+      "guide": "Set TTL from acceptable staleness and refresh cost. For checkout, verify stock against authoritative storage.",
+      "topic": "Systems"
     },
     {
       "q": "The distribution of incoming feature values changes after launch. What is this called?",
@@ -867,7 +945,8 @@
         "Data leakage"
       ],
       "answer": "Data drift",
-      "guide": "Compare current input distributions to the baseline, monitor missing fields and validate quality on labeled samples before retraining."
+      "guide": "Compare current input distributions to the baseline, monitor missing fields and validate quality on labeled samples before retraining.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which approach distributes different subsets of records across database servers by a key?",
@@ -878,7 +957,8 @@
         "Read replication"
       ],
       "answer": "Sharding",
-      "guide": "Sharding by tenant keeps related data together but a large tenant creates a hot partition. Check distribution before choosing a key."
+      "guide": "Sharding by tenant keeps related data together but a large tenant creates a hot partition. Check distribution before choosing a key.",
+      "topic": "Systems"
     },
     {
       "q": "Which synchronization primitive naturally limits concurrent downloads to four?",
@@ -889,7 +969,8 @@
         "Barrier"
       ],
       "answer": "Counting semaphore",
-      "guide": "Acquire one of four permits before starting. Release it in a finally block only after a successful acquisition."
+      "guide": "Acquire one of four permits before starting. Release it in a finally block only after a successful acquisition.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which technique maintains a rolling total for the last ten requests?",
@@ -900,7 +981,8 @@
         "Binary search"
       ],
       "answer": "Sliding window",
-      "guide": "Add the incoming count and subtract the expired one. Emit only after the first full window."
+      "guide": "Add the incoming count and subtract the expired one. Emit only after the first full window.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which status indicates a job request was accepted but processing is unfinished?",
@@ -911,7 +993,8 @@
         "200 OK"
       ],
       "answer": "202 Accepted",
-      "guide": "Enqueue the work and return 202 with a job URL. Expose progress, failure and a download link when ready."
+      "guide": "Enqueue the work and return 202 with a job URL. Expose progress, failure and a download link when ready.",
+      "topic": "Networks"
     },
     {
       "q": "An offer rises from ₹5 lakh to ₹6 lakh. What is the percentage increase?",
@@ -922,7 +1005,8 @@
         "40%"
       ],
       "answer": "20%",
-      "guide": "The change is ₹1 lakh on a ₹5 lakh baseline. Divide 1 by 5 for a 20% increase."
+      "guide": "The change is ₹1 lakh on a ₹5 lakh baseline. Divide 1 by 5 for a 20% increase.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which sort shifts a sorted prefix to place each incoming element?",
@@ -933,7 +1017,8 @@
         "Counting sort"
       ],
       "answer": "Insertion sort",
-      "guide": "Each inversion causes a shift. Few inversions mean little movement and roughly linear work."
+      "guide": "Each inversion causes a shift. Few inversions mean little movement and roughly linear work.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which clause supplies a status when an insert omits that column?",
@@ -944,7 +1029,8 @@
         "Foreign key"
       ],
       "answer": "DEFAULT clause",
-      "guide": "Declare a pending default. Explicit NULL usually bypasses the default, so add NOT NULL if necessary."
+      "guide": "Declare a pending default. Explicit NULL usually bypasses the default, so add NOT NULL if necessary.",
+      "topic": "SQL"
     },
     {
       "q": "Which join includes unmatched records from both payroll systems?",
@@ -955,7 +1041,8 @@
         "CROSS JOIN"
       ],
       "answer": "FULL OUTER JOIN",
-      "guide": "Full outer join by ID and inspect missing keys on either side. Compare values separately for matched IDs."
+      "guide": "Full outer join by ID and inspect missing keys on either side. Compare values separately for matched IDs.",
+      "topic": "SQL"
     },
     {
       "q": "Which generic status fits an unexpected exception in the application itself?",
@@ -966,7 +1053,8 @@
         "502 Bad Gateway"
       ],
       "answer": "500 Internal Server Error",
-      "guide": "Return a generic 500 and correlation ID. Store sanitized diagnostic details in restricted logs."
+      "guide": "Return a generic 500 and correlation ID. Store sanitized diagnostic details in restricted logs.",
+      "topic": "Networks"
     },
     {
       "q": "Which header carries directives such as no-store and max-age?",
@@ -977,7 +1065,8 @@
         "Content-Type"
       ],
       "answer": "Cache-Control",
-      "guide": "No-cache allows storage with revalidation before reuse. No-store instructs caches not to retain the response."
+      "guide": "No-cache allows storage with revalidation before reuse. No-store instructs caches not to retain the response.",
+      "topic": "Networks"
     },
     {
       "q": "Which structure detects previously seen IDs in expected constant time?",
@@ -988,7 +1077,8 @@
         "Queue"
       ],
       "answer": "Hash set",
-      "guide": "Check membership before inserting each ID. Stop on a hit. Space grows with distinct IDs."
+      "guide": "Check membership before inserting each ID. Stop on a hit. Space grows with distinct IDs.",
+      "topic": "Algorithms"
     },
     {
       "q": "A 5 KB object occupies an 8 KB allocation. What describes the unused space inside it?",
@@ -999,7 +1089,8 @@
         "Thrashing"
       ],
       "answer": "Internal fragmentation",
-      "guide": "Requests are rounded up to allocation units. Here 3 KB is trapped inside the assigned block."
+      "guide": "Requests are rounded up to allocation units. Here 3 KB is trapped inside the assigned block.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which strategy splits independent halves and combines their answers?",
@@ -1010,7 +1101,8 @@
         "Greedy selection"
       ],
       "answer": "Divide and conquer",
-      "guide": "Count inversions within halves recursively. When a right value beats a larger left value, add the remaining left count."
+      "guide": "Count inversions within halves recursively. When a right value beats a larger left value, add the remaining left count.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which SQL clause eliminates cancelled orders before aggregation?",
@@ -1021,7 +1113,8 @@
         "GROUP BY"
       ],
       "answer": "WHERE",
-      "guide": "Filter by eligible status before grouping by month. Decide explicitly whether pending orders belong."
+      "guide": "Filter by eligible status before grouping by month. Decide explicitly whether pending orders belong.",
+      "topic": "SQL"
     },
     {
       "q": "Which HTML element naturally triggers an action with Enter or Space when focused?",
@@ -1032,7 +1125,8 @@
         "label"
       ],
       "answer": "button",
-      "guide": "A button supplies keyboard activation, focus and semantics. Use type=button for non-submit actions in forms."
+      "guide": "A button supplies keyboard activation, focus and semantics. Use type=button for non-submit actions in forms.",
+      "topic": "Web"
     },
     {
       "q": "Which relaxation algorithm detects reachable negative cycles after V−1 passes?",
@@ -1043,7 +1137,8 @@
         "Topological sort"
       ],
       "answer": "Bellman–Ford",
-      "guide": "Relax edges from finite distances V−1 times. A further improvement identifies a reachable negative cycle affecting downstream vertices."
+      "guide": "Relax edges from finite distances V−1 times. A further improvement identifies a reachable negative cycle affecting downstream vertices.",
+      "topic": "Algorithms"
     },
     {
       "q": "Rereading the same row gives a changed value after another transaction commits. What occurred?",
@@ -1054,7 +1149,8 @@
         "Non-repeatable read"
       ],
       "answer": "Non-repeatable read",
-      "guide": "Check the isolation level and intervening commits. Use a stable snapshot if both reads must agree."
+      "guide": "Check the isolation level and intervening commits. Use a stable snapshot if both reads must agree.",
+      "topic": "SQL"
     },
     {
       "q": "Which structure supports constant-time insertion and removal at both ends?",
@@ -1065,7 +1161,8 @@
         "Segment tree"
       ],
       "answer": "Deque",
-      "guide": "Keep decreasing values by index. Remove smaller tails and expired fronts. The front gives the maximum."
+      "guide": "Keep decreasing values by index. Remove smaller tails and expired fronts. The front gives the maximum.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which exception does [10,20][2] raise in Python?",
@@ -1076,7 +1173,8 @@
         "IndexError"
       ],
       "answer": "IndexError",
-      "guide": "Zero-based indices end at length minus one. Here only 0 and 1 are valid, so 2 raises IndexError."
+      "guide": "Zero-based indices end at length minus one. Here only 0 and 1 are valid, so 2 raises IndexError.",
+      "topic": "Python"
     },
     {
       "q": "Which Python built-in is an immutable sequence commonly used for coordinates?",
@@ -1087,7 +1185,8 @@
         "Tuple"
       ],
       "answer": "Tuple",
-      "guide": "A tuple fixes its references but a referenced list can change. Such a tuple is not hashable."
+      "guide": "A tuple fixes its references but a referenced list can change. Such a tuple is not hashable.",
+      "topic": "Python"
     },
     {
       "q": "Which primitive provides exclusive ownership of a critical section?",
@@ -1098,7 +1197,8 @@
         "Mutex"
       ],
       "answer": "Mutex",
-      "guide": "Use the same mutex across the entire operation and release it on every exit. Separate locks around read and write leave a race."
+      "guide": "Use the same mutex across the entire operation and release it on every exit. Separate locks around read and write leave a race.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which test double records interactions for later verification?",
@@ -1109,7 +1209,8 @@
         "Fake"
       ],
       "answer": "Spy",
-      "guide": "Attach a spy to the submit dependency, trigger two rapid clicks and assert one call with the expected input."
+      "guide": "Attach a spy to the submit dependency, trigger two rapid clicks and assert one call with the expected input.",
+      "topic": "Testing"
     },
     {
       "q": "Which CSS feature responds to the width of a component's containing block independently of viewport size?",
@@ -1120,7 +1221,8 @@
         "Flexbox"
       ],
       "answer": "Container query",
-      "guide": "Establish an inline-size query container and use a container query for layout changes based on available width."
+      "guide": "Establish an inline-size query container and use a container query for layout changes based on available width.",
+      "topic": "Web"
     },
     {
       "q": "Which CSS layout model distributes space primarily along one main axis?",
@@ -1131,7 +1233,8 @@
         "Flexbox"
       ],
       "answer": "Flexbox",
-      "guide": "Use a flex row with centered cross-axis alignment and a gap. An auto margin can push the action to the far edge."
+      "guide": "Use a flex row with centered cross-axis alignment and a gap. An auto margin can push the action to the far edge.",
+      "topic": "Web"
     },
     {
       "q": "What is 17 % 5 in Python?",
@@ -1142,7 +1245,8 @@
         "0"
       ],
       "answer": "2",
-      "guide": "Use index modulo five. Dividing 17 by 5 leaves remainder 2, selecting the third bucket."
+      "guide": "Use index modulo five. Dividing 17 by 5 leaves remainder 2, selecting the third bucket.",
+      "topic": "Python"
     },
     {
       "q": "Which JavaScript method retains only entries passing a predicate?",
@@ -1153,7 +1257,8 @@
         "map"
       ],
       "answer": "filter",
-      "guide": "Use filter with an active-status predicate. The new array still shares object references with the original."
+      "guide": "Use filter with an active-status predicate. The new array still shares object references with the original.",
+      "topic": "Web"
     },
     {
       "q": "Which pattern swaps an algorithm at runtime behind one common interface?",
@@ -1164,7 +1269,8 @@
         "Strategy"
       ],
       "answer": "Strategy",
-      "guide": "Inject interchangeable routing strategies with a common input and output contract. Select the strategy based on preference."
+      "guide": "Inject interchangeable routing strategies with a common input and output contract. Select the strategy based on preference.",
+      "topic": "Design"
     },
     {
       "q": "Which header declares the media type of the request body?",
@@ -1175,7 +1281,8 @@
         "Content-Type"
       ],
       "answer": "Content-Type",
-      "guide": "Verify Content-Type is application/json and the API accepts it. Accept describes desired response formats."
+      "guide": "Verify Content-Type is application/json and the API accepts it. Accept describes desired response formats.",
+      "topic": "Networks"
     },
     {
       "q": "Which test exercises a complete registration journey through the browser and application stack?",
@@ -1186,7 +1293,8 @@
         "Unit test"
       ],
       "answer": "End-to-end test",
-      "guide": "Use a disposable environment, register through the UI, check the dashboard and reload. Confirm logout blocks protected pages."
+      "guide": "Use a disposable environment, register through the UI, check the dashboard and reload. Confirm logout blocks protected pages.",
+      "topic": "Testing"
     },
     {
       "q": "Which Git command lists commit history from the current revision?",
@@ -1197,7 +1305,8 @@
         "git log"
       ],
       "answer": "git log",
-      "guide": "Use git log --follow with a single file path. Inspect relevant patches and commit messages for intent."
+      "guide": "Use git log --follow with a single file path. Inspect relevant patches and commit messages for intent.",
+      "topic": "Git"
     },
     {
       "q": "Which approach adds more application instances behind a load balancer?",
@@ -1208,7 +1317,8 @@
         "Vertical scaling"
       ],
       "answer": "Horizontal scaling",
-      "guide": "Add instances horizontally, distribute requests and keep session state outside individual instances. Monitor database capacity."
+      "guide": "Add instances horizontally, distribute requests and keep session state outside individual instances. Monitor database capacity.",
+      "topic": "Systems"
     },
     {
       "q": "Which cache write policy synchronously updates backing storage before acknowledging success?",
@@ -1219,7 +1329,8 @@
         "Write-through"
       ],
       "answer": "Write-through",
-      "guide": "Write-through waits for backing storage, so slow persistence affects response time. Define recovery for partial failures."
+      "guide": "Write-through waits for backing storage, so slow persistence affects response time. Define recovery for partial failures.",
+      "topic": "Systems"
     },
     {
       "q": "Which clause filters groups by COUNT(*) greater than five?",
@@ -1230,7 +1341,8 @@
         "ORDER BY"
       ],
       "answer": "HAVING",
-      "guide": "Group by department ID and apply HAVING COUNT(*) >= 10. A row filter cannot test the final count."
+      "guide": "Group by department ID and apply HAVING COUNT(*) >= 10. A row filter cannot test the final count.",
+      "topic": "SQL"
     },
     {
       "q": "Two writers read 8, each adds one, and the final value is 9. What occurred?",
@@ -1241,7 +1353,8 @@
         "Dirty read"
       ],
       "answer": "Lost update",
-      "guide": "Use an atomic increment or a version check with retry. Writing back a stale computed value loses one change."
+      "guide": "Use an atomic increment or a version check with retry. Writing back a stale computed value loses one change.",
+      "topic": "SQL"
     },
     {
       "q": "Which algorithm orders build tasks subject to dependencies?",
@@ -1252,7 +1365,8 @@
         "Kruskal’s algorithm"
       ],
       "answer": "Topological sort",
-      "guide": "Repeatedly emit zero-indegree vertices and decrement successor counts. Unprocessed vertices indicate a cycle."
+      "guide": "Repeatedly emit zero-indegree vertices and decrement successor counts. Unprocessed vertices indicate a cycle.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which principle presents essential operations while hiding storage details?",
@@ -1263,7 +1377,8 @@
         "Encapsulation"
       ],
       "answer": "Abstraction",
-      "guide": "Expose a narrow repository contract in domain terms. Keep driver details and query mapping behind it."
+      "guide": "Expose a narrow repository contract in domain terms. Keep driver details and query mapping behind it.",
+      "topic": "Design"
     },
     {
       "q": "What is len('qubira'[::2]) in Python?",
@@ -1274,7 +1389,8 @@
         "0"
       ],
       "answer": "3",
-      "guide": "The slice visits indices 0, 2 and 4, producing three characters. The end boundary is excluded."
+      "guide": "The slice visits indices 0, 2 and 4, producing three characters. The end boundary is excluded.",
+      "topic": "Python"
     },
     {
       "q": "A query sees a balance later rolled back by another transaction. What occurred?",
@@ -1285,7 +1401,8 @@
         "Lost update"
       ],
       "answer": "Dirty read",
-      "guide": "The refund may disappear on rollback, leading to decisions based on nonexistent funds. Require committed reads or stronger isolation."
+      "guide": "The refund may disappear on rollback, leading to decisions based on nonexistent funds. Require committed reads or stronger isolation.",
+      "topic": "SQL"
     },
     {
       "q": "A balanced team finishes 24 identical tasks in 6 hours. How many tasks per hour is that?",
@@ -1296,7 +1413,8 @@
         "12"
       ],
       "answer": "4",
-      "guide": "The rate is four per hour, so 36 tasks take nine hours if difficulty and staffing remain comparable."
+      "guide": "The rate is four per hour, so 36 tasks take nine hours if difficulty and staffing remain comparable.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which Git command searches between known good and bad revisions using repeated midpoint checks?",
@@ -1307,7 +1425,8 @@
         "git stash"
       ],
       "answer": "git bisect",
-      "guide": "Create a reliable reproducer and bisect between a passing and failing commit. Classify each midpoint and confirm the first failing change."
+      "guide": "Create a reliable reproducer and bisect between a passing and failing commit. Classify each midpoint and confirm the first failing change.",
+      "topic": "Git"
     },
     {
       "q": "Which function assigns positions 1, 1, 3 to scores 90, 90, 80?",
@@ -1318,7 +1437,8 @@
         "RANK"
       ],
       "answer": "RANK",
-      "guide": "Rank by descending score alone. Two tied leaders leave two people ahead of the next score, giving it rank three."
+      "guide": "Rank by descending score alone. Two tied leaders leave two people ahead of the next score, giving it rank three.",
+      "topic": "SQL"
     },
     {
       "q": "Which Python built-in is a mutable ordered sequence with positional indexing?",
@@ -1329,7 +1449,8 @@
         "List"
       ],
       "answer": "List",
-      "guide": "Use a list. Index assignment changes one position, while insertion near the front shifts following elements."
+      "guide": "Use a list. Index assignment changes one position, while insertion near the front shifts following elements.",
+      "topic": "Python"
     },
     {
       "q": "Which constraint prevents references to missing parent records?",
@@ -1340,7 +1461,8 @@
         "Primary key"
       ],
       "answer": "Foreign key",
-      "guide": "Reference the vacancy key with a foreign key and restrict deletion while applications exist. Make the reference non-null if mandatory."
+      "guide": "Reference the vacancy key with a foreign key and restrict deletion while applications exist. Make the reference non-null if mandatory.",
+      "topic": "SQL"
     },
     {
       "q": "Which execution unit normally shares a process heap but has its own stack?",
@@ -1351,7 +1473,8 @@
         "System call"
       ],
       "answer": "Thread",
-      "guide": "Threads share the process address space but maintain separate stacks and registers. Shared mutable objects still need synchronization."
+      "guide": "Threads share the process address space but maintain separate stacks and registers. Shared mutable objects still need synchronization.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which Git command annotates lines with their last modifying commits?",
@@ -1362,7 +1485,8 @@
         "git log"
       ],
       "answer": "git blame",
-      "guide": "Start with git blame on the line and inspect the associated commit and review discussion. The last edit may only be formatting."
+      "guide": "Start with git blame on the line and inspect the associated commit and review discussion. The last edit may only be formatting.",
+      "topic": "Git"
     },
     {
       "q": "Which Python type maps named keys to arbitrary values?",
@@ -1373,7 +1497,8 @@
         "Set"
       ],
       "answer": "Dictionary",
-      "guide": "Use a dictionary keyed by normalized word and increment counts with get(word, 0) plus one."
+      "guide": "Use a dictionary keyed by normalized word and increment counts with get(word, 0) plus one.",
+      "topic": "Python"
     },
     {
       "q": "Which metric suits the current number of occupied seats that can rise and fall?",
@@ -1384,7 +1509,8 @@
         "Histogram"
       ],
       "answer": "Gauge",
-      "guide": "Use a gauge for current depth and a counter for arrivals. A growing depth indicates work may be accumulating."
+      "guide": "Use a gauge for current depth and a counter for arrivals. A growing depth indicates work may be accumulating.",
+      "topic": "Systems"
     },
     {
       "q": "Which transport offers a reliable, ordered byte stream?",
@@ -1395,7 +1521,8 @@
         "ICMP"
       ],
       "answer": "TCP",
-      "guide": "TCP preserves byte order without message boundaries. Frame messages with lengths or delimiters and buffer incomplete reads."
+      "guide": "TCP preserves byte order without message boundaries. Frame messages with lengths or delimiters and buffer incomplete reads.",
+      "topic": "Networks"
     },
     {
       "q": "Which service resolves a website hostname to an IP address?",
@@ -1406,7 +1533,8 @@
         "NTP"
       ],
       "answer": "DNS",
-      "guide": "Query the configured resolver, compare authoritative records and check cached entries and TTLs before changing the application."
+      "guide": "Query the configured resolver, compare authoritative records and check cached entries and TTLs before changing the application.",
+      "topic": "Networks"
     },
     {
       "q": "A model is too simple to learn even the training pattern. What is this called?",
@@ -1417,7 +1545,8 @@
         "Underfitting"
       ],
       "answer": "Underfitting",
-      "guide": "Check labels and preprocessing, then compare a more expressive model. Improvement on both sets suggests underfitting."
+      "guide": "Check labels and preprocessing, then compare a more expressive model. Improvement on both sets suggests underfitting.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which primitive makes all workers wait until every participant reaches a phase boundary?",
@@ -1428,7 +1557,8 @@
         "Counting semaphore"
       ],
       "answer": "Barrier",
-      "guide": "Use a barrier after writing the current step so no worker reads partial results. Handle failure to reach the barrier."
+      "guide": "Use a barrier after writing the current step so no worker reads partial results. Handle failure to reach the barrier.",
+      "topic": "Operating systems"
     },
     {
       "q": "What is len(set([7, 7, 7])) in Python?",
@@ -1439,7 +1569,8 @@
         "3"
       ],
       "answer": "1",
-      "guide": "A set retains one equal value. Use a frequency map when multiplicity matters."
+      "guide": "A set retains one equal value. Use a frequency map when multiplicity matters.",
+      "topic": "Python"
     },
     {
       "q": "Which response indicates a client exceeded its request quota?",
@@ -1450,7 +1581,8 @@
         "429 Too Many Requests"
       ],
       "answer": "429 Too Many Requests",
-      "guide": "Respect Retry-After when present and use capped backoff with jitter. Avoid synchronized retries."
+      "guide": "Respect Retry-After when present and use capped backoff with jitter. Avoid synchronized retries.",
+      "topic": "Networks"
     },
     {
       "q": "Which HTML element associates visible field text with an input through the for attribute?",
@@ -1461,7 +1593,8 @@
         "label"
       ],
       "answer": "label",
-      "guide": "Associate its label with the input ID. Clicking the text then toggles the checkbox and supplies an accessible name."
+      "guide": "Associate its label with the input ID. Clicking the text then toggles the checkbox and supplies an accessible name.",
+      "topic": "Web"
     },
     {
       "q": "Which status means the requested resource could not be found?",
@@ -1472,7 +1605,8 @@
         "409 Conflict"
       ],
       "answer": "404 Not Found",
-      "guide": "Return 404 with a stable error code. Avoid treating an ordinary missing record as a server crash."
+      "guide": "Return 404 with a stable error code. Avoid treating an ordinary missing record as a server crash.",
+      "topic": "Networks"
     },
     {
       "q": "Which deployment replaces existing instances in batches while maintaining service capacity?",
@@ -1483,7 +1617,8 @@
         "Rolling update"
       ],
       "answer": "Rolling update",
-      "guide": "Old and new instances coexist during a rolling update. Use compatible payloads and delay destructive schema changes."
+      "guide": "Old and new instances coexist during a rolling update. Use compatible payloads and delay destructive schema changes.",
+      "topic": "Systems"
     },
     {
       "q": "Which principle lets the same draw call run different implementations for different shapes?",
@@ -1494,7 +1629,8 @@
         "Abstraction"
       ],
       "answer": "Polymorphism",
-      "guide": "Define a shared payment contract and invoke it through that interface. Each implementation supplies its own behavior."
+      "guide": "Define a shared payment contract and invoke it through that interface. Each implementation supplies its own behavior.",
+      "topic": "Design"
     },
     {
       "q": "Which technique copies database state to additional servers for query traffic?",
@@ -1505,7 +1641,8 @@
         "Vertical scaling"
       ],
       "answer": "Read replication",
-      "guide": "An asynchronous read replica may lag behind the writer. Route read-after-write requests to the primary when freshness matters."
+      "guide": "An asynchronous read replica may lag behind the writer. Route read-after-write requests to the primary when freshness matters.",
+      "topic": "Systems"
     },
     {
       "q": "Which network-layer protocol addresses and routes packets between networks?",
@@ -1516,7 +1653,8 @@
         "ICMP"
       ],
       "answer": "IP",
-      "guide": "It chooses a next hop, decrements TTL and updates the header checksum. Link addresses change while endpoint IPs remain."
+      "guide": "It chooses a next hop, decrements TTL and updates the header checksum. Link addresses change while endpoint IPs remain.",
+      "topic": "Networks"
     },
     {
       "q": "Which HTML element groups related radio controls under a legend?",
@@ -1527,7 +1665,8 @@
         "fieldset"
       ],
       "answer": "fieldset",
-      "guide": "Wrap them in a fieldset with a legend, label each option and give the radios a shared name."
+      "guide": "Wrap them in a fieldset with a legend, label each option and give the radios a shared name.",
+      "topic": "Web"
     },
     {
       "q": "Which index family uses buckets and primarily supports equality lookups?",
@@ -1538,7 +1677,8 @@
         "Covering index"
       ],
       "answer": "Hash index",
-      "guide": "Hashing does not preserve key order. A range spans unrelated buckets, so prefer an ordered index."
+      "guide": "Hashing does not preserve key order. A range spans unrelated buckets, so prefer an ordered index.",
+      "topic": "SQL"
     },
     {
       "q": "Which property protects a committed change across a crash?",
@@ -1549,7 +1689,8 @@
         "Consistency"
       ],
       "answer": "Durability",
-      "guide": "A durable log allows recovery to replay committed changes even if modified data pages were still in memory."
+      "guide": "A durable log allows recovery to replay committed changes even if modified data pages were still in memory.",
+      "topic": "SQL"
     },
     {
       "q": "Which greedy shortest-path algorithm finalizes the nearest unsettled vertex for nonnegative weights?",
@@ -1560,7 +1701,8 @@
         "Bellman–Ford"
       ],
       "answer": "Dijkstra’s algorithm",
-      "guide": "A later path could lower a settled cost. For example A→B costs 2 but A→C→B costs 4 plus −3."
+      "guide": "A later path could lower a settled cost. For example A→B costs 2 but A→C→B costs 4 plus −3.",
+      "topic": "Algorithms"
     },
     {
       "q": "One thread waits indefinitely while many others complete repeatedly. What is this called?",
@@ -1571,7 +1713,8 @@
         "Livelock"
       ],
       "answer": "Starvation",
-      "guide": "Measure per-worker wait distributions and oldest outstanding request. Consider FIFO admission or aging."
+      "guide": "Measure per-worker wait distributions and oldest outstanding request. Consider FIFO admission or aging.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which strategy picks the earliest finishing compatible interval for maximum meeting count?",
@@ -1582,7 +1725,8 @@
         "Memoization"
       ],
       "answer": "Greedy selection",
-      "guide": "Exchange the first optimal meeting for the earliest finisher. It leaves at least as much time for remaining meetings."
+      "guide": "Exchange the first optimal meeting for the earliest finisher. It leaves at least as much time for remaining meetings.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which combinator waits for every outcome including individual rejections?",
@@ -1593,7 +1737,8 @@
         "Promise.all"
       ],
       "answer": "Promise.allSettled",
-      "guide": "Use Promise.allSettled and inspect each status. Render successful values and provide retry controls for failed requests."
+      "guide": "Use Promise.allSettled and inspect each status. Render successful values and provide retry controls for failed requests.",
+      "topic": "Web"
     },
     {
       "q": "Which SQL clause guarantees result presentation by descending score?",
@@ -1604,7 +1749,8 @@
         "ORDER BY"
       ],
       "answer": "ORDER BY",
-      "guide": "Order by score descending and then by a unique student ID. Physical storage order is unreliable."
+      "guide": "Order by score descending and then by a unique student ID. Physical storage order is unreliable.",
+      "topic": "SQL"
     },
     {
       "q": "Which technique specifically selects 17, 18 and 19 around a minimum age of 18?",
@@ -1615,7 +1761,8 @@
         "Boundary value analysis"
       ],
       "answer": "Boundary value analysis",
-      "guide": "Exercise just below, at and just above both limits. Check −1, 0, 1, 99, 100 and 101."
+      "guide": "Exercise just below, at and just above both limits. Check −1, 0, 1, 99, 100 and 101.",
+      "topic": "Testing"
     },
     {
       "q": "Which Python exception does int('nine') raise?",
@@ -1626,7 +1773,8 @@
         "TypeError"
       ],
       "answer": "ValueError",
-      "guide": "The string is an accepted input type but has invalid numeric content. Catch ValueError at the boundary and explain the expected format."
+      "guide": "The string is an accepted input type but has invalid numeric content. Catch ValueError at the boundary and explain the expected format.",
+      "topic": "Python"
     },
     {
       "q": "Which structure maintains connected components as undirected edges arrive?",
@@ -1637,7 +1785,8 @@
         "Deque"
       ],
       "answer": "Union-find",
-      "guide": "Compare representatives before merging. Equal roots imply an existing path. Use path compression and union by size."
+      "guide": "Compare representatives before merging. Equal roots imply an existing path. Use path compression and union by size.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which operating-system abstraction typically owns an independent virtual address space?",
@@ -1648,7 +1797,8 @@
         "Process"
       ],
       "answer": "Process",
-      "guide": "Process boundaries limit accidental memory interference and crash propagation. Communication requires controlled channels."
+      "guide": "Process boundaries limit accidental memory interference and crash propagation. Communication requires controlled channels.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which JavaScript combinator requires every input to fulfill and rejects on the first rejection?",
@@ -1659,7 +1809,8 @@
         "Promise.allSettled"
       ],
       "answer": "Promise.all",
-      "guide": "Await Promise.all and handle failure. Results follow input order. Rejection does not cancel outstanding requests."
+      "guide": "Await Promise.all and handle failure. Results follow input order. Rejection does not cancel outstanding requests.",
+      "topic": "Web"
     },
     {
       "q": "Which join keeps every left row and excludes unmatched right rows?",
@@ -1670,7 +1821,8 @@
         "LEFT JOIN"
       ],
       "answer": "LEFT JOIN",
-      "guide": "Left join applications to students and count a non-null application ID. COUNT(*) would count the unmatched placeholder."
+      "guide": "Left join applications to students and count a non-null application ID. COUNT(*) would count the unmatched placeholder.",
+      "topic": "SQL"
     },
     {
       "q": "Which structure holds the frontier of an unweighted breadth-first search?",
@@ -1681,7 +1833,8 @@
         "Queue"
       ],
       "answer": "Queue",
-      "guide": "FIFO expands cells in distance order. Mark cells on insertion and store parents to reconstruct the path."
+      "guide": "FIFO expands cells in distance order. Mark cells on insertion and store parents to reconstruct the path.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which principle fails when a subtype unexpectedly strengthens input requirements?",
@@ -1692,7 +1845,8 @@
         "Single responsibility"
       ],
       "answer": "Liskov substitution",
-      "guide": "Clients expect valid writes to succeed. A subtype rejecting them violates the contract. Separate reading from mutation."
+      "guide": "Clients expect valid writes to succeed. A subtype rejecting them violates the contract. Separate reading from mutation.",
+      "topic": "Design"
     },
     {
       "q": "Which Git operation temporarily shelves local modifications for later restoration?",
@@ -1703,7 +1857,8 @@
         "git cherry-pick"
       ],
       "answer": "git stash",
-      "guide": "Review changes, stash them with a descriptive message and include untracked files if appropriate. Apply and verify them when returning."
+      "guide": "Review changes, stash them with a descriptive message and include untracked files if appropriate. Apply and verify them when returning.",
+      "topic": "Git"
     },
     {
       "q": "Which pattern translates a legacy interface into one expected by a new application?",
@@ -1714,7 +1869,8 @@
         "Observer"
       ],
       "answer": "Adapter",
-      "guide": "Wrap the library in an adapter that translates fields, calls and errors. Keep the legacy API out of business code."
+      "guide": "Wrap the library in an adapter that translates fields, calls and errors. Keep the legacy API out of business code.",
+      "topic": "Design"
     },
     {
       "q": "Which metric groups latency observations into buckets for percentile estimation?",
@@ -1725,7 +1881,8 @@
         "Counter"
       ],
       "answer": "Histogram",
-      "guide": "Aggregate compatible histogram bucket counts and estimate the target percentile. Averaging instance percentiles can mislead."
+      "guide": "Aggregate compatible histogram bucket counts and estimate the target percentile. Averaging instance percentiles can mislead.",
+      "topic": "Systems"
     },
     {
       "q": "What occurs when a process accesses a valid virtual page that is currently absent from RAM?",
@@ -1736,7 +1893,8 @@
         "External fragmentation"
       ],
       "answer": "Page fault",
-      "guide": "A page fault transfers control to the OS. Load or initialize the page, update the mapping and retry the instruction."
+      "guide": "A page fault transfers control to the OS. Load or initialize the page, update the mapping and retry the instruction.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which response header provides a representation validator for If-None-Match?",
@@ -1747,7 +1905,8 @@
         "Location"
       ],
       "answer": "ETag",
-      "guide": "Send its ETag in If-None-Match. A matching representation can return 304 and reuse the cached body."
+      "guide": "Send its ETag in If-None-Match. A matching representation can return 304 and reuse the cached body.",
+      "topic": "Networks"
     },
     {
       "q": "Which spread measure subtracts the minimum from the maximum?",
@@ -1758,7 +1917,8 @@
         "Median"
       ],
       "answer": "Range",
-      "guide": "The range is 35 minutes. It uses only extremes, so also inspect quantiles to understand typical variation."
+      "guide": "The range is 35 minutes. It uses only extremes, so also inspect quantiles to understand typical variation.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which algorithm builds a spanning tree by accepting cheap edges that join separate components?",
@@ -1769,7 +1929,8 @@
         "Dijkstra’s algorithm"
       ],
       "answer": "Kruskal’s algorithm",
-      "guide": "Sort undirected edges by cost and merge distinct components. Stop after V−1 accepted edges or report disconnection."
+      "guide": "Sort undirected edges by cost and merge distinct components. Stop after V−1 accepted edges or report disconnection.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which technique models legal and illegal moves between workflow stages?",
@@ -1780,7 +1941,8 @@
         "State transition testing"
       ],
       "answer": "State transition testing",
-      "guide": "Exercise valid transitions and reject invalid ones such as submitting after completion. Include reconnect and repeated completion events."
+      "guide": "Exercise valid transitions and reject invalid ones such as submitting after completion. Include reconnect and repeated completion events.",
+      "topic": "Testing"
     },
     {
       "q": "Which preprocessing gives constant-time range totals over an immutable array?",
@@ -1791,7 +1953,8 @@
         "Prefix sums"
       ],
       "answer": "Prefix sums",
-      "guide": "Store P[0]=0 and cumulative totals before each index. Subtract P[l] from P[r+1]."
+      "guide": "Store P[0]=0 and cumulative totals before each index. Subtract P[l] from P[r+1].",
+      "topic": "Algorithms"
     },
     {
       "q": "Which semantic HTML element identifies a major group of navigation links?",
@@ -1802,7 +1965,8 @@
         "label"
       ],
       "answer": "nav",
-      "guide": "Use separate nav landmarks with distinct accessible labels so users can jump to the intended group."
+      "guide": "Use separate nav landmarks with distinct accessible labels so users can jump to the intended group.",
+      "topic": "Web"
     },
     {
       "q": "Which header normally identifies a redirect destination?",
@@ -1813,7 +1977,8 @@
         "Content-Type"
       ],
       "answer": "Location",
-      "guide": "Trace each status and Location value. Check cookie scope and scheme changes between the callback and protected page."
+      "guide": "Trace each status and Location value. Check cookie scope and scheme changes between the callback and protected page.",
+      "topic": "Networks"
     },
     {
       "q": "What describes an index containing every column needed by a query?",
@@ -1824,7 +1989,8 @@
         "Partial index"
       ],
       "answer": "Covering index",
-      "guide": "Include selected columns alongside search keys to enable an index-only scan where supported. Measure write and storage overhead."
+      "guide": "Include selected columns alongside search keys to enable an index-only scan where supported. Measure write and storage overhead.",
+      "topic": "SQL"
     },
     {
       "q": "Which transaction property prevents a half-completed transfer after rollback?",
@@ -1835,7 +2001,8 @@
         "Durability"
       ],
       "answer": "Atomicity",
-      "guide": "Wrap both updates in one transaction and roll back on failure. Check affected rows before commit."
+      "guide": "Wrap both updates in one transaction and roll back on failure. Check affected rows before commit.",
+      "topic": "SQL"
     },
     {
       "q": "Which metric is the harmonic mean of precision and recall?",
@@ -1846,7 +2013,8 @@
         "F1 score"
       ],
       "answer": "F1 score",
-      "guide": "F1 is twice their product divided by their sum. Here 2 × 0.75 × 0.50 / 1.25 equals 0.60."
+      "guide": "F1 is twice their product divided by their sum. Here 2 × 0.75 × 0.50 / 1.25 equals 0.60.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which designated row identifier is unique and never null?",
@@ -1857,7 +2025,8 @@
         "CHECK constraint"
       ],
       "answer": "Primary key",
-      "guide": "A primary key should stay stable. Email can change, so use a generated ID and enforce email uniqueness separately if needed."
+      "guide": "A primary key should stay stable. Email can change, so use a generated ID and enforce email uniqueness separately if needed.",
+      "topic": "SQL"
     },
     {
       "q": "A reproducible data-loss bug remains just before launch. What is the immediate team action?",
@@ -1868,7 +2037,8 @@
         "Clarify acceptance criteria"
       ],
       "answer": "Escalate a release blocker",
-      "guide": "Escalate promptly with reproduction steps, impact and affected versions. Recommend pausing the release and offer a tested mitigation."
+      "guide": "Escalate promptly with reproduction steps, impact and affected versions. Recommend pausing the release and offer a tested mitigation.",
+      "topic": "Teamwork"
     },
     {
       "q": "Which technique caches results of repeated recursive subproblems?",
@@ -1879,7 +2049,8 @@
         "Divide and conquer"
       ],
       "answer": "Memoization",
-      "guide": "Cache each index after computing it. There are O(n) distinct states and recursion still uses stack space."
+      "guide": "Cache each index after computing it. There are O(n) distinct states and recursion still uses stack space.",
+      "topic": "Algorithms"
     },
     {
       "q": "Three independent workers each process two applications per minute. What is total throughput per minute?",
@@ -1890,7 +2061,8 @@
         "6"
       ],
       "answer": "6",
-      "guide": "Three workers at two per minute ideally deliver six per minute. Shared database capacity and coordination can cap actual throughput."
+      "guide": "Three workers at two per minute ideally deliver six per minute. Shared database capacity and coordination can cap actual throughput.",
+      "topic": "Data interpretation"
     },
     {
       "q": "A training feature contains the final hiring decision timestamp unavailable at prediction time. What is the issue?",
@@ -1901,7 +2073,8 @@
         "Data leakage"
       ],
       "answer": "Data leakage",
-      "guide": "Future-only fields leak information. Reconstruct features as of prediction time and validate on a later period."
+      "guide": "Future-only fields leak information. Reconstruct features as of prediction time and validate on a later period.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which Python exception results from adding the integer 3 to the string '4'?",
@@ -1912,7 +2085,8 @@
         "ValueError"
       ],
       "answer": "TypeError",
-      "guide": "Form input may be a string. Validate and convert it before numeric addition. Incompatible operand types cause TypeError."
+      "guide": "Form input may be a string. Validate and convert it before numeric addition. Incompatible operand types cause TypeError.",
+      "topic": "Python"
     },
     {
       "q": "Which test double merely fills a required parameter that the tested path never uses?",
@@ -1923,7 +2097,8 @@
         "Fake"
       ],
       "answer": "Dummy",
-      "guide": "A dummy satisfies the signature without providing meaningful behavior. A failing implementation can reveal accidental use."
+      "guide": "A dummy satisfies the signature without providing meaningful behavior. A failing implementation can reveal accidental use.",
+      "topic": "Testing"
     },
     {
       "q": "Which technique maps combinations of conditions to expected actions in columns?",
@@ -1934,7 +2109,8 @@
         "Boundary value analysis"
       ],
       "answer": "Decision table testing",
-      "guide": "Build a decision table of condition combinations, mark impossible cases and derive expected actions for each feasible rule."
+      "guide": "Build a decision table of condition combinations, mark impossible cases and derive expected actions for each feasible rule.",
+      "topic": "Testing"
     },
     {
       "q": "Which sort uses a frequency array for marks from 0 to 100?",
@@ -1945,7 +2121,8 @@
         "Heap sort"
       ],
       "answer": "Counting sort",
-      "guide": "Count marks in 101 buckets and emit each value by frequency. The small key range bounds extra memory."
+      "guide": "Count marks in 101 buckets and emit each value by frequency. The small key range bounds extra memory.",
+      "topic": "Algorithms"
     },
     {
       "q": "A 64 MB file transfers at a steady 8 MB per second. How many seconds does it take without overhead?",
@@ -1956,7 +2133,8 @@
         "6"
       ],
       "answer": "8",
-      "guide": "Divide size by throughput in matching units. Here 64/8 gives eight seconds. Account for protocol overhead and bits versus bytes."
+      "guide": "Divide size by throughput in matching units. Here 64/8 gives eight seconds. Account for protocol overhead and bits versus bytes.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which constraint can reject a supplied non-null percentage outside 0–100?",
@@ -1967,7 +2145,8 @@
         "CHECK constraint"
       ],
       "answer": "CHECK constraint",
-      "guide": "Use CHECK (marks BETWEEN 0 AND 100) and NOT NULL when marks are required. Test both limits."
+      "guide": "Use CHECK (marks BETWEEN 0 AND 100) and NOT NULL when marks are required. Test both limits.",
+      "topic": "SQL"
     },
     {
       "q": "Which test double returns a predefined reply without needing call assertions?",
@@ -1978,7 +2157,8 @@
         "Dummy"
       ],
       "answer": "Stub",
-      "guide": "Stub the service to return a timeout error and verify the displayed retry behavior."
+      "guide": "Stub the service to return a timeout error and verify the displayed retry behavior.",
+      "topic": "Testing"
     },
     {
       "q": "Which mechanism can disable a deployed feature at runtime without replacing the build?",
@@ -1989,7 +2169,8 @@
         "Blue-green deployment"
       ],
       "answer": "Feature flag",
-      "guide": "Guard it with a feature flag and maintain a tested fallback. Remove stale flags after rollout."
+      "guide": "Guard it with a feature flag and maintain a tested fallback. Remove stale flags after rollout.",
+      "topic": "Systems"
     },
     {
       "q": "Which protocol automatically leases IPv4 addresses to laptops?",
@@ -2000,7 +2181,8 @@
         "DHCP"
       ],
       "answer": "DHCP",
-      "guide": "Check DHCP availability, pool exhaustion and relay configuration. Renew the lease and verify the gateway."
+      "guide": "Check DHCP availability, pool exhaustion and relay configuration. Renew the lease and verify the gateway.",
+      "topic": "Networks"
     },
     {
       "q": "A medium-priority thread delays a low-priority lock holder needed by a high-priority task. What occurred?",
@@ -2011,7 +2193,8 @@
         "Livelock"
       ],
       "answer": "Priority inversion",
-      "guide": "Temporarily boost the lock owner to the waiting task's priority so it can finish and release the lock."
+      "guide": "Temporarily boost the lock owner to the waiting task's priority so it can finish and release the lock.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which structure supports point updates and range minima in logarithmic time?",
@@ -2022,7 +2205,8 @@
         "Deque"
       ],
       "answer": "Segment tree",
-      "guide": "Change the leaf and recompute ancestor minima. A query combines minima from fully covered nodes."
+      "guide": "Change the leaf and recompute ancestor minima. A query combines minima from fully covered nodes.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which in-place comparison sort repeatedly swaps a maximum root with the end of the unsorted region?",
@@ -2033,7 +2217,8 @@
         "Heap sort"
       ],
       "answer": "Heap sort",
-      "guide": "Build a max-heap, swap the root to the end, shrink the heap and sift down. This sacrifices stability."
+      "guide": "Build a max-heap, swap the root to the end, shrink the heap and sift down. This sacrifices stability.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which technique divides inputs into classes expected to behave alike and selects representatives?",
@@ -2044,7 +2229,8 @@
         "Boundary value analysis"
       ],
       "answer": "Equivalence partitioning",
-      "guide": "Partition into below-range, eligible, above-range and malformed classes. Pick a representative from each and supplement with boundaries."
+      "guide": "Partition into below-range, eligible, above-range and malformed classes. Pick a representative from each and supplement with boundaries.",
+      "topic": "Testing"
     },
     {
       "q": "Which read pattern loads a missing entry from storage on demand in application code?",
@@ -2055,7 +2241,8 @@
         "Write-behind"
       ],
       "answer": "Cache-aside",
-      "guide": "Check the cache, load from storage on a miss and populate it. The next read can hit the cache until invalidation."
+      "guide": "Check the cache, load from storage on a miss and populate it. The next read can hit the cache until invalidation.",
+      "topic": "Systems"
     },
     {
       "q": "A queue starts with 30 tasks. Six arrive and 24 finish. How many remain?",
@@ -2066,7 +2253,8 @@
         "12"
       ],
       "answer": "12",
-      "guide": "Start with 30, add six arrivals and subtract 24 completions to get 12. Check retries and cancellations for double counting."
+      "guide": "Start with 30, add six arrivals and subtract 24 completions to get 12. Check retries and cancellations for double counting.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which exception does direct lookup of a missing key in a plain Python dictionary raise?",
@@ -2077,7 +2265,8 @@
         "TypeError"
       ],
       "answer": "KeyError",
-      "guide": "Direct indexing exposes a missing required field with KeyError. Use get for optional fields with a deliberate default."
+      "guide": "Direct indexing exposes a missing required field with KeyError. Use get for optional fields with a deliberate default.",
+      "topic": "Python"
     },
     {
       "q": "Repeating a range query shows newly inserted matching rows. What is this anomaly?",
@@ -2088,7 +2277,8 @@
         "Non-repeatable read"
       ],
       "answer": "Phantom read",
-      "guide": "Another transaction inserted a matching row visible to the second query. A stable snapshot prevents that visibility change."
+      "guide": "Another transaction inserted a matching row visible to the second query. A stable snapshot prevents that visibility change.",
+      "topic": "SQL"
     },
     {
       "q": "Which metric divides all correct classifications by the total sample count?",
@@ -2099,7 +2289,8 @@
         "Accuracy"
       ],
       "answer": "Accuracy",
-      "guide": "Accuracy counts both classes. Predicting only the majority class gives 99% when positives are 1% and detects none of them."
+      "guide": "Accuracy counts both classes. Predicting only the majority class gives 99% when positives are 1% and detects none of them.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which test double implements a working simplified substitute such as an in-memory repository?",
@@ -2110,7 +2301,8 @@
         "Stub"
       ],
       "answer": "Fake",
-      "guide": "Use a stateful in-memory fake. Keep separate database integration checks because constraints and transactions can differ."
+      "guide": "Use a stateful in-memory fake. Keep separate database integration checks because constraints and transactions can differ.",
+      "topic": "Testing"
     },
     {
       "q": "Which window function assigns different consecutive numbers even to ties?",
@@ -2121,7 +2313,8 @@
         "RANK"
       ],
       "answer": "ROW_NUMBER",
-      "guide": "Partition by candidate and number rows by descending date and unique ID. Keep number one in an outer query."
+      "guide": "Partition by candidate and number rows by descending date and unique ID. Keep number one in an outer query.",
+      "topic": "SQL"
     },
     {
       "q": "Which technique undoes a choice after exploring a candidate solution?",
@@ -2132,7 +2325,8 @@
         "Greedy selection"
       ],
       "answer": "Backtracking",
-      "guide": "Track occupied columns and diagonals. Place a safe queen per row and remove it before trying the next choice."
+      "guide": "Track occupied columns and diagonals. Place a safe queen per row and remove it before trying the next choice.",
+      "topic": "Algorithms"
     },
     {
       "q": "Two stakeholders give conflicting definitions of a completed application. What should happen before coding?",
@@ -2143,7 +2337,8 @@
         "Clarify acceptance criteria"
       ],
       "answer": "Clarify acceptance criteria",
-      "guide": "Ask for concrete examples, agree on acceptance criteria with the owner and capture edge cases as tests before implementation."
+      "guide": "Ask for concrete examples, agree on acceptance criteria with the owner and capture edge cases as tests before implementation.",
+      "topic": "Teamwork"
     },
     {
       "q": "After service recovery the team wants to understand contributing factors without assigning personal blame. What meeting fits?",
@@ -2154,7 +2349,8 @@
         "Conduct a blameless retrospective"
       ],
       "answer": "Conduct a blameless retrospective",
-      "guide": "Run a blameless retrospective. Establish the timeline, identify missing safeguards and assign a follow-up owner and review date."
+      "guide": "Run a blameless retrospective. Establish the timeline, identify missing safeguards and assign a follow-up owner and review date.",
+      "topic": "Teamwork"
     },
     {
       "q": "Which join creates every pairing of interviewers and time slots?",
@@ -2165,7 +2361,8 @@
         "CROSS JOIN"
       ],
       "answer": "CROSS JOIN",
-      "guide": "Cross join rooms and days. Expect their row counts multiplied, then remove unavailable pairs."
+      "guide": "Cross join rooms and days. Expect their row counts multiplied, then remove unavailable pairs.",
+      "topic": "SQL"
     },
     {
       "q": "Which status requests authentication when login credentials are missing?",
@@ -2176,7 +2373,8 @@
         "409 Conflict"
       ],
       "answer": "401 Unauthorized",
-      "guide": "Return 401 with an appropriate authentication challenge. Let the client sign in before retrying."
+      "guide": "Return 401 with an appropriate authentication challenge. Let the client sign in before retrying.",
+      "topic": "Networks"
     },
     {
       "q": "Which Python collection directly supports intersection of unique values?",
@@ -2187,7 +2385,8 @@
         "Tuple"
       ],
       "answer": "Set",
-      "guide": "Normalize skill names, convert each list to a set and intersect. Sort the result if presentation order matters."
+      "guide": "Normalize skill names, convert each list to a set and intersect. Sort the result if presentation order matters.",
+      "topic": "Python"
     },
     {
       "q": "Which diagnostic artifact connects timed spans for one request across services?",
@@ -2198,7 +2397,8 @@
         "Counter"
       ],
       "answer": "Distributed trace",
-      "guide": "Propagate trace context and inspect the critical path of linked spans. Look for slow calls, retries and gaps."
+      "guide": "Propagate trace context and inspect the critical path of linked spans. Look for slow calls, retries and gaps.",
+      "topic": "Systems"
     },
     {
       "q": "Which mechanism derives a subclass from a base class?",
@@ -2209,7 +2409,8 @@
         "Encapsulation"
       ],
       "answer": "Inheritance",
-      "guide": "Inheritance promises substitutability. If a derived type must reject ordinary base operations, prefer composition."
+      "guide": "Inheritance promises substitutability. If a derived type must reject ordinary base operations, prefer composition.",
+      "topic": "Design"
     },
     {
       "q": "Which test measures response time under an expected number of concurrent users?",
@@ -2220,7 +2421,8 @@
         "Integration test"
       ],
       "answer": "Load test",
-      "guide": "Model realistic concurrent joins and submissions in staging. Track percentile latency, errors and database saturation against targets."
+      "guide": "Model realistic concurrent joins and submissions in staging. Track percentile latency, errors and database saturation against targets.",
+      "topic": "Testing"
     },
     {
       "q": "Which Git command summarizes staged, unstaged and untracked files?",
@@ -2231,7 +2433,8 @@
         "git blame"
       ],
       "answer": "git status",
-      "guide": "Inspect git status, stage only intended paths and review the staged diff before committing."
+      "guide": "Inspect git status, stage only intended paths and review the staged diff before committing.",
+      "topic": "Git"
     },
     {
       "q": "Which protocol synchronizes machine clocks over a network?",
@@ -2242,7 +2445,8 @@
         "NTP"
       ],
       "answer": "NTP",
-      "guide": "Compare UTC timestamps and NTP offsets. Synchronize clocks and use trace IDs to reconstruct request order."
+      "guide": "Compare UTC timestamps and NTP offsets. Synchronize clocks and use trace IDs to reconstruct request order.",
+      "topic": "Networks"
     },
     {
       "q": "A model memorizes training examples but performs poorly on comparable unseen data. What is likely?",
@@ -2253,7 +2457,8 @@
         "Data drift"
       ],
       "answer": "Overfitting",
-      "guide": "Check for overfitting with a reliable split. Try early stopping, stronger regularization or simpler models."
+      "guide": "Check for overfitting with a reliable split. Try early stopping, stronger regularization or simpler models.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which function reads the previous ordered row without a self-join?",
@@ -2264,7 +2469,8 @@
         "LAG"
       ],
       "answer": "LAG",
-      "guide": "Partition by customer and order by timestamp plus ID. Subtract LAG(amount) and handle the first missing predecessor."
+      "guide": "Partition by customer and order by timestamp plus ID. Subtract LAG(amount) and handle the first missing predecessor.",
+      "topic": "SQL"
     },
     {
       "q": "Enough free memory exists in total but no sufficiently large contiguous hole exists. What is this?",
@@ -2275,7 +2481,8 @@
         "Thrashing"
       ],
       "answer": "External fragmentation",
-      "guide": "Small free regions are scattered among live allocations. Coalesce adjacent holes or use noncontiguous backing where possible."
+      "guide": "Small free regions are scattered among live allocations. Coalesce adjacent holes or use noncontiguous backing where possible.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which ordered index family supports efficient range scans?",
@@ -2286,7 +2493,8 @@
         "Covering index"
       ],
       "answer": "B-tree index",
-      "guide": "Use an ordered composite index on account then timestamp. Confirm range access with the execution plan."
+      "guide": "Use an ordered composite index on account then timestamp. Confirm range access with the execution plan.",
+      "topic": "SQL"
     },
     {
       "q": "Which status signals a gateway received an invalid response from its upstream?",
@@ -2297,7 +2505,8 @@
         "500 Internal Server Error"
       ],
       "answer": "502 Bad Gateway",
-      "guide": "A 502 points to an invalid upstream exchange. Check protocol configuration and correlate proxy and service logs."
+      "guide": "A 502 points to an invalid upstream exchange. Check protocol configuration and correlate proxy and service logs.",
+      "topic": "Networks"
     },
     {
       "q": "Of 75 applicants, 30 advance. What is the shortlist rate?",
@@ -2308,7 +2517,8 @@
         "20%"
       ],
       "answer": "40%",
-      "guide": "Compare shortlisted divided by applicants for each drive. For 30 of 75 the rate is 40%. Show counts alongside rates."
+      "guide": "Compare shortlisted divided by applicants for each drive. For 30 of 75 the rate is 40%. Show counts alongside rates.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which scheduling method cycles ready tasks through fixed time slices?",
@@ -2319,7 +2529,8 @@
         "First come first served"
       ],
       "answer": "Round robin",
-      "guide": "Short slices improve responsiveness but increase switching overhead. Long slices begin to resemble arrival-order scheduling."
+      "guide": "Short slices improve responsiveness but increase switching overhead. Long slices begin to resemble arrival-order scheduling.",
+      "topic": "Operating systems"
     },
     {
       "q": "Two workers repeatedly yield to one another without completing work. What happened?",
@@ -2330,7 +2541,8 @@
         "Priority inversion"
       ],
       "answer": "Livelock",
-      "guide": "Both workers keep changing state in sync. Introduce randomized backoff or deterministic ownership to break symmetry."
+      "guide": "Both workers keep changing state in sync. Introduce randomized backoff or deterministic ownership to break symmetry.",
+      "topic": "Operating systems"
     },
     {
       "q": "A parser must match the most recent unmatched bracket. What should it use?",
@@ -2341,7 +2553,8 @@
         "Queue"
       ],
       "answer": "Stack",
-      "guide": "Push opening brackets. Each closer must match the top, and the stack must end empty."
+      "guide": "Push opening brackets. Each closer must match the top, and the stack must end empty.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which success status expressly carries no response content?",
@@ -2352,7 +2565,8 @@
         "204 No Content"
       ],
       "answer": "204 No Content",
-      "guide": "A 204 contains no JSON. Check the status before parsing and update the client state directly."
+      "guide": "A 204 contains no JSON. Check the status before parsing and update the client state directly.",
+      "topic": "Networks"
     },
     {
       "q": "Which transport sends datagrams without built-in delivery guarantees?",
@@ -2363,7 +2577,8 @@
         "ICMP"
       ],
       "answer": "UDP",
-      "guide": "A fresh update can supersede a lost one. Add sequence numbers to discard stale packets and handle critical actions reliably."
+      "guide": "A fresh update can supersede a lost one. Add sequence numbers to discard stale packets and handle critical actions reliably.",
+      "topic": "Networks"
     },
     {
       "q": "Latency falls from 240 ms to 180 ms. What is the percentage reduction?",
@@ -2374,7 +2589,8 @@
         "40%"
       ],
       "answer": "25%",
-      "guide": "The saving is 60 ms, or 25% of 240 ms. Name the measured percentile and compare equivalent workloads."
+      "guide": "The saving is 60 ms, or 25% of 240 ms. Name the measured percentile and compare equivalent workloads.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which metric measures the share of actual positive cases detected?",
@@ -2385,7 +2601,8 @@
         "Accuracy"
       ],
       "answer": "Recall",
-      "guide": "Recall is 36/45 or 80%. Nine failures were missed. Check the cost of false negatives."
+      "guide": "Recall is 36/45 or 80%. Nine failures were missed. Check the cost of false negatives.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which metric accumulates the total number of completed requests until reset?",
@@ -2396,7 +2613,8 @@
         "Gauge"
       ],
       "answer": "Counter",
-      "guide": "Use a reset-aware rate of the request counter over a time window. A raw total alone does not indicate current throughput."
+      "guide": "Use a reset-aware rate of the request counter over a time window. A raw total alone does not indicate current throughput.",
+      "topic": "Systems"
     },
     {
       "q": "Which JavaScript method carries an accumulator between callback calls?",
@@ -2407,7 +2625,8 @@
         "reduce"
       ],
       "answer": "reduce",
-      "guide": "Reduce the prices with an initial sum of zero. Without an initial value an empty array throws."
+      "guide": "Reduce the prices with an initial sum of zero. Without an initial value an empty array throws.",
+      "topic": "Web"
     },
     {
       "q": "Which test checks that a repository's SQL works against a real disposable database?",
@@ -2418,7 +2637,8 @@
         "End-to-end test"
       ],
       "answer": "Integration test",
-      "guide": "Mocks can hide schema, constraint and dialect differences. Run integration tests with the target database engine and migrations."
+      "guide": "Mocks can hide schema, constraint and dialect differences. Run integration tests with the target database engine and migrations.",
+      "topic": "Testing"
     },
     {
       "q": "Two threads each hold a lock the other needs and neither can proceed. What happened?",
@@ -2429,7 +2649,8 @@
         "Priority inversion"
       ],
       "answer": "Deadlock",
-      "guide": "Acquire locks in a global account-ID order so opposite transfers cannot form a circular wait."
+      "guide": "Acquire locks in a global account-ID order so opposite transfers cannot form a circular wait.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which structure shares leading characters between dictionary entries?",
@@ -2440,7 +2661,8 @@
         "Union-find"
       ],
       "answer": "Trie",
-      "guide": "Traverse one edge per prefix character, then enumerate terminal descendants. Limit results for broad prefixes."
+      "guide": "Traverse one edge per prefix character, then enumerate terminal descendants. Limit results for broad prefixes.",
+      "topic": "Algorithms"
     },
     {
       "q": "Which primitive lets a consumer sleep until a predicate may have changed?",
@@ -2451,7 +2673,8 @@
         "Barrier"
       ],
       "answer": "Condition variable",
-      "guide": "Wakeups can be spurious or another consumer may take the item. Recheck under the associated lock."
+      "guide": "Wakeups can be spurious or another consumer may take the item. Recheck under the associated lock.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which protocol finds the local MAC address for an IPv4 neighbor?",
@@ -2462,7 +2685,8 @@
         "DNS"
       ],
       "answer": "ARP",
-      "guide": "The routing table selects a gateway. Resolve the gateway's local MAC with ARP while keeping the remote destination IP."
+      "guide": "The routing table selects a gateway. Resolve the gateway's local MAC with ARP while keeping the remote destination IP.",
+      "topic": "Networks"
     },
     {
       "q": "An authenticated student cannot access an admin action. Which explicit refusal fits?",
@@ -2473,7 +2697,8 @@
         "409 Conflict"
       ],
       "answer": "403 Forbidden",
-      "guide": "A 403 signals refused access. Check server-side permissions for the action and resource rather than repeatedly refreshing the session."
+      "guide": "A 403 signals refused access. Check server-side permissions for the action and resource rather than repeatedly refreshing the session.",
+      "topic": "Networks"
     },
     {
       "q": "Of the candidates a model flagged as eligible, what fraction truly qualified? Which metric answers this?",
@@ -2484,7 +2709,8 @@
         "Accuracy"
       ],
       "answer": "Precision",
-      "guide": "Precision is true positives divided by predicted positives. Here 30/40 equals 75%. Inspect false positives."
+      "guide": "Precision is true positives divided by predicted positives. Here 30/40 equals 75%. Inspect false positives.",
+      "topic": "Machine learning"
     },
     {
       "q": "Which CSS feature applies styles based on viewport width or reduced-motion preference?",
@@ -2495,7 +2721,8 @@
         "CSS Grid"
       ],
       "answer": "Media query",
-      "guide": "Use a prefers-reduced-motion media query to remove nonessential animation while preserving state feedback."
+      "guide": "Use a prefers-reduced-motion media query to remove nonessential animation while preserving state feedback.",
+      "topic": "Web"
     },
     {
       "q": "Which scheduling family can use aging to promote long-waiting low-ranked jobs?",
@@ -2506,7 +2733,8 @@
         "Round robin"
       ],
       "answer": "Priority scheduling",
-      "guide": "Raise effective priority as wait time grows or reserve capacity. Track maximum wait as well as average latency."
+      "guide": "Raise effective priority as wait time grows or reserve capacity. Track maximum wait as well as average latency.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which status signals a gateway waited too long for its upstream?",
@@ -2517,7 +2745,8 @@
         "504 Gateway Timeout"
       ],
       "answer": "504 Gateway Timeout",
-      "guide": "A gateway can return 504 while the upstream continues. Check order status and use an idempotency key before retrying."
+      "guide": "A gateway can return 504 while the upstream continues. Check order status and use an idempotency key before retrying.",
+      "topic": "Networks"
     },
     {
       "q": "Which status suits a successful GET returning a full JSON profile?",
@@ -2528,7 +2757,8 @@
         "204 No Content"
       ],
       "answer": "200 OK",
-      "guide": "Return 200 with a JSON object when that representation is meaningful. A 204 has no response content."
+      "guide": "Return 200 with a JSON object when that representation is meaningful. A 204 has no response content.",
+      "topic": "Networks"
     },
     {
       "q": "Which property controls what concurrent transactions can observe?",
@@ -2539,7 +2769,8 @@
         "Atomicity"
       ],
       "answer": "Isolation",
-      "guide": "Use a transaction with a consistent snapshot across queries. Verify the database's isolation semantics."
+      "guide": "Use a transaction with a consistent snapshot across queries. Verify the database's isolation semantics.",
+      "topic": "SQL"
     },
     {
       "q": "Which protocol carries the echo requests used by standard ping?",
@@ -2550,7 +2781,8 @@
         "IP"
       ],
       "answer": "ICMP",
-      "guide": "A firewall may filter ICMP while allowing HTTPS. Test the actual service port before declaring an outage."
+      "guide": "A firewall may filter ICMP while allowing HTTPS. Test the actual service port before declaring an outage.",
+      "topic": "Networks"
     },
     {
       "q": "What is the length of Python's range(5, 2) with its default step?",
@@ -2561,7 +2793,8 @@
         "3"
       ],
       "answer": "0",
-      "guide": "The default step is positive, so starting above the stop produces zero elements. Supply a negative step to descend."
+      "guide": "The default step is positive, so starting above the stop produces zero elements. Supply a negative step to descend.",
+      "topic": "Python"
     },
     {
       "q": "Which ACID property describes preserving declared invariants across successful transactions?",
@@ -2572,7 +2805,8 @@
         "Consistency"
       ],
       "answer": "Consistency",
-      "guide": "Define valid states with constraints such as nonnegative inventory. Ensure transaction logic preserves cross-row rules as well."
+      "guide": "Define valid states with constraints such as nonnegative inventory. Ensure transaction logic preserves cross-row rules as well.",
+      "topic": "SQL"
     },
     {
       "q": "The team chose a database after evaluating three alternatives. What should preserve the rationale for future hires?",
@@ -2583,7 +2817,8 @@
         "Escalate a release blocker"
       ],
       "answer": "Document a technical decision",
-      "guide": "Document the constraints, alternatives, trade-offs and chosen approach. Explain your contribution and what evidence would change the decision."
+      "guide": "Document the constraints, alternatives, trade-offs and chosen approach. Explain your contribution and what evidence would change the decision.",
+      "topic": "Teamwork"
     },
     {
       "q": "Which statistic identifies the most frequently selected programming language?",
@@ -2594,7 +2829,8 @@
         "Mean"
       ],
       "answer": "Mode",
-      "guide": "Count each category and report the mode with its frequency. Mention ties and the number of respondents."
+      "guide": "Count each category and report the mode with its frequency. Mention ties and the number of respondents.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which function assigns positions 1, 1, 2 to scores 90, 90, 80?",
@@ -2605,7 +2841,8 @@
         "LAG"
       ],
       "answer": "DENSE_RANK",
-      "guide": "Dense-rank salaries descending and filter rank three in a surrounding query. Equal salaries share a rank without gaps."
+      "guide": "Dense-rank salaries descending and filter rank three in a surrounding query. Equal salaries share a rank without gaps.",
+      "topic": "SQL"
     },
     {
       "q": "Which combinator accepts the first fulfillment and ignores earlier rejections?",
@@ -2616,7 +2853,8 @@
         "Promise.any"
       ],
       "answer": "Promise.any",
-      "guide": "Use Promise.any after converting unacceptable responses to rejections. Handle AggregateError if every mirror fails."
+      "guide": "Use Promise.any after converting unacceptable responses to rejections. Handle AggregateError if every mirror fails.",
+      "topic": "Web"
     },
     {
       "q": "Which mechanism requests a kernel service from user space?",
@@ -2627,7 +2865,8 @@
         "Process"
       ],
       "answer": "System call",
-      "guide": "A system call enters the kernel, which validates the descriptor and buffers and returns data or an error."
+      "guide": "A system call enters the kernel, which validates the descriptor and buffers and returns data or an error.",
+      "topic": "Operating systems"
     },
     {
       "q": "Which JavaScript array method always returns undefined after normal completion and ignores callback results?",
@@ -2638,7 +2877,8 @@
         "forEach"
       ],
       "answer": "forEach",
-      "guide": "forEach is designed for side effects and returns undefined. Use map when callback results should form a new array."
+      "guide": "forEach is designed for side effects and returns undefined. Use map when callback results should form a new array.",
+      "topic": "Web"
     },
     {
       "q": "Which retry policy doubles the delay after each successive failure before a cap?",
@@ -2649,7 +2889,8 @@
         "Exponential backoff"
       ],
       "answer": "Exponential backoff",
-      "guide": "Exponential backoff reduces pressure during recovery. Add jitter and a retry budget so clients do not retry together forever."
+      "guide": "Exponential backoff reduces pressure during recovery. Add jitter and a retry budget so clients do not retry together forever.",
+      "topic": "Systems"
     },
     {
       "q": "Which index includes only rows satisfying a predicate?",
@@ -2660,7 +2901,8 @@
         "Partial index"
       ],
       "answer": "Partial index",
-      "guide": "Index open rows with a predicate where supported. Queries must imply that predicate for the index to be useful."
+      "guide": "Index open rows with a predicate where supported. Queries must imply that predicate for the index to be useful.",
+      "topic": "SQL"
     },
     {
       "q": "Which join drops unmatched rows from both inputs?",
@@ -2671,7 +2913,8 @@
         "CROSS JOIN"
       ],
       "answer": "INNER JOIN",
-      "guide": "An inner join requires a matching enrollment. Check the keys and use a left join if every student must remain."
+      "guide": "An inner join requires a matching enrollment. Check the keys and use a left join if every student must remain.",
+      "topic": "SQL"
     },
     {
       "q": "Which statistic distributes a total equally across all observations?",
@@ -2682,7 +2925,8 @@
         "Mean"
       ],
       "answer": "Mean",
-      "guide": "Multiply each mean by its class size, add the totals and divide by combined enrollment. An unweighted mean assumes equal sizes."
+      "guide": "Multiply each mean by its class size, add the totals and divide by combined enrollment. An unweighted mean assumes equal sizes.",
+      "topic": "Data interpretation"
     },
     {
       "q": "Which principle asks high-level policy and low-level details to depend on abstractions?",
@@ -2693,7 +2937,8 @@
         "Open/closed"
       ],
       "answer": "Dependency inversion",
-      "guide": "Depend on a sender interface owned by the workflow. Inject a recording fake in tests and a real adapter in production."
+      "guide": "Depend on a sender interface owned by the workflow. Inject a recording fake in tests and a real adapter in production.",
+      "topic": "Design"
     },
     {
       "q": "Which pattern notifies registered listeners when a subject changes?",
@@ -2704,7 +2949,8 @@
         "Strategy"
       ],
       "answer": "Observer",
-      "guide": "Publish theme changes to subscribed panels. Unsubscribe on disposal to prevent leaks and duplicate callbacks."
+      "guide": "Publish theme changes to subscribed panels. Unsubscribe on disposal to prevent leaks and duplicate callbacks.",
+      "topic": "Design"
     },
     {
       "q": "Which combinator adopts the first settled result even when it is a rejection?",
@@ -2715,7 +2961,8 @@
         "Promise.all"
       ],
       "answer": "Promise.race",
-      "guide": "Race the operation against a rejecting timer. Clear the timer afterward and abort the underlying operation separately if supported."
+      "guide": "Race the operation against a rejecting timer. Clear the timer afterward and abort the underlying operation separately if supported.",
+      "topic": "Web"
     },
     {
       "q": "Which status fits a reservation that clashes with an existing booking?",
@@ -2726,7 +2973,8 @@
         "401 Unauthorized"
       ],
       "answer": "409 Conflict",
-      "guide": "Enforce uniqueness transactionally. Return a conflict to the losing request and offer refreshed availability."
+      "guide": "Enforce uniqueness transactionally. Return a conflict to the losing request and offer refreshed availability.",
+      "topic": "Networks"
     },
     {
       "q": "Which creation pattern lets subclasses choose which product implementation to instantiate?",
@@ -2737,7 +2985,8 @@
         "Factory method"
       ],
       "answer": "Factory method",
-      "guide": "Call an overridable factory method from the workflow. Each subclass creates a compatible product without changing the workflow."
+      "guide": "Call an overridable factory method from the workflow. Each subclass creates a compatible product without changing the workflow.",
+      "topic": "Design"
     },
     {
       "q": "Which clause forms one aggregate group per campus?",
@@ -2748,7 +2997,8 @@
         "WHERE"
       ],
       "answer": "GROUP BY",
-      "guide": "Group by stable campus ID and average the salary column. Names alone could merge distinct campuses."
+      "guide": "Group by stable campus ID and average the salary column. Names alone could merge distinct campuses.",
+      "topic": "SQL"
     }
   ],
   "Aptitude": [
@@ -2761,7 +3011,8 @@
         "108",
         "72",
         "90"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "A ₹1,200 bag is discounted by 15%. Price in rupees?",
@@ -2772,7 +3023,8 @@
         "980",
         "1020",
         "1080"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "A salary grows from ₹25,000 to ₹30,000. Percentage increase? Round to two decimal places if needed.",
@@ -2783,7 +3035,8 @@
         "16.67",
         "15",
         "20"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "A price rises 25% then falls 20%. Net percentage change?",
@@ -2794,7 +3047,8 @@
         "5",
         "-5",
         "0"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "A seller earns 20% on a ₹750 purchase. Selling price in rupees?",
@@ -2805,7 +3059,8 @@
         "875",
         "950",
         "850"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "After a 10% loss a phone sells for ₹5,400. Original cost?",
@@ -2816,7 +3071,8 @@
         "4860",
         "6000",
         "6100"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "Simple interest on ₹8,000 at 6% yearly for 3 years?",
@@ -2827,7 +3083,8 @@
         "1440",
         "480",
         "1520"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "Compound interest on ₹10,000 at 10% for two years, compounded annually?",
@@ -2838,7 +3095,8 @@
         "2100",
         "2000",
         "2200"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "Two teams split 96 seats in ratio 5 to 3. Larger share?",
@@ -2849,7 +3107,8 @@
         "36",
         "64",
         "48"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "Milk and water are in ratio 3 to 2 in 35 litres. Litres of water?",
@@ -2860,7 +3119,8 @@
         "14",
         "21",
         "15"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "Five scores average 72. Four total 281. Fifth score?",
@@ -2871,7 +3131,8 @@
         "81",
         "75",
         "79"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "Six values average 15. After removing 10, what is the mean?",
@@ -2882,7 +3143,8 @@
         "16",
         "18",
         "14"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "Average of the first 20 positive even numbers?",
@@ -2893,7 +3155,8 @@
         "20",
         "21",
         "19"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "Median of 8, 2, 15, 9, 4?",
@@ -2904,7 +3167,8 @@
         "9",
         "4",
         "7.6"
-      ]
+      ],
+      "topic": "Ratios and averages"
     },
     {
       "q": "A car travels 210 km in 3.5 hours. Speed in km/h?",
@@ -2915,7 +3179,8 @@
         "65",
         "60",
         "70"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "Convert 72 km/h to metres per second.",
@@ -2926,7 +3191,8 @@
         "24",
         "18",
         "20"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "A 180 m train passes a pole in 9 seconds. Speed in m/s?",
@@ -2937,7 +3203,8 @@
         "20",
         "22",
         "16"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "A 150 m train at 25 m/s crosses a 200 m platform. Seconds taken?",
@@ -2948,7 +3215,8 @@
         "14",
         "16",
         "8"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "Two cyclists 90 km apart approach at 12 and 18 km/h. Hours until meeting?",
@@ -2959,7 +3227,8 @@
         "15",
         "5",
         "3"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "Equal distances at 30 and 60 km/h. Average speed in km/h?",
@@ -2970,7 +3239,8 @@
         "30",
         "40",
         "50"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "A boat travels downstream at 16 and upstream at 10 km/h. Current speed?",
@@ -2981,7 +3251,8 @@
         "3",
         "13",
         "10"
-      ]
+      ],
+      "topic": "Speed and distance"
     },
     {
       "q": "A finishes a job in 12 days and B in 6. Days together at constant rates?",
@@ -2992,7 +3263,8 @@
         "9",
         "4",
         "3"
-      ]
+      ],
+      "topic": "Work and rates"
     },
     {
       "q": "Eight workers need 15 days. How many days for 12 equally productive workers?",
@@ -3003,7 +3275,8 @@
         "12",
         "10",
         "22.5"
-      ]
+      ],
+      "topic": "Work and rates"
     },
     {
       "q": "One pipe fills in 4 hours and a leak empties in 12. Hours to fill together?",
@@ -3014,7 +3287,8 @@
         "3",
         "6",
         "8"
-      ]
+      ],
+      "topic": "Work and rates"
     },
     {
       "q": "Three machines make 180 parts in two hours. How many do five make in three hours at the same rate?",
@@ -3025,7 +3299,8 @@
         "540",
         "270",
         "450"
-      ]
+      ],
+      "topic": "Work and rates"
     },
     {
       "q": "How many arrangements of the letters in LEVEL?",
@@ -3036,7 +3311,8 @@
         "60",
         "20",
         "120"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "How many pairs can be selected from 9 students?",
@@ -3047,7 +3323,8 @@
         "18",
         "45",
         "72"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "How many three-digit numbers use distinct digits from 1, 2, 3, 4?",
@@ -3058,7 +3335,8 @@
         "12",
         "24",
         "64"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "Out of 36 ordered rolls of two dice, how many sum to 8?",
@@ -3069,7 +3347,8 @@
         "7",
         "5",
         "4"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "Probability of exactly one head in two fair tosses, as a percentage?",
@@ -3080,7 +3359,8 @@
         "100",
         "25",
         "75"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "A bag has 4 blue and 6 red tokens. Percent chance of drawing blue uniformly?",
@@ -3091,7 +3371,8 @@
         "40",
         "60",
         "50"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "In a group of 80, 46 know Java, 35 Python and 16 both. How many know neither?",
@@ -3102,7 +3383,8 @@
         "16",
         "1",
         "15"
-      ]
+      ],
+      "topic": "Counting and probability"
     },
     {
       "q": "Smallest positive multiple of both 12 and 18?",
@@ -3113,7 +3395,8 @@
         "24",
         "6",
         "36"
-      ]
+      ],
+      "topic": "Number systems"
     },
     {
       "q": "Largest equal group size dividing both 84 and 126?",
@@ -3124,7 +3407,8 @@
         "42",
         "14",
         "84"
-      ]
+      ],
+      "topic": "Number systems"
     },
     {
       "q": "Remainder when 347 is divided by 9?",
@@ -3135,7 +3419,8 @@
         "4",
         "3",
         "6"
-      ]
+      ],
+      "topic": "Number systems"
     },
     {
       "q": "Units digit of 7 raised to 6?",
@@ -3146,7 +3431,8 @@
         "1",
         "7",
         "9"
-      ]
+      ],
+      "topic": "Number systems"
     },
     {
       "q": "How many trailing zeros in 25 factorial?",
@@ -3157,7 +3443,8 @@
         "4",
         "5",
         "6"
-      ]
+      ],
+      "topic": "Number systems"
     },
     {
       "q": "Solve 4x + 7 = 39.",
@@ -3168,7 +3455,8 @@
         "9",
         "6",
         "11.5"
-      ]
+      ],
+      "topic": "Algebra"
     },
     {
       "q": "Two numbers total 54 and differ by 12. Larger number?",
@@ -3179,7 +3467,8 @@
         "27",
         "39",
         "21"
-      ]
+      ],
+      "topic": "Algebra"
     },
     {
       "q": "A father is three times his son’s age. In 10 years he will be twice as old. Son’s age now?",
@@ -3190,7 +3479,8 @@
         "20",
         "10",
         "15"
-      ]
+      ],
+      "topic": "Algebra"
     },
     {
       "q": "Next term if the differences double each time: 3, 5, 9, 17, 33?",
@@ -3201,7 +3491,8 @@
         "66",
         "65",
         "49"
-      ]
+      ],
+      "topic": "Reasoning"
     },
     {
       "q": "Continue the consecutive squares 16, 25, 36, 49.",
@@ -3212,7 +3503,8 @@
         "56",
         "64",
         "81"
-      ]
+      ],
+      "topic": "Reasoning"
     },
     {
       "q": "Clockwise angle from 12 to the minute hand at 3:25, in degrees?",
@@ -3223,7 +3515,8 @@
         "150",
         "180",
         "120"
-      ]
+      ],
+      "topic": "Reasoning"
     },
     {
       "q": "Today is Tuesday. What day of the week will it be 100 days from today?",
@@ -3234,7 +3527,8 @@
         "Friday",
         "Thursday",
         "Wednesday"
-      ]
+      ],
+      "topic": "Reasoning"
     },
     {
       "q": "Walk 9 m east then 12 m north. Straight-line distance from start in metres?",
@@ -3245,7 +3539,8 @@
         "15",
         "21",
         "3"
-      ]
+      ],
+      "topic": "Reasoning"
     },
     {
       "q": "A square has perimeter 52 cm. Area in square centimetres?",
@@ -3256,7 +3551,8 @@
         "52",
         "169",
         "196"
-      ]
+      ],
+      "topic": "Geometry"
     },
     {
       "q": "A rectangle has area 144 and width 8. Perimeter?",
@@ -3267,7 +3563,8 @@
         "52",
         "48",
         "26"
-      ]
+      ],
+      "topic": "Geometry"
     },
     {
       "q": "A cube has volume 216. Total surface area?",
@@ -3278,7 +3575,8 @@
         "144",
         "36",
         "256"
-      ]
+      ],
+      "topic": "Geometry"
     },
     {
       "q": "A class has 60 students. 75% pass and 20% of those earn distinction. How many distinctions?",
@@ -3289,7 +3587,8 @@
         "15",
         "9",
         "45"
-      ]
+      ],
+      "topic": "Percentages"
     },
     {
       "q": "A candidate ranks 12th from the top and 19th from the bottom without ties. Total candidates?",
@@ -3300,7 +3599,8 @@
         "29",
         "30",
         "31"
-      ]
+      ],
+      "topic": "Reasoning"
     }
   ],
   "Interview": [
