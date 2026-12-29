@@ -20,7 +20,7 @@ export default function OTPForm() {
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [seconds, setSeconds] = useState(60);
+  const [seconds, setSeconds] = useState(0);
 
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -219,7 +219,7 @@ export default function OTPForm() {
             className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-strong,#D8FF3E)] transition hover:underline disabled:opacity-50"
           >
             {resending ? <RefreshCw size={12} className="animate-spin" /> : null}
-            Resend security code
+            Send verification code
           </button>
         )}
       </div>

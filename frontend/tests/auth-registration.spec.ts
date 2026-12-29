@@ -1,10 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("signup skips email verification, redirects to login, and allows sign-in", async ({ page }) => {
+test("unverified student signup creates a session and opens the dashboard", async ({ page }) => {
   const email = "student@example.com";
   const password = "StrongPass123!";
-  let loginStarted = false;
-  let loginRequestHadToken = false;
   let linkRequestCount = 0;
   let profileRegistrationType: string | null = null;
   let profileRegistrationHadToken = false;
@@ -22,16 +20,14 @@ test("signup skips email verification, redirects to login, and allows sign-in", 
           role: "student",
           account_type: "STUDENT",
           resolved_role: "student",
-          is_verified: true,
-          onboarding_completed: true,
+          is_verified: false,
+          status: "ACTIVE",
+          onboarding_completed: false,
         },
       });
     }
     if (path.endsWith("/auth/me")) {
       const authorization = route.request().headers().authorization;
-      if (loginStarted) {
-        loginRequestHadToken ||= authorization === "Bearer e2e.access.signature";
-      }
       if (authorization !== "Bearer e2e.access.signature") {
         return route.fulfill({ status: 401, json: { detail: "Not authenticated" } });
       }
@@ -44,8 +40,9 @@ test("signup skips email verification, redirects to login, and allows sign-in", 
           role: "student",
           account_type: "STUDENT",
           resolved_role: "student",
-          is_verified: true,
-          onboarding_completed: true,
+          is_verified: false,
+          status: "ACTIVE",
+          onboarding_completed: false,
         },
       });
     }
@@ -67,19 +64,25 @@ test("signup skips email verification, redirects to login, and allows sign-in", 
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create Qubira account" }).click();
 
-  await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
-  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
   await expect(page.getByText(/verification email/i)).toHaveCount(0);
   expect(profileRegistrationType).toBe("STUDENT");
   expect(profileRegistrationHadToken).toBe(true);
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+
+  await page.getByRole("button", { name: "Open user profile menu" }).click();
+  await page.getByRole("button", { name: "Sign Out" }).click();
+  await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 });
 
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  loginStarted = true;
   await page.getByRole("button", { name: "Sign in" }).click();
-
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
-  expect(loginRequestHadToken).toBe(true);
+  await expect(page.getByText(/verification email/i)).toHaveCount(0);
+
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
   expect(linkRequestCount).toBe(0);
 });
 
@@ -169,4 +172,12 @@ test("links an imported account with its previous password after Neon sign-in", 
 
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
   expect(linkRequestHadToken).toBe(true);
+});
+
+test("Google sign-in requests the dashboard callback", async ({ page }) => {
+  await page.route("**/api/auth/sign-in/social", route => route.fulfill({ json: { redirect: false } }));
+  await page.goto("/login");
+  const sent = page.waitForRequest("**/api/auth/sign-in/social");
+  await page.getByRole("button", { name: /Google/ }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ provider: "google", callbackURL: "/dashboard" });
 });

@@ -186,10 +186,14 @@ test.describe("Authentication 2.0 — Interactive Controls & Field Mechanics", (
   });
 
   test("handles OTP auto-advance, backspace navigation, and paste", async ({ page }) => {
+    await page.route("**/api/v1/auth/resend-otp", route => route.fulfill({ json: {} }));
     await page.goto("/verify-email");
 
     await expect(page.getByRole("heading", { name: "Check your inbox." })).toBeVisible();
 
+    await expect(page.getByText(/Resend available in/i)).toHaveCount(0);
+    await page.getByRole("button", { name: "Send verification code" }).click();
+    await expect(page.getByText(/Resend available in/i)).toBeVisible();
     const d1 = page.getByLabel("Digit 1 of 6");
     const d2 = page.getByLabel("Digit 2 of 6");
     const d3 = page.getByLabel("Digit 3 of 6");

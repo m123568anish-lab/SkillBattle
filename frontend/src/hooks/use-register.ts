@@ -37,9 +37,19 @@ export function useRegister() {
             if (sessionResult.data?.user) {
                 await provisionPendingNeonProfile(sessionResult.data.user.email);
                 await useAuthStore.getState().loadUser(`neon:${sessionResult.data.user.id}`);
-                await useAuthStore.getState().logout();
+                if (accountType === "STUDENT") {
+                    const authState = useAuthStore.getState();
+                    if (!authState.isAuthenticated || authState.user?.resolved_role !== "student") {
+                        throw new Error("Your account was created, but your Qubira profile could not be loaded. Please try signing in.");
+                    }
+                } else {
+                    await useAuthStore.getState().logout();
+                }
             } else {
                 useAuthStore.getState().clearSession();
+                if (accountType === "STUDENT") {
+                    throw new Error("Your account was created, but a sign-in session could not be started. Please sign in to continue.");
+                }
             }
         } finally {
             setLoading(false);

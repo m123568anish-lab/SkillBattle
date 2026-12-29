@@ -50,7 +50,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
       return;
     }
 
-    if (isAuthenticated && user?.is_verified === false && pathname !== "/verify-email") {
+    if (isAuthenticated && user && getPostLoginPath(user) === "/verify-email" && pathname !== "/verify-email") {
       router.replace("/verify-email");
       return;
     }
@@ -166,7 +166,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   }
 
   const organizationSetupRequired = Boolean(user && getPostLoginPath(user) === "/organization-setup");
-  if (!isAuthenticated || !user || user.is_verified === false || (organizationSetupRequired && pathname !== "/organization-setup")) {
+  if (!isAuthenticated || !user || getPostLoginPath(user) === "/verify-email" || (organizationSetupRequired && pathname !== "/organization-setup")) {
     return null;
   }
 

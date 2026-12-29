@@ -17,7 +17,7 @@ export default function VerifyEmailCard() {
           Check your inbox.
         </h1>
         <p className="mt-2 text-sm text-[var(--text-secondary,#999999)]">
-          We’ve dispatched a 6-digit confirmation code to your email address. Enter it below to unlock your workspace.
+          Request a six-digit code, then enter it below to verify your email address.
         </p>
       </div>
 

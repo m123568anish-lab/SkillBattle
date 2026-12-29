@@ -20,6 +20,7 @@ export function getPostLoginPath(user: User): string | null {
   const dashboardPath = getDashboardPath(user);
 
   if (!dashboardPath) return null;
+  if (user.resolved_role === "student") return dashboardPath;
   // Keep the verification page stable until the server confirms the email.
   if (user.is_verified === false) return "/verify-email";
 

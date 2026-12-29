@@ -49,7 +49,7 @@ export default function NeonRegisterForm() {
     try {
       await signUp(data, accountType);
       toast.success("Account created successfully. Welcome to Qubira!");
-      router.replace("/login");
+      router.replace(accountType === "STUDENT" ? "/dashboard" : "/login");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to create your account.");
     }

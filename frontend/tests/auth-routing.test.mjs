@@ -37,14 +37,14 @@ test("missing and invalid resolved roles never default to student access", () =>
   assert.equal(getPostLoginPath({ role: "student" }), null);
 });
 
-test("post-login routing preserves organization setup and student onboarding", () => {
+test("post-login routing preserves organization setup and student dashboard", () => {
   assert.equal(
     getPostLoginPath({ resolved_role: "company", status: "PENDING_VERIFICATION" }),
     "/organization-setup",
   );
   assert.equal(
     getPostLoginPath({ resolved_role: "student", onboarding_completed: false }),
-    "/onboarding",
+    "/dashboard",
   );
   assert.equal(
     getPostLoginPath({ resolved_role: "admin", onboarding_completed: false }),
@@ -61,15 +61,15 @@ test("public informational routes are excluded from authentication middleware", 
 });
 
 
-test("email verification takes precedence over onboarding and organization setup", () => {
+test("only students can skip verification", () => {
   for (const [role, next] of [
-    ["student", "/onboarding"],
+    ["student", "/dashboard"],
     ["college", "/organization-setup"],
     ["company", "/organization-setup"],
     ["admin", "/admin"],
   ]) {
     const user = { resolved_role: role, onboarding_completed: false, status: "PENDING_VERIFICATION" };
-    assert.equal(getPostLoginPath({ ...user, is_verified: false }), "/verify-email");
+    assert.equal(getPostLoginPath({ ...user, is_verified: false }), role === "student" ? "/dashboard" : "/verify-email");
     assert.equal(getPostLoginPath({ ...user, is_verified: true }), next);
   }
   assert.equal(getPostLoginPath({ role: "student", is_verified: false }), null);

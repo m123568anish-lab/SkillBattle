@@ -726,6 +726,12 @@ export default function SettingsPage() {
                 transition={{ duration: 0.15 }}
                 className="space-y-6"
               >
+                {user?.resolved_role === "student" && user.is_verified === false && (
+                  <section className="q-panel p-5">
+                    <h3 className="font-semibold">Email verification (optional)</h3>
+                    <a className="inline-block py-3 underline" href="/verify-email">Verify email address</a>
+                  </section>
+                )}
                 {/* Change Password Card */}
                 <div className="q-panel p-4 sm:p-7 text-[var(--text-primary)] space-y-6">
                   <div className="border-b border-[var(--border-subtle)] pb-5">
