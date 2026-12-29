@@ -35,11 +35,11 @@ function build(mode: Mode, id: string) {
       .sort((a, b) => topics.indexOf(a.topic) - topics.indexOf(b.topic))
       .slice(0, 5);
   }
-  const logic = take(bank.Aptitude, 1, ["Reasoning"]);
+  const logic = take(bank.Aptitude, 1, ["Reasoning","Arrangements","Deduction","Family relations","Letter codes","Directions","Data sufficiency","Ranking","Sequences"]);
   const rest = bank.Aptitude.filter((x) => x !== logic[0]);
   switch (mode) {
     case "sprint":
-      return [...logic, ...take(rest, 4)];
+      return [...logic, ...take(rest, 2, ["Percentages","Algebra","Speed and distance","Work and rates","Geometry"]),...take(rest,2,["Sequences","Directions","Deduction","Arrangements","Data interpretation"])];
     case "tcs":
       return [
         ...take(bank.Aptitude, 6),
@@ -49,7 +49,7 @@ function build(mode: Mode, id: string) {
     case "infosys":
       return [
         ...logic,
-        ...take(rest, 4, ["Number systems", "Algebra", "Reasoning"]),
+        ...take(rest, 4, ["Number systems", "Algebra", "Reasoning","Sequences","Deduction"]),
         ...take(bank.MCQ, 3, ["SQL"]),
         ...take(bank.MCQ, 2, ["Design"]),
       ];

@@ -4,7 +4,7 @@ import bank from "../src/app/battle/round/questions.json";
 
 test("all placement prompts are unique", () => {
   const all = Object.values(bank).flat();
-  expect(new Set(all.map((item) => item.q)).size).toBe(600);
+  expect(new Set(all.map((item) => item.q)).size).toBe(1100);
   for (const item of [...bank.MCQ, ...bank.Aptitude]) expect(new Set(item.options).size).toBe(4);
 });
 
@@ -158,8 +158,32 @@ test("aptitude review isolates skipped and incorrect responses", async ({page})=
     await page.getByRole("button",{name:pick,exact:true}).click();
     await page.getByRole("button",{name:n===4?"Review round":"Next",exact:true}).click();
   }
+  await page.getByRole("button",{name:"Submit anyway"}).click();
   await expect(page.getByText("3 / 5 correct")).toBeVisible();
   await page.getByText("Missed or flagged (2)").click();
   await expect(page.locator("article:visible")).toHaveCount(2);
   await expect(page.getByText("Your answer · Skipped")).toBeVisible();
 });
+
+for (const width of [360, 1366]){
+ test("dashboard to editable aptitude room at "+width,async({page})=>{
+  await authenticateStudent(page);
+  await page.setViewportSize({width,height:820});
+  await page.goto("/dashboard");
+  await page.getByRole("link",{name:"Start aptitude",exact:true}).waitFor();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.getByRole("link",{name:"Start aptitude",exact:true}).click();
+  const room=page.getByRole("region",{name:"Aptitude workspace"});
+  const options=room.locator("button[aria-pressed]");
+  await expect(options).toHaveCount(4);
+  await options.first().click();
+  await room.getByRole("button",{name:"Next",exact:true}).click();
+  await room.getByRole("button",{name:/Go to question 1, answered/}).click();
+  await expect(options.first()).toHaveAttribute("aria-pressed","true");
+  await options.nth(2).click();
+  await expect(options.first()).toHaveAttribute("aria-pressed","false");
+  await expect(options.nth(2)).toHaveAttribute("aria-pressed","true");
+  expect(await room.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
+  await expect(page.getByText("Correct",{exact:true})).toHaveCount(0);
+ });
+}

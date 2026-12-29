@@ -1,5 +1,6 @@
 "use client";
 
+import StudyStart from "@/components/dashboard/StudyStart";
 import FocusClock from "@/components/student/FocusClock";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -63,12 +64,10 @@ export default function DashboardPage() {
     <DashboardLayout>
       <div className="mx-auto max-w-[1440px] space-y-6 pb-6 sm:space-y-8">
         <section aria-labelledby="placement-start" className="q-panel overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-7">
-            <div>
-              <p className="q-kicker">Placement preparation</p>
-              <h1 id="placement-start" className="mt-2 text-2xl font-bold sm:text-3xl">What do you want to work on?</h1>
-            </div>
-            <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)]">Placement Studio <ArrowRight size={16}/></Link>
+          <StudyStart />
+          <div className="flex items-center justify-between p-4 sm:px-6">
+            <h2 className="font-semibold">Placement tools</h2>
+            <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline">Placement Studio <ArrowRight size={16}/></Link>
           </div>
           <nav aria-label="Placement shortcuts" className="grid grid-cols-2 gap-2 px-3 pb-4 sm:grid-cols-3 sm:px-6 sm:pb-6 2xl:grid-cols-6">
             {[

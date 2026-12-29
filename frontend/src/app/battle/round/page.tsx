@@ -15,6 +15,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import { practiceService } from "@/services/practice.service";
 import { saveProgress, syncProgress } from "@/components/battle/ProgressSync";
+import AptitudeRoom from "./AptitudeRoom";
 import Exam from "./Exam";
 import {record,plans,type Mode} from "@/components/battle/Revision";
 import bank from "./questions.json";
@@ -58,6 +59,12 @@ function Round({ track, id }: { track: Track; id: string }) {
         ...fresh.slice(0, size),
         ...shuffle([...fresh.slice(size), ...last]),
       ];
+      if (track==="Aptitude") {
+        // Interleave reasoning and numerical slots throughout every 50-question set.
+        const even=progress.order.filter(i=>i%2===0);
+        const odd=progress.order.filter(i=>i%2===1);
+        progress.order=even.flatMap((v,i)=>[v,odd[i]]);
+      }
       progress.offset = 0;
     }
     const items = progress.order
@@ -142,6 +149,9 @@ function Round({ track, id }: { track: Track; id: string }) {
         detail: result?.detail,
       },
     ];
+    commitAttempts(updated);
+  }
+  function commitAttempts(updated:Attempt[]) {
     setAttempts(updated);
     edit(items[updated.length]?.start || "");
     if (updated.length === items.length) {
@@ -176,7 +186,7 @@ function Round({ track, id }: { track: Track; id: string }) {
     document.getElementById("main-content")?.scrollTo(0, 0);
   }
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-3 py-6">
+    <div className="mx-auto max-w-5xl space-y-5 px-3 py-6">
       <Link href="/battle" className="text-sm underline">
         ← Battle Arena
       </Link>
@@ -185,7 +195,10 @@ function Round({ track, id }: { track: Track; id: string }) {
       </h1>
       {notice && <p role="alert">{notice}</p>}
       {judge.status}
-      {current ? (
+      {current && track==="Aptitude" ? (
+        <AptitudeRoom items={items} notes={notes} flags={flags} setNotes={setNotes} setFlags={setFlags}
+          submit={answers=>commitAttempts(items.map((item,i)=>({item,text:answers[i]||"Skipped",correct:answers[i]===item.answer})))}/>
+      ) : current ? (
         <section className={panel} key={current.q}>
           <div className="flex gap-2" aria-hidden>
             {items.map((_, i) => (
@@ -209,7 +222,7 @@ function Round({ track, id }: { track: Track; id: string }) {
           </p>
           <h2 className="text-lg font-semibold">{current.q}</h2>
           {current.options ? (
-            current.options.map((option, index) => (
+            current.options.map((option) => (
               <button
                 key={option}
                 aria-pressed={text === option}
@@ -221,7 +234,6 @@ function Round({ track, id }: { track: Track; id: string }) {
                     : "border-[var(--border-default)]")
                 }
               >
-                {track === "Aptitude" && <span aria-hidden className="mr-3 inline-block rounded-lg border px-2 py-1 font-bold">{'ABCD'[index]}</span>}
                 {option}
               </button>
             ))
@@ -267,22 +279,6 @@ function Round({ track, id }: { track: Track; id: string }) {
                 </>
               )}
             </>
-          )}
-          {track === "Aptitude" && (
-            <div className="flex flex-wrap items-start justify-between gap-3 text-sm">
-              <details className="min-w-0 flex-1">
-                <summary className="cursor-pointer py-3 font-semibold">Scratchpad</summary>
-                <textarea aria-label="Working notes" rows={3} maxLength={1500}
-                  className="w-full rounded-xl border bg-transparent p-3 text-base"
-                  placeholder="Your working, only for this round"
-                  value={notes[current.q] || ""}
-                  onChange={e=>setNotes({...notes,[current.q]:e.target.value})} />
-              </details>
-              <button className="min-h-11 rounded-xl border px-3 font-semibold"
-                onClick={()=>setFlags({...flags,[current.q]:!flags[current.q]})}>
-                {flags[current.q] ? "Remove flag" : "Flag for review"}
-              </button>
-            </div>
           )}
           <div className="flex items-center justify-between">
             {track !== "Interview" ? (
@@ -342,7 +338,8 @@ function Round({ track, id }: { track: Track; id: string }) {
                     : "Review"}
               </strong>
               {flags[a.item.q] && <span className="ml-3 text-sm">Flagged</span>}
-              <h3>{a.item.q}</h3>
+              {a.item.topic && <p className="text-sm text-[var(--text-secondary)]">{a.item.topic}</p>}
+              <h3 className="font-semibold">{a.item.q}</h3>
               {notes[a.item.q]?.trim() && <details>
                 <summary className="cursor-pointer">Your working</summary>
                 <p className="whitespace-pre-wrap break-words">{notes[a.item.q]}</p>

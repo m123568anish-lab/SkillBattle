@@ -836,3 +836,60 @@ select {
     }
   }
 }
+
+/* Keyboard, touch and reading defaults shared across Qubira. */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 3px;
+  scroll-margin-block: 6rem;
+}
+::selection { background: var(--accent); color: var(--text-on-accent); }
+:where(h1, h2, h3) { text-wrap: balance; overflow-wrap: anywhere; }
+:where(button, summary, a) { touch-action: manipulation; }
+@media (pointer:coarse) {
+  .q-shell :where(input,textarea,select):not([type=checkbox],[type=radio]) {font-size: max(16px,1rem)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .q-shell *, .q-shell *::before, .q-shell *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+.study-start,.apt-workspace {
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),var(--surface-card);
+}
+.study-choice {
+  --tone: var(--accent);
+  background:linear-gradient(125deg,color-mix(in srgb,var(--tone) 10%,transparent),transparent 70%),var(--surface-card);
+  border-color:color-mix(in srgb,var(--tone) 27%,var(--border-default));
+}
+.study-choice:nth-child(2) {--tone:var(--accent-secondary)}
+.study-choice:nth-child(3) {--tone:var(--status-warning)}
+.study-choice:hover {border-color:var(--tone)}
+.apt-workspace {
+  border:1px solid var(--border-default);border-radius:1.5rem;
+  padding:clamp(.9rem,3vw,2rem);display:grid;gap:1rem;
+  grid-template-columns:minmax(0,1fr);
+}
+.apt-workspace nav button,.apt-option {
+  border:1px solid var(--border-default);
+  background:var(--surface-canvas);
+}
+.apt-workspace nav [data-filled=true] {background:var(--surface-subtle)}
+.apt-workspace nav [aria-current=step],.apt-option[aria-pressed=true] {
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,var(--surface-card));
+}
+.apt-option {
+  border-radius:.9rem;padding:.75rem;display:flex;align-items:center;gap:.8rem;
+  text-align:left;overflow-wrap:anywhere;min-height:3.5rem;
+}
+.apt-option span {
+  display:grid;place-items:center;flex:none;width:2rem;height:2rem;
+  border-radius:.6rem;font-weight:700;background:var(--surface-subtle);
+}
+.apt-option[aria-pressed=true] span {background:var(--accent);color:var(--text-on-accent)}
+@media (hover:hover) {.apt-option:hover {border-color:var(--accent)}}
