@@ -24,6 +24,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  verification: { google: "qvNd6Gtz7G0iGlAcyGIWBYKKShzNEt22NqvKehwLw5s" },
   metadataBase: new URL("https://qubira.in"),
   title: {
     default: "Qubira — Learn. Build. Compete.",
