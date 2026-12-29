@@ -662,6 +662,17 @@ async def test_matchmaking_creates_a_duo_room_for_a_global_match(
             assert response.json()["points"] == 27
             rankings.append(response.json()["rank"])
         assert rankings[0] == rankings[1] and rankings[0] is not None
+        daily = "/battle/placement/league?period=day"
+        for headers in (host_headers, peer_headers):
+            board = (await client.get(daily, headers=headers)).json()
+            assert board["period"] == "day" and board["points"] == 27
+        async with AsyncSessionLocal() as db:
+            room = await db.get(BattleRoom, matched.json()["battle_id"])
+            from datetime import timedelta
+            room.ended_at = datetime.utcnow() - timedelta(days=1)
+            await db.commit()
+        assert (await client.get(daily, headers=host_headers)).json()["rank"] is None
+        assert (await client.get(daily)).status_code == 401
     finally:
         battle_queue.players.clear()
         for task in background_tasks:

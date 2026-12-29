@@ -76,10 +76,11 @@ async def save_checkpoint(payload: Checkpoint, db: AsyncSession = Depends(get_db
 
 
 @router.get("/placement/league")
-async def league(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+async def league(period: Literal["day", "week"] = "week", db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     now = datetime.now(IST)
     monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-    start = monday.astimezone(timezone.utc).replace(tzinfo=None)
+    boundary = now.replace(hour=0, minute=0, second=0, microsecond=0) if period == "day" else monday
+    start = boundary.astimezone(timezone.utc).replace(tzinfo=None)
     points = func.sum(BattleParticipant.score)
     ranks = (
         select(BattleParticipant.user_id.label("uid"), points.label("points"),
@@ -87,7 +88,7 @@ async def league(db: AsyncSession = Depends(get_db), user: User = Depends(get_cu
         .join(BattleRoom, BattleRoom.id == BattleParticipant.battle_id)
         .where(BattleRoom.max_players > 1, BattleRoom.status == "completed",
                BattleRoom.battle_type == "general", BattleRoom.ended_at >= start,
-               BattleRoom.ended_at < start + timedelta(days=7))
+               BattleRoom.ended_at < start + timedelta(days=1 if period == "day" else 7))
         .group_by(BattleParticipant.user_id)
         .subquery()
     )
@@ -96,7 +97,7 @@ async def league(db: AsyncSession = Depends(get_db), user: User = Depends(get_cu
                              .where((ranks.c.place <= 3) | (ranks.c.uid == user.id))
                              .distinct().order_by(ranks.c.place))).mappings().all()
     mine = next((r for r in rows if r["mine"]), None)
-    return {"week": monday.date(), "rank": mine["place"] if mine else None,
+    return {"period": period, "since": boundary.date(), "week": monday.date(), "rank": mine["place"] if mine else None,
             "points": mine["points"] if mine else 0,
             "leaders": sorted({r["points"] for r in rows if r["place"] <= 3}, reverse=True)}
 
