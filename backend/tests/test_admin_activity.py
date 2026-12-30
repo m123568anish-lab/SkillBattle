@@ -5,6 +5,7 @@ from app.main import app
 from app.models.user import User
 from app.models.xp import XPLedger
 from app.models.profile import Profile
+from app.models.question import Question, UserSubmission
 from app.models.roadmap import Roadmap, RoadmapWeek, RoadmapTask
 from app.models.battle.battle_participant import BattleParticipant
 from app.models.battle.battle_room import BattleRoom
@@ -28,6 +29,11 @@ async def test_monitor(client):
         db.add(BattleParticipant(user_id="monitor1", battle_id=room.id, score=19))
         db.add(Profile(user_id="monitor1", onboarding_preferences={
             "placement_rounds_v1": {"Interview": {"rounds": 2, "latest": 0, "order": [1]}}}))
+        question = Question(title="Monitor arrays", slug="monitor-arrays", difficulty="easy", description="Test")
+        db.add(question)
+        await db.flush()
+        db.add(UserSubmission(user_id="monitor1", question_id=question.id, solved=True,
+                              language="python", source_code="private_code"))
         await db.commit()
     app.dependency_overrides[get_current_user] = lambda: User(role="student", account_type="student")
     for path in ("", "/monitor1/xp"):
@@ -49,3 +55,6 @@ async def test_monitor(client):
     rounds = (await client.get(url+"/monitor1/rounds")).json()["items"]
     assert rounds == [{"id": "Interview", "title": "Interview", "at": None,
                        "status": "Unscored", "rounds": 2}]
+    coding = await client.get(url+"/monitor1/coding")
+    assert coding.json()["items"][0]["status"] == "Solved"
+    assert "private_code" not in coding.text

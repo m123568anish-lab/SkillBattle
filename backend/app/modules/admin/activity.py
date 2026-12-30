@@ -12,6 +12,8 @@ from app.models.campaign_attempt import CampaignAttempt
 from app.models.battle.battle_participant import BattleParticipant as Player
 from app.models.battle.battle_room import BattleRoom as Room
 from app.models.roadmap import Roadmap, RoadmapWeek as Week, RoadmapTask as Task
+from app.models.question import Question, UserSubmission as Submission
+from app.models.college import CollegeAssessment, CollegeAssessmentSubmission as CollegeResult
 from app.models.compiler import CodeSubmission as Code
 from app.models.problem import Problem
 from app.models.daily_practice import DailyPracticeSession as Daily
@@ -21,7 +23,7 @@ from app.models.quest_map import QuestProgress as Quest, QuestMapLevel
 from app.models.xp import XPLedger
 
 router = APIRouter(prefix="/activity", dependencies=[Depends(get_current_admin)])
-Kind = Literal["matches", "tasks", "coding", "practice", "assessments", "interviews", "quests", "xp", "rounds", "campaigns"]
+Kind = Literal["matches", "tasks", "coding", "practice", "assessments", "interviews", "quests", "xp", "rounds", "campaigns", "compiler", "college"]
 
 
 @router.get("")
@@ -64,7 +66,18 @@ def history(kind, uid):
                       Roadmap.title.label("plan"), Week.week_number, Task.day, Task.difficulty)
         return (stmt.join(Week, Week.id == Task.week_id).join(Roadmap, Roadmap.id == Week.roadmap_id)
                 .where(Roadmap.user_id == uid))
+    if kind == "college":
+        stmt = events(CollegeResult, CollegeResult.submitted_at, CollegeAssessment.title,
+                      CollegeResult.status, CollegeResult.total_score, CollegeResult.percentage,
+                      CollegeResult.coding_score, CollegeResult.mcq_score)
+        return stmt.join(CollegeAssessment, CollegeAssessment.id == CollegeResult.assessment_id).where(
+            CollegeResult.student_id == uid)
     if kind == "coding":
+        stmt = events(Submission, Submission.created_at, Question.title,
+                      case((Submission.solved, "Solved"), else_="Attempted"),
+                      Submission.language, Submission.passed_tests, Submission.total_tests)
+        return stmt.join(Question, Question.id == Submission.question_id).where(Submission.user_id == uid)
+    if kind == "compiler":
         stmt = events(Code, Code.submitted_at, Problem.title, Code.verdict,
                       Code.language, Code.passed_tests, Code.total_tests)
         return stmt.join(Problem, Problem.id == Code.problem_id).where(Code.user_id == uid)
