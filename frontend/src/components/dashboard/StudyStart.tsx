@@ -41,12 +41,12 @@ export default function StudyStart() {
             <ArrowUpRight size={16} aria-hidden/>
           </Link>
         )}
-        <h1
+        <h2
           id="placement-start"
           className="text-2xl sm:text-4xl font-bold tracking-tight"
         >
           {priority ? "Revisit " + priority.topic : "Ready for five questions?"}
-        </h1>
+        </h2>
         <p className="text-sm text-[var(--text-secondary)]">
           {priority
             ? priority.missed +

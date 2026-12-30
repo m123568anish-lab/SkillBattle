@@ -1,6 +1,7 @@
 "use client";
 
 import NearViewport from "@/components/dashboard/NearViewport";
+import { useAuthStore } from "@/store/authStore";
 import StudyStart from "@/components/dashboard/StudyStart";
 import FocusClock from "@/components/student/FocusClock";
 import dynamic from "next/dynamic";
@@ -59,16 +60,23 @@ const ServerStatus = dynamic(() => import("@/components/dashboard/ServerStatus")
 });
 
 export default function DashboardPage() {
-  const { dashboard, loading, isRefreshing, error, refresh } = useDashboard();
+  const account=useAuthStore(s=>s.user);
+  const { dashboard: cached, loading, isRefreshing, error, refresh } = useDashboard();
+  const dashboard=cached?.user.id===account?.id?cached:null;
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-[1440px] space-y-6 pb-6 sm:space-y-8">
+        {account && <DashboardHero key={account.id}
+          user={{...(dashboard?.user||account),username:account.username||dashboard?.user.username}}
+          stats={dashboard?.stats}
+          learningGoal={dashboard?.command_center?.roadmap?.title}
+          nextAction={dashboard?.command_center?.next_best_action?.title}
+        />}
         <section aria-labelledby="placement-start" className="q-panel overflow-hidden">
           <StudyStart />
           <div className="flex items-center justify-between p-4 sm:px-6">
             <h2 className="font-semibold">Placement tools</h2>
-            <Link href="/friends" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline">Friends</Link>
             <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline">Placement Studio <ArrowRight size={16}/></Link>
           </div>
           <nav aria-label="Placement shortcuts" className="grid grid-cols-2 gap-2 px-3 pb-4 sm:grid-cols-3 sm:px-6 sm:pb-6 2xl:grid-cols-6">
@@ -114,14 +122,6 @@ export default function DashboardPage() {
 
         {dashboard ? (
           <>
-            {/* Command Center Hero */}
-            <DashboardHero
-              user={dashboard.user}
-              stats={dashboard.stats}
-              learningGoal={dashboard.command_center?.roadmap?.title}
-              nextAction={dashboard.command_center?.next_best_action?.title}
-            />
-
             <PlacementPlan dashboard={dashboard} />
                 <nav aria-label="Dashboard sections" className="flex flex-wrap gap-2">
               {["Today", "Activity", "Compete", "Community", "Coach"].map((label) => (
