@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy import update
 from sqlalchemy import delete
 
@@ -112,7 +112,7 @@ class UserRepository:
 
             select(User).where(
 
-                User.username == username
+                func.lower(User.username) == username.lower()
 
             )
 

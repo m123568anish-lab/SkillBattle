@@ -120,12 +120,12 @@ class ProfileService:
         if "onboarding_preferences" in update_data:
             # Only the placement endpoint can change the private round checkpoint.
             await db.refresh(profile, ["onboarding_preferences"], with_for_update=True)
-            reserved = "placement_rounds_v1"
             preferences = dict(update_data["onboarding_preferences"])
-            preferences.pop(reserved, None)
             stored = profile.onboarding_preferences or {}
-            if reserved in stored:
-                preferences[reserved] = stored[reserved]
+            for reserved in ("placement_rounds_v1", "public_handle_v1"):
+                preferences.pop(reserved, None)
+                if reserved in stored:
+                    preferences[reserved] = stored[reserved]
             update_data["onboarding_preferences"] = preferences
 
         for key, value in update_data.items():

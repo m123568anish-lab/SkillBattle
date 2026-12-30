@@ -71,7 +71,7 @@ async def _profile_response(
         target_company=profile.target_company or "",
         target_package=profile.target_package or "",
         onboarding_preferences={k: v for k, v in (profile.onboarding_preferences or {}).items()
-                                if k != "placement_rounds_v1"},
+                                if k not in ("placement_rounds_v1", "public_handle_v1")},
         github=profile.github or current_user.github_url or "",
         linkedin=profile.linkedin or current_user.linkedin_url or "",
         onboarding_completed=(

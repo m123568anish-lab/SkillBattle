@@ -20,3 +20,7 @@ class FriendResponse(BaseModel):
 
 class FriendListResponse(BaseModel):
     friends: list[FriendResponse] = Field(..., description="List of friends for the current user")
+
+
+class UsernameRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=31)

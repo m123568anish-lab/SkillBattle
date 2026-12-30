@@ -114,7 +114,7 @@ async def _get_or_create_clerk_user(
     full_name = raw_name or email.split("@", 1)[0]
     username_seed = (profile or {}).get("username") or email.split("@", 1)[0]
     username_seed = re.sub(r"[^A-Za-z0-9_]", "", username_seed) or "player"
-    username = username_seed[:30]
+    username = username_seed.lower()[:30]
     if len(username) < 3:
         username = f"{username}_usr"[:30]
     if await user_repository.get_by_username(db, username):
@@ -229,7 +229,7 @@ async def _get_or_create_neon_user(
     username_seed = "".join(
         char for char in email.split("@", 1)[0] if char.isalnum() or char == "_"
     ) or "player"
-    username = username_seed[:30]
+    username = username_seed.lower()[:30]
     if len(username) < 3:
         username = f"{username}_usr"[:30]
     if await user_repository.get_by_username(db, username):
