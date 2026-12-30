@@ -39,19 +39,35 @@ export async function saveProgress(id: string, track: Track, p: Progress) {
   );
   const confirmed = data?.tracks?.[track];
   if (!confirmed) throw Error();
+  if (useAuthStore.getState().user?.id !== id) throw Error();
   if (localProgress(id, track).rounds <= confirmed.rounds)
     localStorage.setItem(key(id, track), JSON.stringify(confirmed));
 }
 
+// Arena and round navigation often need the same checkpoint within a few seconds.
+// Never reuse a read for a different student or cache a failed request.
+let recent: { id: string; until: number; read: Promise<Stats> } | undefined;
+useAuthStore.subscribe((state, previous) => {
+  if (state.user?.id !== previous.user?.id) recent = undefined;
+});
+
 export async function syncProgress(id: string, tracks: Track[]) {
-  const { data } = await api.get<{ tracks: Stats }>(endpoint, {
-    timeout: 4500,
-  });
-  if (!data?.tracks || useAuthStore.getState().user?.id !== id) throw Error();
+  if (useAuthStore.getState().user?.id !== id) throw Error();
+  if (!recent || recent.id !== id || recent.until <= Date.now()) {
+    const read = api.get<{ tracks: Stats }>(endpoint, { timeout: 4500 })
+      .then(({data}) => {
+        if (!data?.tracks) throw Error();
+        return data.tracks;
+      });
+    recent = {id, until: Date.now() + 15000, read};
+    void read.catch(() => { if (recent?.read === read) recent = undefined; });
+  }
+  const remoteTracks = await recent.read;
+  if (useAuthStore.getState().user?.id !== id) throw Error();
   await Promise.all(
     tracks.map(async (t) => {
       const p = localProgress(id, t),
-        remote = data.tracks[t];
+        remote = remoteTracks[t];
       if (remote && remote.rounds >= p.rounds)
         localStorage.setItem(key(id, t), JSON.stringify(remote));
       else if (p.pending) await saveProgress(id, t, p);

@@ -1,5 +1,6 @@
 "use client";
 
+import NearViewport from "@/components/dashboard/NearViewport";
 import StudyStart from "@/components/dashboard/StudyStart";
 import FocusClock from "@/components/student/FocusClock";
 import dynamic from "next/dynamic";
@@ -188,8 +189,10 @@ export default function DashboardPage() {
                 </h2>
               </div>
               <div className="grid items-start gap-6 xl:grid-cols-2">
-                <LeaderboardWidget />
-                <AchievementWidget />
+                <NearViewport>
+                  <LeaderboardWidget />
+                  <AchievementWidget />
+                </NearViewport>
               </div>
             </section>
 
@@ -198,7 +201,7 @@ export default function DashboardPage() {
               {dashboard.ai_recommendation && (
                 <AICoachCard recommendation={dashboard.ai_recommendation} />
               )}
-              <ServerStatus />
+              <NearViewport><ServerStatus /></NearViewport>
             </div>
           </>
         ) : loading ? (

@@ -2,14 +2,27 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Timer } from "lucide-react";
-import { historyFor, weak } from "@/components/battle/Revision";
+import { historyFor, weak, plans, modeLink, type Mode } from "@/components/battle/Revision";
 import { useAuthStore } from "@/store/authStore";
 
 export default function StudyStart() {
   const id = useAuthStore((s) => s.user?.id);
+  const [resume,setResume]=useState<{mode:Mode;answered:number;total:number;end:number}>();
   const [rows, setRows] = useState<ReturnType<typeof historyFor>>([]);
   useEffect(() => {
-    const load = () => setRows(id ? historyFor(id) : []);
+    const load = () => {
+      setRows(id ? historyFor(id) : []);
+      setResume(undefined);
+      if (!id) return;
+      for (const mode of Object.keys(plans) as Mode[]) {
+        try {
+          const run=JSON.parse(sessionStorage.getItem("exam:v1:"+id+":"+mode)||"null");
+          if (!run?.questions?.[run.index] || !Array.isArray(run.answers)) continue;
+          setResume({mode,answered:run.answers.filter(Boolean).length,total:run.questions.length,end:run.end});
+          break;
+        } catch { /* Unavailable storage should not prevent the dashboard loading. */ }
+      }
+    };
     load();
     window.addEventListener("pageshow", load);
     return () => window.removeEventListener("pageshow", load);
@@ -21,6 +34,13 @@ export default function StudyStart() {
     <div className="study-start flex flex-wrap justify-between items-center p-5 sm:p-8 gap-5">
       <div className="min-w-0 space-y-3">
         <p className="q-kicker">Placement preparation</p>
+        {resume && (
+          <Link href={modeLink(resume.mode)} className="flex flex-wrap gap-2 items-center rounded-xl border border-[var(--accent)] p-3 text-sm">
+            <strong>{resume.end && resume.end<=Date.now()?"Review":"Resume"} {plans[resume.mode].title}</strong>
+            <span>{resume.answered} / {resume.total} answered · This tab</span>
+            <ArrowUpRight size={16} aria-hidden/>
+          </Link>
+        )}
         <h1
           id="placement-start"
           className="text-2xl sm:text-4xl font-bold tracking-tight"

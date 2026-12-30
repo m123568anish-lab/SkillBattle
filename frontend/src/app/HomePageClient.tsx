@@ -1,5 +1,6 @@
 "use client";
 
+import DailyWarmup from "./DailyWarmup";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { QubiraLogo } from "@/components/brand/QubiraLogo";
@@ -141,19 +142,19 @@ export default function Home() {
         )}
       </header>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:pb-28 lg:pt-24">
+      <section className="mx-auto grid max-w-7xl gap-7 px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:pb-16 lg:pt-16">
         <div>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent-strong)]">
             <span className="h-px w-8 bg-[var(--accent-strong)]" />
             Campus placement preparation
           </p>
-          <h1 className="mt-7 max-w-3xl font-semibold leading-[0.98] tracking-[-0.055em] break-words text-[clamp(2rem,5.8vw,5.6rem)]">
+          <h1 className="mt-4 max-w-3xl font-semibold leading-[0.98] tracking-[-0.055em] break-words text-[clamp(2rem,5.8vw,5.6rem)]">
             Prepare for <span className="font-serif italic text-[min(1em,10vw)] text-[var(--accent-strong)]">placements.</span>
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg sm:leading-8">
+          <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg sm:leading-8">
             Practise aptitude and coding, rehearse interviews and track every application in one place.
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95">
               Start preparing <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -162,20 +163,17 @@ export default function Home() {
               See how it works <ArrowDownRight size={17} aria-hidden="true" />
             </a>
           </div>
-          <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--border-default)] pt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            <span>Practice with purpose</span>
-            <span>Compete with intent</span>
-            <span>Progress with evidence</span>
-          </div>
         </div>
-
+        <DailyWarmup />
+      </section>
+      <section aria-label="Your preparation plan" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-10">
         <div className="relative min-w-0 border-y border-[var(--border-default)] py-5 sm:py-7">
           <div aria-hidden="true" className="absolute inset-y-0 left-[2.4rem] w-px bg-[var(--border-default)] sm:left-[3.1rem]" />
           <p className="mb-6 pl-[4.5rem] text-xs font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] sm:pl-20">Your preparation plan</p>
-          <ol className="space-y-2">
+          <ol className="grid gap-2 sm:grid-cols-2">
             {experiences.map(({ number, label, title, text, href, icon: Icon }) => (
               <li key={number}>
-                <Link href={href} className="group relative grid grid-cols-[3.5rem_1fr_auto] items-start gap-4 rounded-lg px-2 py-4 transition hover:bg-[var(--surface-card)] sm:grid-cols-[4.5rem_1fr_auto] sm:px-3">
+                <Link prefetch={false} href={href} className="group relative grid grid-cols-[3.5rem_1fr_auto] items-start gap-4 rounded-lg px-2 py-4 transition hover:bg-[var(--surface-card)] sm:grid-cols-[4.5rem_1fr_auto] sm:px-3">
                   <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-canvas)] text-xs font-bold text-[var(--accent-strong)] sm:h-12 sm:w-12">{number}</span>
                   <span className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--text-muted)]">{label}</span>
@@ -225,7 +223,7 @@ export default function Home() {
               </div>
               <h3 className="mt-8 max-w-xs text-2xl font-semibold leading-tight tracking-[-0.03em]">{heading}</h3>
               <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--text-secondary)]">{text}</p>
-              <Link href={href} className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent-strong)]">
+              <Link prefetch={false} href={href} className="mt-auto inline-flex items-center gap-2 pt-7 text-sm font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent-strong)]">
                 {link} <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </article>
@@ -245,7 +243,7 @@ export default function Home() {
             { name: "Arena", href: "/battle", icon: Swords },
             { name: "AI Coach", href: "/coach", icon: BrainCircuit },
           ].map(({ name, href, icon: Icon }) => (
-            <Link key={name} href={href} className="group flex min-h-28 items-center justify-between border border-[var(--border-default)] bg-[var(--surface-card)] p-4 transition hover:border-[var(--accent-strong)] sm:block sm:min-h-36 sm:p-5">
+            <Link prefetch={false} key={name} href={href} className="group flex min-h-28 items-center justify-between border border-[var(--border-default)] bg-[var(--surface-card)] p-4 transition hover:border-[var(--accent-strong)] sm:block sm:min-h-36 sm:p-5">
               <span className="flex items-center gap-3 text-sm font-semibold sm:block">
                 <Icon className="h-5 w-5 text-[var(--accent-strong)] sm:mb-5" aria-hidden="true" />
                 {name}

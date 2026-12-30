@@ -127,6 +127,13 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
             return activeDashboardPromise;
         }
 
+        // Route revisits may reuse a fresh authenticated response. Explicit refresh
+        // and invalidation paths always fetch, including after practice activity.
+        const snapshot = get();
+        if (requestedUserId && snapshot.userId === userId && snapshot.dashboard &&
+            !snapshot.isStale && !snapshot.isFromCache && !snapshot.error &&
+            snapshot.lastRefreshedAt && Date.now() - Date.parse(snapshot.lastRefreshedAt) < 15000) return;
+
         if (get().userId !== userId) {
             dashboardRequestVersion += 1;
             const cached = getCachedDashboard(userId);

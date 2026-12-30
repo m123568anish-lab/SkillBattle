@@ -43,7 +43,7 @@ const button =
 const panel =
   "space-y-5 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 sm:p-7";
 
-function Round({ track, id }: { track: Track; id: string }) {
+function Round({ track, id, restart }: { track: Track; id: string; restart: () => void }) {
   const judge = useJudgeReadiness(track);
   const size = track === "Coding" ? 2 : 5;
   const [{ progress, items }] = useState(() => {
@@ -315,9 +315,14 @@ function Round({ track, id }: { track: Track; id: string }) {
                   "/" +
                   size}
             </p>
-            <button className={button} onClick={() => window.location.reload()}>
+            <button className={button} onClick={restart}>
               Next round
             </button>
+            {attempts.some(a=>a.correct===false && a.item.topic) && (
+              <Link href="/battle/round?mode=revision" className="inline-block py-3 px-4 font-semibold underline">
+                Practise missed questions
+              </Link>
+            )}
           </section>
           {track === "Aptitude" && (
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -367,6 +372,7 @@ function Round({ track, id }: { track: Track; id: string }) {
 }
 function SyncedRound({ track, id }: { track: Track; id: string }) {
   const [ready, setReady] = useState(false);
+  const [cycle, setCycle] = useState(0);
   useEffect(() => {
     let alive = true;
     syncProgress(id, [track])
@@ -379,7 +385,10 @@ function SyncedRound({ track, id }: { track: Track; id: string }) {
     };
   }, [id, track]);
   return ready ? (
-    <Round track={track} id={id} />
+    <Round key={cycle} track={track} id={id} restart={() => {
+      setCycle(n=>n+1);
+      document.getElementById("main-content")?.scrollTo(0,0);
+    }} />
   ) : (
     <p role="status">Loading round…</p>
   );
