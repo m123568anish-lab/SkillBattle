@@ -272,9 +272,10 @@ function Studio({ storageKey }: { storageKey: string }) {
     setDeadline(0);
     const next = { ...book, scores: [score, ...book.scores].slice(0, 10) };
     setBook(next);
-    if (storage.startsWith("Saved")) {
+    if (storage !== "Loading…" && !storage.startsWith("Session")) {
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
+        setStorage("Saved on this device");
       } catch {
         setStorage("Session only · storage unavailable");
       }

@@ -779,7 +779,7 @@ test("mobile placement tools persist progress and distinguish JavaScript from Ja
   await page.setViewportSize({width:390, height:844});
   await page.goto("/placement-studio");
   const button = (name:string) => page.getByRole("button",{name,exact:true});
-  await expect(page.getByText("Saved on this device",{exact:true})).toBeVisible();
+  await expect(page.getByText("Local storage ready",{exact:true})).toBeVisible();
   await page.getByLabel("Company",{exact:true}).fill("Campus Tech");
   await page.getByLabel("Role",{exact:true}).fill("Developer");
   await page.getByLabel("Next action date").fill("2028-04-12");
@@ -802,9 +802,9 @@ test("mobile placement tools persist progress and distinguish JavaScript from Ja
   await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.reload();
-  await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
-  await button("Interview").click();
   await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
+  await button("Applications").click();
+  await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
 });
 
 test("sidebar and mobile links preserve student navigation", async ({ page }) => {
@@ -920,4 +920,22 @@ test("coding editor accepts input without an external CDN", async ({page}) => {
   await page.keyboard.type("print(712)");
   await expect(editor.locator(".view-lines")).toContainText("712");
   expect(calls.submit).toBe(0);
+});
+
+test("a first aptitude sprint survives a reload on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/placement-studio");
+  await expect(page.getByText("Local storage ready", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Aptitude", exact: true }).click();
+  await page.getByRole("button", { name: "Start sprint", exact: true }).click();
+  for (let i = 0; i < 5; i++) {
+    await page.locator("fieldset button").first().click();
+  }
+  const score = page.getByText(/Recent scores out of five · [0-5]$/);
+  await expect(score).toBeVisible();
+  const recordedScore = await score.innerText();
+  await expect(page.getByText("Saved on this device", { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Aptitude", exact: true }).click();
+  await expect(score).toHaveText(recordedScore);
 });
