@@ -6,7 +6,6 @@ from datetime import datetime
 from typing import Any, Iterable
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.question import Question

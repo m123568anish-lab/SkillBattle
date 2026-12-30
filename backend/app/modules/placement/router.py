@@ -71,9 +71,18 @@ async def _list_placement_inventory(
         verification_status=verification_status,
     )
     if learner_safe:
-        items = [placement_question_catalog_service.serialize_learner_question(
-            await db.get(Question, item["id"])
-        ) for item in items]
+        private_fields = {
+            "correct_option", "explanation", "buggy_code", "fixed_code_reference",
+            "failure_reasons", "canonical_hash", "hidden_test_cases", "constraints",
+            "examples", "rubric", "is_ai_generated", "is_validated",
+            "verification_status", "approval_status", "lifecycle_state",
+            "source_url", "source_classification", "license", "reuse_permission",
+            "duplicate_of_id",
+        }
+        items = [
+            {key: value for key, value in item.items() if key not in private_fields}
+            for item in items
+        ]
     return {"items": items, "count": len(items)}
 
 @router.get("/questions")
@@ -121,6 +130,7 @@ async def placement_inventory(
         question_type=question_type,
         source_classification=source_classification,
         verification_status=verification_status,
+        learner_safe=True,
     )
 
 @router.post("/questions/generate")
