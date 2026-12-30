@@ -58,6 +58,7 @@ async def _list_placement_inventory(
     question_type: str | None = None,
     source_classification: str | None = None,
     verification_status: str | None = None,
+    learner_safe: bool = False,
 ):
     items = await placement_question_catalog_service.list_inventory(
         db,
@@ -69,6 +70,10 @@ async def _list_placement_inventory(
         source_classification=source_classification,
         verification_status=verification_status,
     )
+    if learner_safe:
+        items = [placement_question_catalog_service.serialize_learner_question(
+            await db.get(Question, item["id"])
+        ) for item in items]
     return {"items": items, "count": len(items)}
 
 @router.get("/questions")
@@ -92,6 +97,7 @@ async def placement_questions(
         question_type=question_type,
         source_classification=source_classification,
         verification_status=verification_status,
+        learner_safe=True,
     )
 
 @router.get("/questions/inventory")
