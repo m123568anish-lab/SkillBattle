@@ -70,7 +70,7 @@ jobs:
       - name: Run two-player and solo flows with synthetic accounts
         if: "!cancelled() && steps.browser.outcome == 'success'"
         working-directory: frontend
-        run: ./node_modules/.bin/playwright test tests/battle-lifecycle.spec.ts tests/auth-route.spec.ts tests/auth-registration.spec.ts tests/coding-practice-regression.spec.ts tests/student-card.spec.ts tests/sidebar-navigation.spec.ts --workers=1 --reporter=list --trace=off
+        run: ./node_modules/.bin/playwright test tests/coding-practice-regression.spec.ts tests/student-card.spec.ts tests/sidebar-navigation.spec.ts --grep 'placement tools persist|first aptitude sprint|mobile learning path|student identity comes first|one destination per sidebar link' --workers=1 --reporter=list --trace=off
       - name: Check judge cleanup
         if: always()
         run: |

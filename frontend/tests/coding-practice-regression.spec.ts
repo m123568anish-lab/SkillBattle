@@ -802,9 +802,9 @@ test("mobile placement tools persist progress and distinguish JavaScript from Ja
   await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.reload();
-  await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
-  await button("Interview").click();
   await expect(page.getByLabel("Situation",{exact:true})).toHaveValue("Campus project");
+  await button("Applications").click();
+  await expect(page.getByLabel("Stage for Campus Tech")).toHaveValue("Applied");
 });
 
 test("sidebar and mobile links preserve student navigation", async ({ page }) => {
