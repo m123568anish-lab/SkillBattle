@@ -47,7 +47,7 @@ async def test_social(client):
     assert (await people(a,"@BET"))==[dict(id=bid,username="beta_42",following=False,follower=False)]
     assert await people(a,(await me(c))["username"])==[]
     async def follow(h,uid):
-        return (await client.post(path+"/",headers=h,json={"friend_id":uid})).status_code
+        return (await client.post(path,headers=h,json={"friend_id":uid})).status_code
     assert await follow(a,aid)==400
     assert await follow(a,cid)==404
     assert await follow(a,bid)==201

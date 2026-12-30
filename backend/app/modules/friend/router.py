@@ -84,6 +84,7 @@ async def network(q: str = Query("", max_length=31), db: AsyncSession = Depends(
                         "follower": p.id in incoming} for p in people]}
 
 
+@router.get("", response_model=FriendListResponse, include_in_schema=False)
 @router.get("/", response_model=FriendListResponse)
 async def list_friends(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     rows = await friend_service.get_friends(db, current_user)
@@ -94,6 +95,7 @@ async def list_friends(db: AsyncSession = Depends(get_db), current_user: User = 
     ])
 
 
+@router.post("", response_model=FriendResponse, status_code=201, include_in_schema=False)
 @router.post("/", response_model=FriendResponse, status_code=201)
 async def add_friend(request: AddFriendRequest, db: AsyncSession = Depends(get_db),
                      current_user: User = Depends(get_current_user)):

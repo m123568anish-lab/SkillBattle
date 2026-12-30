@@ -11,7 +11,7 @@ for (const width of [360, 1366]) {
     let username = "",
       removed = "",
       following = false;
-    await page.route("**/api/v1/friend/**", async (route) => {
+    await page.route(/\/api\/v1\/friend(\/|$)/, async (route) => {
       const r = route.request();
       const u = new URL(r.url());
       if (u.pathname.endsWith("/me"))

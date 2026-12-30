@@ -113,7 +113,7 @@ function Network({ id }: { id: string }) {
         await api.delete("/friend/" + encodeURIComponent(person.id), {
           params: { direction },
         });
-      else await api.post("/friend/", { friend_id: person.id });
+      else await api.post("/friend", { friend_id: person.id });
       const next = {
         ...person,
         following: !direction || (direction === "follower" && person.following),
