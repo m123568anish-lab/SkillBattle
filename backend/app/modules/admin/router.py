@@ -26,6 +26,7 @@ from app.modules.admin.schemas import (
     BattleSettings,
 )
 from app.modules.admin.service import admin_service
+from app.modules.admin.activity import router as activity_router
 from app.models.assessment_engine import AssessmentAttempt
 from app.models.battle.battle_room import BattleRoom
 from app.models.placement_jobs import PlacementInventoryTarget, PlacementJob, PlacementSourceRecord
@@ -343,3 +344,6 @@ async def retry_placement_job(
         "retry_count": job.retry_count,
         "max_retries": job.max_retries,
     }
+
+
+router.include_router(activity_router)
