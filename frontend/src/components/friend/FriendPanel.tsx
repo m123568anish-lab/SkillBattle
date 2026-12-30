@@ -1,286 +1,381 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import toast from "react-hot-toast";
-import { friendService, type FriendResponse } from "@/services/friend.service";
+import { useEffect, useState, useRef } from "react";
+import { UserPlus, Search, Users, Copy } from "lucide-react";
+import { api } from "@/lib/api";
+import { useAuthStore } from "@/store/authStore";
 import {
-  Users,
-  Plus,
-  Trash2,
-  UserPlus,
-  X,
-  Trophy,
-} from "lucide-react";
+  identity,
+  UsernameForm,
+  primary,
+  type Identity,
+} from "./PlayerIdentity";
+
+type Person = {
+  id: string;
+  username: string;
+  following: boolean;
+  follower: boolean;
+};
+const tabs = ["Friends", "Following", "Followers"] as const;
+type Tab = (typeof tabs)[number];
+type Direction = "follower" | "following" | "both";
+const secondary =
+  "min-h-11 px-3 border border-[var(--border-default)] rounded-xl font-semibold text-sm";
+const card =
+  "rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-6";
 
 export default function FriendPanel() {
-  const [friends, setFriends] = useState<FriendResponse[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [friendId, setFriendId] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [addingFriend, setAddingFriend] = useState(false);
-  const [hoveredFriend, setHoveredFriend] = useState<string | null>(null);
-  const [removingFriendId, setRemovingFriendId] = useState<string | null>(null);
-
+  const id = useAuthStore((s) => s.user?.id);
+  return id ? (
+    <Network key={id} id={id} />
+  ) : (
+    <p role="status">Loading friends…</p>
+  );
+}
+function Network({ id }: { id: string }) {
+  const [self, update] = useState<Identity>();
+  const [edit, editing] = useState(false);
+  const [list, setList] = useState<Person[]>([]);
+  const [tab, view] = useState<Tab>("Friends");
+  const [query, search] = useState("");
+  const prefix = query.trim().replace(/^@/, "").toLowerCase();
+  const [matches, results] = useState<Person[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [loading, wait] = useState(true);
+  const [looking, find] = useState(false);
+  const [failure, error] = useState("");
+  const [notice, tell] = useState("");
+  const [reload, retry] = useState(0);
+  const [confirm, ask] = useState<{ person: Person; direction: Direction }>();
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    let active = true;
-
-    (async () => {
-      try {
-        const response = await friendService.listFriends();
-        if (active) setFriends(response.friends);
-      } catch (error: unknown) {
-        console.error(error);
-        if (active) setLoadError("Your friends could not be loaded. Please refresh and try again.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-
+    let alive = true;
+    wait(true);
+    error("");
+    Promise.all([
+      identity(id),
+      api.get<{ people: Person[] }>("/friend/network"),
+    ])
+      .then(([me, { data }]) => {
+        if (!alive) return;
+        if (!Array.isArray(data.people)) throw Error();
+        setList(data.people);
+        update(me);
+        editing(!me.confirmed);
+      })
+      .catch(() => {
+        if (alive) error("Could not load your network.");
+      })
+      .finally(() => {
+        if (alive) wait(false);
+      });
     return () => {
-      active = false;
+      alive = false;
     };
-  }, []);
-
-  async function handleAddFriend() {
-    if (!friendId.trim()) {
-      setError("Enter a valid friend ID.");
+  }, [id, reload]);
+  useEffect(() => {
+    results([]);
+    tell("");
+    if (!/^[a-z0-9_]{3,30}$/.test(prefix)) {
+      find(false);
       return;
     }
-
-    setError(null);
-    setAddingFriend(true);
-
+    find(true);
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await api.get<{ people: Person[] }>(
+          "/friend/network",
+          { params: { q: prefix }, signal: controller.signal },
+        );
+        if (!controller.signal.aborted) results(data.people);
+      } catch {
+        if (!controller.signal.aborted)
+          tell("Search failed. Check your connection and try again.");
+      } finally {
+        if (!controller.signal.aborted) find(false);
+      }
+    }, 280);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [prefix, reload]);
+  useEffect(() => {
+    if (confirm && !dialog.current?.open) dialog.current?.showModal();
+  }, [confirm]);
+  async function change(person: Person, direction?: Direction) {
+    if (busy || useAuthStore.getState().user?.id !== id) return;
+    setBusy(true);
+    tell("");
     try {
-      const newFriend = await friendService.addFriend(friendId.trim());
-      setFriends((current) => [...current, newFriend]);
-      setFriendId("");
-      toast.success("Friend added! 🎮");
-    } catch (error: unknown) {
-      const detail = error && typeof error === "object" && "response" in error
-        ? (error as { response?: { data?: { detail?: string } } }).response?.data?.detail
-        : undefined;
-      setError(detail || "Failed to add friend.");
-      toast.error("Failed to add friend.");
-    } finally {
-      setAddingFriend(false);
-    }
-  }
-
-  async function handleRemoveFriend(friendUserId: string) {
-    setRemovingFriendId(friendUserId);
-    try {
-      await friendService.removeFriend(friendUserId);
-      setFriends((current) =>
-        current.filter((f) => f.user_id !== friendUserId)
+      if (direction)
+        await api.delete("/friend/" + encodeURIComponent(person.id), {
+          params: { direction },
+        });
+      else await api.post("/friend/", { friend_id: person.id });
+      const next = {
+        ...person,
+        following: !direction || (direction === "follower" && person.following),
+        follower:
+          direction === "follower" || direction === "both"
+            ? false
+            : person.follower,
+      };
+      const replace = (p: Person) => (p.id === person.id ? next : p);
+      results((prev) => prev.map(replace));
+      setList((prev) =>
+        [
+          ...prev.filter((p) => p.id !== person.id),
+          ...(next.following || next.follower ? [next] : []),
+        ].sort((a, b) => a.username.localeCompare(b.username)),
       );
-      toast.success("Friend removed.");
-    } catch (error: unknown) {
-      const detail = error && typeof error === "object" && "response" in error
-        ? (error as { response?: { data?: { detail?: string } } }).response?.data?.detail
-        : undefined;
-      toast.error(detail || "Failed to remove friend.");
+      tell(
+        direction
+          ? "Connection updated."
+          : next.follower
+            ? "You are now friends."
+            : "Following @" + person.username,
+      );
+    } catch {
+      tell(
+        "Could not update this connection. Refresh your list and try again.",
+      );
     } finally {
-      setRemovingFriendId(null);
+      ask(undefined);
+      setBusy(false);
     }
   }
-
-  const containerVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        staggerChildren: 0.05,
-      },
-    },
+  const groups = {
+    Friends: list.filter((x) => x.following && x.follower),
+    Following: list.filter((x) => x.following),
+    Followers: list.filter((x) => x.follower),
   };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -20 },
-    visible: { opacity: 1, x: 0 },
-  };
-
+  const shown = prefix ? matches : groups[tab];
+  const invalid = prefix && !/^[a-z0-9_]{3,30}$/.test(prefix);
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl border border-white/10 bg-gradient-to-br from-white/5 to-cyan-950/10 p-8 text-white shadow-2xl backdrop-blur-xl"
-      >
-        <div className="flex items-center gap-4">
-          <div className="rounded-full bg-cyan-500/20 border border-cyan-500/30 p-4">
-            <Users className="h-8 w-8 text-cyan-400" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-black">Squad Roster</h1>
-            <p className="mt-1 text-slate-400">Manage your friends and build your ultimate squad</p>
-          </div>
+    <div className="mx-auto max-w-3xl space-y-5 pb-8">
+      <section className={card + " study-start space-y-4"}>
+        <div className="flex items-center gap-3">
+          <Users className="text-[var(--accent)]" />
+          <h1 className="text-3xl font-bold">Friends</h1>
         </div>
-      </motion.div>
-
-      {/* Add Friend Section */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="rounded-3xl border border-white/10 bg-white/5 p-8 text-white shadow-2xl backdrop-blur-xl"
-      >
-        <div className="flex items-center gap-3 mb-6">
-          <UserPlus className="h-5 w-5 text-violet-400" />
-          <h2 className="text-xl font-bold">Add Friend</h2>
-        </div>
-
-        <div className="space-y-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Friend ID</label>
-            <input
-              value={friendId}
-              onChange={(e) => setFriendId(e.target.value)}
-              placeholder="Enter friend's user ID"
-              onKeyPress={(e) => e.key === "Enter" && handleAddFriend()}
-              className="w-full rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-white placeholder:text-slate-500 focus:border-violet-400 focus:ring-1 focus:ring-violet-400/50 outline-none transition"
-            />
-          </div>
-
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 flex items-start gap-3"
-            >
-              <X className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-300">{error}</p>
-            </motion.div>
-          )}
-
-          <motion.button
-            onClick={handleAddFriend}
-            disabled={addingFriend || !friendId.trim()}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full rounded-2xl bg-gradient-to-r from-violet-500 to-cyan-500 px-6 py-4 font-bold text-white shadow-lg shadow-violet-500/20 hover:opacity-90 transition disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            <Plus className="h-5 w-5" />
-            {addingFriend ? "Adding..." : "Add Friend"}
-          </motion.button>
-        </div>
-      </motion.div>
-
-      {/* Friends List */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="rounded-3xl border border-white/10 bg-white/5 p-8 text-white shadow-2xl backdrop-blur-xl"
-      >
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <Trophy className="h-5 w-5 text-yellow-400" />
-            <div>
-              <h2 className="text-xl font-bold">Friends ({friends.length})</h2>
-              <p className="text-xs text-slate-400 mt-1">Your squad members</p>
-            </div>
-          </div>
-        </div>
-
-        {loading ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center py-12"
-          >
-            <div className="relative h-12 w-12">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 rounded-full border-2 border-slate-600 border-t-cyan-400"
-              />
-            </div>
-            <p className="mt-4 text-slate-400">Loading your squad...</p>
-          </motion.div>
-        ) : loadError ? (
-          <p role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-            {loadError}
-          </p>
-        ) : friends.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border-2 border-dashed border-white/20 bg-slate-950/40 p-12 text-center"
-          >
-            <Users className="h-12 w-12 text-slate-500 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-semibold text-white">No friends yet</p>
-            <p className="text-sm text-slate-400 mt-2">Start building your squad by adding friends above!</p>
-          </motion.div>
+        <p className="text-sm text-[var(--text-secondary)]">
+          Follow someone by username. When you follow each other, you’re
+          friends.
+        </p>
+        {self && edit ? (
+          <UsernameForm
+            account={self}
+            close={() => editing(false)}
+            onSave={(username) => {
+              update({ ...self, username, confirmed: true });
+              editing(false);
+              tell("Username saved.");
+            }}
+          />
         ) : (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-3"
-          >
-            <AnimatePresence>
-              {friends.map((friend) => (
-                <motion.div
-                  key={friend.user_id}
-                  variants={itemVariants}
-                  layout
-                  onMouseEnter={() => setHoveredFriend(friend.user_id)}
-                  onMouseLeave={() => setHoveredFriend(null)}
-                  className="group relative rounded-2xl border border-white/10 bg-gradient-to-r from-slate-950/60 to-slate-900/40 p-4 hover:border-cyan-400/50 transition-all"
-                  whileHover={{ scale: 1.02, backgroundColor: "rgba(100, 116, 139, 0.1)" }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      {/* Avatar */}
-                      <motion.div
-                        whileHover={{ scale: 1.1 }}
-                        className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-violet-500"
-                      >
-                        <span className="text-sm font-bold text-white">
-                          {(friend.full_name || friend.username).charAt(0).toUpperCase()}
-                        </span>
-                      </motion.div>
-
-                      {/* Info */}
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white">{friend.full_name || friend.username}</span>
-                        </div>
-                        <div className="text-xs text-slate-400">
-                          Joined {new Date(friend.created_at).toLocaleDateString()}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <motion.div
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{
-                        opacity: hoveredFriend === friend.user_id ? 1 : 0,
-                        x: hoveredFriend === friend.user_id ? 0 : 10,
-                      }}
-                      className="flex gap-2"
-                    >
-                      <motion.button
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => handleRemoveFriend(friend.user_id)}
-                        disabled={removingFriendId === friend.user_id}
-                        className="rounded-full bg-red-500/20 border border-red-500/30 p-2 text-red-400 hover:bg-red-500/30 transition"
-                        title="Remove friend"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </motion.button>
-                    </motion.div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          self && (
+            <div className="flex items-center flex-wrap gap-3">
+              {self.confirmed && (
+                <>
+                  <strong className="break-all">@{self.username}</strong>
+                  <button
+                    aria-label="Copy username"
+                    className={secondary}
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(
+                          "@" + self.username,
+                        );
+                        tell("Username copied.");
+                      } catch {
+                        tell("Share @" + self.username);
+                      }
+                    }}
+                  >
+                    <Copy size={16} />
+                  </button>
+                </>
+              )}
+              <button onClick={() => editing(true)} className={secondary}>
+                {self.confirmed ? "Change username" : "Choose username"}
+              </button>
+            </div>
+          )
         )}
-      </motion.div>
+      </section>
+      <section className={card + " space-y-4"}>
+        <div className="grid grid-cols-3 gap-1">
+          {tabs.map((name) => (
+            <button
+              key={name}
+              aria-pressed={!prefix && tab === name}
+              className="py-3 rounded-xl text-sm aria-pressed:bg-[var(--surface-subtle)] aria-pressed:text-[var(--accent)]"
+              onClick={() => {
+                search("");
+                view(name);
+                tell("");
+              }}
+            >
+              <strong className="block text-xl">
+                {loading || failure ? "—" : groups[name].length}
+              </strong>
+              {name}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center rounded-xl border border-[var(--border-default)] px-3 gap-2 focus-within:border-[var(--accent)]">
+          <Search size={18} />
+          <input
+            type="search"
+            value={query}
+            maxLength={31}
+            autoComplete="off"
+            autoCapitalize="none"
+            onChange={(e) => search(e.target.value)}
+            placeholder="Find by @username"
+            aria-label="Find by username"
+            className="min-w-0 flex-1 bg-transparent py-3 text-base"
+          />
+        </label>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">{prefix ? "Search results" : tab}</h2>
+          <button
+            className="text-sm underline py-2"
+            onClick={() => retry((x) => x + 1)}
+          >
+            Refresh list
+          </button>
+        </div>
+        <p role="status" className="text-sm">
+          {failure ||
+            notice ||
+            (loading
+              ? "Loading…"
+              : invalid
+                ? "Use at least 3 letters, numbers or underscores."
+                : looking
+                  ? "Searching…"
+                  : shown.length
+                    ? ""
+                    : prefix
+                      ? "No matches. Ask your friend to confirm their username."
+                      : tab === "Friends"
+                        ? "Search above or follow someone back to make your first connection."
+                        : tab === "Followers"
+                          ? "Share your username to help friends find you."
+                          : "Search for someone to follow.")}
+        </p>
+        {!failure &&
+          !loading &&
+          !invalid &&
+          !looking &&
+          shown.map((p) => (
+            <div
+              className="border-t border-[var(--border-default)] py-3 flex flex-wrap gap-3 justify-between items-center"
+              key={p.id}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] font-bold text-[var(--accent)]"
+                >
+                  {p.username[0].toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <strong className="break-all">@{p.username}</strong>
+                  <p className="text-xs">
+                    {p.follower
+                      ? p.following
+                        ? "Friends"
+                        : "Follows you"
+                      : p.following
+                        ? "Following"
+                        : ""}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {!p.following ? (
+                  <button
+                    className={primary}
+                    disabled={busy}
+                    onClick={() =>
+                      self?.confirmed ? change(p) : editing(true)
+                    }
+                  >
+                    <UserPlus className="inline" size={16} />{" "}
+                    {self?.confirmed
+                      ? p.follower
+                        ? "Follow back"
+                        : "Follow"
+                      : "Choose username"}
+                  </button>
+                ) : (
+                  <button
+                    className={secondary}
+                    disabled={busy}
+                    onClick={() => ask({ person: p, direction: "following" })}
+                  >
+                    Unfollow
+                  </button>
+                )}
+                {p.follower && (
+                  <button
+                    className={secondary}
+                    disabled={busy}
+                    onClick={() =>
+                      ask({
+                        person: p,
+                        direction:
+                          !prefix && tab === "Friends" ? "both" : "follower",
+                      })
+                    }
+                  >
+                    {!prefix && tab === "Friends"
+                      ? "Remove friend"
+                      : "Remove follower"}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+      </section>
+      {confirm && (
+        <dialog
+          aria-labelledby="remove-title"
+          className={
+            card +
+            " m-auto text-[var(--text-primary)] max-w-[90vw] space-y-4 backdrop:bg-black/70"
+          }
+          ref={dialog}
+          onCancel={() => ask(undefined)}
+        >
+          <h2 id="remove-title" className="font-bold break-all">
+            @{confirm.person.username}
+          </h2>
+          <p>
+            {confirm.direction === "both"
+              ? "Remove both follows and end this friendship?"
+              : confirm.direction === "follower"
+                ? "Remove this account from your followers?"
+                : "Stop following this account?"}
+          </p>
+          <div className="flex gap-3">
+            <button
+              className={primary}
+              disabled={busy}
+              onClick={() => change(confirm.person, confirm.direction)}
+            >
+              Confirm
+            </button>
+            <button disabled={busy} onClick={() => ask(undefined)}>
+              Cancel
+            </button>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }

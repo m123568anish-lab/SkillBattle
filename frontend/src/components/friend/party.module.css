@@ -1,0 +1,56 @@
+.party {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+.toast {
+  margin: clamp(4rem, 12vh, 8rem) auto 0;
+  width: fit-content;
+  max-width: 94vw;
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #92f7dc;
+  color: #052320;
+  border-radius: 1.3rem;
+  box-shadow: 0 0.7rem 3rem #0005;
+  position: relative;
+}
+.toast button {
+  pointer-events: auto;
+}
+.burst {
+  position: absolute;
+  top: 19%;
+  left: 50%;
+}
+.burst i {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.95rem;
+  border-radius: 2px;
+  opacity: 0;
+  animation: pop 1.9s ease-out forwards;
+}
+@keyframes pop {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) rotate(380deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 42vh)) rotate(930deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
+}

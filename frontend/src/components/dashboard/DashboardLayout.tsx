@@ -12,6 +12,7 @@ import GridBackground from "@/components/background/GridBackground";
 import PageTransition from "@/components/common/PageTransition";
 import { MOTION_DURATIONS } from "@/lib/motion";
 import { useAuthStore } from "@/store/authStore";
+import PlayerIdentity from "@/components/friend/PlayerIdentity";
 
 interface Props {
   children: React.ReactNode;
@@ -120,6 +121,7 @@ function DashboardLayoutInner({ children }: Props) {
     <main suppressHydrationWarning className="q-shell relative flex h-dvh min-h-dvh overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
       {/* Ambient Background System */}
       <GridBackground />
+      {user?.id && <PlayerIdentity key={user.id} id={user.id} path={pathname} />}
 
       {/* Desktop Persistent Responsive Sidebar */}
       <Sidebar />

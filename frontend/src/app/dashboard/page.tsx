@@ -68,6 +68,7 @@ export default function DashboardPage() {
           <StudyStart />
           <div className="flex items-center justify-between p-4 sm:px-6">
             <h2 className="font-semibold">Placement tools</h2>
+            <Link href="/friends" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold underline">Friends</Link>
             <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline">Placement Studio <ArrowRight size={16}/></Link>
           </div>
           <nav aria-label="Placement shortcuts" className="grid grid-cols-2 gap-2 px-3 pb-4 sm:grid-cols-3 sm:px-6 sm:pb-6 2xl:grid-cols-6">
