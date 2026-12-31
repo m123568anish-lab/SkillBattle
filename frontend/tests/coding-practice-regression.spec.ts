@@ -885,11 +885,11 @@ test("simple practice and battle choices stay usable at mobile and desktop width
     await page.setViewportSize({width, height: 800});
     for (const [path, label, links] of [
       ["/practice", "Choose your practice", ["/practice/coding", "/practice/mcq"]],
-      ["/battle", "Choose a battle", ["/battle/solo", "/battle/lobby"]],
+      ["/battle", "Choose a battle", ["/battle/solo", "/battle/lobby", "/battle/round?track=Aptitude"]],
     ] as const) {
       await page.goto(path);
       const choices = page.getByRole("navigation", {name: label});
-      await expect(choices.getByRole("link")).toHaveCount(2);
+      await expect(choices.getByRole("link")).toHaveCount(links.length);
       for (const [i, href] of links.entries()) {
         await expect(choices.getByRole("link").nth(i)).toHaveAttribute("href", href);
       }

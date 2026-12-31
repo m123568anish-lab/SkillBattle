@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useState, Suspense } from "react";
 import DraftLinks from "./coding/DraftLinks";
 import dynamic from "next/dynamic";
-import StudentChoices from "@/components/student/StudentChoices";
+import styles from "@/components/student/LearningHub.module.css";
+import StudentChoices, { HubLinks, LearnPaths } from "@/components/student/StudentChoices";
 
 
 import Link from "next/link";
@@ -103,15 +104,18 @@ function PracticeHomeContent() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-7xl space-y-6 pb-12">
-        <StudentChoices />
-        {next && <Link className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] p-4 text-sm hover:border-[var(--accent)]"
-          href={"/practice/coding?problem=" + encodeURIComponent(next.id)}>
-          <span className="min-w-0 truncate">{name ? name + ", " : ""}{activeProblems.includes(next) ? "continue" : "try"} {next.title}</span>
-          <span className="shrink-0 font-semibold text-[var(--accent)]">{activeProblems.includes(next) ? "Resume problem" : "Try this problem"} →</span>
-        </Link>}
-        <Link className="inline-flex min-h-11 items-center font-bold underline" href="/practice/placement">Company paths, timed mock & revision →</Link>
-        <div><Link href="/placement-preparation" className="inline-flex min-h-11 items-center font-semibold underline">Challenge a friend · 3 questions in 3 minutes →</Link></div>
+        <StudentChoices>
+          {!next && (pending.includes("attempts") || pending.includes("catalogue")) &&
+            <div role="status" className={styles.loading}>Finding your next problem…</div>}
+          {next && <Link className={styles.resume} href={"/practice/coding?problem=" + encodeURIComponent(next.id)}>
+            <span><small>{name ? name + " · " : ""}{activeProblems.includes(next) ? "Continue coding" : "Suggested problem"}</small>
+              <strong>{next.title}</strong></span>
+            <b>{activeProblems.includes(next) ? "Resume problem" : "Try this problem"} <ArrowRight size={16}/></b>
+          </Link>}
+        </StudentChoices>
         <DraftLinks />
+        <HubLinks />
+        <LearnPaths />
         {loadError && (
           <div role="alert" className="text-sm text-amber-200">
             {loadError}{" "}
@@ -120,7 +124,7 @@ function PracticeHomeContent() {
             </button>
           </div>
         )}
-        <details onToggle={event => { if (event.currentTarget.open) setShowPlan(true); }} className="space-y-5 rounded-2xl border border-[var(--border-default)] p-4">
+        <details onToggle={event => { if (event.currentTarget.open) setShowPlan(true); }} className={styles.drawer}>
         <summary className="cursor-pointer py-1 font-semibold">Study plan, progress and recommendations</summary>
         {showPlan && <>
         <StudyPath key={String(user?.id)} id={String(user?.id ?? "")} categories={categories} />

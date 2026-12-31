@@ -1,57 +1,142 @@
 import Link from "next/link";
-import { ArrowUpRight, Brain, Braces, ListChecks, Swords, Users, type LucideIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  Brain,
+  Braces,
+  ListChecks,
+  Swords,
+  Users,
+  History,
+  Trophy,
+  CalendarDays,
+  ChartNoAxesColumn,
+  Medal,
+  BriefcaseBusiness,
+  Bookmark,
+  Layers,
+  Target,
+  Sparkles,
+  Map,
+  type LucideIcon,
+} from "lucide-react";
+import s from "./LearningHub.module.css";
 
 type Choice = [string, string, string, LucideIcon];
 
-export default function StudentChoices({ battle = false }: { battle?: boolean }) {
-  const choices: Choice[] = battle ? [
-    ["Solo", "Choose a timed quiz or a coding problem.", "/battle/solo", Swords],
-    ["Multiplayer", "Find an opponent or join a room.", "/battle/lobby", Users],
-    ["Aptitude & Reasoning", "550 MCQs · 20 topics · Worked solutions", "/battle/round?track=Aptitude", Brain],
-  ] : [
-    ["Coding problems", "Run examples and submit a solution.", "/practice/coding", Braces],
-    ["MCQ practice", "Choose a topic and review your answers.", "/practice/mcq", ListChecks],
-  ];
-  const shortcuts = battle ? [
-    ["Solo coding", "/battle/solo?mode=coding"], ["Battle history", "/battle/history"],
-    ["Daily clash", "/battle/championship"], ["Tournaments", "/tournament"],
-    ["Rankings", "/leaderboard"], ["Placement prep", "/battle/placement-prep"], ["Analytics", "/analytics"],
-  ] : [
-    ["Topics", "/practice/topics"], ["Saved problems", "/practice/saved"],
-    ["My progress", "/practice/progress"], ["Missions", "/practice/tasks"], ["AI guide", "/practice/recommendations"],
-  ];
+export default function StudentChoices({
+  battle = false,
+  children,
+}: {
+  battle?: boolean;
+  children?: React.ReactNode;
+}) {
+  const choices: Choice[] = battle
+    ? [
+        ["Solo", "Timed quiz or coding challenge", "/battle/solo", Swords],
+        ["Multiplayer", "Find a rival or join a room", "/battle/lobby", Users],
+        [
+          "Aptitude & Reasoning",
+          "5 MCQs with worked solutions",
+          "/battle/round?track=Aptitude",
+          Brain,
+        ],
+      ]
+    : [
+        [
+          "Coding problems",
+          "Write, test and submit code",
+          "/practice/coding",
+          Braces,
+        ],
+        [
+          "MCQ practice",
+          "Pick a topic and review answers",
+          "/practice/mcq",
+          ListChecks,
+        ],
+      ];
   return (
-    <header className="space-y-5 text-[var(--text-primary)]">
-      <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{battle ? "Battle Arena" : "Practice & Learn"}</h1>
-      <nav aria-label={battle ? "Choose a battle" : "Choose your practice"} className={battle ? "grid gap-3 sm:grid-cols-3" : "grid gap-3 sm:grid-cols-2"}>
-        {choices.map(([title, description, href, Icon], i) => (
-          <Link key={href} href={href} aria-label={title}
-            className="study-choice group flex items-center gap-4 rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--accent)] sm:flex-col sm:items-start sm:p-6">
-            <span className="flex shrink-0 items-center sm:w-full sm:justify-between">
-              <span className={`grid size-11 place-items-center rounded-xl ${i === 2 ? "bg-orange-200 text-orange-950" : i ? "bg-[var(--surface-subtle)] text-[var(--accent-secondary)]" : "bg-[var(--accent)] text-[var(--text-on-accent)]"}`}>
-                <Icon size={23} aria-hidden />
-              </span>
-              <ArrowUpRight aria-hidden className="hidden text-[var(--text-muted)] group-hover:text-[var(--accent)] sm:block"/>
+    <header className={s.head}>
+      <div className={s.title}>
+        <h1>{battle ? "Battle Arena" : "Practice & Learn"}</h1>
+        <Link
+          href={battle ? "/battle/history" : "/practice/saved"}
+          prefetch={false}
+        >
+          {battle ? <History size={17} /> : <Bookmark size={17} />}
+          {battle ? "Battle history" : "Saved problems"}
+        </Link>
+      </div>
+      {children}
+      <nav
+        aria-label={battle ? "Choose a battle" : "Choose your practice"}
+        className={s.modes}
+      >
+        {choices.map(([title, description, href, Icon]) => (
+          <Link key={href} href={href} aria-label={title} className={s.mode}>
+            <span className={s.orbit}>
+              <Icon aria-hidden strokeWidth={1.8} />
             </span>
-            <span className="min-w-0 flex-1">
-              <strong className="block text-lg sm:text-xl">{title}</strong>
-              <span className="mt-1 block text-sm leading-5 text-[var(--text-secondary)]">{description}</span>
+            <span>
+              <strong>{title}</strong>
+              <small>{description}</small>
             </span>
-            <ArrowUpRight size={18} aria-hidden className="shrink-0 sm:hidden"/>
+            <ArrowUpRight className={s.arrow} size={18} aria-hidden />
           </Link>
         ))}
       </nav>
-      <nav aria-label="More activities" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        {shortcuts.slice(0, 3).map(([title, href]) => <Link key={href} href={href} prefetch={false}
-          className="inline-flex min-h-11 items-center font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline">{title}</Link>)}
-        <details className="min-w-0">
-          <summary className="cursor-pointer py-3 text-[var(--accent)]">More</summary>
-          <div className="grid">
-            {shortcuts.slice(3).map(([name, href]) => <Link key={href} href={href} prefetch={false}
-              className="flex min-h-11 items-center hover:underline">{name}</Link>)}
-          </div>
-        </details>
-      </nav>
     </header>
+  );
+}
+
+export function HubLinks({ battle = false }: { battle?: boolean }) {
+  const links: [string, string, LucideIcon][] = battle
+    ? [
+        ["Solo coding", "/battle/solo?mode=coding", Braces],
+        ["Daily clash", "/battle/championship", CalendarDays],
+        ["Tournaments", "/tournament", Trophy],
+        ["Rankings", "/leaderboard", Medal],
+        ["Placement prep", "/battle/placement-prep", BriefcaseBusiness],
+        ["Analytics", "/analytics", ChartNoAxesColumn],
+      ]
+    : [
+        ["Topics", "/practice/topics", Layers],
+        ["My progress", "/practice/progress", ChartNoAxesColumn],
+        ["Missions", "/practice/tasks", Target],
+        ["AI guide", "/practice/recommendations", Sparkles],
+      ];
+  return (
+    <nav aria-label="More activities" className={s.links}>
+      {links.map(([title, url, Icon]) => (
+        <Link key={url} prefetch={false} href={url}>
+          <Icon size={17} />
+          {title}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function LearnPaths() {
+  return (
+    <section className={s.paths}>
+      <h2>Placement preparation</h2>
+      <div>
+        <Link href="/practice/placement" prefetch={false}>
+          <Map />
+          <span>
+            <strong>Company paths</strong>Timed mocks and revision
+          </span>
+          <ArrowUpRight size={18} />
+        </Link>
+        <Link href="/placement-preparation" prefetch={false}>
+          <Users />
+          <span>
+            <strong>Challenge a friend</strong>3 questions in 3 minutes
+          </span>
+          <ArrowUpRight size={18} />
+        </Link>
+      </div>
+    </section>
   );
 }

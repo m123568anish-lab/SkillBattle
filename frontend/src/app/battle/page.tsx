@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import dynamic from "next/dynamic";
+import styles from "@/components/student/LearningHub.module.css";
 import StudentChoices from "@/components/student/StudentChoices";
 import PlacementRounds from "@/components/battle/PlacementRounds";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
@@ -110,11 +111,11 @@ export default function BattlePage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-7xl mx-auto p-4 sm:p-7">
+      <div className="space-y-6 max-w-7xl mx-auto pb-12">
         <StudentChoices battle />
         <PlacementRounds />
         <details onToggle={event => { if (event.currentTarget.open) setExpanded(true); }}
-          className="rounded-2xl border border-[var(--border-default)] p-4">
+          className={styles.drawer}>
           <summary className="cursor-pointer py-1 font-semibold">Battle statistics, warm-up and runner status</summary>
           {expanded && (
         <BattleArenaCommandCenter

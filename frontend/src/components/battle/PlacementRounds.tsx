@@ -1,6 +1,8 @@
 "use client";
 import { covered, totals } from "@/components/battle/questionCycle";
 
+import { HubLinks } from "@/components/student/StudentChoices";
+import styles from "@/components/student/LearningHub.module.css";
 import Revision from "./Revision";
 import ArenaGoals from "./ArenaGoals";
 import { localProgress, syncProgress } from "./ProgressSync";
@@ -59,32 +61,38 @@ export default function PlacementRounds() {
       alive = false;
     };
   }, [id]);
-  const done = Object.values(stats).filter((p) =>
-    p.days.includes(dayKey()),
-  ).length;
+  const today = dayKey();
+  const remaining = (Object.keys(tracks) as Track[]).filter(
+    (t) => !stats[t]?.days.includes(today),
+  );
+  const done = Object.keys(tracks).length - remaining.length;
+  const next = remaining.sort(
+    (a, b) => (stats[a]?.rounds ?? 0) - (stats[b]?.rounds ?? 0),
+  )[0];
   return (
     <section aria-label="Placement rounds" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={styles.goal}>
         <div>
-          <h2 className="text-xl font-bold">Placement rounds</h2>
-          <p className="text-sm text-[var(--text-secondary)]">
-            Today’s goal · Finish one round in each skill
-          </p>
+          <h2>Placement rounds</h2>
+          <b>{done} / 4 today</b>
         </div>
-        <span className="rounded-full bg-[var(--surface-subtle)] px-4 py-2 text-sm font-bold">
-          {done} / 4 today
-        </span>
+        <div aria-hidden="true">
+          {Object.keys(tracks).map((t, i) => (
+            <i key={t} data-done={i < done} />
+          ))}
+        </div>
+        <p>
+          {done === 4
+            ? "Daily goal complete. Replay any skill or review mistakes."
+            : "Finish one round in each skill today."}
+        </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className={styles.rounds}>
         {(Object.keys(tracks) as Track[]).map((t) => {
           const [Icon, hint, color] = tracks[t],
             p = stats[t];
           return (
-            <Link
-              key={t}
-              href={"/battle/round?track=" + t}
-              className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 hover:border-[var(--accent)]"
-            >
+            <Link key={t} href={"/battle/round?track=" + t} prefetch={false}>
               <div className="flex items-center justify-between">
                 <span
                   className="rounded-xl p-2.5 text-black"
@@ -92,7 +100,13 @@ export default function PlacementRounds() {
                 >
                   <Icon size={21} />
                 </span>
-                <ArrowUpRight size={19} />
+                {p?.days.includes(today) ? (
+                  <b>✓ Today</b>
+                ) : next === t && done > 0 ? (
+                  <b>Next →</b>
+                ) : (
+                  <ArrowUpRight size={19} />
+                )}
               </div>
               <h3 className="mt-4 text-lg font-bold">{t}</h3>
               <p className="text-sm text-[var(--text-secondary)]">{hint}</p>
@@ -116,6 +130,7 @@ export default function PlacementRounds() {
       <p className="text-xs text-[var(--text-secondary)]">
         Solo practice · {sync} Daily goals reset at midnight IST.
       </p>
+      <HubLinks battle />
       {id && <Revision id={id} key={"revision" + id} />}
       {id && <ArenaGoals key={id} stats={stats} />}
     </section>
