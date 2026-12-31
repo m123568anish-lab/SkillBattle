@@ -59,7 +59,7 @@ async def _list_placement_inventory(
     source_classification: str | None = None,
     verification_status: str | None = None,
 ):
-    items = await placement_question_catalog_service.list_inventory(
+    items = await placement_question_catalog_service.list_learner_inventory(
         db,
         company=company,
         role=role,
@@ -176,3 +176,4 @@ async def track(track_id: str, db: AsyncSession = Depends(get_db), current_user:
     payload = await get_track(db, track_id)
     if not payload: raise HTTPException(404, "Preparation track not found")
     return payload
+
