@@ -11,6 +11,7 @@ import {
   type BattleTimerData,
 } from "@/services/battle.service";
 import { FriendDuel } from "./ArenaGoals";
+import shell from "@/components/arena/BattleShell.module.css";
 import BattleDetailClient from "@/components/battle/BattleDetailClient";
 import { SpotlightCard } from "@/components/ui/spotlight";
 import { useAuthStore } from "@/store/authStore";
@@ -185,7 +186,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
   const activeSection = battle.questions_data?.[battle.current_section_index ?? 0];
 
   return (
-    <div className="space-y-6">
+    <div className={shell.room}>
       {error && (
         <p
           role="status"
@@ -240,7 +241,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
         <FriendDuel previous={battleId} difficulty={battle.difficulty} coding={!quiz} />
       )}
       {playing ? (
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 rounded-2xl border border-teal-300/25 bg-[#0a1719] px-4 py-3 text-white shadow-lg sm:px-6">
+        <header className={shell.clock}>
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-teal-200">
               <Swords size={16} />{battle.max_players===1?"Solo": "Multiplayer"} · {activeSection?.question_type || "Battle"}
@@ -254,7 +255,7 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
           </div>
         </header>
       ) : (
-      <SpotlightCard className="rounded-[24px] border border-orange-300/20 bg-[radial-gradient(ellipse_at_top_right,#522638,#101629_65%)] p-5 shadow-xl sm:p-8">
+      <SpotlightCard className="rounded-[24px] border border-teal-300/20 bg-[radial-gradient(ellipse_at_top_right,#10433d,#0a1317_65%)] p-5 shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -337,8 +338,8 @@ export default function BattleDetails({ battleId, initialLanguage }: BattleDetai
         </p>
       )}
 
-      <section className={playing?"grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]":"grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] sm:gap-6"}>
-        <div className={playing ? "order-last min-w-0 space-y-4" : "min-w-0 space-y-4 sm:space-y-6"}>
+      <section className={shell.workspace}>
+        <div className="order-last min-w-0 space-y-4">
           <div className="rounded-[24px] border border-[var(--border-default)] bg-[var(--surface-card)] p-4 shadow-lg sm:rounded-3xl sm:p-6 sm:shadow-xl">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>

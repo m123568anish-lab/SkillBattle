@@ -4,6 +4,7 @@ import { covered, totals, questionIndex } from "@/components/battle/questionCycl
 import Link from "next/link";
 import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import shell from "@/components/arena/BattleShell.module.css";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import {
   dayKey,
@@ -187,12 +188,12 @@ function Round({ track, id, restart }: { track: Track; id: string; restart: () =
   }
   return (
     <div className={track==="Aptitude" ? "mx-auto max-w-5xl space-y-3 sm:px-3 sm:py-5" : "mx-auto max-w-3xl space-y-5 px-3 py-6"}>
-      <Link href="/battle" className="text-sm underline">
-        ← Battle Arena
+      <header className={shell.round}><Link href="/battle" aria-label="Back to Battle Arena">
+        ←
       </Link>
       <h1 className="text-3xl font-bold">
         {track} · Round {progress.rounds + 1}
-      </h1>
+      </h1></header>
       {notice && <p role="alert">{notice}</p>}
       {judge.status}
       {current && track==="Aptitude" ? (

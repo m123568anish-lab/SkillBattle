@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { Breadcrumbs, BattleNav } from "@/components/arena";
+import { BattleNav } from "@/components/arena";
+import shell from "@/components/arena/BattleShell.module.css";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
-import { ArrowRight, Swords } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 type HistoryFilter = "all" | "wins" | "other";
@@ -52,25 +53,8 @@ export default function BattleHistoryPage() {
 
   return (
     <DashboardLayout>
-      <main className="mx-auto max-w-6xl space-y-7 p-4 sm:p-7">
-        <Breadcrumbs
-          items={[
-            { label: "Qubira Arena", href: "/battle" },
-            { label: "Battle History", href: "/battle/history", active: true },
-          ]}
-        />
+      <main className={shell.page}>
         <BattleNav />
-
-        <section className="rounded-3xl border border-rose-500/20 bg-gradient-to-br from-[#1A0B12] via-[#0E1524] to-[#120B1C] p-6 sm:p-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3.5 py-1 text-xs font-bold text-rose-300">
-            <Swords className="h-4 w-4" />
-            Authenticated battle records
-          </div>
-          <h1 className="mt-4 text-3xl font-black text-white sm:text-5xl">Battle History</h1>
-          <p className="mt-3 max-w-2xl text-sm text-slate-300">
-            Results and rewards shown here are loaded from your saved battle records.
-          </p>
-        </section>
 
         <section className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">

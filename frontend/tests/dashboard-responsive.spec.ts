@@ -257,8 +257,11 @@ test("solo challenges stay readable and usable on mobile and desktop in dark the
   await page.goto("/battle/solo");
 
   const codingHeading = page.getByRole("heading", { name: "Algorithmic Coding Battle" });
-  await expect(codingHeading).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "MCQ Practice" })).toBeVisible();
+  await expect(codingHeading).toBeHidden();
+  await page.getByRole("button", { name: "Select coding" }).click();
+  await expect(codingHeading).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MCQ Practice" })).toBeHidden();
   const mobileNavigation = page.getByRole("navigation", { name: "Primary mobile navigation" });
   await expect(mobileNavigation).toBeVisible();
 
@@ -281,8 +284,8 @@ test("solo challenges stay readable and usable on mobile and desktop in dark the
         headingColor: headingStyle.color,
       };
     });
-    expect(codingCard.backgroundColor).toBe("rgb(16, 16, 16)");
-    expect(codingCard.backgroundImage).toBe("none");
+    expect(codingCard.backgroundColor).toBe("rgb(16, 16, 23)");
+    expect(codingCard.backgroundImage).toContain("radial-gradient");
     expect(codingCard.headingColor).toBe("rgb(245, 245, 245)");
 
     for (const control of [

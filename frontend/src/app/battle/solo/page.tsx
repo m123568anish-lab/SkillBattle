@@ -4,7 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { PageHeader, BattleNav } from "@/components/arena";
+import { BattleNav } from "@/components/arena";
+import shell from "@/components/arena/BattleShell.module.css";
 import { BookOpen, Code2, ShieldAlert, Play } from "lucide-react";
 import { api } from "@/lib/api";
 import toast from "react-hot-toast";
@@ -113,56 +114,30 @@ function SoloBattleSelectionContent() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 pb-12 sm:space-y-8">
-        <PageHeader
-          title="Solo Challenges"
-          subtitle="Practice with database-backed MCQ questions or create a server-managed coding challenge."
-          theme="battle"
-          breadcrumbs={[
-            { label: "Qubira Arena", href: "/battle" },
-            { label: "Solo Challenges", href: "/battle/solo", current: true },
-          ]}
-        />
-
+      <div className={shell.page}>
         <BattleNav />
 
-        {/* Two Large Distinct Mode Cards */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-8">
+        <div className={shell.switcher} role="group" aria-label="Solo mode">
+          {(["mcq","coding"] as const).map(mode => (
+            <button type="button" key={mode} disabled={creatingBattle} aria-pressed={activeMode===mode}
+              aria-label={activeMode===mode?"Selected mode":mode==="mcq"?"Select MCQ":"Select coding"}
+              aria-description={mode==="mcq"?"MCQ practice":"Coding challenge"}
+              onClick={()=>setActiveMode(mode)}>
+              {mode==="mcq"?<BookOpen size={19}/>:<Code2 size={19}/>}
+              {mode==="mcq"?"MCQ":"Coding"}
+            </button>
+          ))}
+        </div>
+        <div>
           {/* Card 1: MCQ Practice */}
-          <section
-            aria-labelledby="solo-mcq-title"
-            className={`relative flex flex-col justify-between space-y-5 overflow-hidden rounded-[24px] border p-4 transition-colors sm:space-y-6 sm:rounded-3xl sm:p-8 ${
-              activeMode === "mcq"
-                ? "border-[#a9bcff]/45 bg-[#101010] ring-1 ring-[#a9bcff]/20"
-                : "border-[#252525] bg-[#101010]"
-            }`}
-          >
+          <section aria-labelledby="solo-mcq-title" hidden={activeMode!=="mcq"} className={shell.form}>
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="rounded-2xl border border-[#a9bcff]/30 bg-[#a9bcff]/10 p-3 text-[#a9bcff]">
-                  <BookOpen className="h-6 w-6" />
-                </div>
-                <button
-                  type="button"
-                  aria-pressed={activeMode === "mcq"}
-                  onClick={() => setActiveMode("mcq")}
-                  className={`min-h-10 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
-                    activeMode === "mcq"
-                      ? "border-[#a9bcff]/40 bg-[#a9bcff]/10 text-[#a9bcff]"
-                      : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
-                  }`}
-                >
-                  {activeMode === "mcq" ? "Selected mode" : "Select MCQ"}
-                </button>
-              </div>
-
               <div>
                 <h2 id="solo-mcq-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">
                   MCQ Practice
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  Answer eligible questions from the database. Your submitted answers and qualifying
-                  rewards are saved to your account.
+                  Choose a topic and round length. Review answers after you finish.
                 </p>
               </div>
 
@@ -174,9 +149,9 @@ function SoloBattleSelectionContent() {
                     Category Track
                   </label>
                   <select
-                    value={mcqCategory}
+                    aria-label="Category track" value={mcqCategory}
                     onChange={(e) => setMcqCategory(e.target.value)}
-                    className="min-h-12 w-full rounded-xl border border-[#252525] bg-[#050505] px-3.5 py-2.5 text-xs font-semibold text-[#F5F5F5] focus:border-[#a9bcff]/60 focus:outline-none"
+                    className="min-h-12 w-full rounded-xl border border-[#252525] bg-[#050505] px-3.5 py-2.5 text-xs font-semibold text-[#F5F5F5] focus:border-[#6ae3d3]/60 focus:outline-none"
                   >
                     {Object.entries(topics).map(([label, key]) => (
                       <option key={key} value={label}>{label}{inventory ? " · " + inventory[key] + " ready" : ""}</option>
@@ -209,7 +184,7 @@ function SoloBattleSelectionContent() {
                           onClick={() => setMcqDifficulty(d)}
                           className={`min-h-11 flex-1 rounded-lg text-xs font-bold transition-colors ${
                             mcqDifficulty === d
-                              ? "border border-[#a9bcff]/40 bg-[#a9bcff] text-[#101010]"
+                              ? "border border-[#6ae3d3]/40 bg-[#6ae3d3] text-[#101010]"
                               : "border border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                           }`}
                         >
@@ -224,9 +199,9 @@ function SoloBattleSelectionContent() {
                       Number of questions
                     </label>
                     <select
-                      value={mcqQuestionsCount}
+                      aria-label="Number of questions" value={mcqQuestionsCount}
                       onChange={(event) => setMcqQuestionsCount(Number(event.target.value))}
-                      className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[#a9bcff]/60 focus:outline-none"
+                      className="min-h-11 w-full rounded-lg border border-[#252525] bg-[#050505] px-3 py-2 text-xs font-bold text-[#F5F5F5] focus:border-[#6ae3d3]/60 focus:outline-none"
                     >
                       {[5, 10, 20].map((count) => (
                         <option key={count} value={count} disabled={available !== undefined && count > available}>
@@ -245,7 +220,7 @@ function SoloBattleSelectionContent() {
                 type="button"
                 onClick={handleStartMcq}
                 disabled={short}
-                className="disabled:opacity-60 disabled:cursor-not-allowed inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#a9bcff] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#dbe4ff] sm:rounded-2xl sm:px-6 sm:py-4"
+                className="disabled:opacity-60 disabled:cursor-not-allowed inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6ae3d3] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#acf7e9] sm:rounded-2xl sm:px-6 sm:py-4"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>Start MCQ Practice ({mcqQuestionsCount} Questions)</span>
@@ -254,40 +229,14 @@ function SoloBattleSelectionContent() {
           </section>
 
           {/* Card 2: Coding Solo Battle */}
-          <section
-            aria-labelledby="solo-coding-title"
-            className={`relative flex flex-col justify-between space-y-5 overflow-hidden rounded-[24px] border p-4 transition-colors sm:space-y-6 sm:rounded-3xl sm:p-8 ${
-              activeMode === "coding"
-                ? "border-[#a9bcff]/45 bg-[#101010] ring-1 ring-[#a9bcff]/20"
-                : "border-[#252525] bg-[#101010]"
-            }`}
-          >
+          <section aria-labelledby="solo-coding-title" hidden={activeMode!=="coding"} className={shell.form}>
             <div className="space-y-5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="rounded-2xl border border-[#a9bcff]/30 bg-[#a9bcff]/10 p-3 text-[#a9bcff]">
-                  <Code2 className="h-6 w-6" />
-                </div>
-                <button
-                  type="button"
-                  aria-pressed={activeMode === "coding"}
-                  onClick={() => setActiveMode("coding")}
-                  className={`min-h-10 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors sm:text-xs ${
-                    activeMode === "coding"
-                      ? "border-[#a9bcff]/40 bg-[#a9bcff]/10 text-[#a9bcff]"
-                      : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
-                  }`}
-                >
-                  {activeMode === "coding" ? "Selected mode" : "Select coding"}
-                </button>
-              </div>
-
               <div>
                 <h2 id="solo-coding-title" className="text-xl font-black text-[#F5F5F5] sm:text-2xl">
                   Algorithmic Coding Battle
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA] sm:text-sm">
-                  Solve LeetCode-style algorithmic challenges in our Monaco IDE. Run test cases against
-                  hidden unit tests and submit before the clock expires.
+                  Choose a language, run the examples and submit before time runs out.
                 </p>
               </div>
 
@@ -313,7 +262,7 @@ function SoloBattleSelectionContent() {
                         onClick={() => setCodingLanguage(lang.id)}
                         className={`min-h-11 rounded-xl border px-2 text-xs font-bold transition-colors ${
                           codingLanguage === lang.id
-                            ? "border-[#a9bcff]/40 bg-[#a9bcff] text-[#101010]"
+                            ? "border-[#6ae3d3]/40 bg-[#6ae3d3] text-[#101010]"
                             : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                         }`}
                       >
@@ -338,7 +287,7 @@ function SoloBattleSelectionContent() {
                         onClick={() => setCodingDifficulty(d)}
                         className={`min-h-11 flex-1 rounded-lg border text-xs font-bold transition-colors ${
                           codingDifficulty === d
-                            ? "border-[#a9bcff]/40 bg-[#a9bcff]/10 text-[#a9bcff]"
+                            ? "border-[#6ae3d3]/40 bg-[#6ae3d3]/10 text-[#6ae3d3]"
                             : "border-[#252525] bg-[#0B0B0B] text-[#A1A1AA] hover:text-[#F5F5F5]"
                         }`}
                       >
@@ -354,8 +303,8 @@ function SoloBattleSelectionContent() {
             {judgeWarning && (
               <div role="alert" className="rounded-xl bg-amber-300/10 p-4 text-sm text-amber-200">
                 <p>{judgeWarning} Retry below or choose another activity.</p>
-                <button type="button" onClick={handleStartMcq} className="mr-4 mt-3 underline">
-                  Start MCQ Practice
+                <button type="button" onClick={()=>setActiveMode("mcq")} className="mr-4 mt-3 underline">
+                  Select MCQ practice
                 </button>
                 <button type="button" onClick={() => router.push("/battle")} className="underline">
                   Back to warm-up
@@ -367,7 +316,7 @@ function SoloBattleSelectionContent() {
                 type="button"
                 onClick={handleStartCoding}
                 disabled={creatingBattle}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#a9bcff] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#dbe4ff] disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-6 sm:py-4"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6ae3d3] px-4 py-3 text-sm font-black text-[#101010] transition-colors hover:bg-[#acf7e9] disabled:cursor-not-allowed disabled:opacity-60 sm:rounded-2xl sm:px-6 sm:py-4"
               >
                 <Play className="h-4 w-4 fill-current" />
                 <span>
@@ -382,7 +331,7 @@ function SoloBattleSelectionContent() {
         <div className="space-y-3 rounded-2xl border border-[#252525] bg-[#101010] p-4 text-xs text-[#A1A1AA] sm:p-6">
           <h3 className="flex items-center gap-2 text-sm font-bold text-[#F5F5F5]">
             <ShieldAlert className="h-4 w-4 text-[#F0BC58]" />
-            <span>Solo Battle Rules & Rating Invariants</span>
+            <span>How scoring works</span>
           </h3>
           <p className="leading-relaxed">
             1. Battle status and any recorded result are determined by the server.

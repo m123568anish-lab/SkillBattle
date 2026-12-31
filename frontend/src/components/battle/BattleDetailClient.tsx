@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import shell from "@/components/arena/BattleShell.module.css";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import AnswerReview from "@/components/assessment/AnswerReview";
 import Link from "next/link";
 import { api } from "@/lib/api";
@@ -76,6 +77,16 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
     [battle.submitted_question_ids, localSubmittedIds],
   );
   const currentQuestion = assignedQuestions.find((question) => !submittedIds.has(question.id));
+  const questionHeading = useRef<HTMLHeadingElement>(null);
+  const previousId = useRef(currentQuestion?.id);
+  useEffect(() => {
+    const id = currentQuestion?.id;
+    if (section?.question_type === "mcq" && id != null && previousId.current != null && previousId.current !== id) {
+      questionHeading.current?.focus({preventScroll:true});
+      questionHeading.current?.scrollIntoView({block:"start"});
+    }
+    previousId.current = id;
+  }, [currentQuestion?.id, section?.question_type]);
   const selectedOption = choice && choice.id === currentQuestion?.id ? choice.value : null;
   const allQuestionsSubmitted = assignedQuestions.length > 0 && !currentQuestion;
   const examples = currentQuestion?.examples ?? [];
@@ -343,10 +354,10 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
       </div>
 
       {currentQuestion ? (
-        <article className="min-w-0 space-y-5 rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-4 sm:p-7">
+        <article className={shell.question}>
           <div>
             <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[var(--accent-strong)]">Question {assignedQuestions.indexOf(currentQuestion)+1} / {assignedQuestions.length}</p>
-            <h3 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">{currentQuestion.title}</h3>
+            <h3 ref={questionHeading} tabIndex={-1} className="scroll-mt-44 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">{currentQuestion.title}</h3>
             <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">{currentQuestion.description}</p>
             {currentQuestion.constraints && (
               <p className="mt-3 whitespace-pre-wrap text-xs text-[var(--text-muted)]">{currentQuestion.constraints}</p>
@@ -434,7 +445,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
 
           {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
           {notice && <p role="status" className="text-xs text-amber-200">{notice}</p>}
-          <div className="flex flex-wrap gap-2">
+          <div className={shell.submit}>
             {section.question_type === "coding" && (
               <button type="button" onClick={runSamples} disabled={running || submitting} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-default)] px-4 text-xs font-semibold text-[var(--text-primary)] disabled:opacity-50">
                 <Play className="h-3.5 w-3.5" /> {running ? "Running samples…" : "Run public samples"}

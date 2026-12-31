@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Circle, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { BattleNav, PageHeader } from "@/components/arena";
+import { BattleNav } from "@/components/arena";
+import shell from "@/components/arena/BattleShell.module.css";
 import { api } from "@/lib/api";
 import API_ENDPOINTS from "@/lib/api-constants";
 
@@ -83,16 +84,7 @@ function PlacementPrepContent() {
 
   return (
     <DashboardLayout>
-      <main className="mx-auto max-w-6xl space-y-6 p-4 pb-12 sm:p-7">
-        <PageHeader
-          title="Placement Prep"
-          subtitle="A quick readiness check before you enter the arena."
-          theme="battle"
-          breadcrumbs={[
-            { label: "Qubira Arena", href: "/battle" },
-            { label: "Placement Prep", href: "/battle/placement-prep", current: true },
-          ]}
-        />
+      <main className={shell.page}>
         <BattleNav />
 
         <section className="relative isolate overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--surface-card)] p-5 shadow-[0_24px_70px_rgba(4,8,20,0.28)] sm:p-8 lg:p-10">

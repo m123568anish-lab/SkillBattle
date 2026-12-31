@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useJudgeReadiness } from "../useJudgeReadiness";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
-import { PageHeader, StatCard, BattleNav } from "@/components/arena";
+import { BattleNav } from "@/components/arena";
+import shell from "@/components/arena/BattleShell.module.css";
 import { api } from "@/lib/api";
 import {
   clearBattleCreationKey,
@@ -220,17 +221,7 @@ export default function BattleLobbyPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 pb-12">
-        <PageHeader
-          title="Arena Duels"
-          subtitle="Join the queue, invite a friend, or enter a room ID to play together."
-          theme="battle"
-          breadcrumbs={[
-            { label: "Qubira Arena", href: "/battle" },
-            { label: "Arena Duels", href: "/battle/lobby", current: true },
-          ]}
-        />
-
+      <div className={shell.page}>
         <BattleNav />
         {searchParams.get("room") && roomIdInput && !isSearching && (
           <button type="button" disabled={roomActionLoading || queueBusy} onClick={handleJoinRoom}
@@ -239,27 +230,9 @@ export default function BattleLobbyPage() {
           </button>
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <StatCard
-            label="Players in queue"
-            value={
-              queueLoading
-                ? "Loading"
-                : lobbyState.queue_size === null
-                  ? "Unavailable"
-                  : `${lobbyState.queue_size}`
-            }
-            subtext="Live server matchmaking count"
-            icon={Swords}
-            variant="amber"
-          />
-          <StatCard
-            label="Matchmaking"
-            value={queueError ? "Unavailable" : "Server managed"}
-            subtext="Matches require a server-created battle"
-            icon={Lock}
-            variant="neutral"
-          />
+        <div className={shell.queue}>
+          <Swords size={18}/> Players in queue
+          <strong>{queueLoading?"Loading":queueError || lobbyState.queue_size===null?"Unavailable":lobbyState.queue_size}</strong>
         </div>
 
         {queueError && (
@@ -296,8 +269,7 @@ export default function BattleLobbyPage() {
             <div className="space-y-2">
               <h3 className="text-2xl font-black text-white">Searching for an Opponent...</h3>
               <p className="text-xs text-slate-400">
-                Waiting for the server to match another active player. No opponent is assumed until a
-                battle is created.
+                Stay here while we look for another player. You can cancel at any time.
               </p>
               <div className="font-mono text-lg font-bold text-purple-400 pt-2">
                 Time elapsed: {searchSeconds}s
@@ -317,7 +289,7 @@ export default function BattleLobbyPage() {
           </div>
         ) : (
           /* Mode Selection & Quick Launch Grid */
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className={shell.lobby}>
             {/* Column 1: Quick Match */}
             <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-br from-purple-950/20 via-slate-900/60 to-slate-950/80 p-6 sm:p-7 space-y-5 backdrop-blur-xl shadow-xl flex flex-col justify-between">
               <div className="space-y-4">
@@ -333,8 +305,7 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Quick Match</h3>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Join the server-managed queue. A battle starts only after the backend matches players
-                    and creates its room.
+                    Choose a difficulty and wait for a player to join.
                   </p>
                 </div>
 
@@ -343,7 +314,7 @@ export default function BattleLobbyPage() {
                     Difficulty
                   </label>
                   <select
-                    value={selectedDifficulty}
+                    aria-label="Difficulty" value={selectedDifficulty}
                     onChange={(e) => setSelectedDifficulty(e.target.value as "easy" | "medium" | "hard")}
                     className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-xs font-semibold text-white focus:border-purple-500 focus:outline-none"
                   >
@@ -358,7 +329,7 @@ export default function BattleLobbyPage() {
                 type="button"
                 disabled={queueBusy || roomActionLoading}
                 onClick={handleStartSearch}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-purple-600/30 hover:bg-purple-500 transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#70e4ce] px-5 py-3 text-sm font-bold text-[#08211e] hover:bg-[#93f3df] transition-all cursor-pointer"
               >
                 <Zap className="h-4 w-4" />
                 <span>Find Opponent Now</span>
@@ -380,8 +351,7 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Create Battle Room</h3>
                   <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Create a real waiting battle room and share its server-generated ID with another
-                    player.
+                    Pick a format and invite a friend with your room ID.
                   </p>
                 </div>
 
@@ -442,7 +412,7 @@ export default function BattleLobbyPage() {
                   </div>
                 ) : (
                   <div className="text-xs text-slate-400 pt-2">
-                    The room is created by the server; only a successfully created room receives an ID.
+                    Your room ID appears here after you create the room.
                   </div>
                 )}
               </div>
@@ -484,8 +454,7 @@ export default function BattleLobbyPage() {
                 <div>
                   <h3 className="text-xl font-black text-white">Join with Battle ID</h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Enter the ID of an existing waiting battle room. The server verifies availability
-                    before you join.
+                    Paste the ID your friend shared to enter their room.
                   </p>
                 </div>
 
@@ -495,7 +464,7 @@ export default function BattleLobbyPage() {
                   </label>
                   <input
                     type="text"
-                    placeholder="Paste battle ID"
+                    aria-label="Battle ID" placeholder="Paste battle ID"
                     value={roomIdInput}
                     onChange={(e) => setRoomIdInput(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-xs font-mono font-bold text-white placeholder-slate-600 focus:border-cyan-500 focus:outline-none"
