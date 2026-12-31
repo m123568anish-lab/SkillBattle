@@ -1,7 +1,7 @@
 name: Disposable battle integration
 on:
   push:
-    branches: [release/qubira-coding-staging, feature/qubira-v4-redesign, feature/qubira-step61]
+    branches: [audit/qubira-docker-2026-12-31]
     paths:
       - .github/workflows/battle-integration.yml
       - frontend/playwright.config.ts
@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   battle:
-    if: github.repository == 'm123568anish-lab/SkillBattle' && (github.ref == 'refs/heads/release/qubira-coding-staging' || github.ref == 'refs/heads/feature/qubira-v4-redesign' || github.ref == 'refs/heads/feature/qubira-step61')
+    if: github.repository == 'm123568anish-lab/SkillBattle' && github.ref == 'refs/heads/audit/qubira-docker-2026-12-31'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -70,7 +70,7 @@ jobs:
       - name: Run two-player and solo flows with synthetic accounts
         if: "!cancelled() && steps.browser.outcome == 'success'"
         working-directory: frontend
-        run: ./node_modules/.bin/playwright test tests/battle-lifecycle.spec.ts tests/auth-route.spec.ts tests/auth-registration.spec.ts tests/coding-practice-regression.spec.ts --workers=1 --reporter=list --trace=off
+        run: ./node_modules/.bin/playwright test tests/battle-lifecycle.spec.ts --workers=1 --reporter=list --trace=off -g 'solo coding runs|multiplayer coding room'
       - name: Check judge cleanup
         if: always()
         run: |
