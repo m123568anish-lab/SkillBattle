@@ -46,6 +46,11 @@ async function createAccount(request: APIRequestContext, label: string): Promise
     headers: { authorization: `Bearer ${account.token}` },
   });
   expect(onboarding.status(), await onboarding.text()).toBe(200);
+  const username = await request.put(`${API_ORIGIN}/api/v1/friend/username`, {
+    headers: { authorization: `Bearer ${account.token}` },
+    data: { username: `qa_${suffix}` },
+  });
+  expect(username.status(), await username.text()).toBe(200);
   return account;
 }
 
@@ -1047,8 +1052,10 @@ test("mobile users can navigate the arena and complete a solo MCQ battle", async
   await expect(dock).toBeVisible();
   expect(await dock.evaluate(el => el.getBoundingClientRect().bottom < innerHeight)).toBeTruthy();
   const inventory = page.waitForResponse(r => new URL(r.url()).pathname.endsWith("/battle/solo/mcq/availability") && new URL(r.url()).searchParams.get("difficulty") === "medium");
-  await page.getByRole("link", { name: "Solo Challenges" }).click();
-  await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Choose a battle" })
+    .getByRole("link", { name: "Solo", exact: true }).click();
+  await expect(page).toHaveURL(/\/battle\/solo(?:\?|$)/, { timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Solo Challenges" })).toBeVisible({ timeout: 30_000 });
   const counts = await (await inventory).json();
   expect(counts.Algorithms).toBeGreaterThanOrEqual(5);
   await page.locator("select").nth(1).selectOption("5");
