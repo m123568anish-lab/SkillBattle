@@ -288,7 +288,7 @@ async function startRoom(page: Page) {
   await start.click();
   const startResponse = await startResponsePromise;
   expect(startResponse.status(), await startResponse.text()).toBe(200);
-  await expect(page.getByText(/Status: running/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("timer")).toBeVisible({ timeout: 30_000 });
 }
 
 async function submitAllMcq(
