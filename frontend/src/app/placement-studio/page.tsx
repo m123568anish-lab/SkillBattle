@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ui from "@/components/student/CareerPages.module.css";
 import Link from "next/link";
 import {
   BriefcaseBusiness,
@@ -221,6 +222,7 @@ function Studio({ storageKey }: { storageKey: string }) {
     setTab(index);
     setNotice("");
   }
+  const [filter, setFilter] = useState("All");
   const [book, setBook] = useState<RecordBook>(blank);
   const [storage, setStorage] = useState("Loading…");
   const [role, setRole] = useState("");
@@ -321,63 +323,47 @@ function Studio({ storageKey }: { storageKey: string }) {
     setAnswers([]);
     setDeadline(start + 180000);
   }
+  const sorted = [...book.jobs].sort((a,b)=>a.date.localeCompare(b.date));
+  const next = sorted.find(j=>open.includes(j));
+  const visible = sorted.filter(j=>filter==="All" || (filter==="In progress" ? open.includes(j) : filter==="Due" ? open.includes(j)&&j.date<=today : j.stage===filter));
+  const priority = next && next.date<=today ? 0 : due ? 4 : 0;
+  const focus = () => {
+    chooseTool(priority);
+    setFilter("All");
+    requestAnimationFrame(()=>{
+      const target=document.getElementById(priority===4?"placement-work":next?"job-"+next.id:"new-company");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"center",behavior:"instant"});
+    });
+  };
   return (
-    <div className="mx-auto max-w-7xl space-y-5 pb-10 text-[var(--text-primary)]">
-      <header className="q-illustration rounded-3xl border border-sky-200/15 p-4 sm:p-9" style={{ backgroundImage: "linear-gradient(120deg, #132044, #153452 55%, #155f61)" }}>
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-semibold tracking-wide text-[#b3e9ff]">
-          <Link href="/dashboard">← STUDENT DASHBOARD</Link>
-          <span>{storage}</span>
-        </div>
-        <h1 className="mt-6 text-3xl font-bold tracking-tight sm:text-5xl">
-          Placement Studio
-        </h1>
-        <p className="mb-6 mt-2 text-sm text-[#d2e6fa]">
-          Start with a job description, practise for each round and track your applications.
-        </p>
-        <div className="grid max-w-3xl grid-cols-3 gap-2 sm:gap-4">
-          {[
-            [open.length, "In progress", 0],
-            [due, "Due today", 4],
-            [book.scores.length ? book.scores[0] + "/5" : "—", "Last drill", 2],
-          ].map(([v, label, i]) => (
-            <button
-              key={label}
-              onClick={() => chooseTool(Number(i))}
-              className="min-w-0 break-words rounded-xl border border-white/20 bg-black/15 p-2 sm:p-4 text-left hover:bg-black/30"
-            >
-              <b className="block text-2xl">{storage === "Loading…" ? "—" : v}</b>
-              <span className="text-[11px] sm:text-xs text-[#d2e6fa]">{label}</span>
-            </button>
-          ))}
-        </div>
+    <div className={ui.studio}>
+      <header className={ui.bar}>
+        <h1>Placement Studio</h1>
+        <nav aria-label="Placement shortcuts"><Link href="/dashboard">Dashboard</Link><Link href="/opportunities">Find opportunities <ArrowUpRight size={15}/></Link></nav>
       </header>
-      <nav aria-label="More placement resources" className="flex flex-wrap gap-2">
-        {[["Coding practice", "/practice/coding"], ["Find opportunities", "/opportunities"], ["Career roadmap", "/career/roadmap"], ["Update profile", "/profile"]].map(([title, href]) =>
-          <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--surface-card)] px-3 text-sm font-semibold">{title}<ArrowUpRight size={15}/></Link>)}
+      <section className={ui.agenda} aria-label="Placement overview">
+        <div>
+          <small>{priority===4?"REVISION DUE":next?next.date<today?"OVERDUE":next.date===today?"DUE TODAY":"NEXT ACTION":"GET STARTED"}</small>
+          <h2>{priority===4?due+" topics to review":next?next.company:"Track your next role"}</h2>
+          <p>{priority===4?"Recall each topic, then schedule another review.":next?next.role+" · "+next.date:"Save a company, role and follow-up date."}</p>
+          <button onClick={focus}>{priority===4?"Review now":next?"View application":"Add a role"} <ArrowUpRight size={16}/></button>
+        </div>
+        <div className={ui.counts}>
+          {([[open.length,"In progress",0],[due,"Revision due",4],[book.scores.length?book.scores[0]+"/5":"—","Last drill",2]] as const).map(([value,label,i])=>
+            <button key={label} onClick={()=>{if(i===0)setFilter("In progress");chooseTool(i)}}><b>{value}</b>{label}</button>)}
+        </div>
+      </section>
+      <div className={ui.storage}>{storage}</div>
+      <nav aria-label="Placement tools" className={ui.tools}>
+        {tools.map(([title,Icon],i)=><button key={title} aria-label={title} onClick={()=>chooseTool(i)} aria-pressed={tab===i}><Icon size={19}/><span>{i===0?"Jobs":title}</span></button>)}
       </nav>
-      <div className="grid items-start gap-5 lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <nav aria-label="Placement tools" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:sticky lg:top-24 lg:grid lg:grid-cols-1 lg:rounded-2xl lg:border lg:border-[var(--border-default)] lg:bg-[var(--surface-card)] lg:p-3">
-        {tools.map(([title, Icon], i) => (
-          <button
-            key={title}
-            onClick={() => {
-              chooseTool(i);
-              setNotice("");
-            }}
-            aria-pressed={tab === i}
-            className={
-              "flex min-h-11 items-center gap-1 sm:gap-2 rounded-xl px-2 sm:px-3 text-xs sm:text-sm font-semibold " +
-              (tab === i
-                ? "bg-[var(--accent)] text-[var(--text-on-accent)]"
-                : "border border-[var(--border-default)] hover:bg-[var(--surface-elevated)]")
-            }
-          >
-            <Icon size={17} />
-            {title}
-          </button>
-        ))}
+      <nav aria-label="More placement resources" className={ui.resources}>
+        {[["Coding practice","/practice/coding"],["Career roadmap","/career/roadmap"],["Update profile","/profile"]].map(([title,href])=>
+          <Link key={href} href={href} prefetch={false}>{title}<ArrowUpRight size={15}/></Link>)}
       </nav>
-      <div className="min-w-0 space-y-4">
+      <div className={ui.workgrid}>
+      <div className={ui.work} id="placement-work" tabIndex={-1}>
       {tab === 0 && (
         <section className={panel}>
           <h2 className="text-xl font-bold">Application tracker</h2>
@@ -386,7 +372,7 @@ function Studio({ storageKey }: { storageKey: string }) {
             interview.
           </p>
           <form
-            className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4"
+            className={ui.application}
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -406,17 +392,20 @@ function Studio({ storageKey }: { storageKey: string }) {
                   },
                 ],
               });
+              setFilter("All");
               e.currentTarget.reset();
             }}
           >
+            <label>Company
             <input
               className={field}
-              name="company"
+              id="new-company" name="company"
               aria-label="Company"
               required
               maxLength={80}
               placeholder="Company"
-            />
+            /></label>
+            <label>Role
             <input
               className={field}
               name="position"
@@ -424,14 +413,16 @@ function Studio({ storageKey }: { storageKey: string }) {
               required
               maxLength={100}
               placeholder="Role"
-            />
+            /></label>
+            <label>Next action date
             <input
               className={field}
+              onFocus={event=>{if(window.innerWidth<760)event.currentTarget.scrollIntoView({block:"center",behavior:"instant"})}}
               name="date"
               aria-label="Next action date"
               required
               type="date"
-            />
+            /></label>
             <button className={primary}>Add application</button>
           </form>
           {!book.jobs.length && (
@@ -443,8 +434,14 @@ function Studio({ storageKey }: { storageKey: string }) {
               .
             </p>
           )}
-          {[...book.jobs]
-            .sort((a, b) => a.date.localeCompare(b.date))
+          {book.jobs.length>0 && <div className={ui.filter}>
+            <strong>{visible.length} of {book.jobs.length} roles</strong>
+            <select aria-label="Filter applications" value={filter} onChange={e=>setFilter(e.target.value)}>
+              {["All","In progress","Due",...stages].map(item=><option key={item}>{item}</option>)}
+            </select>
+          </div>}
+          {book.jobs.length>0 && !visible.length && <p>No applications match this filter.</p>}
+          {visible
             .map((j) => {
               const update = (v: Partial<Application>) =>
                 save({
@@ -455,7 +452,7 @@ function Studio({ storageKey }: { storageKey: string }) {
                 });
               return (
                 <article
-                  key={j.id}
+                  key={j.id} id={"job-"+j.id} tabIndex={-1}
                   className="mt-4 grid items-center gap-3 border-t border-white/10 pt-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_145px_160px_44px]"
                 >
                   <div className="break-words">

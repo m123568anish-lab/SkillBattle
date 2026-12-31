@@ -37,6 +37,7 @@ import type {
 } from "@/types/dashboard";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "react-hot-toast";
+import ui from "@/components/student/CareerPages.module.css";
 import ProfilePhotoChooser from "./ProfilePhotoChooser";
 
 const defaultProfile: Profile = {
@@ -83,18 +84,28 @@ export default function ProfileForm() {
   useEffect(() => {
     let active = true;
 
+    setLoading(true);
+    setError(null);
+    setDashboardStats(null);
+    setSkillProgress([]);
+    setAchievements([]);
+    setRecentActivity([]);
+    setCodingSummary(null);
+    setEditing(false);
+    void dashboardService.getDashboard().then(data => {
+      if (!active) return;
+      setDashboardStats(data.stats);
+      setSkillProgress(data.skill_progress ?? []);
+      setAchievements(data.achievements ?? []);
+      setRecentActivity(data.recent_activity ?? []);
+    }).catch(() => { /* Keep unavailable statistics separate from zero. */ });
+    void practiceService.summary().then(data => {
+      if (active) setCodingSummary(data);
+    }).catch(() => { /* The profile is still editable without coding statistics. */ });
     (async () => {
       try {
-        const [profileResult, dashboardResult, practiceResult] =
-          await Promise.allSettled([
-            profileService.getMyProfile(),
-            dashboardService.getDashboard(),
-            practiceService.summary(),
-          ]);
-
+        const data = await profileService.getMyProfile();
         if (active) {
-          if (profileResult.status === "rejected") throw profileResult.reason;
-          const data = profileResult.value;
           setHasProfileStats(
             typeof data.total_xp === "number" && typeof data.level === "number"
           );
@@ -108,16 +119,6 @@ export default function ProfileForm() {
           setProfile(nextProfile);
           setSavedProfile(nextProfile);
 
-          if (dashboardResult.status === "fulfilled") {
-            setDashboardStats(dashboardResult.value.stats);
-            setSkillProgress(dashboardResult.value.skill_progress ?? []);
-            setAchievements(dashboardResult.value.achievements ?? []);
-            setRecentActivity(dashboardResult.value.recent_activity ?? []);
-          }
-
-          if (practiceResult.status === "fulfilled") {
-            setCodingSummary(practiceResult.value);
-          }
         }
       } catch (err: any) {
         if (active)
@@ -130,7 +131,7 @@ export default function ProfileForm() {
     return () => {
       active = false;
     };
-  }, [authUser]);
+  }, [authUser?.id]);
 
   async function handleSave() {
     setSaving(true);
@@ -189,6 +190,10 @@ export default function ProfileForm() {
     );
   }
 
+  if (error && !editing) return <div role="alert" className={ui.editor}>
+    <p>We couldn’t load your profile.</p>
+    <button onClick={()=>window.location.reload()}>Try again</button>
+  </div>;
   const displayName = profile.full_name || authUser?.full_name || "Your profile";
   const username = profile.username || authUser?.username ? `@${profile.username || authUser?.username}` : profile.email || authUser?.email;
   const initials =
@@ -223,177 +228,53 @@ export default function ProfileForm() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
-        <section aria-label="Profile identity header" className="q-panel relative flex min-w-0 flex-col justify-between gap-6 overflow-hidden p-5 sm:p-7">
-          <div aria-hidden="true" className="absolute -right-20 -top-32 size-72 rounded-full border-[36px] border-[var(--wash)]" />
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="group relative w-fit shrink-0">
-              <div className="relative size-24 overflow-hidden rounded-full border-4 border-[var(--surface-elevated)] ring-2 ring-[var(--accent)]">
-                {profile.avatar ? (
-                  <Image
-                    src={profile.avatar}
-                    alt={`Avatar for ${displayName}`}
-                    width={128}
-                    height={128}
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                <div className="grid h-full w-full place-items-center bg-[var(--wash)] text-3xl font-bold text-[var(--accent-strong)]">{initials}</div>
-              )}
-              </div>
-              <button type="button" title="Change Profile Photo" onClick={() => openEditor("personal")} className="absolute -bottom-1 -right-1 grid size-10 place-items-center rounded-full border border-[var(--border-default)] bg-[var(--surface-card)] text-[var(--accent-strong)]"><Pencil size={16}/></button>
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="min-w-0 break-words text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                  {displayName}
-                </h2>
-                <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--wash)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-strong)]">
-                  Level {level ?? "—"}
-                </span>
-              </div>
-
-              <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
-                {username}
-              </p>
-
-              {/* Academic & Career Identity Badges */}
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {profile.college && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                    <Building className="h-3.5 w-3.5 text-[var(--accent-strong)]" />
-                    <span className="truncate">{profile.college}</span>
-                  </span>
-                )}
-                {profile.branch && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                    <GraduationCap className="h-3.5 w-3.5 text-cyan-400" />
-                    <span>{profile.branch}</span>
-                  </span>
-                )}
-                {profile.graduation_year && (
-                  <span className="inline-flex items-center rounded-lg border border-[var(--border-default)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--text-muted)]">
-                    Class of {profile.graduation_year}
-                  </span>
-                )}
-                {profile.target_company && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--accent)]/20 bg-[var(--wash)] px-2.5 py-1 text-xs font-bold text-[var(--accent-strong)]">
-                    <Target className="h-3.5 w-3.5" />
-                    <span>Target: {profile.target_company}</span>
-                  </span>
-                )}
-                {profile.target_package && (
-                  <span className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400">
-                    Goal: {profile.target_package}
-                  </span>
-                )}
-              </div>
+    <div className={ui.profile}>
+      <div className={ui.top}>
+        <section aria-label="Profile identity header" className={ui.identity}>
+          <div className={ui.person}>
+            <button className={ui.avatar} type="button" aria-label="Change Profile Photo" onClick={()=>openEditor("personal")}>
+              {profile.avatar?<Image alt="" src={profile.avatar} width={96} height={96} unoptimized/>:initials}
+              <Pencil size={24}/>
+            </button>
+            <div><small>{username}</small><h2>{displayName}</h2>
+              <span>Level {level??"—"}</span>
             </div>
           </div>
-          <div className="relative flex flex-wrap items-center gap-2">
-            <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)]"
-              onClick={() => { if (editing) { setProfile(savedProfile); setEditing(false); } else openEditor("personal"); }}>
-              <Pencil size={15}/>{editing ? "Cancel Editing" : "Edit Profile"}
+          <div className={ui.lines}>
+            {profile.college && <p><Building size={16}/>{profile.college}</p>}
+            {(profile.branch||profile.graduation_year)&&<p><GraduationCap size={16}/>{[profile.branch,profile.graduation_year&&"Class of "+profile.graduation_year].filter(Boolean).join(" · ")}</p>}
+            {(profile.target_company||profile.target_package)&&<p><Target size={16}/>{[profile.target_company,profile.target_package].filter(Boolean).join(" · ")}</p>}
+          </div>
+          <div className={ui.actions}>
+            <button type="button" onClick={()=>{if(editing){setProfile(savedProfile);setError(null);setEditing(false)}else openEditor("personal")}}>
+              <Pencil size={16}/>{editing?"Cancel Editing":"Edit Profile"}
             </button>
-            <button type="button" onClick={handleCopyProfileLink} title="Copy Profile Link" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-default)] px-3 text-sm font-semibold"><Copy size={15}/>Copy link</button>
+            <button type="button" onClick={handleCopyProfileLink} title="Copy Profile Link"><Copy size={16}/>Copy link</button>
           </div>
         </section>
-        <section className="q-panel min-w-0 p-5 sm:p-6" aria-label="Profile checklist">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Profile checklist</h2>
-            <span className="text-sm font-bold text-[var(--accent-strong)]">{completed} / 4</span>
-          </div>
-          <div aria-hidden="true" className="my-3 flex gap-1.5">{profileSteps.map((step,i)=><span key={step.id} className={`h-1.5 flex-1 rounded-full ${i < completed ? "bg-[var(--accent)]" : "bg-[var(--surface-subtle)]"}`}/>)}</div>
-          {profileSteps.map(step => (
-            <button key={step.id} type="button" onClick={() => openEditor(step.id as EditSection)} className="flex min-h-11 w-full items-center gap-3 border-b border-[var(--border-subtle)] text-left text-sm last:border-0">
-              <span className="flex-1">{step.title}</span>
-              <span className="text-xs font-semibold text-[var(--accent-strong)]">{step.complete ? "Added" : "Add"}</span>
-              <ChevronRight size={14}/>
-            </button>
-          ))}
-        </section>
+        {!editing && <section aria-label="Profile checklist" className={ui.checklist}>
+          <div><h2>Profile checklist</h2><b>{completed} / 4</b></div>
+          <progress aria-label="Completed profile sections" value={completed} max={4}/>
+          {profileSteps.map(step=><button key={step.id} onClick={()=>openEditor(step.id as EditSection)}>
+            {step.complete?<Check size={16}/>:<Pencil size={15}/>}
+            {step.title}<span>{step.complete?"Edit":"Add"}</span><ChevronRight size={15}/>
+          </button>)}
+        </section>}
+        {!editing && <section aria-label="Profile metrics overview" className={ui.metrics}>
+          {([
+            [Trophy,"Total XP",totalXP],[Code2,"Coding Solved",problemsSolved],
+            [Swords,"Battles Won",battlesWon],[Flame,"Daily Streak",streak]
+          ] as const).map(([Icon,title,value])=><div key={title}>
+            <Icon size={18}/><b>{value?.toLocaleString()??"—"}</b><span>{title}</span>
+          </div>)}
+        </section>}
       </div>
-      {/* 2. Key Verified Performance Metrics */}
-      <section
-        aria-label="Profile metrics overview"
-        className="grid grid-cols-2 gap-3.5 lg:grid-cols-4"
-      >
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Total XP
-            </span>
-            <Trophy size={15} className="text-[var(--accent-strong)]" />
-          </div>
-          <p className="mt-2 font-mono text-2xl font-black tabular-nums text-[var(--text-primary)]">
-            {totalXP !== null ? totalXP.toLocaleString() : "—"}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {level !== null ? `Level ${level}` : "Data unavailable"}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Coding Solved
-            </span>
-            <Code2 size={15} className="text-emerald-400" />
-          </div>
-          <p className="mt-2 font-mono text-2xl font-black tabular-nums text-[var(--text-primary)]">
-            {problemsSolved !== null ? problemsSolved.toLocaleString() : "—"}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {problemsSolved !== null
-              ? (codingSummary?.accuracy != null ? `${Math.round(codingSummary.accuracy)}% accuracy` : "Problems recorded")
-              : "Data unavailable"}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Battles Won
-            </span>
-            <Swords size={15} className="text-cyan-400" />
-          </div>
-          <p className="mt-2 font-mono text-2xl font-black tabular-nums text-[var(--text-primary)]">
-            {battlesWon !== null ? battlesWon.toLocaleString() : "—"}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {battlesWon !== null ? "Arena duels conquered" : "Data unavailable"}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] border-t-2 border-t-[var(--accent)] p-4 sm:p-5 shadow-sm transition hover:border-[var(--accent)]/30">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Daily Streak
-            </span>
-            <Flame size={15} className="text-amber-400" />
-          </div>
-          <p className="mt-2 font-mono text-2xl font-black tabular-nums text-[var(--text-primary)]">
-            {streak !== null ? streak : "—"}{" "}
-            {streak !== null && (
-              <span className="text-sm font-semibold text-[var(--text-muted)]">
-                {streak === 1 ? "day" : "days"}
-              </span>
-            )}
-          </p>
-          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-            {streak !== null ? "Consecutive days" : "Data unavailable"}
-          </p>
-        </div>
-      </section>
-
       {/* 3. Editing Mode Interface or Tabbed Portfolio View */}
       {editing ? (
         <section
           id="profile-editor"
           aria-label="Edit Profile Details"
-          className="q-panel scroll-mt-24 space-y-6 p-4 sm:p-7"
+          className={ui.editor}
         >
           {/* Edit Navigation Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
@@ -409,6 +290,7 @@ export default function ProfileForm() {
               <button
                 type="button"
                 onClick={() => {
+                  setError(null);
                   setProfile(savedProfile);
                   setEditing(false);
                 }}
@@ -448,7 +330,7 @@ export default function ProfileForm() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setEditSection(id as EditSection)}
+                aria-pressed={editSection===id} onClick={() => setEditSection(id as EditSection)}
                 className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition ${
                   editSection === id
                     ? "border-[var(--accent)] bg-[var(--wash)] text-[var(--accent-strong)]"
@@ -688,7 +570,7 @@ export default function ProfileForm() {
             {[
               { id: "overview", label: "Overview", icon: User },
               { id: "skills", label: "Skill results", icon: Layers },
-              { id: "achievements", label: "Activity", icon: Award },
+              { id: "achievements", label: "My activity", icon: Award },
             ].map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
