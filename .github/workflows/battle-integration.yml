@@ -60,7 +60,7 @@ jobs:
       - name: Run two-player and solo flows with synthetic accounts
         if: "!cancelled() && steps.browser.outcome == 'success'"
         working-directory: frontend
-        run: ./node_modules/.bin/playwright test tests/battle-lifecycle.spec.ts --grep 'records the real hidden-test verdict|independent judged submissions' --workers=1 --reporter=list --trace=off
+        run: ./node_modules/.bin/playwright test tests/battle-lifecycle.spec.ts --grep 'records the real hidden-test verdict|independent judged submissions|solo MCQ completes|two users complete a multiplayer MCQ|reconnecting multiplayer client' --workers=1 --reporter=list --trace=off
       - name: Check judge cleanup
         if: always()
         run: |
