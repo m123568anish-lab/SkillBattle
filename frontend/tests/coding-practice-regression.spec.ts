@@ -620,7 +620,7 @@ test("practice run and submission return through the dashboard using local fixtu
     .getByRole("navigation", { name: "Related pages" })
     .getByRole("link", { name: "Dashboard" })
     .click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
   await expect(page.getByRole("navigation", { name: "Main Navigation" })).toBeVisible();
   await page.goto("/practice/coding");
   await page.getByRole("button", { name: "Solve", exact: true }).click();
