@@ -31,16 +31,20 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
   await page.waitForURL(/\/dashboard$/);
   await expect(page.getByRole("dialog", { name: "Navigation menu" })).toHaveCount(0);
   await page.goto("/dashboard");
-  for (const label of ["Home", "Learn", "Arena", "Rankings", "Profile"]) {
+  for (const label of ["Home", "Learn", "Arena", "Placement", "Profile"]) {
     await expect(mobileNavigation.getByText(label)).toBeVisible();
   }
+  await expect(mobileNavigation.getByRole("link", { name: "Placement", exact: true }))
+    .toHaveAttribute("href", "/placement-studio");
   await expect(page.getByRole("button", { name: "Open support options" })).toBeHidden();
   const menuButton = page.locator("[data-mobile-menu-trigger]");
   await menuButton.click();
   const navigationDrawer = page.getByRole("dialog", { name: "Navigation menu" });
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
-  await expect(navigationDrawer.getByRole("link", { name: "Support", exact: true })).toBeVisible();
+  const support = navigationDrawer.getByRole("link", { name: "Help & Support", exact: true });
+  await expect(support).toBeVisible();
+  await expect(support).toHaveAttribute("href", "/support");
   await page.mouse.click(380, 400);
   await expect(navigationDrawer).toHaveCount(0);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
@@ -67,14 +71,15 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
     if (viewport.width >= 1024) expect(layout.desktopSidebarVisible).toBe(true);
 
     if (viewport.width >= 360 && viewport.width <= 430) {
-      for (const control of [
-        page.locator("[data-mobile-menu-trigger]"),
-        page.getByRole("button", { name: /^Notifications/ }),
-        page.getByRole("button", { name: "Open user profile menu" }),
-      ]) {
-        const box = await control.boundingBox();
-        expect(box?.width).toBeGreaterThanOrEqual(44);
-        expect(box?.height).toBeGreaterThanOrEqual(44);
+      for (const [name, control] of [
+        ["Navigation menu", page.locator("[data-mobile-menu-trigger]")],
+        ["Notifications", page.getByRole("button", { name: /^Notifications/ })],
+        ["Profile menu", page.getByRole("button", { name: "Open user profile menu" })],
+      ] as const) {
+        await expect.poll(async () => {
+          const box = await control.boundingBox();
+          return box ? Math.min(box.width, box.height) : 0;
+        }, { message: `${name} target at ${viewport.width}px` }).toBeGreaterThanOrEqual(44);
       }
       for (const item of await mobileNavigation.getByRole("link").all()) {
         const box = await item.boundingBox();
@@ -171,10 +176,10 @@ test("dashboard organizes live progress, learning actions, and weekly activity",
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/dashboard");
 
-  await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening), Mina\.$/ }))
+  await expect(page.getByRole("heading", { name: "Mina Student", level: 1 }))
     .toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("region", { name: "Performance overview" })).toContainText("Lifetime XP");
-  await expect(page.getByRole("heading", { name: "Battle Arena" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Competitive Battle Arena", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: /Solo Coding/ }))
     .toHaveAttribute("href", "/battle/solo?mode=coding");
   await expect(page.getByRole("link", { name: /Multiplayer Coding/ }))
