@@ -246,6 +246,48 @@ class PlacementQuestionCatalogService:
             "license": question.license,
         }
 
+    @staticmethod
+    def serialize_learner_question(question: Question) -> dict[str, Any]:
+        """Return only fields safe for an unsolved learner catalogue.
+
+        Answer keys, editorials, executable tests, provenance internals and
+        moderation state stay server-side until the review endpoint authorizes
+        their release.
+        """
+        return {
+            "id": question.id,
+            "title": question.title,
+            "description": question.description,
+            "difficulty": question.difficulty,
+            "question_type": question.question_type,
+            "question_kind": question.question_kind,
+            "company": question.company,
+            "role": question.role,
+            "topic": question.topic,
+            "subtopic": question.subtopic,
+            "assessment_round": question.assessment_round,
+            "skill_category": question.skill_category or "",
+            "topic_tags": question.topic_tags or [],
+            "company_tags": question.company_tags or [],
+            "constraints": question.constraints or "",
+            "examples": question.examples or [],
+            "estimated_time_minutes": question.estimated_time_minutes,
+        }
+
+    @classmethod
+    async def list_learner_inventory(cls, db: AsyncSession, **filters: Any) -> list[dict[str, Any]]:
+        """List active inventory using the learner-safe projection."""
+        rows = await cls.list_inventory(db, **filters)
+        # Re-read only through the public projection to avoid accidentally
+        # growing the learner response when admin fields are added later.
+        safe_keys = {
+            "id", "title", "description", "difficulty", "question_type",
+            "question_kind", "company", "role", "topic", "subtopic",
+            "assessment_round", "skill_category", "topic_tags",
+            "company_tags", "constraints", "examples", "estimated_time_minutes",
+        }
+        return [{key: value for key, value in item.items() if key in safe_keys} for item in rows]
+
     @classmethod
     async def persist_question(cls, db: AsyncSession, data: dict[str, Any]) -> Question:
         normalized_type = cls._map_question_type(data.get("question_type") or data.get("question_kind") or "mcq")
@@ -410,3 +452,4 @@ class PlacementQuestionCatalogService:
 
 
 placement_question_catalog_service = PlacementQuestionCatalogService()
+
