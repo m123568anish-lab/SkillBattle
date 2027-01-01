@@ -161,6 +161,19 @@ class PlacementQuestionCatalogService:
         if exact_row is not None:
             return exact_row
 
+        title = cls._normalize_text(data.get("title") or "")
+        slug = cls._normalize_text(data.get("slug") or "")
+        if title:
+            titled = await db.execute(select(Question).where(Question.title.ilike(str(data.get("title") or "").strip())))
+            titled_row = titled.scalar_one_or_none()
+            if titled_row is not None:
+                return titled_row
+        if slug:
+            slugged = await db.execute(select(Question).where(Question.slug == str(data.get("slug") or "").strip()))
+            slugged_row = slugged.scalar_one_or_none()
+            if slugged_row is not None:
+                return slugged_row
+
         candidate_text = cls._duplicate_candidate_text(data)
         rows = await db.execute(select(Question).limit(500))
         for row in rows.scalars().all():
@@ -211,6 +224,7 @@ class PlacementQuestionCatalogService:
 
     @staticmethod
     def serialize_question(question: Question) -> dict[str, Any]:
+        """Full representation for admin/review tooling only."""
         return {
             "id": question.id,
             "title": question.title,
@@ -244,6 +258,27 @@ class PlacementQuestionCatalogService:
             "canonical_hash": question.canonical_hash,
             "original_publish_date": question.original_publish_date,
             "license": question.license,
+        }
+
+    @staticmethod
+    def serialize_learner_question(question: Question) -> dict[str, Any]:
+        """Safe learner payload: never expose answer keys, editorials, or hidden tests."""
+        return {
+            "id": question.id,
+            "title": question.title,
+            "description": question.description,
+            "difficulty": question.difficulty,
+            "question_type": question.question_type,
+            "question_kind": question.question_kind,
+            "company": question.company,
+            "role": question.role,
+            "topic": question.topic,
+            "subtopic": question.subtopic,
+            "assessment_round": question.assessment_round,
+            "options": question.options or [],
+            "skill_category": question.skill_category or "",
+            "topic_tags": question.topic_tags or [],
+            "is_active": question.is_active,
         }
 
     @classmethod
@@ -315,9 +350,10 @@ class PlacementQuestionCatalogService:
             normalized["is_validated"] = False
             normalized["is_active"] = False
             normalized["failure_reasons"] = ["Duplicate of existing question ID {0}".format(duplicate.id)]
-            persisted = await cls.persist_question(db, normalized)
+            # Replays are idempotent: return the canonical existing row instead of
+            # creating another inactive duplicate record.
             return {
-                "question": persisted,
+                "question": duplicate,
                 "status": "duplicate",
                 "duplicate_of_id": duplicate.id,
                 "validation": validation,

@@ -58,6 +58,7 @@ async def _list_placement_inventory(
     question_type: str | None = None,
     source_classification: str | None = None,
     verification_status: str | None = None,
+    learner_safe: bool = False,
 ):
     items = await placement_question_catalog_service.list_inventory(
         db,
@@ -69,6 +70,19 @@ async def _list_placement_inventory(
         source_classification=source_classification,
         verification_status=verification_status,
     )
+    if learner_safe:
+        private_fields = {
+            "correct_option", "explanation", "buggy_code", "fixed_code_reference",
+            "failure_reasons", "canonical_hash", "hidden_test_cases", "constraints",
+            "examples", "rubric", "is_ai_generated", "is_validated",
+            "verification_status", "approval_status", "lifecycle_state",
+            "source_url", "source_classification", "license", "reuse_permission",
+            "duplicate_of_id",
+        }
+        items = [
+            {key: value for key, value in item.items() if key not in private_fields}
+            for item in items
+        ]
     return {"items": items, "count": len(items)}
 
 @router.get("/questions")
@@ -92,6 +106,7 @@ async def placement_questions(
         question_type=question_type,
         source_classification=source_classification,
         verification_status=verification_status,
+        learner_safe=True,
     )
 
 @router.get("/questions/inventory")
@@ -115,6 +130,7 @@ async def placement_inventory(
         question_type=question_type,
         source_classification=source_classification,
         verification_status=verification_status,
+        learner_safe=True,
     )
 
 @router.post("/questions/generate")
