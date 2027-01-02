@@ -200,7 +200,8 @@ body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  /* Clip sideways overflow without trapping sticky headers inside the body. */
+  overflow-x: clip;
 }
 
 body {
