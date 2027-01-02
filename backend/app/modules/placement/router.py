@@ -124,7 +124,7 @@ async def generate_placement_question(
     _: User = Depends(get_current_admin),
 ):
     result = await placement_question_catalog_service.ingest_question(db, payload)
-    return {"status": result["status"], "question": placement_question_catalog_service.serialize_question(result["question"]) }
+    return {"status": result["status"], "question": placement_question_catalog_service.serialize_admin_question(result["question"]) }
 
 @router.post("/questions/validate")
 async def validate_placement_question(
@@ -133,7 +133,7 @@ async def validate_placement_question(
     _: User = Depends(get_current_admin),
 ):
     result = await placement_question_catalog_service.ingest_question(db, payload)
-    return {"status": result["status"], "validation": result["validation"], "question": placement_question_catalog_service.serialize_question(result["question"]) }
+    return {"status": result["status"], "validation": result["validation"], "question": placement_question_catalog_service.serialize_admin_question(result["question"]) }
 
 @router.post("/questions/{question_id}/approve")
 async def approve_placement_question(
@@ -151,7 +151,7 @@ async def approve_placement_question(
     question.is_active = True
     await db.commit()
     await db.refresh(question)
-    return {"status": "approved", "question": placement_question_catalog_service.serialize_question(question)}
+    return {"status": "approved", "question": placement_question_catalog_service.serialize_admin_question(question)}
 
 @router.post("/questions/{question_id}/reject")
 async def reject_placement_question(
@@ -169,7 +169,7 @@ async def reject_placement_question(
     question.is_active = False
     await db.commit()
     await db.refresh(question)
-    return {"status": "rejected", "question": placement_question_catalog_service.serialize_question(question)}
+    return {"status": "rejected", "question": placement_question_catalog_service.serialize_admin_question(question)}
 
 @router.get("/tracks/{track_id}")
 async def track(track_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):

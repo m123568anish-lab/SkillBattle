@@ -79,6 +79,19 @@ async def test_catalog_service_persists_approved_questions_and_deduplicates_dupl
         dup = await placement_question_catalog_service.ingest_question(session, {**payload, "title": "Google SDE Arrays MCQ (duplicate title)"})
         assert dup["status"] == "duplicate"
         assert dup["duplicate_of_id"] == first["question"].id
+        rows_after_duplicate = await session.execute(select(Question))
+        assert len(rows_after_duplicate.scalars().all()) == 1
+
+        learner = placement_question_catalog_service.serialize_learner_question(first["question"])
+        assert learner["options"] == [
+            {"key": "A", "text": "Linear scan"},
+            {"key": "B", "text": "Hash lookup"},
+            {"key": "C", "text": "Index access"},
+            {"key": "D", "text": "Binary search"},
+        ]
+        assert "correct_option" not in learner
+        assert "explanation" not in learner
+        assert "hidden_test_cases" not in learner
 
         invalid = await placement_question_catalog_service.ingest_question(
             session,
