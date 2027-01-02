@@ -50,16 +50,14 @@ class PlacementQuestionCatalogService:
 
     @classmethod
     def _canonical_hash(cls, data: dict[str, Any]) -> str:
+        # Identity is based on the learner-visible prompt and option permutation,
+        # not publisher metadata. This keeps re-ingestion idempotent across runs.
+        options = sorted(cls._normalize_text(item) for item in cls._option_text_values(data.get("options") or []))
         fingerprint = "|".join(
             [
-                str(data.get("company") or ""),
-                str(data.get("role") or ""),
-                str(data.get("topic") or ""),
-                str(data.get("subtopic") or ""),
                 str(data.get("question_type") or data.get("question_kind") or ""),
-                str(data.get("title") or ""),
-                str(data.get("description") or ""),
-                "|".join(str(item or "") for item in data.get("options") or []),
+                cls._normalize_text(data.get("description")),
+                "|".join(options),
             ]
         )
         return hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
@@ -156,13 +154,15 @@ class PlacementQuestionCatalogService:
     @classmethod
     async def find_duplicate_question(cls, db: AsyncSession, data: dict[str, Any]) -> Question | None:
         canonical_hash = cls._canonical_hash(data)
-        exact = await db.execute(select(Question).where(Question.canonical_hash == canonical_hash))
-        exact_row = exact.scalar_one_or_none()
+        exact = await db.execute(
+            select(Question).where(Question.canonical_hash == canonical_hash).order_by(Question.id.asc()).limit(1)
+        )
+        exact_row = exact.scalars().first()
         if exact_row is not None:
             return exact_row
 
         candidate_text = cls._duplicate_candidate_text(data)
-        rows = await db.execute(select(Question).limit(500))
+        rows = await db.execute(select(Question).order_by(Question.id.asc()))
         for row in rows.scalars().all():
             if not row.description:
                 continue
@@ -207,10 +207,54 @@ class PlacementQuestionCatalogService:
         stmt = stmt.order_by(Question.id.desc())
         result = await db.execute(stmt)
         rows = result.scalars().all()
-        return [cls.serialize_question(row) for row in rows]
+        return [cls.serialize_learner_question(row) for row in rows]
 
     @staticmethod
     def serialize_question(question: Question) -> dict[str, Any]:
+        # Learner routes must never expose answer keys, editorials, reference code,
+        # or hidden tests. Admin routes continue to use the full serializer below.
+        raise RuntimeError("Use serialize_learner_question for learner responses")
+
+    @staticmethod
+    def serialize_learner_question(question: Question) -> dict[str, Any]:
+        safe_options = []
+        for index, option in enumerate(question.options or []):
+            if isinstance(option, dict):
+                text = option.get("text") or option.get("value") or option.get("option")
+                key = option.get("key") or chr(65 + index)
+            else:
+                text, key = str(option), chr(65 + index)
+            if text is not None and str(text).strip():
+                safe_options.append({"key": str(key), "text": str(text)})
+        return {
+            "id": question.id,
+            "title": question.title,
+            "description": question.description,
+            "difficulty": question.difficulty,
+            "question_type": question.question_type,
+            "question_kind": question.question_kind,
+            "company": question.company,
+            "role": question.role,
+            "topic": question.topic,
+            "subtopic": question.subtopic,
+            "assessment_round": question.assessment_round,
+            "options": safe_options,
+            "skill_category": question.skill_category or "",
+            "topic_tags": question.topic_tags or [],
+            "constraints": question.constraints or "",
+            "approval_status": question.approval_status,
+            "verification_status": question.verification_status,
+            "lifecycle_state": question.lifecycle_state,
+            "examples": [
+                {k: v for k, v in item.items() if k not in {"answer", "solution", "expected_output", "hidden", "tests"}}
+                if isinstance(item, dict) else item
+                for item in (question.examples or [])
+            ],
+            "is_active": question.is_active,
+        }
+
+    @staticmethod
+    def serialize_admin_question(question: Question) -> dict[str, Any]:
         return {
             "id": question.id,
             "title": question.title,
@@ -308,16 +352,8 @@ class PlacementQuestionCatalogService:
             normalized["company"] = "General"
         duplicate = await cls.find_duplicate_question(db, normalized)
         if duplicate is not None:
-            normalized["approval_status"] = "duplicate"
-            normalized["verification_status"] = "duplicate"
-            normalized["lifecycle_state"] = "DUPLICATE"
-            normalized["duplicate_of_id"] = duplicate.id
-            normalized["is_validated"] = False
-            normalized["is_active"] = False
-            normalized["failure_reasons"] = ["Duplicate of existing question ID {0}".format(duplicate.id)]
-            persisted = await cls.persist_question(db, normalized)
             return {
-                "question": persisted,
+                "question": duplicate,
                 "status": "duplicate",
                 "duplicate_of_id": duplicate.id,
                 "validation": validation,
