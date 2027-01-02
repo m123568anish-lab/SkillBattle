@@ -918,7 +918,10 @@ test("coding editor accepts input without an external CDN", async ({page}) => {
   await editor.locator(".view-lines").click();
   await page.keyboard.press("Control+a");
   await page.keyboard.type("print(712)");
-  await expect(editor.locator(".view-lines")).toContainText("712");
+  await expect(editor.locator(".view-lines")).toHaveText("print(712)");
+  await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".monaco-editor .view-lines").first()).toHaveText("print(712)", { timeout: 20_000 });
   expect(calls.submit).toBe(0);
 });
 
