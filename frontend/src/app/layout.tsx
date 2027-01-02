@@ -13,6 +13,7 @@ import { ThemeProvider } from "@/components/common/ThemeProvider";
 
 
 import "./globals.css";
+import "./workspace.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

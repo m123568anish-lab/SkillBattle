@@ -34,7 +34,7 @@ function StatusBadge({ value }: { value: string | null | undefined }) {
 }
 
 function Kpi({ label, value, icon: Icon, note }: { label: string; value: number | null; icon: typeof Users; note: string }) {
-  return <article className="rounded-2xl border border-white/[0.08] bg-[#101720] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)]"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime-300/10 text-lime-300"><Icon className="h-4 w-4" /></span><span className="text-[10px] uppercase tracking-[0.16em] text-slate-600">live</span></div><p className="mt-5 text-3xl font-semibold tracking-tight text-white">{value === null ? "—" : value.toLocaleString()}</p><p className="mt-1 text-sm font-medium text-slate-300">{label}</p><p className="mt-2 text-xs text-slate-500">{note}</p></article>;
+  return <article className="rounded-2xl border border-white/[0.08] bg-[#101720] p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)]"><div className="flex items-center justify-between"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime-300/10 text-lime-300"><Icon className="h-4 w-4" /></span></div><p className="mt-5 text-3xl font-semibold tracking-tight text-white">{value === null ? "—" : value.toLocaleString()}</p><p className="mt-1 text-sm font-medium text-slate-300">{label}</p><p className="mt-2 text-xs text-slate-500">{note}</p></article>;
 }
 
 export default function AdminOverview() {
@@ -54,7 +54,7 @@ export default function AdminOverview() {
   return <div className="space-y-6">
     <section className="rounded-2xl border border-white/[0.08] bg-[radial-gradient(circle_at_top_right,rgba(163,230,53,0.11),transparent_36%),#101720] p-6 sm:p-8"><div className="flex flex-col justify-between gap-5 md:flex-row md:items-start"><div><p className="text-sm text-slate-400">Operational snapshot</p><h3 className="mt-2 text-2xl font-semibold text-white">Know what needs attention.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">Metrics below come from the protected system-health endpoint. Unavailable values remain unavailable rather than being represented as zero.</p></div><button type="button" onClick={() => void refresh()} disabled={refreshing} className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/[0.08] disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh data</button></div></section>
     {error && <div role="alert" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.06] p-4 text-sm text-amber-100">{error}</div>}
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <section className="qb-totals grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
       <Kpi label="Registered users" value={health?.total_users ?? null} icon={Users} note="Users table count" />
       <Kpi label="Enabled accounts" value={health?.active_users ?? null} icon={Activity} note="Includes offline accounts" />
       <Kpi label="Assessment attempts" value={health?.assessment_attempts ?? null} icon={Zap} note="Recorded attempts" />

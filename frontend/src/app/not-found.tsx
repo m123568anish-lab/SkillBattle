@@ -12,7 +12,7 @@ export default function NotFound() {
   const workspacePath = user ? getPostLoginPath(user) ?? "/support" : "/login";
 
   return (
-    <main id="main-content" className="flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-6 text-center text-[var(--text-primary)]">
+    <main id="main-content" className="qb-recovery flex min-h-screen items-center justify-center bg-[var(--surface-canvas)] px-6 text-center text-[var(--text-primary)]">
       <div>
         <Compass className="mx-auto h-14 w-14 text-[var(--accent-strong)]" />
         <p className="mt-6 text-sm font-bold uppercase tracking-[0.25em] text-[var(--accent-strong)]">404</p>

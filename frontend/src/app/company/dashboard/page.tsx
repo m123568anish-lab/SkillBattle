@@ -199,7 +199,7 @@ function CompanyDashboardPageContent() {
   return (
     <DashboardLayout>
       <main className="space-y-6 pb-8">
-        <header className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <header className="qb-portal-heading flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase text-violet-300">Company hiring</p>
             <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">{heading.title}</h1>
@@ -225,7 +225,7 @@ function CompanyDashboardPageContent() {
                   <div><p className="text-sm font-semibold text-white">{dashboard.company.name}</p><p className="mt-1 text-xs text-slate-400">{dashboard.company.industry || "Industry not provided"} · {dashboard.company.headquarters || "Location not provided"}</p></div>
                   <span className={`rounded-full border px-3 py-1 text-xs font-medium ${dashboard.company.status === "verified" ? "border-emerald-400/20 bg-emerald-400/5 text-emerald-200" : "border-amber-300/20 bg-amber-300/5 text-amber-100"}`}>{dashboard.company.status}</span>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="qb-totals grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <Metric label="Active jobs" value={dashboard.active_jobs} note="Open or active postings" icon={BriefcaseBusiness} />
                   <Metric label="Applications" value={dashboard.candidates_total} note="Persisted applications across your jobs" icon={Users} />
                   <Metric label="Shortlisted" value={dashboard.shortlisted_total} note="Applications in shortlisted status" icon={Trophy} />

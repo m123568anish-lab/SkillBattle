@@ -14,21 +14,21 @@ interface AuthLayoutProps {
 const ecosystemCards = [
   {
     label: "Student",
-    detail: "Learn • Build • Compete",
+    detail: "Practise coding and interviews",
     icon: GraduationCap,
-    badge: "1v1 Duels & Prep",
+    badge: "Battle Arena",
   },
   {
     label: "College",
-    detail: "Assess • Train • Place",
+    detail: "Track placement readiness",
     icon: Building2,
     badge: "Batch Analytics",
   },
   {
     label: "Company",
-    detail: "Discover • Hire • Scale",
+    detail: "Assess and shortlist candidates",
     icon: BriefcaseBusiness,
-    badge: "Live Tech Screen",
+    badge: "Interviews",
   },
 ] as const;
 
@@ -125,7 +125,7 @@ export default function AuthLayout({
             {/* Platform Trust Note */}
             <div className="mt-8 flex items-center gap-2 text-xs text-[var(--text-muted,#777777)]">
               <ShieldCheck size={14} className="text-[var(--accent,#8B7CFF)]" />
-              <span>Enterprise encrypted sessions · High-concurrency battle execution engine</span>
+              <span>Use the same account to continue on another device.</span>
             </div>
           </div>
 
@@ -148,7 +148,7 @@ export default function AuthLayout({
           </div>
 
           {/* Center Form Wrapper */}
-          <div className="q-auth-form my-auto w-full max-w-[440px] self-center py-4">
+          <div id="main-content" tabIndex={-1} className="q-auth-form my-auto w-full max-w-[440px] self-center py-4">
             {children}
           </div>
 

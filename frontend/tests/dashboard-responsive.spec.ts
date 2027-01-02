@@ -31,7 +31,7 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
   await page.waitForURL(/\/dashboard$/);
   await expect(page.getByRole("dialog", { name: "Navigation menu" })).toHaveCount(0);
   await page.goto("/dashboard");
-  for (const label of ["Home", "Learn", "Arena", "Rankings", "Profile"]) {
+  for (const label of ["Home", "Learn", "Arena", "Placement", "Profile"]) {
     await expect(mobileNavigation.getByText(label)).toBeVisible();
   }
   await expect(page.getByRole("button", { name: "Open support options" })).toBeHidden();
@@ -40,7 +40,7 @@ test("dashboard shell fits supported viewports and preserves mobile navigation t
   const navigationDrawer = page.getByRole("dialog", { name: "Navigation menu" });
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
-  await expect(navigationDrawer.getByRole("link", { name: "Support", exact: true })).toBeVisible();
+  await expect(navigationDrawer.getByRole("link", { name: "Help & Support", exact: true })).toBeVisible();
   await page.mouse.click(380, 400);
   await expect(navigationDrawer).toHaveCount(0);
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");

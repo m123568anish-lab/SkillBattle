@@ -161,7 +161,7 @@ function CollegeDashboardPageContent() {
   return (
     <DashboardLayout>
       <main className="space-y-6 pb-8">
-        <header className="flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <header className="qb-portal-heading flex flex-col gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase text-cyan-300">College operations</p>
             <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">{heading.title}</h1>
@@ -183,7 +183,7 @@ function CollegeDashboardPageContent() {
           <>
             {(view === "overview" || view === "analytics") && (
               <>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="qb-totals grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <Metric label="Total students" value={dashboard.total_students} icon={Users} />
                   <Metric label="Active students" value={dashboard.active_students} note="Based on active student accounts" icon={Users} />
                   <Metric label="Departments" value={dashboard.total_departments} icon={Building2} />

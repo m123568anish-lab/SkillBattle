@@ -582,29 +582,6 @@ select {
   animation: shimmer-sweep 2s infinite linear;
 }
 
-/* Keep the student dock legible across both workspace themes. */
-@media (max-width: 1023px) {
-  main nav.qb-dock {
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    width: min(27rem, calc(100% - 24px));
-    padding: 1px 7px;
-    background: #090909 !important;
-    border: 1px solid #ffffff26;
-    border-radius: 999px;
-    box-shadow: 0 8px 28px #05081555;
-  }
-  main nav.qb-dock :is(a,button) {
-    color: #e4e4e7 !important;
-    background: transparent !important;
-    border-radius: 999px;
-  }
-  main nav.qb-dock a[aria-current="page"] {
-    color: white !important;
-    background: #282829 !important;
-  }
-  main nav.qb-dock svg { color: inherit !important; }
-}
-
 /* Qubira • shared surfaces and actions */
 @media screen {
   :root {
@@ -625,7 +602,7 @@ select {
     background-image: linear-gradient(145deg, var(--iris), transparent 45%);
   }
   :is(main, .q-shell) h1 { letter-spacing: -.045em; text-wrap: balance; }
-  :is(aside, nav) a[aria-current="page"] {
+  :is(aside, nav):not(.qb-dock) > a[aria-current="page"] {
     box-shadow: inset 0 -3px var(--accent);
   }
   aside nav a[aria-current="page"] {

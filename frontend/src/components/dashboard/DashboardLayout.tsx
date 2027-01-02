@@ -8,7 +8,6 @@ import { currentDestination, getMobileNavigation, getUserPortalKind } from "@/da
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
-import GridBackground from "@/components/background/GridBackground";
 import PageTransition from "@/components/common/PageTransition";
 import { MOTION_DURATIONS } from "@/lib/motion";
 import { useAuthStore } from "@/store/authStore";
@@ -114,13 +113,11 @@ function DashboardLayoutInner({ children }: Props) {
   const hideDock = textEntryFocused || (portal === "student" && (
     (pathname === "/tasks" && searchParams.has("problem")) ||
     pathname === "/battle/company-speedrun" ||
-    (pathname.startsWith("/battle/") && !["/battle/solo", "/battle/lobby", "/battle/new", "/battle/queue", "/battle/waiting", "/battle/create"].includes(pathname))
+    (pathname.startsWith("/battle/") && !["/battle/solo", "/battle/lobby", "/battle/history", "/battle/placement-prep", "/battle/championship", "/battle/new", "/battle/queue", "/battle/waiting", "/battle/create"].includes(pathname))
   ));
 
   return (
-    <main suppressHydrationWarning className="q-shell relative flex h-dvh min-h-dvh overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
-      {/* Ambient Background System */}
-      <GridBackground />
+    <main suppressHydrationWarning data-portal={portal} className="q-shell relative flex flex-col lg:flex-row h-dvh min-h-dvh overflow-hidden bg-[var(--surface-canvas)] text-[var(--text-primary)]">
       {user?.id && <PlayerIdentity key={user.id} id={user.id} path={pathname} />}
 
       {/* Desktop Persistent Responsive Sidebar */}
@@ -177,7 +174,7 @@ function DashboardLayoutInner({ children }: Props) {
             onToggleMobileNav={() => setMobileDrawerOpen((open) => !open)}
             mobileNavExpanded={mobileDrawerOpen}
           />
-          <div className="flex-1 py-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:py-7 sm:pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+          <div className="qb-workspace flex-1 min-w-0 py-5 sm:py-7 lg:pb-10">
             <PageTransition>{children}</PageTransition>
           </div>
         </div>
@@ -187,7 +184,7 @@ function DashboardLayoutInner({ children }: Props) {
       {!hideDock && (
         <nav
           aria-label="Primary mobile navigation"
-          className="qb-dock fixed inset-x-0 z-30 mx-auto lg:hidden"
+          className="qb-dock relative shrink-0 z-30 mx-auto lg:hidden"
         >
           <div className="mx-auto flex h-14 max-w-[32rem] items-center justify-around gap-0.5">
             {mobileNavigation.map((tab) => {
@@ -202,7 +199,7 @@ function DashboardLayoutInner({ children }: Props) {
                     className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1.5 text-[10px] font-semibold leading-none tracking-normal text-[var(--text-muted)] transition hover:text-[var(--text-primary)] motion-reduce:transition-none"
                   >
                     <tab.icon size={20} />
-                    <span className="sr-only">{tab.title}</span>
+                    <span className="qb-caption">{tab.title}</span>
                   </button>
                 );
               }
@@ -210,6 +207,7 @@ function DashboardLayoutInner({ children }: Props) {
                 <Link
                   key={tab.title}
                   href={tab.href}
+                  aria-label={tab.title}
                   aria-current={active ? "page" : undefined}
                   className={`group relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-1.5 text-[10px] font-semibold leading-none tracking-normal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] motion-reduce:transition-none ${
                     active
@@ -220,12 +218,12 @@ function DashboardLayoutInner({ children }: Props) {
                   {active && (
                     <motion.span
                       layoutId="mobile-dock-active"
-                      className="absolute inset-0 rounded-full pointer-events-none" style={{backgroundColor: "rgba(255,255,255,0.08)"}}
+                      className="absolute inset-0 rounded-2xl pointer-events-none bg-[var(--wash)]"
                       transition={reduceMotion ? { duration: 0 } : { type: "spring", damping: 28, stiffness: 320 }}
                     />
                   )}
-                  <tab.icon aria-hidden="true" size={portal === "student" ? 19 : 24} fill={active && tab.title === "Home" ? "currentColor" : "none"} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
-                  <span className={portal === "student" ? "relative text-[10px] font-semibold leading-none" : "sr-only"}>{tab.title}</span>
+                  <tab.icon aria-hidden="true" size={19} fill={active && tab.title === "Home" ? "currentColor" : "none"} strokeWidth={active ? 2.5 : 2} className="relative z-10" />
+                  <span className="qb-caption">{tab.title==="Assessments"?"Tests":tab.title}</span>
                 </Link>
               );
             })}

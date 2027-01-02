@@ -25,7 +25,7 @@ test("black cards keep accent tints separate from filled actions", async ({ page
   const action = page.locator('#home a[href="/register"]').first();
   await expect(action).toHaveCSS("background-color", "rgb(105, 228, 205)");
   await expect(action).toHaveCSS("color", "rgb(0, 0, 0)");
-  await expect(page.locator("#home + section > div").last()).toHaveCSS("background-color", "rgb(16, 16, 17)");
+  await expect(page.getByLabel("Daily warm-up")).toHaveCSS("background-color", "rgb(16, 16, 17)");
   await action.hover();
   await expect(action).toHaveCSS("background-color", "rgb(138, 241, 219)");
   const alpha = await page.evaluate(() => {

@@ -23,7 +23,7 @@ const audiences = [
     id: "students",
     number: "01",
     title: "For students",
-    heading: "Build proof, not just plans.",
+    heading: "Show what you can do.",
     text: "Practice technical skills, prepare for interviews, and show what you can do through real work.",
     href: "/register?account_type=STUDENT",
     link: "Explore the student experience",
@@ -60,7 +60,7 @@ const experiences = [
   {
     number: "02",
     label: "Practice",
-    title: "Make the fundamentals stick.",
+    title: "Solve coding problems and MCQs.",
     text: "Work through coding tasks and focused challenges at your own pace.",
     href: "/practice",
     icon: Code2,
@@ -68,7 +68,7 @@ const experiences = [
   {
     number: "03",
     label: "Compete",
-    title: "Think clearly under pressure.",
+    title: "Play solo or challenge a friend.",
     text: "Enter coding battles and test your problem-solving in a live arena.",
     href: "/battle",
     icon: Swords,
@@ -76,8 +76,8 @@ const experiences = [
   {
     number: "04",
     label: "Reflect",
-    title: "Turn effort into direction.",
-    text: "Use your profile and coaching tools to decide what to strengthen next.",
+    title: "Review your results with AI Coach.",
+    text: "Use your recent attempts to choose what to practise next.",
     href: "/coach",
     icon: BrainCircuit,
   },
@@ -99,7 +99,7 @@ export default function Home() {
   }, [mobileMenuOpen]);
 
   return (
-    <main id="main-content" className="min-h-screen overflow-x-clip bg-[var(--surface-canvas)] text-[var(--text-primary)]">
+    <main id="main-content" className="qb-public min-h-screen overflow-x-clip bg-[var(--surface-canvas)] text-[var(--text-primary)]">
       <header id="home" className="sticky top-0 z-50 border-b border-[var(--border-default)] bg-[var(--surface-canvas)]/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
           <QubiraLogo variant="full" size="sm" href="/" />
@@ -113,7 +113,7 @@ export default function Home() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/login" className="hidden min-h-10 items-center px-3 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] lg:inline-flex">
+            <Link href="/login" className="qb-login hidden min-h-10 items-center px-3 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] lg:inline-flex">
               Log in
             </Link>
             <Link href="/register" className="hidden min-h-10 items-center gap-2 rounded-md bg-[var(--accent)] px-4 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95 lg:inline-flex">
@@ -142,7 +142,7 @@ export default function Home() {
         )}
       </header>
 
-      <section className="mx-auto grid max-w-7xl gap-7 px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:pb-16 lg:pt-16">
+      <section className="qb-intro mx-auto grid max-w-7xl gap-7 px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:pb-16 lg:pt-16">
         <div>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--accent-strong)]">
             <span className="h-px w-8 bg-[var(--accent-strong)]" />
@@ -154,7 +154,7 @@ export default function Home() {
           <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)] sm:text-lg sm:leading-8">
             Practise aptitude and coding, rehearse interviews and track every application in one place.
           </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="qb-start mt-5 flex flex-wrap items-center gap-3">
             <Link href="/register" className="inline-flex min-h-12 items-center gap-3 rounded-md bg-[var(--accent)] px-5 text-sm font-bold text-[var(--text-on-accent)] transition hover:brightness-95">
               Start preparing <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -167,22 +167,14 @@ export default function Home() {
         <DailyWarmup />
       </section>
       <section aria-label="Your preparation plan" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-10">
-        <div className="relative min-w-0 border-y border-[var(--border-default)] py-5 sm:py-7">
-          <div aria-hidden="true" className="absolute inset-y-0 left-[2.4rem] w-px bg-[var(--border-default)] sm:left-[3.1rem]" />
-          <p className="mb-6 pl-[4.5rem] text-xs font-bold uppercase tracking-[0.18em] text-[var(--text-muted)] sm:pl-20">Your preparation plan</p>
-          <ol className="grid gap-2 sm:grid-cols-2">
-            {experiences.map(({ number, label, title, text, href, icon: Icon }) => (
-              <li key={number}>
-                <Link prefetch={false} href={href} className="group relative grid grid-cols-[3.5rem_1fr_auto] items-start gap-4 rounded-lg px-2 py-4 transition hover:bg-[var(--surface-card)] sm:grid-cols-[4.5rem_1fr_auto] sm:px-3">
-                  <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--surface-canvas)] text-xs font-bold text-[var(--accent-strong)] sm:h-12 sm:w-12">{number}</span>
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.17em] text-[var(--text-muted)]">{label}</span>
-                    <span className="mt-1 block text-base font-semibold leading-snug text-[var(--text-primary)] sm:text-lg">{title}</span>
-                    <span className="mt-1.5 block max-w-sm text-sm leading-6 text-[var(--text-secondary)]">{text}</span>
-                  </span>
-                  <Icon aria-hidden="true" className="mt-1 h-5 w-5 text-[var(--text-muted)] transition group-hover:text-[var(--accent-strong)]" />
-                </Link>
-              </li>
+        <div className="qb-journey">
+          <h2>Your preparation plan</h2>
+          <ol>
+            {experiences.map(({number,label,title,text,href,icon:Icon})=>(
+              <li key={href}><Link href={href} prefetch={false}>
+                <div><Icon size={23} aria-hidden/><span>{number} · {label}</span><ArrowRight size={17} aria-hidden/></div>
+                <strong>{title}</strong><p>{text}</p>
+              </Link></li>
             ))}
           </ol>
         </div>
