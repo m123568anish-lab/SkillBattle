@@ -1,5 +1,5 @@
 import { useState } from "react";
-import bank from "@/app/battle/round/questions.json";
+import bank from "@/app/battle/round/bank";
 const questions = new Map([...bank.MCQ, ...bank.Aptitude].map((q) => [q.q, q]));
 export default function Notebook({
   missed,

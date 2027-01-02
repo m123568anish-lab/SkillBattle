@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { authenticateStudent } from "./fixtures/authenticated-student";
-import bank from "../src/app/battle/round/questions.json";
+import bank from "../src/app/battle/round/bank";
 for (const company of ["TCS", "Infosys", "Accenture"]) {
   test(
     company + " mock scores ten distinct questions after submission",

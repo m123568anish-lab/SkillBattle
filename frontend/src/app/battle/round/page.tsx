@@ -19,7 +19,7 @@ import { saveProgress, syncProgress } from "@/components/battle/ProgressSync";
 import AptitudeRoom from "./AptitudeRoom";
 import Exam from "./Exam";
 import {record,plans,type Mode} from "@/components/battle/Revision";
-import bank from "./questions.json";
+import bank from "./bank";
 
 type Item = {
   q: string;

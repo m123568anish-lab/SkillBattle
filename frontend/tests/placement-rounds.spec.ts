@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { authenticateStudent } from "./fixtures/authenticated-student";
-import bank from "../src/app/battle/round/questions.json";
+import bank from "../src/app/battle/round/bank";
 
 test("all placement prompts are unique", () => {
   const all = Object.values(bank).flat();
-  expect(new Set(all.map((item) => item.q)).size).toBe(1100);
+  expect(new Set(all.map((item) => item.q)).size).toBe(1700);
   for (const item of [...bank.MCQ, ...bank.Aptitude]) expect(new Set(item.options).size).toBe(4);
 });
 

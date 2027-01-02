@@ -113,6 +113,11 @@ function PracticeHomeContent() {
             <b>{activeProblems.includes(next) ? "Resume problem" : "Try this problem"} <ArrowRight size={16}/></b>
           </Link>}
         </StudentChoices>
+        <nav aria-label="Placement question bank" className="grid gap-2 sm:grid-cols-3">
+          {([["Coding","Coding · 250"],["MCQ","CS MCQs · 450"],["Aptitude","Aptitude & reasoning · 750"]] as const).map(([track,label]) => (
+            <Link key={track} prefetch={false} className="rounded-2xl border border-[var(--border-default)] bg-[var(--surface-card)] px-4 py-3 text-sm font-semibold hover:border-[var(--accent)]" href={"/battle/round?track="+track}>{label} →</Link>
+          ))}
+        </nav>
         <DraftLinks />
         <HubLinks />
         <LearnPaths />

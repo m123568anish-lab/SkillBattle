@@ -9,7 +9,7 @@ import {
   modeLink,
   type Mode,
 } from "@/components/battle/Revision";
-import bank from "./questions.json";
+import bank from "./bank";
 type Question = (typeof bank.MCQ)[number];
 const pool: Question[] = [...bank.MCQ, ...bank.Aptitude];
 function shuffle<T>(items: T[]) {
