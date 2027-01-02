@@ -36,21 +36,25 @@ test("postponing applies only to this release and refreshing is explicit", async
   let build = "mock-release-one";
   await page.route("**/release.json", (r) => r.fulfill({ json: { build } }));
   await page.goto("/dashboard");
-  const notice = page.getByLabel("Website update");
-  await expect(notice).toBeVisible();
-  await notice.getByText("Not now").click();
+  const notice = page.getByRole("button", { name: "Update Qubira" });
+  await expect(notice).toHaveText("Update");
+  await expect(page.getByText("Refresh now")).toHaveCount(0);
+  const dock = await page.locator(".qb-dock").boundingBox();
+  const pill = await notice.boundingBox();
+  expect(pill!.y + pill!.height).toBeLessThan(dock!.y);
+  page.once("dialog", dialog => dialog.dismiss());
+  await notice.click();
   await expect(notice).toHaveCount(0);
   await page.reload();
-  await page.getByText("Start aptitude").first().waitFor();
+  await page.getByRole("region", { name: "Student overview" }).waitFor();
   await expect(notice).toHaveCount(0);
   build = "mock-release-two";
   await page.goto("/battle/round?track=Aptitude");
   await page.locator(".apt-option").first().click();
-  await expect(notice).toHaveCount(0);
-  await page.getByLabel("Show Qubira update").click();
   await expect(notice).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
   await Promise.all([
     page.waitForEvent("framenavigated", (f) => f === page.mainFrame()),
-    notice.getByText("Refresh now").click(),
+    notice.click(),
   ]);
 });
