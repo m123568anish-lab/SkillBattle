@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {SampleKit} from "./SampleKit";
 import { drills } from "./companyDrills";
 import Link from "next/link";
@@ -1239,11 +1240,14 @@ function AccountEditorSession({
             <AssessmentCodeEditor
               value={code}
               onChange={(text) => {
-                if (text !== code) {
+                if (text === code) return;
+                // Monaco edits the model before notifying React. Commit this
+                // value before a subsequent edit can overtake the prop update.
+                flushSync(() => {
                   if (job) revision.current++;
                   else clearResults();
                   draft.setCode(text);
-                }
+                });
               }}
               language={language}
               onLanguageChange={changeLanguage}
