@@ -163,22 +163,23 @@ function DashboardLayoutInner({ children }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Main Content Area */}
-      <section
-        id="main-content"
-        tabIndex={-1}
-        className="relative z-10 min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent outline-none"
-      >
-        <div className="mx-auto flex min-h-full w-full max-w-[1680px] flex-col px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="qb-header relative z-40 mx-auto w-full max-w-[1680px] shrink-0 px-4 sm:px-6 lg:px-10">
           <TopNavbar
             onToggleMobileNav={() => setMobileDrawerOpen((open) => !open)}
             mobileNavExpanded={mobileDrawerOpen}
           />
-          <div className="qb-workspace flex-1 min-w-0 py-5 sm:py-7 lg:pb-10">
+        </div>
+        <section
+          id="main-content"
+          tabIndex={-1}
+          className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+        >
+          <div className="qb-workspace mx-auto min-h-full w-full max-w-[1680px] px-3 py-3 sm:px-6 sm:py-7 lg:px-10 lg:pb-10">
             <PageTransition>{children}</PageTransition>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Mobile Bottom Navigation Bar */}
       {!hideDock && (

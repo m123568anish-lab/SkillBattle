@@ -66,7 +66,7 @@ export default function DashboardPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-[1440px] space-y-6 pb-6 sm:space-y-8">
+      <div className="mx-auto max-w-[1440px] space-y-3 pb-4 sm:space-y-8">
         {account && <DashboardHero key={account.id}
           user={{...(dashboard?.user||account),username:account.username||dashboard?.user.username}}
           stats={dashboard?.stats}

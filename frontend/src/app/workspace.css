@@ -1,6 +1,6 @@
 /* Layout primitives shared by portal workspaces. */
 .q-shell #main-content {
-  scroll-padding-block: calc(5rem + env(safe-area-inset-top)) 2rem;
+  scroll-padding-block: 1rem 2rem;
   background-image: radial-gradient(
     ellipse 50rem 22rem at 85% 0%,
     color-mix(in srgb, var(--accent) 5%, transparent),
@@ -8,7 +8,7 @@
   );
   background-attachment: local;
 }
-.q-shell #main-content > div > header {
+.q-shell .qb-header > header {
   background: color-mix(in srgb, var(--surface-canvas) 96%, transparent);
   border-color: var(--border-subtle);
 }
@@ -56,6 +56,17 @@
   border-radius: 20px;
 }
 @media (max-width: 1023px) {
+  /* Anchor the shell to the browser viewport as mobile toolbars change size. */
+  main.q-shell {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+  }
+  .q-shell .study-start {
+    padding: 1rem;
+    gap: 0.875rem;
+  }
   .q-shell .qb-dock {
     width: 100%;
     padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
@@ -84,12 +95,12 @@
   .qb-dock :is(a, button):focus-visible {
     outline-offset: -3px;
   }
-  .q-shell #main-content > div > header {
+  .q-shell .qb-header > header {
     padding-inline: 12px;
   }
 }
 @media (max-width: 370px) {
-  .q-shell #main-content > div > header {
+  .q-shell .qb-header > header {
     padding-inline: 8px;
     gap: 4px;
   }
