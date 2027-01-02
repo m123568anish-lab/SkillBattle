@@ -310,6 +310,7 @@ export default function BattleDetailClient({ id, battle, initialLanguage, onRefr
       <>
       <div role="status" className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
         Battle results are saved. View your individual score and reward in <Link className="underline" href="/battle/history">battle history</Link>.
+        <Link className="block underline py-3" href={`/battle/lobby?question_type=${battle.questions_data?.some(s=>s.question_type==="coding")?"coding":"mcq"}&difficulty=${encodeURIComponent(battle.difficulty?.toLowerCase() || "medium")}#invite`}>Set up a rematch · invite your opponent</Link>
       </div>
       <AnswerReview items={(battle.questions_data ?? []).filter(s => s.question_type === "mcq").flatMap(s =>
         s.questions.map(q => {

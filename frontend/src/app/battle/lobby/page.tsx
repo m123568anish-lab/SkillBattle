@@ -27,9 +27,10 @@ export default function BattleLobbyPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const requestedQuestionType = searchParams.get("question_type");
+  const difficulty = searchParams.get("difficulty");
 
   const [lobbyState, setLobbyState] = useState<LobbyState>({ queue_size: null });
-  const [selectedDifficulty, setSelectedDifficulty] = useState<"easy" | "medium" | "hard">("medium");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<"easy" | "medium" | "hard">(difficulty === "easy" || difficulty === "hard" ? difficulty : "medium");
   const [selectedQuestionType, setSelectedQuestionType] = useState<"mcq" | "coding">("mcq");
   const [isSearching, setIsSearching] = useState(false);
   const [searchSeconds, setSearchSeconds] = useState(0);
@@ -337,7 +338,7 @@ export default function BattleLobbyPage() {
             </div>
 
             {/* Column 2: Create a battle room */}
-            <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-slate-900/60 to-slate-950/80 p-6 sm:p-7 space-y-5 backdrop-blur-xl shadow-xl flex flex-col justify-between">
+            <div id="invite" className="scroll-mt-24 rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-slate-900/60 to-slate-950/80 p-6 sm:p-7 space-y-5 backdrop-blur-xl shadow-xl flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-2.5 text-cyan-300">
@@ -387,7 +388,7 @@ export default function BattleLobbyPage() {
                   <div className="rounded-xl border border-cyan-500/30 bg-black/50 p-3 space-y-2">
                     <span className="text-[11px] text-slate-400 block">Battle ID:</span>
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-mono font-black text-cyan-300">
+                      <span className="break-all text-base font-mono font-black text-cyan-300">
                         {createdRoomId}
                       </span>
                       <button
@@ -409,6 +410,13 @@ export default function BattleLobbyPage() {
                           toast.success("Invite link copied.");
                         } catch { toast.error("Copy the room ID to invite a friend."); }
                       }}>Copy invite link</button>
+                      <button className="block min-h-11 underline" onClick={async () => {
+                        const url = window.location.origin + "/battle/lobby?room=" + encodeURIComponent(createdRoomId);
+                        try {
+                          if (navigator.share) await navigator.share({title:"Qubira challenge",text:"Join my Qubira battle",url});
+                          else { await navigator.clipboard.writeText(url); toast.success("Challenge link copied."); }
+                        } catch (err) { if (!(err instanceof Error && err.name === "AbortError")) toast.error("Share the room ID instead."); }
+                      }}>Share challenge</button>
                   </div>
                 ) : (
                   <div className="text-xs text-slate-400 pt-2">

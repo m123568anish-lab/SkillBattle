@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import styles from "@/components/student/LearningHub.module.css";
 import StudentChoices from "@/components/student/StudentChoices";
 import PlacementRounds from "@/components/battle/PlacementRounds";
+import WeeklyLeague from "@/components/battle/WeeklyLeague";
 import { battleService, type BattleHistoryItem } from "@/services/battle.service";
 import { dashboardService } from "@/services/dashboard.service";
 
@@ -113,6 +114,7 @@ export default function BattlePage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-7xl mx-auto pb-12">
         <StudentChoices battle />
+        <WeeklyLeague />
         <PlacementRounds />
         <details onToggle={event => { if (event.currentTarget.open) setExpanded(true); }}
           className={styles.drawer}>

@@ -75,6 +75,7 @@ export default function DashboardPage() {
         />}
         <section aria-labelledby="placement-start" className="q-panel overflow-hidden">
           <StudyStart />
+          <Link prefetch={false} href="/dashboard/plan" className="flex items-center justify-between rounded-2xl bg-[var(--accent)] text-[var(--text-on-accent)] mx-4 p-4 font-bold"><span>30-day placement plan<small className="block font-medium">Readiness, company mocks and mistakes</small></span><ArrowRight size={20}/></Link>
           <div className="flex items-center justify-between p-4 sm:px-6">
             <h2 className="font-semibold">Placement tools</h2>
             <Link href="/placement-studio" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline">Placement Studio <ArrowRight size={16}/></Link>

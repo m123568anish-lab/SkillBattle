@@ -198,6 +198,7 @@ export default function Exam({ mode, id }: { mode: Mode; id: string }) {
                   Personal revision
                 </a>
               )}
+              <Link className="underline" href="/dashboard/plan">Check readiness and mistakes</Link>
               <a className="underline" href="/battle">
                 Back to arena
               </a>
